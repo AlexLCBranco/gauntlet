@@ -68,7 +68,7 @@ test("GT-14: a Football Slate draws the day's matches with footykit's current ki
   expect(await page.locator("link[data-footykit]").getAttribute("href")).toBe(manifest.css);
 
   const [, m, d] = date.split("-");
-  await expect(widget(page).getByTestId("sport-slate-header")).toHaveText(`SLATE · ${d}-${m} · Football`);
+  await expect(widget(page).getByTestId("sport-slate-header-label")).toHaveText(`SLATE · ${d}-${m} · Football`);
 
   const got = await cards(page);
   expect(got.length).toBeGreaterThan(1);
@@ -236,7 +236,7 @@ test("GT-21: a Combined Slate has the day's football matches and NBA games in st
   const w = widget(page, "shape:mix");
   await expect(w).toHaveAttribute("data-state", "ready", { timeout: 30_000 });
   const [, m, d] = date.split("-");
-  await expect(w.getByTestId("sport-slate-header")).toHaveText(`SLATE · ${d}-${m} · NBA + Football`);
+  await expect(w.getByTestId("sport-slate-header-label")).toHaveText(`SLATE · ${d}-${m} · NBA + Football`);
 
   const got = await cells(page);
   const nba = got.filter((c) => c.sport === "nba");

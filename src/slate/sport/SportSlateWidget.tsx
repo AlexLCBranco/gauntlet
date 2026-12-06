@@ -190,7 +190,7 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
     return (
       <div className={`fk-root gs-sport-grid${nba ? " gs-sport-mixed" : ""}`} style={grid}>
         <div className="fk-slate-header" data-testid="sport-slate-header">
-          {kit.slateHeaderLabel(date, nba ? ["NBA", "Football"] : ["Football"])}
+          <span data-testid="sport-slate-header-label">{kit.slateHeaderLabel(date, nba ? ["NBA", "Football"] : ["Football"])}</span>
           {starters && <CountdownButton starters={starters} noun={nba ? "game" : "match"} />}
         </div>
         {matches.map((m) => (

@@ -3,6 +3,32 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-06 — Batch B: GT-16, GT-22
+
+**Built:** GT-16 Countdown button in the Slate widgets, GT-22 past-season games in the season-series popup are
+clickable. Both unblocked themselves: calendarkit CK-22 (v1.94.0) and CK-35 (v1.95.0) shipped, footykit FK-61
+(v0.85.0) shipped. No new pin was needed: calendarkit v1.101.0 and footykit v0.99.0 were pinned in Batch A.
+- GT-16: every Slate (NBA, Football, NBA + Football) has "⏱ Countdown" in its top line. A click opens halftime-timer
+  in a new tab, counting down to the day's first game; once that has started, to the next one; with none left it is
+  greyed out ("No more games today" / "No more matches today"). A drag that starts on the button still moves the widget.
+- The NBA Slate's button is calendarkit's own (it was drawn already but could not be clicked). The Football and
+  Combined Slates have their own top line, and footykit's kit does not hand out its button, so theirs is built here
+  with footykit's rules and link (src/slate/sport/countdown.ts). Combined: the first game of either sport.
+- GT-22: no app code. The links come with calendarkit; the new test proves a click opens NBA.com in a new tab and
+  leaves the widget unselected and in place.
+
+**Blocked:** none. **Ideas added:** none.
+
+**Tests:** unit 186 ✓, e2e 376 ✓ and 2 ✗ (local), live: see the session's report.
+The 2 failures are the same old NBA Slate tests as in Batch A (slate.e2e.ts:256 pixels, slatehover.e2e.ts:301
+`team-header`). In the full run 4 more failed: 2 were this batch's (the old Football / Combined header tests read
+the whole top line, which now holds the button: fixed, the label has its own mark) and 2 passed when run again
+(save.e2e.ts:128, whiteboard.e2e.ts:333: flaky, nothing of this batch on their pages).
+The full run takes 21.7 minutes (378 tests, 2 at a time): over the 10-minute limit for one test command. It was not
+stuck, so it was left to finish instead of being started again in parts.
+
+**Still waiting:** Batch C (GT-6 steps 3-4: your word), Batch D (GT-23).
+
 ## 2026-12-06 — Batch A: GT-14, GT-21
 
 **Built:** GT-14 Football Slate widget, GT-21 Combined Slate widget (NBA + Football). Both unblocked themselves:
