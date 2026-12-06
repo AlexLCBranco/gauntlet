@@ -51,7 +51,7 @@ Finished work goes to docs/HISTORY.md.
 ## Broken / known wrong
 
 - Linkkit's tree layout lets long card names overlap (not changed).
-- Flaky, not chased: fullpage.e2e.ts:192 (zoom a wheel tick off).
+- Flaky, not chased: fullpage.e2e.ts:192 (zoom a wheel tick off). Stale since calendarkit moved on (fail without Batch A too, 2026-12-06): slate.e2e.ts:255 notes hidden (pixels 5.4% > 5%), slatehover.e2e.ts:300 (`team-header` gone from /calendar).
 - Toolbar buttons keep the keyboard focus after a click (tldraw then
   ignores keys: no nudge/Delete until the page is clicked). Fixed for the
   Slate (DECISIONS Part 4) and stamps-tray placing (GT-3); Board, Map still have it.

@@ -3,6 +3,34 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-06 — Batch A: GT-14, GT-21
+
+**Built:** GT-14 Football Slate widget, GT-21 Combined Slate widget (NBA + Football). Both unblocked themselves:
+footykit FK-76 and FK-77 shipped (v0.87.0), calendarkit CK-34 shipped (v1.94.0).
+- Where: "Add widget" (key E) has "Football Slate" and "NBA + Football Slate" for yesterday, today and tomorrow.
+  Pick the widget, then ‹ › (or ← →) change its day.
+- A day starts at 05:00 São Paulo time: a game at 01:00 belongs to the night before.
+- Combined: one list by start time, ⚽ or 🏀 in each card's corner, NBA cards at their own size in the middle of a cell.
+- The cards come live from footykit and calendarkit; with no live kit, from the pinned copies
+  (footykit v0.99.0 new, calendarkit now v1.101.0).
+
+**Not in these two widgets (the specs don't ask for it):** nothing on the cards can be clicked or hovered, there are
+no notes, and a saved board file keeps them live instead of frozen. The toolbar's Slate button is still the NBA one.
+Football results refresh on a reload; live scores refresh by themselves.
+
+**Blocked:** none. **Ideas added:** none.
+
+**Tests:** unit 175 ✓, e2e 370 ✓ and 2 ✗ (local), live: see the session's report.
+The 2 failures are old NBA Slate tests that fail the same way without this batch (calendarkit changed since they were
+written): slate.e2e.ts:255 "notes hidden" (pixels 5.4%, limit 5%) and slatehover.e2e.ts:300 (calendarkit's Team
+Calendar page no longer has the `team-header` mark; the link itself is right). Not fixed here: outside Batch A.
+
+**Still waiting:** Batch B (GT-16, GT-22: everything they wait for has shipped), Batch C (GT-6 steps 3-4: your word),
+Batch D (GT-23).
+
+**For you to test by hand:** only the look: is the ⚽ / 🏀 mark where you want it, and is the empty space round an
+NBA card fine?
+
 ## 2026-11-21 — GT-6 step 2 (cards leave their list)
 
 **Built:** GT-6 step 2 of 4. GT-6 itself stays in the backlog until step 4.
