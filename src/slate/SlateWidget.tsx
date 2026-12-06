@@ -76,6 +76,15 @@ const subscribeData = (fn: () => void) => {
   return () => void dataSubs.delete(fn);
 };
 
+/** GT-21: the live schedule for a widget outside this file (the Combined
+    Slate): the same one fetch per page, asked for when first used. */
+export function useSlateData(kit: Kit | null): Data {
+  const d = useSyncExternalStore(subscribeData, () => data);
+  useEffect(() => void (kit && load(kit)), [kit, d.status === "idle"]);
+  return d;
+}
+export const retrySlateData = load;
+
 // While any Slate widget is on screen: every KIT_CHECK_MS, and when the tab
 // comes back, look for a newer kit, then a newer schedule.
 let watching = 0;
@@ -86,7 +95,7 @@ function check() {
     if (kit) return refreshData(kit);
   });
 }
-function watch() {
+export function watch() {
   if (watching++ === 0) {
     const t = setInterval(() => document.visibilityState === "visible" && check(), KIT_CHECK_MS);
     const vis = () => document.visibilityState === "visible" && check();
@@ -126,7 +135,7 @@ interface Stores {
   showing: Map<string, { n: number; stop: () => void }>;
 }
 const stores = new WeakMap<Kit, Stores>();
-function storesOf(kit: Kit): Stores {
+export function storesOf(kit: Kit): Stores {
   let s = stores.get(kit);
   if (!s) stores.set(kit, (s = { notes: kit.localNotesStore(), odds: kit.liveOddsStore(), showing: new Map() }));
   return s;

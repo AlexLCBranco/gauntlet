@@ -40,8 +40,8 @@ async function open(page: Page, time?: Date) {
 
 const widget = (page: Page, id = "shape:foot") => page.locator(`[id="${id}"] [data-testid="sport-slate-widget"]`);
 /** A Football Slate on `date`, shown. */
-async function place(page: Page, date: string, id = "shape:foot", y = 150) {
-  await page.evaluate(({ id, date, y }) => void (window as any).editor.createShape({ id, type: "sport-slate", x: 200, y, props: { date, sports: "football" } }), { id, date, y });
+async function place(page: Page, date: string, id = "shape:foot", y = 150, sports = "football") {
+  await page.evaluate(({ id, date, y, sports }) => void (window as any).editor.createShape({ id, type: "sport-slate", x: 200, y, props: { date, sports } }), { id, date, y, sports });
   await expect(widget(page, id)).not.toHaveAttribute("data-state", /idle|loading/, { timeout: 30_000 });
 }
 /** The cards, in the order drawn: the match, its start, and the card's own size (CSS px, whatever the zoom). */
@@ -184,4 +184,113 @@ test("GT-14: the selected Football Slate has the day bar (‹ day ›, no notes 
   await page.evaluate((empty) => void (window as any).editor.updateShape({ id: "shape:foot", type: "sport-slate", props: { date: empty } }), empty);
   await expect(widget(page)).toHaveAttribute("data-state", "empty");
   await expect(widget(page).getByTestId("sport-slate-message")).toContainText("No football matches on this day");
+});
+
+// ---------------------------------------------------------------- GT-21
+
+type RawGame = { gameId: string; gameStatus: number; gameDateEst: string; gameDateTimeUTC: string };
+type Raw = { leagueSchedule: { gameDates: { games: RawGame[] }[] } };
+
+/** The cells of a Combined Slate, in the order drawn: sport, id, start, the cell's size, its card's size, its mark. */
+const cells = (page: Page, id = "shape:mix") =>
+  widget(page, id)
+    .locator('[data-testid="sport-slate-cell"]')
+    .evaluateAll((els) =>
+      els.map((el) => {
+        const card = el.querySelector<HTMLElement>('[data-testid="slate-card"], .ck-slate-card');
+        const cell = el as HTMLElement;
+        const box = card?.getBoundingClientRect();
+        const around = cell.getBoundingClientRect();
+        return {
+          sport: el.getAttribute("data-sport")!,
+          id: el.getAttribute("data-id")!,
+          start: el.getAttribute("data-start")!,
+          cell: [cell.offsetWidth, cell.offsetHeight],
+          card: card ? [card.offsetWidth, card.offsetHeight] : null,
+          // the empty space left and right of the card, and above and below it (the same: it is centred)
+          off: box ? [Math.round(box.left - around.left - (around.right - box.right)), Math.round(box.top - around.top - (around.bottom - box.bottom))] : null,
+          mark: el.querySelector('[data-testid="sport-mark"]')?.getAttribute("data-sport") ?? null,
+        };
+      }),
+    );
+
+/** A Slate day with football matches shown and at least 2 NBA games not on a Cup night's wider cards: the busiest football day that has them. */
+async function bothDay(page: Page) {
+  const snap = (await (await page.request.get("/football/data/snapshot.json")).json()) as Snapshot;
+  const raw = (await (await page.request.get("/calendar/data/schedule.json")).json()) as Raw;
+  const nba: Record<string, RawGame[]> = {};
+  for (const d of raw.leagueSchedule.gameDates) for (const g of d.games) if (g.gameId.startsWith("002") && g.gameDateTimeUTC) (nba[slateDay(g.gameDateTimeUTC)] ??= []).push(g);
+  const foot: Record<string, number> = {};
+  for (const m of snap.matches) if (!m.tbd) foot[slateDay(m.t)] = (foot[slateDay(m.t)] ?? 0) + 1;
+  const date = Object.keys(foot)
+    .filter((d) => (nba[d]?.length ?? 0) >= 2)
+    .sort((a, b) => foot[b]! - foot[a]! || a.localeCompare(b))[0]!;
+  return { raw, date, games: nba[date]! };
+}
+
+test("GT-21: a Combined Slate has the day's football matches and NBA games in start-time order, a sport mark on every card; NBA cards stay 509 × 78, centred in 561 × 96 cells", async ({ page }) => {
+  await page.route("**/calendar/api/odds**", (r) => r.fulfill({ status: 404, body: "" }));
+  const { date, games } = await bothDay(page);
+  await open(page);
+  await place(page, date, "shape:mix", 150, "nba+football");
+  const w = widget(page, "shape:mix");
+  await expect(w).toHaveAttribute("data-state", "ready", { timeout: 30_000 });
+  const [, m, d] = date.split("-");
+  await expect(w.getByTestId("sport-slate-header")).toHaveText(`SLATE · ${d}-${m} · NBA + Football`);
+
+  const got = await cells(page);
+  const nba = got.filter((c) => c.sport === "nba");
+  const foot = got.filter((c) => c.sport === "football");
+  expect(foot.length).toBeGreaterThan(0);
+  // every NBA game of that Slate day, and only those
+  expect(nba.map((c) => c.id).sort()).toEqual(games.map((g) => g.gameId).sort());
+  // one order for both sports: by start time
+  const starts = got.map((c) => Date.parse(c.start));
+  expect(starts).toEqual([...starts].sort((a, b) => a - b));
+  for (const c of got) {
+    expect(c.mark, c.id).toBe(c.sport);
+    expect(c.cell, c.id).toEqual([561, 96]);
+    expect(c.card, c.id).toEqual(c.sport === "nba" ? [509, 78] : [561, 96]);
+    expect(c.off, c.id).toEqual([0, 0]);
+  }
+  // two columns of 561 px cells sharing their borders
+  expect(await w.locator(".gs-sport-grid").evaluate((el) => el.offsetWidth)).toBe(2 * 560 + 1);
+  // the football-only Slate of the same day has the same matches, in the same order
+  await place(page, date, "shape:foot", 900);
+  expect((await cards(page)).map((c) => c.id)).toEqual(foot.map((c) => c.id));
+});
+
+test("GT-21: an NBA game that starts at 01:00 São Paulo time on the 19th is under the 18th's Combined Slate; the widget picker places one for today", async ({ page }) => {
+  await page.route("**/calendar/api/odds**", (r) => r.fulfill({ status: 404, body: "" }));
+  const { raw, date, games } = await bothDay(page);
+  const g = games[0]!;
+  const late = `${nextDay(date)}T04:00:00Z`; // 01:00 in São Paulo on the next calendar day
+  const moved = structuredClone(raw);
+  for (const day of moved.leagueSchedule.gameDates) for (const x of day.games) if (x.gameId === g.gameId) x.gameDateTimeUTC = late;
+  await page.route("**/calendar/data/schedule.json", (r) => r.fulfill({ json: moved }));
+  // the page's clock: that same 01:00
+  await open(page, new Date(late));
+  await place(page, date, "shape:mix", 150, "nba+football");
+  await place(page, nextDay(date), "shape:next", 900, "nba+football");
+  await expect(widget(page, "shape:mix")).toHaveAttribute("data-state", "ready", { timeout: 30_000 });
+  const on = await cells(page);
+  const mine = on.find((c) => c.id === g.gameId)!;
+  expect(mine.sport).toBe("nba");
+  expect(Date.parse(mine.start)).toBe(Date.parse(late));
+  // the latest start of that day so far: after every football match
+  expect(on.findIndex((c) => c.id === g.gameId)).toBeGreaterThan(Math.max(...on.map((c, i) => (c.sport === "football" ? i : -1))));
+  await expect(widget(page, "shape:next")).not.toHaveAttribute("data-state", /idle|loading/, { timeout: 30_000 });
+  expect((await cells(page, "shape:next")).map((c) => c.id)).not.toContain(g.gameId);
+
+  // "today" in the widget picker is still that day (it is 01:00)
+  await page.evaluate(() => void (window as any).editor.selectNone());
+  await page.mouse.move(900, 300, { steps: 2 });
+  await page.keyboard.press("e");
+  await expect(page.getByTestId("widget-picker")).toBeVisible();
+  await expect(page.getByTestId("widget-combined")).toHaveCount(3);
+  await expect(page.getByTestId("widget-combined").nth(1)).toContainText("NBA + Football Slate · today");
+  await page.getByTestId("widget-new-combined").click();
+  await expect
+    .poll(() => page.evaluate(() => ((window as any).editor.getCurrentPageShapes() as any[]).filter((s) => s.type === "sport-slate").map((s) => `${s.props.sports} ${s.props.date}`).sort()))
+    .toEqual([`nba+football ${date}`, `nba+football ${date}`, `nba+football ${nextDay(date)}`].sort());
 });

@@ -22,6 +22,8 @@ export {
   slateCopyCardWidth,
   slateCopyColumns,
   slateGames,
+  SlateGame,
+  slateNight,
   slateImageSize,
   stripGamesOf,
   SlateCopy,

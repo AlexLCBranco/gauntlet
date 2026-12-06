@@ -6,9 +6,9 @@ import { arriveDeltaNow, windowSize } from "../../pages/arrive";
 import { pageBox } from "../../pages/keepFilled";
 import { SHEET } from "../../pages/sheet";
 import { useInExport } from "../../whiteboard/exportStyles";
-import { KIT_CHECK_MS } from "../kit";
-import { DateBar, slateRoom } from "../SlateWidget";
-import { SLATE_TIME_ZONE, slateDateLabel, stepSlateDate } from "../today";
+import { getKit, KIT_CHECK_MS, kitReady, subscribeKit, type Kit } from "../kit";
+import { DateBar, retrySlateData, slateRoom, storesOf, useSlateData, watch as watchNbaKit } from "../SlateWidget";
+import { SLATE_TIME_ZONE, slateDateLabel, slateDayOf, stepSlateDate } from "../today";
 import { checkFootyKit, getFootyKit, subscribeFootyKit, type FootyKit } from "./footyKit";
 import type { FootyData } from "./footyPinned";
 import { SPORT_SLATE_TYPE, type SportSlateShape } from "./SportSlateShape";
@@ -21,6 +21,14 @@ import "./sport.css";
 // is on the day before), under footykit's header line, in two columns as
 // the NBA Slate. Each card brings its live score and odds (`live`: one
 // request per day however many cards and widgets show it).
+//
+// GT-21, the Combined Slate (`sports` "nba+football"): the same day's NBA
+// games too, calendarkit's own cards (its kit's `SlateGame`, one per game of
+// `slateNight`), all in start-time order with a small sport mark on each.
+// Neither card changes size: every cell of the grid is footykit's card
+// (561 × 96) and an NBA card (509 × 78) sits centred in its cell. An NBA game
+// counts for the Slate day it starts on (the same 05:00 rule), not for the
+// NBA's own date: the nights either side are looked through.
 
 /** Two columns, as the NBA Slate (a one-match day: its one card). */
 export const SPORT_SLATE_COLS = 2;
@@ -70,12 +78,31 @@ function watch() {
   };
 }
 
-/** The widget, drawn with the kit loaded now; a newer kit draws it again from scratch. */
+/** The widget, drawn with the kits loaded now; a newer kit draws it again from scratch. */
 export default function SportSlateWidget({ shape }: { shape: SportSlateShape }) {
   const kit = useSyncExternalStore(subscribeFootyKit, getFootyKit);
+  const both = shape.props.sports === "nba+football";
+  // calendarkit's kit, only for a Combined Slate (its own check for a newer kit and schedule too)
+  const nba = useSyncExternalStore(subscribeKit, getKit);
+  useEffect(() => void (both && kitReady()), [both]);
+  useEffect(() => (both ? watchNbaKit() : undefined), [both]);
   useEffect(() => watch(), []);
-  if (!kit) return null;
-  return <SportSlate key={kit.kitKey} kit={kit} shape={shape} />;
+  if (!kit || (both && !nba)) return null;
+  return <SportSlate key={`${kit.kitKey} ${both ? nba!.kitKey : ""}`} kit={kit} nba={both ? nba : null} shape={shape} />;
+}
+
+/** One card of the grid: a football match or an NBA game, with its start. */
+type Entry = { sport: "football" | "nba"; id: string; startMs: number; start: string };
+type NbaGame = ReturnType<Kit["slateNight"]>[number];
+const dayStep = (d: string, n: number) => new Date(Date.parse(`${d}T12:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+
+/** The NBA games of the Slate day `date`, in start order: the day each starts on in São Paulo time, a start before
+    05:00 counting for the day before (a game with no time yet stays on its NBA date). */
+export function nbaGamesOf(kit: Kit, data: Parameters<Kit["slateNight"]>[0], date: string): NbaGame[] {
+  return [-1, 0, 1].flatMap((n) => {
+    const night = dayStep(date, n);
+    return kit.slateNight(data, night).filter((g) => (g.start === undefined ? night : slateDayOf(g.start)) === date);
+  });
 }
 
 /** The day before or after, one undo step. */
@@ -86,7 +113,7 @@ export function stepSportSlate(editor: Editor, id: SportSlateShape["id"], dir: -
   editor.updateShape<SportSlateShape>({ id, type: SPORT_SLATE_TYPE, props: { date: stepSlateDate(cur.props.date, dir) } });
 }
 
-function SportSlate({ kit, shape }: { kit: FootyKit; shape: SportSlateShape }) {
+function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape: SportSlateShape }) {
   const editor = useEditor();
   const content = useRef<HTMLDivElement>(null);
   const { date, w, h, scale } = shape.props;
@@ -94,7 +121,19 @@ function SportSlate({ kit, shape }: { kit: FootyKit; shape: SportSlateShape }) {
   const d = useSyncExternalStore(subscribeData, () => data);
   useEffect(() => load(kit), [kit]);
   const ready = d.status === "ready" ? d.data : undefined;
-  const matches = useMemo(() => (ready ? kit.slateMatches(ready, date) : null), [kit, ready, date]);
+  const nd = useSlateData(nba);
+  const nbaReady = nba && nd.status === "ready" ? nd.data : undefined;
+  const games = useMemo(() => (nba && nbaReady ? nbaGamesOf(nba, nbaReady, date) : null), [nba, nbaReady, date]);
+  const footy = useMemo(() => (ready ? kit.slateMatches(ready, date) : null), [kit, ready, date]);
+  // Every card of the day in start order (a game with no time yet last; at the same instant, NBA first as in the header)
+  const matches = useMemo<Entry[] | null>(() => {
+    if (!footy || (nba && !games)) return null;
+    const all: Entry[] = [
+      ...(games ?? []).map((g): Entry => ({ sport: "nba", id: g.id, startMs: g.start ?? Infinity, start: g.startIso ?? "" })),
+      ...footy.map((m): Entry => ({ sport: "football", id: m.id, startMs: m.startMs, start: m.start })),
+    ];
+    return all.map((e, i) => ({ e, i })).sort((a, b) => a.e.startMs - b.e.startMs || a.i - b.i).map((x) => x.e);
+  }, [footy, games, nba]);
   const lone = useValue("sport slate alone selected", () => editor.getOnlySelectedShapeId() === shape.id && editor.isIn("select.idle") && !editor.getEditingShapeId(), [editor, shape.id]);
 
   // Keep the box the size of the cards (as the NBA Slate): the first time
@@ -114,24 +153,49 @@ function SportSlate({ kit, shape }: { kit: FootyKit; shape: SportSlateShape }) {
     if (!ready || !matches?.length) return null;
     const cols = Math.min(SPORT_SLATE_COLS, matches.length);
     // footykit's grid: cards share their 1 px borders (each track is a card less 1 px)
-    const grid = { gridTemplateColumns: `repeat(${cols}, ${kit.SLATE_CARD_WIDTH - 1}px)`, "--fk-slate-pad": "8px" } as CSSProperties;
+    const grid = {
+      gridTemplateColumns: `repeat(${cols}, ${kit.SLATE_CARD_WIDTH - 1}px)`,
+      "--fk-slate-pad": "8px",
+      "--gs-cell-w": `${kit.SLATE_CARD_WIDTH}px`,
+      "--gs-cell-h": `${kit.SLATE_CARD_HEIGHT}px`,
+    } as CSSProperties;
+    const SlateGame = nba?.SlateGame;
+    const byId = new Map((games ?? []).map((g) => [g.id, g.game]));
     return (
-      <div className="fk-root gs-sport-grid" style={grid}>
+      <div className={`fk-root gs-sport-grid${nba ? " gs-sport-mixed" : ""}`} style={grid}>
         <div className="fk-slate-header" data-testid="sport-slate-header">
-          {kit.slateHeaderLabel(date, ["Football"])}
+          {kit.slateHeaderLabel(date, nba ? ["NBA", "Football"] : ["Football"])}
         </div>
         {matches.map((m) => (
-          <div key={m.id} className="gs-sport-cell" data-testid="sport-slate-cell" data-sport="football" data-start={m.start}>
-            <SlateMatchCard data={ready} matchId={m.id} timeZone={SLATE_TIME_ZONE} live />
+          <div key={`${m.sport} ${m.id}`} className="gs-sport-cell" data-testid="sport-slate-cell" data-sport={m.sport} data-id={m.id} data-start={m.start}>
+            {m.sport === "football" ? (
+              <SlateMatchCard data={ready} matchId={m.id} timeZone={SLATE_TIME_ZONE} live />
+            ) : (
+              SlateGame && nbaReady && byId.has(m.id) && (
+                <div className="ck-root ck-slate-widget gs-sport-nba">
+                  <SlateGame data={nbaReady} game={byId.get(m.id)!} timeZone={SLATE_TIME_ZONE} odds={storesOf(nba).odds} />
+                </div>
+              )
+            )}
+            {nba && (
+              <span className="gs-sport-mark" data-testid="sport-mark" data-sport={m.sport} title={m.sport === "nba" ? "NBA (basketball)" : "Football"}>
+                {m.sport === "nba" ? "🏀" : "⚽"}
+              </span>
+            )}
           </div>
         ))}
       </div>
     );
-  }, [kit, SlateMatchCard, ready, matches, date]);
+  }, [kit, nba, SlateMatchCard, ready, nbaReady, games, matches, date]);
 
   const z = scale || 1;
   const keep = { width: w / z, height: h / z };
-  const state = d.status === "ready" ? (matches!.length ? "ready" : "empty") : d.status;
+  const failed = d.status === "failed" || (!!nba && nd.status === "failed");
+  const state = failed ? "failed" : matches ? (matches.length ? "ready" : "empty") : "loading";
+  const retry = () => {
+    load(kit);
+    if (nba) retrySlateData(nba);
+  };
   return (
     <div
       ref={content}
@@ -147,9 +211,9 @@ function SportSlate({ kit, shape }: { kit: FootyKit; shape: SportSlateShape }) {
       {state === "ready" ? (
         cards
       ) : state === "empty" ? (
-        <Message date={date} text="No football matches on this day" />
+        <Message date={date} text={nba ? "No games on this day" : "No football matches on this day"} />
       ) : state === "failed" ? (
-        <Message date={date} text="The football matches did not load" size={keep} retry={() => load(kit)} editor={editor} />
+        <Message date={date} text={nba ? "The games did not load" : "The football matches did not load"} size={keep} retry={retry} editor={editor} />
       ) : (
         <div style={keep} />
       )}

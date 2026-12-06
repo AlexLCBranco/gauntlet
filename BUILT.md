@@ -7,9 +7,12 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-06
+- GT-21 — Combined Slate widget (football plus NBA)
+  The "Add widget" list has an NBA + Football Slate: the day's football matches and NBA games together in start-time order under "SLATE · 18-11 · NBA + Football", a small ⚽ or 🏀 on each card; an NBA game after midnight belongs to the night before.
 - GT-14 — Football Slate widget
   The "Add widget" list has a Football Slate (today, yesterday, tomorrow): the day's football matches as footykit's own cards under "SLATE · 18-11 · Football", with live scores; a match that starts before 05:00 São Paulo time is on the day before.
 ### Internal
+- Pin calendarkit v1.101.0 (d39ac0b): the fallback copy can draw one game card on its own, for the Combined Slate
 - Pin footykit v0.99.0 (395e96c): the fallback copy for the Football Slate when footykit's live kit can't load
 - test: the local e2e run also starts footykit's build (port 4190, under /football/)
 

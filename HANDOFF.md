@@ -8,9 +8,9 @@ Finished work goes to docs/HISTORY.md.
 
 - PLAN = FEATURE_BACKLOG.md on origin/main. GT-1, 2, 3, 5, 10, 11, 12, 13, 15, 17 DONE
   (2026-11-17; GT-5 Slate kit at run time, src/slate/kit.ts; GT-10 archive
-  files, src/archive/; DECISIONS). GT-14 DONE 2026-12-06 (Football Slate: src/slate/sport/, shape `sport-slate`, footykit's kit at run time, footyKit.ts; e2e/sportslate.e2e.ts). Not in it yet: hover popups, links, notes, archive bundle (an archived one stays live). Phase 3 done; phase 4 = GT-6 (4 steps, docs/GT-6-PLAN.md; GT-18, 19, 20 Held): STEPS 1-2 DONE 2026-11-21 (cards are objects, src/cards/; a card off every list: FreeCardShape.tsx, freeDrop.ts; DECISIONS 2026-11-21). Steps 3-4 wait for the owner's word.
+  files, src/archive/; DECISIONS). GT-14, GT-21 DONE 2026-12-06 (Football and Combined Slates: src/slate/sport/, shape `sport-slate`, prop `sports`; footykit's kit at run time, footyKit.ts; e2e/sportslate.e2e.ts). Not in it yet: hover popups, links, notes, archive bundle (an archived one stays live). Phase 3 done; phase 4 = GT-6 (4 steps, docs/GT-6-PLAN.md; GT-18, 19, 20 Held): STEPS 1-2 DONE 2026-11-21 (cards are objects, src/cards/; a card off every list: FreeCardShape.tsx, freeDrop.ts; DECISIONS 2026-11-21). Steps 3-4 wait for the owner's word.
 - Pinned: Boardkit v0.0.110 (`a1e5f6b`), Linkkit v0.0.119 (`f41cbe8`),
-  calendarkit v1.92.1 (`7d6ca62`; the fallback since GT-5), footykit v0.99.0
+  calendarkit v1.101.0 (`d39ac0b`; the fallback since GT-5), footykit v0.99.0
   (`395e96c`; the Football Slate's fallback); on their main.
 - MAP-MAKING ROUND (owner, 2026-11-13; Linkkit's speed round wired in):
   items 1-6 DONE (e2e/mapsfast.e2e.ts; Linkkit v0.0.117 made here for the

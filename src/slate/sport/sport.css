@@ -23,3 +23,47 @@
 .gs-sport-cell {
   margin: 0 -1px -1px 0;
 }
+
+/* GT-21, the Combined Slate: every cell is footykit's card size (561 × 96),
+   with the grid's line round it and the cards' grey behind; an NBA card
+   (509 × 78, calendarkit's) sits centred in its cell. */
+.gs-sport-mixed {
+  /* the header line keeps its own height; every row of cards is one cell high (less the shared 1 px) */
+  grid-template-rows: auto;
+  grid-auto-rows: calc(var(--gs-cell-h) - 1px);
+}
+.gs-sport-mixed .gs-sport-cell {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--gs-cell-w);
+  height: var(--gs-cell-h);
+  background: var(--fk-surface);
+}
+.gs-sport-mixed .gs-sport-cell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--fk-slate-line);
+  pointer-events: none;
+}
+.gs-sport-nba.ck-root {
+  flex: none;
+  width: max-content;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+  line-height: normal;
+}
+/* the small sport mark, in the card's top right corner */
+.gs-sport-mark {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  font-size: 11px;
+  line-height: 14px;
+}

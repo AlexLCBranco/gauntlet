@@ -7,9 +7,9 @@ import { footyKitReady } from "./footyKit";
 
 export const SPORT_SLATE_TYPE = "sport-slate";
 
-/** What a sport Slate shows: football only (GT-14). */
-export type SlateSports = "football";
-export const SLATE_SPORTS: readonly SlateSports[] = ["football"];
+/** What a sport Slate shows: football only (GT-14), or football and NBA
+    games together in start-time order (GT-21). */
+export type SlateSports = "football" | "nba+football";
 
 declare module "tldraw" {
   interface TLGlobalShapePropsMap {
@@ -40,7 +40,8 @@ const SportSlateWidget = lazy(async () => {
 
 /**
  * One day of football matches as footykit's Slate cards, a widget on the
- * whiteboard next to the NBA Slate (GT-14). It sits on the page as the NBA
+ * whiteboard next to the NBA Slate (GT-14); as a Combined Slate (GT-21),
+ * the day's NBA games too (calendarkit's cards), all in start-time order. It sits on the page as the NBA
  * Slate does: select, move, drag a corner to scale it, cards and all. The
  * shape stores its day and size, never the matches: those come from
  * footykit's data (SportSlateWidget.tsx).
