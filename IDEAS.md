@@ -9,3 +9,4 @@ Ideas the owner mentioned that are not planned (maybe later, maybe never). Never
 - I-3 — Snap and align into clean columns and grids, no hand-nudging (PROJECT.md 5d, old "phase 5"; moved here 2026-11-21)
 - I-4 — Agent: paste a screenshot and it becomes real cards on the page (PROJECT.md 5f, old "phase 6"; moved here 2026-11-21) [why: later]
 - I-5 — Drag a card into a Linkkit map so it becomes a box, and back out again (PROJECT.md section 4; left out of GT-6 on 2026-11-21: map details wait for real use) [why: later]
+- I-6 — Football Slates by league (or some other split): the full football Slate is sometimes very long, so the owner will bring in separate Slates for separate leagues "very shortly"; the whiteboard widgets and the way to pick a Slate kind should follow (2026-12-06)
