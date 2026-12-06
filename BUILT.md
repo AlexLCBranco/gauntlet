@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-06
+- GT-22 — Past-season games in the Slate widget's season-series popup are clickable
+  In the NBA Slate on the whiteboard, point at a card's season-series chip, press ◀ for an earlier season, and click a game: NBA.com's games of that day open in a new tab; the widget stays where it is, not selected.
 - GT-16 — Countdown button in the Slate widgets
   Every Slate on the whiteboard (NBA, Football, NBA + Football) has a "⏱ Countdown" button in its top line: a click opens halftime-timer in a new tab, counting down to the day's first game (the next one once it has started); with no game left it is greyed out and says so.
 - The Slate button asks which Slate

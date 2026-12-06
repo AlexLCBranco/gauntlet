@@ -14,13 +14,6 @@ checklists, no browser windows left open. tldraw is pinned at 5.5.2: check its o
 
 ## Ready
 
-### GT-22 — Past-season games in the Slate widget's season-series popup are clickable
-**In short:** In the Slate widget on the whiteboard, the past-season games of the season-series popup open NBA.com in a new tab, as in calendarkit.
-**Batch:** B
-**What:** the popup comes from calendarkit's kit (`kit.useSeriesPopup` in `src/slate/hover.tsx`), so the links arrive with calendarkit CK-35. After it ships: bump the pinned calendarkit package (the fallback) and make sure a click on a past-season square inside the widget opens the link in a new tab and doesn't select or drag the widget.
-Blocked: waits for calendarkit CK-35.
-**Tests:** e2e: in the NBA Slate widget, open the season-series popup, switch to an earlier season; each square is a link to `nba.com/games?date=` and clicking it leaves the widget unselected and in place.
-
 ### GT-6 — Cards go anywhere
 **In short:** Cards become real whiteboard objects you can grab and move anywhere, in or out of lists.
 **Batch:** C
