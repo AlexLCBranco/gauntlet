@@ -8,6 +8,7 @@ import { SHEET } from "../../pages/sheet";
 import { useInExport } from "../../whiteboard/exportStyles";
 import { getKit, KIT_CHECK_MS, kitReady, subscribeKit, type Kit } from "../kit";
 import { DateBar, retrySlateData, slateRoom, storesOf, useSlateData, watch as watchNbaKit } from "../SlateWidget";
+import { slateSizeOf } from "../slateMemory";
 import { SLATE_TIME_ZONE, slateDateLabel, slateDayOf, stepSlateDate } from "../today";
 import { checkFootyKit, getFootyKit, subscribeFootyKit, type FootyKit } from "./footyKit";
 import type { FootyData } from "./footyPinned";
@@ -248,7 +249,8 @@ function fit(editor: Editor, id: SportSlateShape["id"], el: HTMLElement) {
     // window's width (and its height); placed new, it grows from where it
     // was put, inside the window.
     const room = slateRoom(windowSize(editor));
-    const s = Math.min(room.w / natural.w, room.h / natural.h);
+    // …or at the size the owner last gave a Slate of this kind (../slateMemory.ts)
+    const s = slateSizeOf(p.sports) ?? Math.min(room.w / natural.w, room.h / natural.h);
     const next = el.querySelector(".gs-sport-cell") ? { scale: s, w: natural.w * s, h: natural.h * s } : fitBoard(natural, 0, page, room);
     const at = cur.meta?.corner ? { x: cur.x, y: cur.y } : { x: cur.x + (p.w - next.w) / 2, y: cur.y + (p.h - next.h) / 2 };
     const d = arriveDeltaNow(editor, { ...at, w: next.w, h: next.h });

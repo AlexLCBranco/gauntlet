@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { ExportStyles } from "../whiteboard/exportStyles";
 import { kitReady } from "./kit";
+import { rememberSlateSize } from "./slateMemory";
 import { BaseBoxShapeUtil, HTMLContainer, T, createShapePropsMigrationIds, createShapePropsMigrationSequence, resizeBox, type RecordProps, type TLResizeInfo, type TLShape } from "tldraw";
 import { WidgetBoundary } from "../widgets/WidgetBoundary";
 import { Frozen } from "../archive/Frozen";
@@ -90,6 +91,10 @@ export class SlateShapeUtil extends BaseBoxShapeUtil<SlateShape> {
     const next = resizeBox(shape, info);
     const from = info.initialShape.props;
     return { ...next, props: { ...next.props, scale: (from.scale || 1) * (next.props.w / from.w) } };
+  }
+  /** A resize by hand is the size the next NBA Slate arrives at (slateMemory.ts). */
+  override onResizeEnd(_initial: SlateShape, current: SlateShape) {
+    rememberSlateSize("nba", current.props.scale);
   }
   override component(shape: SlateShape) {
     return (

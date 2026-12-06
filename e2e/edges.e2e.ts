@@ -34,6 +34,7 @@ async function open(page: Page) {
     item touches the page's edge. */
 async function packedPage(page: Page, W: number, H: number): Promise<Item[]> {
   await page.getByTestId("tools.slate").click();
+  await page.keyboard.press("1"); // the button asks which Slate: 1 = NBA
   await expect.poll(() => ed(page, (e) => e.getCurrentPageShapes().filter((s: any) => s.type === "calendarkit-slate" && s.props.scale > 0).length)).toBe(1);
   return ed(page, (e, { W, H, PNG }) => {
     const c = W / 4;

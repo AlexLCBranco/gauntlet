@@ -129,6 +129,7 @@ test("Part 9: a page exported to PNG shows its board, map and Slate exactly as t
   const map = await placed(page, "linkkit-map");
   await expect(page.locator(`[id="${map.id}"] [data-map-view][data-ready]`)).toBeVisible();
   await page.getByTestId("tools.slate").click();
+  await page.keyboard.press("1"); // the button asks which Slate: 1 = NBA
   const slate = await placed(page, "calendarkit-slate");
   await expect(page.locator(`[id="${slate.id}"] .ck-slate-card`).first()).toBeVisible();
 

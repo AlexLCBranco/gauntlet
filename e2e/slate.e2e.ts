@@ -68,6 +68,7 @@ const widgetOf = (page: Page, id: string) => page.locator(`[id="${id}"] [data-te
 async function insertSlate(page: Page): Promise<Slate> {
   const before = (await slates(page)).map((s) => s.id);
   await page.getByTestId("tools.slate").click();
+  await page.keyboard.press("1"); // the button asks which Slate: 1 = NBA
   let made: Slate | undefined;
   await expect
     .poll(async () => {
@@ -870,6 +871,7 @@ test("Slate: when the schedule can't load the widget keeps its place and size, s
   // A new one while it's down: placed, kept, waiting.
   await page.evaluate(() => void (window as any).editor.selectNone());
   await page.getByTestId("tools.slate").click();
+  await page.keyboard.press("1"); // the button asks which Slate: 1 = NBA
   await expect.poll(async () => (await slates(page)).length).toBe(2);
   await expect(page.locator('[data-testid="slate-widget"][data-state="failed"]')).toHaveCount(2);
 
@@ -886,6 +888,7 @@ test("Slate: when the schedule can't load the widget keeps its place and size, s
   const july = await ctx.newPage();
   await openWhiteboard(july, noonOn(`${night.date.slice(0, 4)}-07-15`));
   await july.getByTestId("tools.slate").click();
+  await july.keyboard.press("1"); // the button asks which Slate: 1 = NBA
   await expect(july.locator('[data-testid="slate-widget"][data-state="empty"]')).toHaveCount(1);
   const empty = (await slates(july))[0]!;
   expect(empty.date).toBe(`${night.date.slice(0, 4)}-07-15`);

@@ -243,6 +243,12 @@ const timedInsert = (page: Page) =>
     const before = document.querySelectorAll('[data-testid="slate-widget"]').length;
     const t0 = performance.now();
     (document.querySelector('[data-testid="tools.slate"]') as HTMLElement).click();
+    // the button asks which Slate: once its list is there, 1 = NBA
+    await new Promise<void>((done) => {
+      const ask = () => (document.querySelector('[data-testid="slate-kinds"]') ? done() : requestAnimationFrame(ask));
+      ask();
+    });
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "1" }));
     await new Promise<void>((done) => {
       const check = () => {
         const ws = [...document.querySelectorAll<HTMLElement>('[data-testid="slate-widget"]')];

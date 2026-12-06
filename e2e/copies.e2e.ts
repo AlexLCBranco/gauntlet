@@ -261,6 +261,7 @@ test("a copied Slate keeps its own night and size; turning the original's night 
   await openWhiteboard(page, context);
   const before = (await widgets(page)).map((s) => s.id);
   await page.getByTestId("tools.slate").click();
+  await page.keyboard.press("1"); // the button asks which Slate: 1 = NBA
   let slate: Widget | undefined;
   await expect
     .poll(async () => {

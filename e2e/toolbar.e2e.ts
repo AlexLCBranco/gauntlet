@@ -317,6 +317,7 @@ test("every key hint shown works: it picks its tool (Board and Map make one), an
   await page.keyboard.press("Escape");
   await page.keyboard.press("Escape");
   await page.keyboard.press("s");
+  await page.keyboard.press("1"); // S asks which Slate: 1 = NBA
   await expect.poll(() => shapeTypes(page)).toEqual(["boardkit-board", "linkkit-map", "calendarkit-slate"]);
   await expect(page.getByTestId("tools.slate")).toHaveAttribute("title", "Slate — S");
   await page.keyboard.press("Escape");

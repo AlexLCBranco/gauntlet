@@ -16,6 +16,7 @@ const NOTES_KEY = "ck:notes:v1";
 import { SLATE_TYPE, type SlateShape } from "./SlateShape";
 import { barPlace } from "./barPlace";
 import { InLayer, useSlateHover } from "./hover";
+import { slateSizeOf } from "./slateMemory";
 import { SLATE_TIME_ZONE, slateDateLabel, stepSlateDate } from "./today";
 
 // The Slate widget's content, calendarkit's code: loaded (lazily, by
@@ -487,7 +488,8 @@ function fit(editor: Editor, id: SlateShape["id"], el: HTMLElement) {
     // fitted to a third of the window's width (and its height); placed
     // new, it grows from where it was put, inside the window.
     const room = slateRoom(windowSize(editor));
-    const s = Math.min(room.w / natural.w, room.h / natural.h);
+    // …or at the size the owner last gave an NBA Slate (slateMemory.ts)
+    const s = slateSizeOf("nba") ?? Math.min(room.w / natural.w, room.h / natural.h);
     const next = el.querySelector(".ck-slate-card") ? { scale: s, w: natural.w * s, h: natural.h * s } : fitBoard(natural, 0, page, room);
     const at = cur.meta?.corner ? { x: cur.x, y: cur.y } : { x: cur.x + (p.w - next.w) / 2, y: cur.y + (p.h - next.h) / 2 };
     const d = arriveDeltaNow(editor, { ...at, w: next.w, h: next.h });

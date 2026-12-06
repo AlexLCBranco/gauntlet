@@ -95,3 +95,20 @@
   cursor: pointer;
 }
 .gw-failed__retry:hover { border-color: #a8a5ff; }
+
+/* The Slate button's list of kinds (src/slate/SlateKinds.tsx): the picker's look, three rows with their keys. */
+.gs-kinds { max-height: none; }
+.gs-kinds-title { padding: 2px 8px 6px; color: #8a8a96; font-size: 12px; }
+.gs-kinds-hint { padding: 6px 8px 2px; color: #8a8a96; font-size: 12px; }
+.gs-kind[data-lit] { background: #2e2d39; box-shadow: inset 0 0 0 1px #a8a5ff; }
+.gs-kind-key {
+  width: 18px;
+  height: 18px;
+  border: 1px solid #3a3946;
+  border-radius: 4px;
+  color: #8a8a96;
+  font-size: 12px;
+  line-height: 16px;
+  text-align: center;
+}
+.gs-kind { flex: none; width: 100%; }

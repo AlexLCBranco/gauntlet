@@ -153,6 +153,7 @@ test("a small picture keeps its own size", async ({ page }) => {
 test("a new Slate starts at about a third of the window's width, every corner in the window", async ({ page }) => {
   await openBigPage(page);
   await page.getByTestId("tools.slate").click();
+  await page.keyboard.press("1"); // the button asks which Slate: 1 = NBA
   const id = await arrived(page, "calendarkit-slate", [], "s.props.scale > 0");
   const c = await corners(page, id);
   insideWindow(c, "Slate");

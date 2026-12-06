@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-06
+- The Slate button asks which Slate
+  Press S (or click the button): a small list asks "Which Slate?" (1 NBA, 2 Football, 3 NBA + Football); type the number, or Enter for the one you used last. Each kind arrives at the size you last gave one of it, so a Football Slate shrunk once stays small.
 - GT-21 — Combined Slate widget (football plus NBA)
   The "Add widget" list has an NBA + Football Slate: the day's football matches and NBA games together in start-time order under "SLATE · 18-11 · NBA + Football", a small ⚽ or 🏀 on each card; an NBA game after midnight belongs to the night before.
 - GT-14 — Football Slate widget

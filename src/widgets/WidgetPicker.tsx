@@ -63,9 +63,15 @@ export function cursorOnPage(editor: Editor): { x: number; y: number } | null {
   return editor.getViewportPageBounds().containsPoint(p) ? { x: p.x, y: p.y } : null;
 }
 
+/** Where a picker opened now goes: at the cursor when it is over the page (opened by its key), else nowhere of its
+    own (opened by its button: under the button, its widget in the middle of the view). */
+export function cursorPlace(editor: Editor): { corner: { x: number; y: number } | null; screen: { x: number; y: number } | null } {
+  const corner = cursorOnPage(editor);
+  return { corner, screen: corner && lastClient ? { ...lastClient } : null };
+}
+
 export function openWidgetPicker(editor: Editor, byKey: boolean) {
-  const corner = byKey ? cursorOnPage(editor) : null;
-  openAt.set({ corner, screen: corner && lastClient ? { ...lastClient } : null });
+  openAt.set(byKey ? cursorPlace(editor) : { corner: null, screen: null });
 }
 
 const icon = (

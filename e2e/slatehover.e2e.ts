@@ -67,6 +67,7 @@ const widgetOf = (page: Page, id: string) => page.locator(`[id="${id}"] [data-te
 async function insertSlate(page: Page): Promise<Slate> {
   const before = (await slates(page)).map((s) => s.id);
   await page.getByTestId("tools.slate").click();
+  await page.keyboard.press("1"); // the button asks which Slate: 1 = NBA
   let made: Slate | undefined;
   await expect
     .poll(async () => {

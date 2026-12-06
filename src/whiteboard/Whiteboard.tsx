@@ -32,6 +32,7 @@ import { keepCopiesIndependent } from "../widgets/copies";
 import { MapParts } from "../maps/linkkit";
 import { MapShapeUtil } from "../maps/MapShape";
 import { slateToolItem } from "../slate/AddSlate";
+import { SlateKindPicker, toggleSlateKinds } from "../slate/SlateKinds";
 import { SlateShapeUtil } from "../slate/SlateShape";
 import { SportSlateShapeUtil } from "../slate/sport/SportSlateShape";
 import { LassoTool } from "../lasso/LassoTool";
@@ -143,7 +144,8 @@ const overrides: TLUiOverrides = {
     tools.stamps = stampsToolItem();
     tools.board = boardToolItem(editor);
     tools.map = mapToolItem(editor);
-    tools.slate = slateToolItem(editor);
+    // The Slate button asks which Slate (NBA, Football, both): src/slate/SlateKinds.tsx.
+    tools.slate = { ...slateToolItem(editor), onSelect: () => toggleSlateKinds(editor) };
     for (const [id, { kbd }] of Object.entries(KEYS)) if (tools[id]) tools[id] = { ...tools[id], kbd };
     return tools;
   },
@@ -203,6 +205,7 @@ function InFront() {
       <BoardPicker />
       <MapPicker />
       <WidgetPicker />
+      <SlateKindPicker />
       <StampsTray />
       <ImportNotice />
       <BoardFileNotice />
