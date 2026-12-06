@@ -67,3 +67,31 @@
   font-size: 11px;
   line-height: 14px;
 }
+
+/* GT-16: the header's "⏱ Countdown" button (halftime-timer): a quiet pill
+   after the label, as calendarkit's; the line keeps its height. It takes the
+   pointer itself (the widget lets presses through to the whiteboard). */
+.gs-sport-countdown {
+  display: inline-block;
+  margin-left: 10px;
+  padding: 0 7px;
+  border: 1px solid var(--fk-slate-line);
+  border-radius: 999px;
+  color: var(--fk-muted);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 14px;
+  letter-spacing: 0;
+  text-decoration: none;
+  vertical-align: top;
+  cursor: pointer;
+  pointer-events: auto;
+}
+a.gs-sport-countdown:hover {
+  color: var(--fk-text);
+  border-color: var(--fk-muted);
+}
+.gs-sport-countdown.gs-disabled {
+  opacity: 0.5;
+  cursor: default;
+}

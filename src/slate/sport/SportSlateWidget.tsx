@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { useEditor, useValue, type Editor } from "tldraw";
 
 import { fitBoard } from "../../boards/fit";
@@ -6,10 +6,12 @@ import { arriveDeltaNow, windowSize } from "../../pages/arrive";
 import { pageBox } from "../../pages/keepFilled";
 import { SHEET } from "../../pages/sheet";
 import { useInExport } from "../../whiteboard/exportStyles";
+import { useLinkPress } from "../linkPress";
 import { getKit, KIT_CHECK_MS, kitReady, subscribeKit, type Kit } from "../kit";
 import { DateBar, retrySlateData, slateRoom, storesOf, useSlateData, watch as watchNbaKit } from "../SlateWidget";
 import { slateSizeOf } from "../slateMemory";
 import { SLATE_TIME_ZONE, slateDateLabel, slateDayOf, stepSlateDate } from "../today";
+import { countdownOf, countdownTip, startTime, type Starter } from "./countdown";
 import { checkFootyKit, getFootyKit, subscribeFootyKit, type FootyKit } from "./footyKit";
 import type { FootyData } from "./footyPinned";
 import { SPORT_SLATE_TYPE, type SportSlateShape } from "./SportSlateShape";
@@ -135,6 +137,29 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
     ];
     return all.map((e, i) => ({ e, i })).sort((a, b) => a.e.startMs - b.e.startMs || a.i - b.i).map((x) => x.e);
   }, [footy, games, nba]);
+  // GT-16: what the header's "⏱ Countdown" button counts to: every match of the day, and on a Combined Slate every
+  // NBA game too (named as calendarkit names them; a kit too old to name them leaves them out)
+  const starters = useMemo<Starter[] | null>(() => {
+    if (!ready || !footy || (nba && !games)) return null;
+    const shown = new Set(footy.map((m) => m.id));
+    const out: Starter[] = [];
+    for (const list of ready.byDay.values())
+      for (const m of list) {
+        if (!shown.delete(m.id)) continue;
+        const start = Date.parse(m.t);
+        const teams = `${ready.team(m.h).short}–${ready.team(m.a).short} ${startTime(start, SLATE_TIME_ZONE)}`;
+        out.push({ start, toCome: m.st === "pre" && !m.tbd, counts: !m.tbd && m.st !== "ppd" && m.st !== "can", name: (first) => `${first ? "First" : "Next"} match · ${teams}` });
+      }
+    const nameOf = nba?.countdownName;
+    if (nba && typeof nameOf === "function")
+      for (const g of games ?? []) {
+        const start = g.start;
+        if (start === undefined) continue;
+        out.push({ start, toCome: g.game.status !== "final" && g.game.status !== "live", counts: true, name: (first) => nameOf({ game: g.game, start, first }, SLATE_TIME_ZONE) });
+      }
+    return out;
+  }, [ready, footy, nba, games]);
+  const links = useLinkPress(COUNTDOWN_LINK);
   const lone = useValue("sport slate alone selected", () => editor.getOnlySelectedShapeId() === shape.id && editor.isIn("select.idle") && !editor.getEditingShapeId(), [editor, shape.id]);
 
   // Keep the box the size of the cards (as the NBA Slate): the first time
@@ -166,6 +191,7 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
       <div className={`fk-root gs-sport-grid${nba ? " gs-sport-mixed" : ""}`} style={grid}>
         <div className="fk-slate-header" data-testid="sport-slate-header">
           {kit.slateHeaderLabel(date, nba ? ["NBA", "Football"] : ["Football"])}
+          {starters && <CountdownButton starters={starters} noun={nba ? "game" : "match"} />}
         </div>
         {matches.map((m) => (
           <div key={`${m.sport} ${m.id}`} className="gs-sport-cell" data-testid="sport-slate-cell" data-sport={m.sport} data-id={m.id} data-start={m.start}>
@@ -187,7 +213,7 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
         ))}
       </div>
     );
-  }, [kit, nba, SlateMatchCard, ready, nbaReady, games, matches, date]);
+  }, [kit, nba, SlateMatchCard, ready, nbaReady, games, matches, starters, date]);
 
   const z = scale || 1;
   const keep = { width: w / z, height: h / z };
@@ -208,6 +234,7 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
       data-kit={kit.kitSource}
       data-kit-version={kit.kitVersion}
       style={{ transform: `scale(${z})`, visibility: scale ? "visible" : "hidden" }}
+      {...links}
     >
       {state === "ready" ? (
         cards
@@ -220,6 +247,32 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
       )}
       {lone && scale > 0 && <DateBar editor={editor} id={shape.id} sport={{ step: (dir) => stepSportSlate(editor, shape.id, dir) }} />}
     </div>
+  );
+}
+
+const COUNTDOWN_LINK = "a.gs-sport-countdown";
+
+/**
+ * GT-16: the header's "⏱ Countdown" button, as footykit's and calendarkit's Slates have it: halftime-timer in a new
+ * tab, on a timer that ends when the day's first game starts (the next one once it has). No timer runs here: the time
+ * is read when the button is drawn and again when the pointer reaches it, so the link is right when it is used.
+ */
+function CountdownButton({ starters, noun }: { starters: readonly Starter[]; noun: "game" | "match" }) {
+  const [now, setNow] = useState(() => Date.now());
+  const read = () => setNow(Date.now());
+  const c = countdownOf(starters, now);
+  if (!c) {
+    const none = noun === "game" ? "No more games today" : "No more matches today";
+    return (
+      <span className="gs-sport-countdown gs-disabled" role="link" aria-disabled="true" aria-label={`Countdown: ${none}`} title={none} data-testid="sport-slate-countdown" data-capture-exclude="true" onPointerEnter={read}>
+        ⏱ Countdown
+      </span>
+    );
+  }
+  return (
+    <a className="gs-sport-countdown" href={c.url} target="_blank" rel="noopener noreferrer" draggable={false} title={countdownTip(c, noun)} aria-label={`Countdown to ${c.name}`} data-testid="sport-slate-countdown" data-capture-exclude="true" onPointerEnter={read} onPointerDown={read}>
+      ⏱ Countdown
+    </a>
   );
 }
 

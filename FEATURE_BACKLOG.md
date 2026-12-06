@@ -14,13 +14,6 @@ checklists, no browser windows left open. tldraw is pinned at 5.5.2: check its o
 
 ## Ready
 
-### GT-16 — Countdown button in the Slate widgets
-**In short:** The Slate widgets on the whiteboard get the same "⏱ Countdown" button as calendarkit and footykit, opening halftime-timer counting down to the first game.
-**Batch:** B
-**What:** after calendarkit CK-22 (and footykit FK-61 for the football / combined Slate, GT-14) ship, bump the pinned packages and make sure the button works inside the widgets (opens halftime-timer in a new tab, doesn't interfere with selecting or dragging the widget). Combined Slate: counts to the first game of either sport.
-Blocked: waits for calendarkit CK-22, footykit FK-61 (FK-61 is for the football and combined Slates).
-**Tests:** e2e: the button is in the NBA Slate widget and its link points to halftime-timer with the right time.
-
 ### GT-22 — Past-season games in the Slate widget's season-series popup are clickable
 **In short:** In the Slate widget on the whiteboard, the past-season games of the season-series popup open NBA.com in a new tab, as in calendarkit.
 **Batch:** B

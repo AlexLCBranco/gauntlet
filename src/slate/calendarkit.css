@@ -52,6 +52,11 @@
 .gs-slate .ck-slate-card {
   pointer-events: auto;
 }
+/* GT-16: so does the header's "⏱ Countdown" button (calendarkit's link to
+   halftime-timer; the header line itself still lets presses through). */
+.gs-slate .ck-slate-countdown-link {
+  pointer-events: auto;
+}
 
 /* The popups' layer (hover.tsx): on the page itself, above the whiteboard,
    so no item covers a popup and its box never clips it; the popups are

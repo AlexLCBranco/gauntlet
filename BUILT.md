@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-06
+- GT-16 — Countdown button in the Slate widgets
+  Every Slate on the whiteboard (NBA, Football, NBA + Football) has a "⏱ Countdown" button in its top line: a click opens halftime-timer in a new tab, counting down to the day's first game (the next one once it has started); with no game left it is greyed out and says so.
 - The Slate button asks which Slate
   Press S (or click the button): a small list asks "Which Slate?" (1 NBA, 2 Football, 3 NBA + Football); type the number, or Enter for the one you used last. Each kind arrives at the size you last gave one of it, so a Football Slate shrunk once stays small.
 - GT-21 — Combined Slate widget (football plus NBA)
