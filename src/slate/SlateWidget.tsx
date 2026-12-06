@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { useEditor, useValue, type Editor } from "tldraw";
+import { useEditor, useValue, type Editor, type TLShapeId } from "tldraw";
 
 import { useInExport } from "../whiteboard/exportStyles";
 
@@ -364,9 +364,14 @@ function controlRects() {
  * and ↑ / ↓ still nudge the widget, and with anything else selected the
  * arrows nudge as always (owner's step 3 "arrow keys vs nudging").
  */
-function DateBar({ editor, id }: { editor: Editor; id: SlateShape["id"] }) {
-  const date = useValue("slate date", () => editor.getShape<SlateShape>(id)?.props.date ?? "", [editor, id]);
-  const hidden = useValue("slate notes hidden", () => !!editor.getShape<SlateShape>(id)?.props.hideNotes, [editor, id]);
+export function DateBar({ editor, id, sport }: { editor: Editor; id: TLShapeId; /** GT-14: a sport Slate's bar: days, not nights; no notes; `step` moves its day */ sport?: { step: (dir: -1 | 1) => void } }) {
+  const propsOf = () => editor.getShape(id)?.props as { date?: string; hideNotes?: boolean } | undefined;
+  const date = useValue("slate date", () => propsOf()?.date ?? "", [editor, id]);
+  const hidden = useValue("slate notes hidden", () => !!propsOf()?.hideNotes, [editor, id]);
+  const stepBy = (dir: -1 | 1) => (sport ? sport.step(dir) : stepSlate(editor, id as SlateShape["id"], dir));
+  const stepRef = useRef(stepBy);
+  stepRef.current = stepBy;
+  const unit = sport ? "day" : "night";
   const at = useValue(
     "slate bar place",
     () => {
@@ -393,7 +398,7 @@ function DateBar({ editor, id }: { editor: Editor; id: SlateShape["id"] }) {
       if (typing(e.target) || inMenu(e.target) || editor.getOnlySelectedShapeId() !== id) return;
       e.preventDefault();
       e.stopPropagation();
-      stepSlate(editor, id, e.key === "ArrowLeft" ? -1 : 1);
+      stepRef.current(e.key === "ArrowLeft" ? -1 : 1);
     };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
@@ -408,32 +413,32 @@ function DateBar({ editor, id }: { editor: Editor; id: SlateShape["id"] }) {
     editor.focus();
   };
   const step = (dir: -1 | 1) => {
-    stepSlate(editor, id, dir);
+    stepBy(dir);
     back();
   };
   return (
     <InLayer>
       <div ref={bar} className="gs-slate-bar" data-testid="slate-date-bar" onPointerDown={keepFocus}>
-        <button type="button" aria-label="Previous night" title="Previous night (←)" data-testid="slate-prev" onClick={() => step(-1)}>
+        <button type="button" aria-label={`Previous ${unit}`} title={`Previous ${unit} (←)`} data-testid="slate-prev" onClick={() => step(-1)}>
           ‹
         </button>
         <span data-testid="slate-date">{slateDateLabel(date)}</span>
-        <button type="button" aria-label="Next night" title="Next night (→)" data-testid="slate-next" onClick={() => step(1)}>
+        <button type="button" aria-label={`Next ${unit}`} title={`Next ${unit} (→)`} data-testid="slate-next" onClick={() => step(1)}>
           ›
         </button>
-        <button
+        {!sport && <button
           type="button"
           className="gs-slate-notes"
           aria-pressed={hidden}
           title={hidden ? "Show the notes" : "Hide the notes (they are kept)"}
           data-testid="slate-notes"
           onClick={() => {
-            toggleSlateNotes(editor, id);
+            toggleSlateNotes(editor, id as SlateShape["id"]);
             back();
           }}
         >
           {hidden ? "Show notes" : "Hide notes"}
-        </button>
+        </button>}
       </div>
     </InLayer>
   );

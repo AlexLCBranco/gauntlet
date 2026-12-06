@@ -1,0 +1,187 @@
+import { expect, test, type Page } from "./test";
+
+/**
+ * GT-14: the Football Slate widget (src/slate/sport/): one day of football
+ * matches as footykit's own cards, drawn with footykit's Slate kit loaded
+ * from /football/slatekit/ (the pinned copy when there is none). Locally
+ * /football is footykit's own build (scripts/local-e2e.mjs), which serves
+ * its recorded snapshot; the day used is read from it. The live scores'
+ * request (/football/api/day) is answered "nothing" here.
+ */
+
+const TZ = "America/Sao_Paulo";
+test.use({ timezoneId: TZ, viewport: { width: 1600, height: 1000 } });
+
+type Match = { id: string; t: string; tbd?: boolean };
+type Snapshot = { matches: Match[] };
+
+/** The Slate day of an instant: São Paulo's day (UTC-3, no summer time), starting at 05:00. */
+const slateDay = (t: string) => new Date(Date.parse(t) - 8 * 3_600_000).toISOString().slice(0, 10);
+const nextDay = (d: string) => new Date(Date.parse(`${d}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+/** 12:00 in São Paulo on `date`. */
+const noonOn = (date: string) => new Date(`${date}T15:00:00Z`);
+
+/** The served snapshot and its busiest Slate day. */
+async function busiest(page: Page) {
+  const snap = (await (await page.request.get("/football/data/snapshot.json")).json()) as Snapshot;
+  const by: Record<string, number> = {};
+  for (const m of snap.matches) if (!m.tbd) by[slateDay(m.t)] = (by[slateDay(m.t)] ?? 0) + 1;
+  const date = Object.keys(by).sort((a, b) => by[b]! - by[a]! || a.localeCompare(b))[0]!;
+  return { snap, date };
+}
+
+async function open(page: Page, time?: Date) {
+  await page.route("**/football/api/day**", (r) => r.fulfill({ status: 404, body: "" }));
+  if (time) await page.clock.install({ time });
+  await page.goto("/");
+  await page.waitForFunction(() => "editor" in window);
+  await expect(page.getByTestId("sheet")).toBeVisible();
+}
+
+const widget = (page: Page, id = "shape:foot") => page.locator(`[id="${id}"] [data-testid="sport-slate-widget"]`);
+/** A Football Slate on `date`, shown. */
+async function place(page: Page, date: string, id = "shape:foot", y = 150) {
+  await page.evaluate(({ id, date, y }) => void (window as any).editor.createShape({ id, type: "sport-slate", x: 200, y, props: { date, sports: "football" } }), { id, date, y });
+  await expect(widget(page, id)).not.toHaveAttribute("data-state", /idle|loading/, { timeout: 30_000 });
+}
+/** The cards, in the order drawn: the match, its start, and the card's own size (CSS px, whatever the zoom). */
+const cards = (page: Page, id = "shape:foot") =>
+  widget(page, id)
+    .locator('[data-testid="sport-slate-cell"]')
+    .evaluateAll((els) =>
+      els.map((el) => {
+        const card = el.querySelector<HTMLElement>('[data-testid="slate-card"]')!;
+        return { id: card.getAttribute("data-match-id")!, start: el.getAttribute("data-start")!, w: card.offsetWidth, h: card.offsetHeight, text: card.textContent ?? "" };
+      }),
+    );
+const shape = (page: Page, id = "shape:foot") => page.evaluate((id) => (window as any).editor.getShape(id), id) as Promise<{ type: string; props: Record<string, unknown> }>;
+
+test("GT-14: a Football Slate draws the day's matches with footykit's current kit: its header, its cards (561 × 96), in start order; only the day and size are stored", async ({ page }) => {
+  const manifest = (await (await page.request.get("/football/slatekit/manifest.json")).json()) as { api: number; version: string; js: string; css: string };
+  expect(manifest.api).toBe(1);
+  const { snap, date } = await busiest(page);
+  await open(page);
+  await place(page, date);
+  await expect(widget(page)).toHaveAttribute("data-state", "ready");
+  await expect(widget(page)).toHaveAttribute("data-kit", "live");
+  await expect(widget(page)).toHaveAttribute("data-kit-version", manifest.version);
+  expect(await page.locator("link[data-footykit]").getAttribute("href")).toBe(manifest.css);
+
+  const [, m, d] = date.split("-");
+  await expect(widget(page).getByTestId("sport-slate-header")).toHaveText(`SLATE · ${d}-${m} · Football`);
+
+  const got = await cards(page);
+  expect(got.length).toBeGreaterThan(1);
+  const byId = new Map(snap.matches.map((x) => [x.id, x]));
+  for (const c of got) {
+    // every card is a match of that Slate day, at footykit's card size
+    expect(slateDay(byId.get(c.id)!.t), c.id).toBe(date);
+    expect([c.w, c.h], c.id).toEqual([561, 96]);
+  }
+  expect(got.map((c) => Date.parse(c.start))).toEqual(got.map((c) => Date.parse(c.start)).sort((a, b) => a - b));
+  expect(new Set(got.map((c) => c.id)).size).toBe(got.length);
+  // footykit's own look (its font), two columns sharing their borders
+  expect(await widget(page).locator('[data-testid="slate-card"]').first().evaluate((el) => getComputedStyle(el).fontFamily)).toContain("Inter fk");
+  expect(await widget(page).locator(".gs-sport-grid").evaluate((el) => el.offsetWidth)).toBe(2 * 560 + 1);
+
+  // sized and shown; it stores its day and size, never the matches
+  await expect.poll(async () => (await shape(page)).props.scale as number).toBeGreaterThan(0);
+  expect(Object.keys((await shape(page)).props).sort()).toEqual(["date", "h", "scale", "sports", "w"]);
+  await expect(widget(page)).toBeVisible();
+});
+
+test("GT-14: a match that starts at 04:30 São Paulo time shows on the day before; before 05:00 a new Football Slate is still yesterday's", async ({ page }) => {
+  const { snap, date } = await busiest(page);
+  // which matches the Slate shows that day (the followed clubs'): read from an unchanged page
+  await open(page);
+  await place(page, date);
+  const first = (await cards(page))[0]!;
+  const late = `${nextDay(date)}T07:30:00Z`; // 04:30 in São Paulo on the next calendar day
+
+  const p = await page.context().newPage();
+  const moved = { ...snap, matches: snap.matches.map((x) => (x.id === first.id ? { ...x, t: late.replace(":00Z", "Z") } : x)) };
+  await p.route("**/football/data/snapshot.json", (r) => r.fulfill({ json: moved }));
+  // the page's clock: 04:30 in São Paulo on the next calendar day
+  await open(p, new Date(late));
+  await place(p, date);
+  await place(p, nextDay(date), "shape:next", 700);
+  const on = await cards(p);
+  // on the day before: there, last (the latest start), its time as São Paulo's
+  expect(on.at(-1)!.id).toBe(first.id);
+  expect(Date.parse(on.at(-1)!.start)).toBe(Date.parse(late));
+  expect(on.at(-1)!.text).toContain("04:30");
+  expect((await cards(p, "shape:next")).map((c) => c.id)).not.toContain(first.id);
+
+  // "today" in the widget picker is still that day (it is 04:30)
+  await p.evaluate(() => void (window as any).editor.selectNone());
+  await p.mouse.move(900, 400, { steps: 2 });
+  await p.keyboard.press("e");
+  await expect(p.getByTestId("widget-picker")).toBeVisible();
+  await expect(p.getByTestId("widget-football")).toHaveCount(3);
+  await expect(p.getByTestId("widget-football").nth(1)).toContainText("Football Slate · today");
+  expect(await p.getByTestId("widget-football").nth(1).getAttribute("data-id")).toBe(date);
+  await p.getByTestId("widget-new-football").click();
+  await expect
+    .poll(() => p.evaluate(() => ((window as any).editor.getCurrentPageShapes() as any[]).filter((s) => s.type === "sport-slate").map((s) => `${s.props.sports} ${s.props.date}`)))
+    .toEqual([`football ${date}`, `football ${nextDay(date)}`, `football ${date}`]);
+  await p.close();
+});
+
+test("GT-14: with no usable kit the pinned copy draws the same cards; a newer kit is picked up while the whiteboard is open", async ({ page }) => {
+  const manifest = (await (await page.request.get("/football/slatekit/manifest.json")).json()) as { api: number; version: string; js: string; css: string };
+  const { date } = await busiest(page);
+  await open(page);
+  await place(page, date);
+  const live = await cards(page);
+
+  for (const answer of [{ status: 404, body: "" }, { status: 200, body: JSON.stringify({ ...manifest, api: 2 }) }]) {
+    const p = await page.context().newPage();
+    await p.route("**/football/slatekit/manifest.json", (r) => r.fulfill(answer));
+    await open(p);
+    await place(p, date);
+    await expect(widget(p)).toHaveAttribute("data-kit", "pinned");
+    expect(await p.locator("link[data-footykit]").count()).toBe(0);
+    const pinned = await cards(p);
+    expect(pinned.map((c) => c.id)).toEqual(live.map((c) => c.id));
+    for (const c of pinned) expect([c.w, c.h], c.id).toEqual([561, 96]);
+    await p.close();
+  }
+
+  // a newer kit deployed: picked up when the tab comes back; the widget keeps its day and size
+  const before = (await shape(page)).props;
+  await page.route("**/football/slatekit/manifest.json", (r) => r.fulfill({ json: { ...manifest, version: "99.0.0", js: `${manifest.js}?v=99`, css: `${manifest.css}?v=99` } }));
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await expect(widget(page)).toHaveAttribute("data-kit-version", "99.0.0");
+  await expect(widget(page)).toHaveAttribute("data-state", "ready");
+  expect((await cards(page)).map((c) => c.id)).toEqual(live.map((c) => c.id));
+  expect(await page.locator("link[data-footykit]").count()).toBe(1);
+  expect((await shape(page)).props).toEqual(before);
+});
+
+test("GT-14: the selected Football Slate has the day bar (‹ day ›, no notes button): its arrows and ← / → step the day, one undo step each; a day without matches says so", async ({ page }) => {
+  const { snap, date } = await busiest(page);
+  await open(page, noonOn(date));
+  await place(page, date);
+  await expect.poll(async () => (await shape(page)).props.scale as number).toBeGreaterThan(0);
+  await page.evaluate(() => void (window as any).editor.select("shape:foot"));
+  const bar = page.getByTestId("slate-date-bar");
+  await expect(bar).toBeVisible();
+  await expect(bar.getByTestId("slate-notes")).toHaveCount(0);
+  await expect(bar.getByTestId("slate-next")).toHaveAttribute("aria-label", "Next day");
+  await bar.getByTestId("slate-next").click();
+  await expect(widget(page)).toHaveAttribute("data-date", nextDay(date));
+  await page.keyboard.press("ArrowLeft");
+  await expect(widget(page)).toHaveAttribute("data-date", date);
+  await page.keyboard.press("ArrowRight");
+  await expect(widget(page)).toHaveAttribute("data-date", nextDay(date));
+  await page.keyboard.press("Control+z");
+  await expect(widget(page)).toHaveAttribute("data-date", date);
+
+  // a day with no match at all in the data
+  const days = new Set(snap.matches.map((m) => slateDay(m.t)));
+  let empty = "2026-07-01";
+  while (days.has(empty)) empty = nextDay(empty);
+  await page.evaluate((empty) => void (window as any).editor.updateShape({ id: "shape:foot", type: "sport-slate", props: { date: empty } }), empty);
+  await expect(widget(page)).toHaveAttribute("data-state", "empty");
+  await expect(widget(page).getByTestId("sport-slate-message")).toContainText("No football matches on this day");
+});

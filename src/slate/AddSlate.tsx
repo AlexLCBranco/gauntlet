@@ -1,9 +1,10 @@
-import { createShapeId, type Editor, type TLUiToolItem } from "tldraw";
+import { createShapeId, type Editor, type TLShapeId, type TLUiToolItem } from "tldraw";
 
 import { pageBox } from "../pages/keepFilled";
 import { insideDelta, SHEET } from "../pages/sheet";
 import { SLATE_TYPE, type SlateShape } from "./SlateShape";
-import { slateToday } from "./today";
+import { SPORT_SLATE_TYPE, type SlateSports, type SportSlateShape } from "./sport/SportSlateShape";
+import { slateDayOf, slateToday } from "./today";
 
 /** The toolbar's "Slate" button, next to Board and Map: a click puts a
     Slate widget for today (São Paulo's date) on the current page. Wired in
@@ -30,6 +31,23 @@ export function insertSlate(editor: Editor, date = slateToday(), corner?: { x: n
   const id = createShapeId();
   editor.markHistoryStoppingPoint("add slate");
   editor.createShape<SlateShape>({ id, type: SLATE_TYPE, x: at.x + d.x, y: at.y + d.y, props: { date }, meta: corner ? { corner: true } : {} });
+  return placed(editor, id);
+}
+
+/** GT-14: the same for a Football Slate, pinned to the Slate day `date`
+    (today's: São Paulo's day, which starts at 05:00). */
+export function insertSportSlate(editor: Editor, sports: SlateSports, date = slateDayOf(), corner?: { x: number; y: number }) {
+  const { w, h } = editor.getShapeUtil<SportSlateShape>(SPORT_SLATE_TYPE).getDefaultProps();
+  const view = editor.getViewportPageBounds();
+  const at = corner ? { x: corner.x, y: corner.y, w, h } : { x: view.midX - w / 2, y: view.midY - h / 2, w, h };
+  const d = insideDelta(corner ? { ...at, w: 1, h: 1 } : at, pageBox.get() ?? SHEET);
+  const id = createShapeId();
+  editor.markHistoryStoppingPoint("add slate");
+  editor.createShape<SportSlateShape>({ id, type: SPORT_SLATE_TYPE, x: at.x + d.x, y: at.y + d.y, props: { date, sports }, meta: corner ? { corner: true } : {} });
+  return placed(editor, id);
+}
+
+function placed<T extends TLShapeId>(editor: Editor, id: T): T {
   editor.setCurrentTool("select");
   editor.select(id);
   // The keys go to the whiteboard (← / → step the night, Shift+arrows

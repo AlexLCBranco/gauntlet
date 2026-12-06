@@ -14,15 +14,6 @@ checklists, no browser windows left open. tldraw is pinned at 5.5.2: check its o
 
 ## Ready
 
-### GT-14 — Football Slate widget
-**In short:** A new Slate widget on the whiteboard showing the day's football matches (footykit's Slate), next to the NBA one.
-**Batch:** A
-**What:** next to the NBA Slate widget, a Football Slate widget: footykit's Slate for one day, loaded live from footykit's kit at `/football/slatekit/manifest.json`, the same way the NBA Slate widget loads calendarkit's kit (same fallback rule as the NBA widget has). Cards as footykit draws them (561 × 96). Header: "SLATE · 18-11 · Football". Live scores and updates as GT-5. A game counts for the day it starts on in São Paulo time, and a game that starts before 05:00 São Paulo time counts for the day before (owner's rule, 2026-11-21: a late NBA game belongs to the night it is part of; football in South America and Europe never starts that late).
-The Combined Slate (football plus NBA) is now GT-21.
-**Answered (2026-11-21):** Is a pinned footykit package enough, or should footykit get a kit served at run time like calendarkit's? → A kit served at run time, like calendarkit's (footykit FK-76).
-Blocked: waits for footykit FK-76 (footykit serves its Slate kit live).
-**Tests:** e2e: the Football Slate widget renders the day's matches; a 04:30 São Paulo start shows on the day before.
-
 ### GT-21 — Combined Slate widget (football plus NBA)
 **In short:** A new Slate widget on the whiteboard with football and NBA games together in start-time order, a small sport mark on each card.
 **Batch:** A

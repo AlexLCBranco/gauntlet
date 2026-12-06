@@ -1,0 +1,25 @@
+/* The Football Slate widget (GT-14): footykit's cards at their natural size,
+   scaled from the top-left corner (as the NBA Slate is), on nothing. */
+.gs-slate.gs-sport-slate {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: max-content;
+  transform-origin: 0 0;
+  background: none;
+  /* the whiteboard's body sets 21 px; footykit's page leaves it to the browser */
+  line-height: normal;
+}
+
+/* footykit's own grid (its .fk-slate): the cards share their 1 px borders,
+   so each track is a card less 1 px and the grid keeps 1 px right and below. */
+.gs-sport-grid {
+  display: grid;
+  gap: 0;
+  padding: 0 1px 1px 0;
+  align-content: start;
+  width: max-content;
+}
+.gs-sport-cell {
+  margin: 0 -1px -1px 0;
+}

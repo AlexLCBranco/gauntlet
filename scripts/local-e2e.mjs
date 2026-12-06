@@ -5,9 +5,9 @@
 //   node scripts/local-e2e.mjs linkkit e2e/held.e2e.ts        # some of Linkkit's
 //
 // Builds the canvas (`npm run build`, served from `dist/` as on Vercel),
-// starts Linkkit's and Boardkit's dev servers and calendarkit's build
-// (`npm run build && npm run preview`, served under /calendar/ on 4180, for
-// the Slate widget) from their checkouts (whatever branch each has checked
+// starts Linkkit's and Boardkit's dev servers and calendarkit's and footykit's
+// builds (`npm run build && npm run preview`, served under /calendar/ on 4180
+// and /football/ on 4190, for the Slate widgets) from their checkouts (whatever branch each has checked
 // out: check it out first), unless one already listens on its port, then this repo's proxy (`dev-proxy.mjs`, the same
 // rewrites as production), then Playwright in each repo with BRIDGE_SITE
 // pointing at the proxy. Stops what it started when the tests end, also
@@ -16,9 +16,10 @@
 // stopped), and exits non-zero if any suite failed. Every browser runs
 // headless; `--headed` (passed on to Playwright) shows them.
 //
-// Folders and ports: LINKKIT_DIR, BOARDKIT_DIR, CALENDARKIT_DIR,
+// Folders and ports: LINKKIT_DIR, BOARDKIT_DIR, CALENDARKIT_DIR, FOOTYKIT_DIR,
 // LINKKIT_PORT (5181), BOARDKIT_PORT (5173), PORT (3000, the proxy);
-// calendarkit's preview is always on 4180 (its own `preview` script).
+// calendarkit's preview is always on 4180 and footykit's on 4190 (their own
+// `preview` scripts).
 
 import { spawn, spawnSync } from "node:child_process";
 import net from "node:net";
@@ -34,6 +35,8 @@ const apps = [
   { name: "Linkkit", dir: env.LINKKIT_DIR ?? path.resolve(ROOT, "../linkkit"), port: Number(env.LINKKIT_PORT ?? 5181) },
   { name: "Boardkit", dir: env.BOARDKIT_DIR ?? path.resolve(ROOT, "../Projects/boardkit"), port: Number(env.BOARDKIT_PORT ?? 5173) },
   { name: "calendarkit", dir: env.CALENDARKIT_DIR ?? path.resolve(ROOT, "../calendarkit"), port: 4180, cmd: "npm run build && npm run preview", wait: 180_000 },
+  // GT-14: footykit's build, for the Football Slate (its Slate kit and its recorded snapshot, under /football/)
+  { name: "footykit", dir: env.FOOTYKIT_DIR ?? path.resolve(ROOT, "../footykit"), port: 4190, cmd: "npm run build && npm run preview", wait: 180_000 },
 ];
 const proxyPort = Number(env.PORT ?? 3000);
 
@@ -108,8 +111,7 @@ try {
       "https://linkkit-lake.vercel.app": `http://localhost:${apps[0].port}`,
       "https://boardkit-iota.vercel.app": `http://localhost:${apps[1].port}`,
       "https://calendarkit-brown.vercel.app": `http://localhost:${apps[2].port}`,
-      // footykit isn't started here (no gauntlet test opens /football): its `npm run preview` port, if one runs
-      "https://footykit.vercel.app": "http://localhost:4190",
+      "https://footykit.vercel.app": `http://localhost:${apps[3].port}`,
     },
   });
   const site = `http://localhost:${proxyPort}`;

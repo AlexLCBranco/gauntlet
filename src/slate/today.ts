@@ -13,7 +13,18 @@ export function slateToday(now: number = Date.now(), timeZone: string = SLATE_TI
   return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
 }
 
-export const isSlateDate = (s: unknown): s is string => typeof s === "string" && DAY.test(s);
+/** The hour a Slate day starts in São Paulo (owner's rule, 2026-11-21): a
+    game that starts before 05:00 counts for the day before. */
+export const SLATE_DAY_START_HOUR = 5;
+
+/** The Slate day (YYYY-MM-DD) of an instant, for the Football and Combined
+    Slates (GT-14, GT-21): São Paulo's calendar day, with 00:00 to 04:59
+    counted for the day before. The same rule as footykit's `slateDayOf`. */
+export function slateDayOf(instant: number = Date.now()): string {
+  return slateToday(instant - SLATE_DAY_START_HOUR * 3_600_000);
+}
+
+export const isSlateDate =(s: unknown): s is string => typeof s === "string" && DAY.test(s);
 
 /** "Sat, Oct 31, 2026": the date as the widget's placeholders show it. */
 export function slateDateLabel(date: string): string {

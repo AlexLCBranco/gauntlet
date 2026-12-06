@@ -19,6 +19,14 @@ describe("GT-5: the Slate kit manifest", () => {
       expect(usableManifest({ ...good, js }), String(js)).toBeNull();
     expect(usableManifest({ ...good, css: "https://evil.example/x.css" })).toBeNull();
   });
+  it("GT-14: footykit's manifest is used only for footykit's own files, and calendarkit's only for calendarkit's", () => {
+    const footy = { api: 1, version: "0.99.0", js: "/football/slatekit/slatekit-Bsqj7KOP.js", css: "/football/slatekit/style-CRZ3Bvzc.css" };
+    expect(usableManifest(footy, "football")).toEqual(footy);
+    expect(usableManifest(footy)).toBeNull();
+    expect(usableManifest(good, "football")).toBeNull();
+    for (const js of ["https://evil.example/football/x.js", "/football/../calendar/x.js", "/footballx/x.js", "/football"]) expect(usableManifest({ ...footy, js }, "football"), js).toBeNull();
+    expect(usableManifest({ ...footy, css: "/calendar/slatekit/style.css" }, "football")).toBeNull();
+  });
   it("junk: not used", () => {
     for (const m of [null, undefined, "x", 1, [], {}]) expect(usableManifest(m)).toBeNull();
   });

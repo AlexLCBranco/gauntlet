@@ -6,6 +6,13 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
+## 2026-12-06
+- GT-14 — Football Slate widget
+  The "Add widget" list has a Football Slate (today, yesterday, tomorrow): the day's football matches as footykit's own cards under "SLATE · 18-11 · Football", with live scores; a match that starts before 05:00 São Paulo time is on the day before.
+### Internal
+- Pin footykit v0.99.0 (395e96c): the fallback copy for the Football Slate when footykit's live kit can't load
+- test: the local e2e run also starts footykit's build (port 4190, under /football/)
+
 ## 2026-11-24
 ### Internal
 - test: `npm run e2e` runs locally (scripts/local-e2e.mjs); the live site only through the new `npm run e2e:live`; Playwright has no default site and refuses a deployed one without it

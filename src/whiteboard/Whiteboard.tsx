@@ -33,6 +33,7 @@ import { MapParts } from "../maps/linkkit";
 import { MapShapeUtil } from "../maps/MapShape";
 import { slateToolItem } from "../slate/AddSlate";
 import { SlateShapeUtil } from "../slate/SlateShape";
+import { SportSlateShapeUtil } from "../slate/sport/SportSlateShape";
 import { LassoTool } from "../lasso/LassoTool";
 import { markup, MARKUP_TOOL, MarkupTool, startMarkup } from "../markup/markup";
 import { MarkupLayer } from "../markup/MarkupLayer";
@@ -181,7 +182,7 @@ const overrides: TLUiOverrides = {
 /** tldraw's selection handles, with grab zones that work at the page's edge. */
 const overlayUtils = [EdgeSelectionForeground];
 
-const shapeUtils = [...styleShapeUtils, BoardShapeUtil, CardShapeUtil, FreeCardShapeUtil, MapShapeUtil, SlateShapeUtil, WebEmbedShapeUtil];
+const shapeUtils = [...styleShapeUtils, BoardShapeUtil, CardShapeUtil, FreeCardShapeUtil, MapShapeUtil, SlateShapeUtil, SportSlateShapeUtil, WebEmbedShapeUtil];
 
 /** Under the main menu (top left): the style panel, as in Excalidraw. */
 function UnderMenu() {
