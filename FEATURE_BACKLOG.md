@@ -15,6 +15,22 @@ checklists, no browser windows left open. tldraw is pinned at 5.5.2: check its o
 ## Ready
 
 
+### GT-24 — The NBA + Football Slate does everything the single Slates do
+**In short:** On the combined Slate every card hovers, clicks and takes notes exactly like the NBA Slate and the Football Slate.
+**Batch:** A
+
+From the owner, 2026-12-07: "the combined slates have to be hoverable and have every other function that the usual
+slates have". Checked that day: `SportSlateWidget.tsx` draws the NBA cards with calendarkit's `SlateGame` but has none
+of what `SlateWidget.tsx` wires up for them (hover popups, notes).
+- List every behaviour of the NBA Slate widget (`SlateWidget.tsx`) and of the Football Slate, then make each one work
+  on the combined Slate: hover popups (back-to-back, 3-in-4, season series with ◀ and clickable games, streak,
+  football's last / next squares and any other), their closing rules (GT-9: one popup at a time, close within
+  100 ms, close on pan / zoom), every click (team, game, links, ⋯), notes with ⇄ PRE / LIVE / POST (GT-4, GT-11),
+  Hide scores / Show score, live scores and new kits arriving (GT-5), frozen boards, copy.
+- Put that list in the report with a tick per behaviour. Anything that cannot work gets a `Blocked:` line saying why.
+- Card sizes and the layout do not change here (layout is GT-25).
+- Tests: e2e on a combined Slate for each behaviour, reusing the single Slates' checks.
+
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 ### GT-18 — Arrows attach to one card
@@ -39,3 +55,15 @@ before answering, don't build: put a `Blocked:` note with this question.
 attach to map boxes, or do boxes also become objects picked with one click, like cards? If the owner says "go" before
 answering, don't build: put a `Blocked:` note with this question.
 **Tests:** e2e: attach; edit the map so the box moves; move/scale the map; delete the box.
+
+### GT-25 — Combined Slate layout: one block per sport, no box inside a box
+**In short:** The combined Slate shows football together and NBA together, and the NBA cards stop floating inside bigger empty boxes.
+From the owner, 2026-12-07 (screenshot): "is this really the best layout for both slates when they combine". Claude's
+answer and proposal, waiting for his "go":
+- Today every cell is footykit's card size (561 × 96) and an NBA card (509 × 78) sits centred in it, so each NBA game
+  is a box inside a box with dead space round it; and cards are in start-time order, so on nights when South American
+  football overlaps the NBA the two kinds of card alternate.
+- Proposal: football block first, NBA block under it, each in start-time order, each with a thin heading
+  ("Football · 8", "NBA · 7"). The NBA card keeps its size (owner, 2026-11-21) but loses its own frame inside the
+  cell: the cell's line is its only border.
+- Needs to be tried live before it is final (owner's rule for layouts).
