@@ -3,6 +3,22 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-07 — Batch D: GT-23
+
+**Built:** GT-23, a link opens the page of a given day.
+- Open gauntlet as `/?date=2026-11-24` and it jumps to the page whose name has that day in it: "24/11/2026",
+  "24/11/26", "2026-11-24" or "24/11", with any other words around it ("24/11 NBA"). Day first, then month.
+- Two pages match: a name with the right year wins over a name with no year; then the one furthest down the list.
+- No such page, or not a real day: you stay where you were and a small note says "No board for 24/11/2026" (or
+  the text typed) for 6 seconds. The day then leaves the address, so a reload behaves as before.
+- For bettracker: the link to make is `https://gauntlet-home.vercel.app/?date=YYYY-MM-DD`.
+**Tests:** unit 205 ✓, e2e 384 ✓ and 3 failed, all three known before this batch (HANDOFF): slate.e2e.ts:256 and
+slatehover.e2e.ts:301 (stale since calendarkit moved on) and perf.e2e.ts:265 (Slate hover 28 ms, limit 25; the
+measuring problem). The full run was done in parts; one part hit the 10-minute limit inside the slow real-data
+tests (about 2 minutes each), so those files were run again on their own and passed.
+**Batches waiting:** none: Ready is empty (GT-18, 19, 20 are Held). **Blocked:** nothing. **Ideas added:** none.
+**By hand:** nothing.
+
 ## 2026-12-07 — Batch C: GT-6
 
 **Built:** GT-6 step 4, speed and clean-up. GT-6 "Cards go anywhere" is finished and moved to BUILT.md.
