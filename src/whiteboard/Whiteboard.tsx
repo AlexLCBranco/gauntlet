@@ -51,6 +51,8 @@ import { zoomSteps } from "../pages/camera";
 import { keepFilled, showPageStart, zoomTo100 } from "../pages/keepFilled";
 import { keepInsideSheet } from "../pages/keepInside";
 import { PageArrows } from "../pages/PageArrows";
+import { DayLinkNote } from "../pages/DayLinkNote";
+import { openDayLink } from "../pages/dayLink";
 import { rememberPage } from "../pages/rememberPage";
 import { followPageTitle } from "../pages/tabTitle";
 import { SHEET } from "../pages/sheet";
@@ -210,6 +212,7 @@ function InFront() {
       <StampsTray />
       <ImportNotice />
       <BoardFileNotice />
+      <DayLinkNote />
       <MapEditingBar />
       {/* Each linked item's link icon, and the link field (src/links/). */}
       <LinkBadges />
@@ -274,6 +277,8 @@ function setUp(editor: Editor) {
   const stopJournal = unsavedJournal(editor);
   // The page this tab was on before a reload.
   const stopPage = rememberPage(editor);
+  // A day in the address ("/?date=2026-11-24") wins over it (GT-23).
+  openDayLink(editor);
   // The tab title names the page shown (GT-15).
   const stopTitle = followPageTitle(editor);
   // Size the page to the window (and what's on it); open it at 100%, top

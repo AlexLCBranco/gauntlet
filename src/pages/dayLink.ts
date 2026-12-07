@@ -1,0 +1,108 @@
+import type { Editor, TLPageId } from "tldraw";
+
+// GT-23: a link opens the page of a given day. "/?date=2026-11-24" (from
+// bettracker, say) jumps to the page whose NAME has that day in it; the
+// owner names each daily page with its day by hand. The whiteboard lives in
+// this browser's IndexedDB, so the other site can only send the day: the
+// page is found here.
+
+export interface Day {
+  readonly year: number;
+  readonly month: number;
+  readonly day: number;
+}
+
+const realDay = (year: number, month: number, day: number): boolean => {
+  if (month < 1 || month > 12 || day < 1) return false;
+  return day <= new Date(Date.UTC(year, month, 0)).getUTCDate();
+};
+
+/** The address's day, "2026-11-24" only; null when it is not a real day. */
+export function parseDay(text: string): Day | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text.trim());
+  if (!m) return null;
+  const [year, month, day] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  return realDay(year, month, day) ? { year, month, day } : null;
+}
+
+/** "24/11/2026", as the owner writes a day. */
+export const showDay = (d: Day): string => `${String(d.day).padStart(2, "0")}/${String(d.month).padStart(2, "0")}/${d.year}`;
+
+// Day first, then month, always: 24/11/2026, 24/11/26, 24/11; and 2026-11-24.
+// Leading zeros optional; any other text around it ("24/11 NBA").
+const DMY = /(?<![\d/])(\d{1,2})\/(\d{1,2})(?:\/(\d{4}|\d{2}))?(?![\d/])/g;
+const ISO = /(?<![\d-])(\d{4})-(\d{1,2})-(\d{1,2})(?![\d-])/g;
+
+/** How well a page name says this day: 2 with the right year, 1 with no year, 0 not at all. */
+export function nameMatch(name: string, d: Day): 0 | 1 | 2 {
+  let best: 0 | 1 | 2 = 0;
+  for (const m of name.matchAll(ISO)) {
+    if (Number(m[1]) === d.year && Number(m[2]) === d.month && Number(m[3]) === d.day) return 2;
+  }
+  for (const m of name.matchAll(DMY)) {
+    if (Number(m[1]) !== d.day || Number(m[2]) !== d.month) continue;
+    if (m[3] === undefined) best = 1;
+    else if (Number(m[3]) === (m[3].length === 2 ? d.year % 100 : d.year)) return 2;
+  }
+  return best;
+}
+
+/**
+ * That day's page, from the pages in list order. A name with the right year
+ * wins over a name with no year; among equals, the one furthest down.
+ */
+export function findDayPage<T extends { readonly name: string }>(pages: readonly T[], d: Day): T | null {
+  let found: T | null = null;
+  let score = 0;
+  for (const p of pages) {
+    const s = nameMatch(p.name, d);
+    if (s > 0 && s >= score) {
+      found = p;
+      score = s;
+    }
+  }
+  return found;
+}
+
+export const DAY_LINK_EVENT = "gauntlet:day-link";
+/** A miss told before the note was on screen: it picks it up when it arrives. */
+let waiting: string | null = null;
+export const takeWaitingNote = (): string | null => {
+  const text = waiting;
+  waiting = null;
+  return text;
+};
+const tell = (text: string) => {
+  waiting = text;
+  window.dispatchEvent(new CustomEvent(DAY_LINK_EVENT, { detail: text }));
+};
+
+/**
+ * Read once, when the whiteboard has loaded and after the page kept for a
+ * reload (rememberPage): the address's day wins. Found: that page is shown,
+ * nothing else. Not found: a short note, and the page stays. Either way
+ * "date" leaves the address without a reload, so a later reload is as ever.
+ */
+export function openDayLink(editor: Editor): void {
+  let url: URL;
+  try {
+    url = new URL(location.href);
+  } catch {
+    return;
+  }
+  const text = url.searchParams.get("date");
+  if (text === null) return;
+  url.searchParams.delete("date");
+  try {
+    history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+  } catch {
+    // The address stays; the jump still happens.
+  }
+  const day = parseDay(text);
+  const page = day && findDayPage(editor.getPages(), day);
+  if (page) {
+    if (page.id !== editor.getCurrentPageId()) editor.setCurrentPage(page.id as TLPageId);
+    return;
+  }
+  tell(`No board for ${day ? showDay(day) : text.trim().slice(0, 40)}`);
+}

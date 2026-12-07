@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-07
+- GT-23 — A link opens the page of a given day
+  Open gauntlet with a day in the address (gauntlet-home.vercel.app/?date=2026-11-24, for example from bettracker) and it jumps to the whiteboard page whose name has that day in it ("24/11/2026", "24/11/26", "2026-11-24" or "24/11", with any other words around it); with no such page, a small note says "No board for 24/11/2026" and goes away.
 - GT-6 — Cards go anywhere
   Cards on the whiteboard are things of their own: one click picks a card, a drag moves it to another list or out onto the page, and it is copied and deleted like anything else. This last step checked the speed of a page with many boards and cards: nothing got slower, so nothing changes on screen.
 ### Internal
