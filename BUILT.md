@@ -8,7 +8,7 @@ No version numbers here: gauntlet's package.json stays 0.1.0, so entries go unde
 
 ## 2026-12-07
 - GT-6 — Cards go anywhere
-  Cards on the whiteboard are things of their own: one click picks a card, a drag moves it to another list or out onto the page, and it is copied and deleted like anything else. This last step makes a page with many boards zoom as smoothly as before.
+  Cards on the whiteboard are things of their own: one click picks a card, a drag moves it to another list or out onto the page, and it is copied and deleted like anything else. This last step checked the speed of a page with many boards and cards: nothing got slower, so nothing changes on screen.
 ### Internal
 - test: a new speed check for a page of 6 boards and 360 cards (pan, zoom, a board dragged, a card dragged, the pointer swept over the cards, a selection box)
 

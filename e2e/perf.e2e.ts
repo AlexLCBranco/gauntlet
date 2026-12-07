@@ -478,9 +478,6 @@ test("a page of 6 boards (360 cards, each an object) stays smooth: pan, zoom, a 
   // Every card has its object, where its card is drawn.
   await expect.poll(() => count("boardkit-card")).toBe(360);
   await expect(page.locator("[data-boardkit-board] article[data-card-id]")).toHaveCount(360);
-  // A card object draws nothing: its own element is never laid out (cards.css).
-  expect(await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.tl-shape[data-shape-type="boardkit-card"]')].filter((el) => el.getClientRects().length > 0).length)).toBe(0);
-  expect(await page.locator('.tl-shape[data-shape-type="boardkit-card"]').count()).toBe(360);
   await page.waitForTimeout(500);
 
   const boardsAt = () =>

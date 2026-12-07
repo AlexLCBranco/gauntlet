@@ -3,6 +3,25 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-07 — Batch C: GT-6
+
+**Built:** GT-6 step 4, speed and clean-up. GT-6 "Cards go anywhere" is finished and moved to BUILT.md.
+- Nothing changes on screen. A page of 6 boards and 360 cards was measured (pan, zoom, a board dragged, a card
+  dragged, the pointer swept over the cards, a selection box): all inside the speed limits, and cards being objects
+  costs nothing that can be measured. That page is now a speed test of its own (e2e/perf.e2e.ts, last test).
+- A speed change was tried and taken back out: switching off the card objects' empty page elements looked like it
+  made zooming faster in single runs, but 6 runs each way in turn showed no difference (it was noise).
+- Clean-up was small: one function no longer exported, one stale comment, one unused type, one unused import.
+**Tests:** unit 190 ✓, e2e 382 ✓ and 3 failed, all three known before this batch (HANDOFF): slate.e2e.ts:256 and
+slatehover.e2e.ts:301 (stale since calendarkit moved on) and perf.e2e.ts:265 (Slate hover 25 ms, limit 25; it
+passed in three other runs today). The full run was done in parts (a whole run is longer than the 10-minute limit
+per command). The big map zoom test (perf.e2e.ts:127) passed every time today (83-100 ms, limit 108).
+**Found on the way:** perf.e2e.ts:265 fakes the clock, so its frame times are whole milliseconds off a timer, not
+screen refreshes; the same page without Slates reads 18-34 ms. It measures badly rather than the app being slow.
+Not changed: it needs a decision on how to measure.
+**Batches waiting:** D (GT-23). **Blocked:** nothing. **Ideas added:** none.
+**By hand:** nothing new.
+
 ## 2026-12-06 — Batch C: GT-6 (step 3 of 4)
 
 **Built:** GT-6 step 3, copy and delete (the owner: "GT-6, your defaults", for steps 3 and 4). GT-6 stays in the

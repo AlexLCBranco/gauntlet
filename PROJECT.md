@@ -1448,20 +1448,17 @@ Changes to the plan, newest last. Each says what and why.
     (e2e/perf.e2e.ts, last test; median of 3 runs): pan, zoom, a board
     dragged by a gap, a card dragged over three boards (Escape), the
     pointer swept over the cards, a selection box over everything.
-  * What got slower: zoom. With the card objects, median 33 ms a frame
-    (2 screen refreshes), p95 83; the same page with the objects taken
-    away, median 17, p95 67. Box select p95 50 against 33. Pan, both drags
-    and the sweep: one refresh, the same with and without.
-  * Cause: tldraw makes an element on the page for every shape. A card
-    object draws nothing, but the browser still laid out 360 empty
-    elements on every zoom step. Fix (src/cards/cards.css): card objects'
-    elements are `display: none !important` (tldraw's culling sets
-    `display` inline). Nothing needs them: hit tests, boxes, the lasso and
-    the picked outline work from the shape's geometry. After: zoom median
-    17, p95 83; box p95 33. The perf test also checks that no card
-    object's element is laid out.
-  * The remaining gap (zoom p95 one refresh over "no objects") is inside
-    the limit (108) and left: it is tldraw's own per-shape work.
+  * Result: nothing got slower. Pan, both drags and the selection box
+    take one screen refresh a frame (17 ms; box p95 33-50); the sweep
+    p95 33; zoom median 17-33, p95 67-100 (limit 108), the same as the
+    big board alone. All inside the limits.
+  * Do the card objects cost anything? Checked on that page, zoom
+    measured 6 times each way in turn: with the objects' (empty)
+    elements laid out and with them switched off by CSS. No difference
+    (median 17 both; p95 67-100 both). Zoom's median flips between one
+    and two refreshes from run to run whatever is done: single runs
+    showed "33 with, 17 without" and it was noise. So no speed change
+    was made to the app (a CSS switch-off was tried and taken back out).
   * Clean-up: sync.ts `syncCards` no longer exported (only used there),
     its stale "Delete does nothing" comment rewritten; an unused type in
     WebEmbedShape.tsx and an unused import in e2e/freecards.e2e.ts gone.

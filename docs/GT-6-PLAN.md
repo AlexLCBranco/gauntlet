@@ -70,9 +70,9 @@ on its own, and takes nothing away that works today. Tick steps off here; a fres
 
 ## Step 4 as built
 
-- Measured a page of 6 boards and 360 cards (e2e/perf.e2e.ts, last test). Only zooming had got slower: two screen
-  refreshes a frame with the card objects, one without. Fixed (the card objects' empty elements are switched off,
-  src/cards/cards.css): one refresh again. Numbers and cause: PROJECT.md DECISIONS, 2026-12-07.
+- Measured a page of 6 boards and 360 cards (e2e/perf.e2e.ts, last test): pan, zoom, a board dragged, a card
+  dragged, the pointer swept over the cards, a selection box. All inside the limits, and the card objects cost
+  nothing that can be measured, so nothing in the app was changed for speed. Numbers: PROJECT.md DECISIONS, 2026-12-07.
 - Clean-up was small: one function no longer exported, one stale comment, one unused type, one unused import.
 
 ## Step 3 as built: what differs from the step's text
