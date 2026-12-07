@@ -36,9 +36,10 @@ export interface DropTarget {
  * The list place under the screen point (`x`, `y`): in the topmost board
  * widget there, the list the point is over (or the nearest one, over a gap
  * between lists), at the height of the point. `dragged`: the cards' own
- * elements, left out of the count. `null` off every board.
+ * elements, left out of the count. `more`: cards that would come and are
+ * not among those (copies). `null` off every board.
  */
-export function dropTargetAt(editor: Editor, x: number, y: number, dragged: ReadonlySet<Element>): DropTarget | null {
+export function dropTargetAt(editor: Editor, x: number, y: number, dragged: ReadonlySet<Element>, more = 0): DropTarget | null {
   const board = editor.getShapeAtPoint(editor.screenToPage({ x, y }), { hitInside: true, filter: (s) => s.type === "boardkit-board" });
   if (!board) return null;
   const root = document.getElementById(board.id);
@@ -58,6 +59,39 @@ export function dropTargetAt(editor: Editor, x: number, y: number, dragged: Read
   const lineY = cards.length === 0 ? (header ? header.bottom + gap / 2 : list.r.top + gap) : index < cards.length ? cards[index].top - gap / 2 : cards[cards.length - 1].bottom + gap / 2;
   const line = side ? { x: side.left, y: lineY, w: side.width } : { x: list.r.left + gap, y: lineY, w: list.r.width - 2 * gap };
   // Cards already in this list only change place: they need no room.
-  const coming = [...dragged].filter((el) => !list.el.contains(el)).length;
+  const coming = [...dragged].filter((el) => !list.el.contains(el)).length + more;
   return { boardShapeId: board.id, boardId: (board.props as { boardId: string }).boardId, listId, index, line, full: coming > 0 && all.length + coming > LIST_HOLDS };
+}
+
+/** A card to put into a list: right under the card at `index` there. */
+export interface Landing<T> {
+  readonly boardShapeId: TLShapeId;
+  readonly boardId: string;
+  readonly listId: string;
+  /** Where the card it is a copy of sits in that list (0 = top). */
+  readonly index: number;
+  readonly card: T;
+}
+
+/** Copies land right under their originals: list by list, as one block
+    under the lowest original of that list, in the originals' order. Pure;
+    tested in cards.test.ts. */
+export function copyPlaces<T>(landings: readonly Landing<T>[]): { readonly boardShapeId: TLShapeId; readonly boardId: string; readonly listId: string; readonly index: number; readonly cards: T[] }[] {
+  const lists = new Map<string, Landing<T>[]>();
+  for (const l of landings) {
+    const key = `${l.boardShapeId}\n${l.listId}`;
+    lists.set(key, [...(lists.get(key) ?? []), l]);
+  }
+  return [...lists.values()].map((all) => {
+    const sorted = [...all].sort((a, b) => a.index - b.index);
+    const { boardShapeId, boardId, listId, index } = sorted[sorted.length - 1];
+    return { boardShapeId, boardId, listId, index: index + 1, cards: sorted.map((l) => l.card) };
+  });
+}
+
+/** Which of `ids` are cards deleted or copied as cards: a list's card whose
+    board is not among them (a board takes its cards along). Pure; tested in
+    cards.test.ts. */
+export function cardsAlone<T extends { readonly id: TLShapeId; readonly parentId: string }>(cards: readonly T[], ids: ReadonlySet<TLShapeId>): T[] {
+  return cards.filter((card) => !ids.has(card.parentId as TLShapeId));
 }

@@ -441,7 +441,7 @@ test("the board moves by its name and by the gap between two lists; scaled from 
   expect(await pickedCards(page)).toEqual([card]);
 });
 
-test("card objects only mirror their board: Delete, duplicate and undo never leave one alone or twice; no style panel for cards", async ({ page, context }) => {
+test("card objects only mirror their board: tldraw's own delete and copies never leave one alone or twice; no style panel for cards", async ({ page, context }) => {
   const id = await seedBoard(context);
   await openWhiteboard(page, context);
   const rec = await placeBoard(page, id);
@@ -457,10 +457,17 @@ test("card objects only mirror their board: Delete, duplicate and undo never lea
   expect(await pickedCards(page)).toEqual([a]);
   await expect(page.locator(".gk-style-panel")).toHaveCount(0);
 
-  // Delete and Ctrl+D on a picked card change nothing (deleting and copying
-  // cards: step 3), on the page or in Boardkit.
-  await page.keyboard.press("Delete");
-  await page.keyboard.press("Control+d");
+  // A card object made by tldraw itself (not by Delete, Ctrl+D or a paste,
+  // which work on the card: e2e/cardcopies.e2e.ts) is taken away at once,
+  // and one deleted by it stays: nothing changes on the page or in Boardkit.
+  await page.evaluate((cardId) => {
+    const editor = (window as any).editor;
+    const shape = editor.getCurrentPageShapes().find((s: any) => s.type === "boardkit-card" && s.props.cardId === cardId);
+    editor.createShapes([{ ...shape, id: "shape:stray-card" }]);
+    editor.setCurrentTool("eraser");
+    editor.deleteShapes([shape.id]);
+    editor.setCurrentTool("select");
+  }, a);
   await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(null)))));
   expect((await cards()).length).toBe(count);
   expect(new Set((await cards()).map((c) => c.props.cardId)).size).toBe(count);

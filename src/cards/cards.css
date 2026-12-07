@@ -73,3 +73,34 @@ html.gc-dragging * {
 .gc-free {
   transform-origin: 0 0;
 }
+
+/* Typing in a card on the page: the field lies on the card's own text
+   (hidden meanwhile, still taking its room), in the same letters. */
+.gc-free[data-typing] [data-card-title] {
+  visibility: hidden;
+}
+.gc-free-field {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  resize: none;
+  overflow: hidden;
+  pointer-events: all;
+}
+/* A drag with Alt held leaves copies: a plus on the lifted cards. */
+.gc-ghost[data-copy="true"]::after {
+  content: "+";
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  z-index: 4;
+  width: 22px;
+  border-radius: 11px;
+  background: #2f9e5b;
+  color: #fff;
+  font: 700 16px/22px system-ui, sans-serif;
+  text-align: center;
+}

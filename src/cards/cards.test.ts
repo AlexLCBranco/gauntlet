@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { TLShapeId } from "tldraw";
 
 import { boardOrCards } from "./brush";
-import { landingOrder, placeAmong } from "./drop";
+import { cardsAlone, copyPlaces, landingOrder, placeAmong } from "./drop";
 import { cardChanges, type DrawnCard } from "./sync";
 
 const id = (s: string) => `shape:${s}` as TLShapeId;
@@ -66,5 +66,35 @@ describe("landingOrder", () => {
   it("orders cards dropped together top to bottom, then left to right", () => {
     const at = (name: string, x: number, y: number) => ({ name, x, y });
     expect(landingOrder([at("c", 5, 90), at("b", 40, 10), at("a", 0, 10)]).map((s) => s.name)).toEqual(["a", "b", "c"]);
+  });
+});
+
+describe("copyPlaces (GT-6 step 3: copies land right under their originals)", () => {
+  const at = (listId: string, index: number, card: string, boardShapeId = id("b")) => ({ boardShapeId, boardId: "B", listId, index, card });
+
+  it("puts one copy right under its original", () => {
+    expect(copyPlaces([at("todo", 2, "c")])).toEqual([{ boardShapeId: id("b"), boardId: "B", listId: "todo", index: 3, cards: ["c"] }]);
+  });
+
+  it("puts the copies of one list together under the lowest original, in the order drawn", () => {
+    expect(copyPlaces([at("todo", 3, "d"), at("todo", 0, "a")])).toEqual([{ boardShapeId: id("b"), boardId: "B", listId: "todo", index: 4, cards: ["a", "d"] }]);
+  });
+
+  it("keeps lists, and two widgets of one board, apart", () => {
+    const places = copyPlaces([at("todo", 0, "a"), at("done", 1, "x"), at("todo", 0, "a2", id("b2"))]);
+    expect(places.map((p) => [p.boardShapeId, p.listId, p.index, p.cards])).toEqual([
+      [id("b"), "todo", 1, ["a"]],
+      [id("b"), "done", 2, ["x"]],
+      [id("b2"), "todo", 1, ["a2"]],
+    ]);
+  });
+});
+
+describe("cardsAlone (a board picked with its cards takes them along)", () => {
+  const card = (name: string, board: string) => ({ id: id(name), parentId: id(board) });
+
+  it("keeps the cards whose board is not picked", () => {
+    const cards = [card("c1", "b1"), card("c2", "b2")];
+    expect(cardsAlone(cards, new Set([id("c1"), id("c2"), id("b2")]))).toEqual([cards[0]]);
   });
 });

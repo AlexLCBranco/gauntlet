@@ -1,7 +1,7 @@
 import { createShapeId, type Editor, type JsonValue, type TLShapeId, type TLShapePartial } from "tldraw";
 
 import { boardkitOverlayOpen, controlAt, editCardTitle } from "../boards/BoardShape";
-import { moveWhiteboardCards, takeWhiteboardCards } from "../boards/boardkit";
+import { copyWhiteboardCards, moveWhiteboardCards, putWhiteboardCards, takeWhiteboardCards } from "../boards/boardkit";
 import { boxKeyHeld } from "../pages/edges";
 import { together } from "../whiteboard/pageUndo";
 import { isCard, type CardShape } from "./CardShape";
@@ -59,6 +59,8 @@ interface Drag {
   readonly note: HTMLElement;
   readonly marks: HTMLStyleElement;
   target: DropTarget | null;
+  /** Alt is held: the cards are copied, the dragged ones stay (step 3). */
+  copy: boolean;
 }
 
 /**
@@ -71,7 +73,8 @@ interface Drag {
  *    or another: a line shows where they land and that list lights up;
  *    dropped on the empty page, off every board, they leave their list and
  *    stay there as cards of the page (step 2; FreeCardShape.tsx); Escape
- *    puts them back;
+ *    puts them back; with Alt held the cards stay and copies of them land
+ *    instead, each a new card (step 3);
  *  - a double-click types in the card's title.
  * A press on one of the card's own buttons is the board's, as before
  * (BoardShape.tsx). The move is made in Boardkit's data (same board in
@@ -179,7 +182,7 @@ export function keepCardPointer(editor: Editor): () => void {
     document.body.append(line, note, ghost);
     document.head.append(marks);
     document.documentElement.classList.add("gc-dragging");
-    return { cards, ghost, line, note, marks, target: null };
+    return { cards, ghost, line, note, marks, target: null, copy: false };
   };
 
   /** The dragged cards dimmed where they are, and the target list lit. */
@@ -187,14 +190,17 @@ export function keepCardPointer(editor: Editor): () => void {
     const dim = drag.cards.map((c) => `[id="${CSS.escape(c.shape.parentId)}"] article[data-card-id="${CSS.escape(c.shape.props.cardId)}"]`).join(",");
     const t = drag.target;
     const lit = t && !t.full ? `[id="${CSS.escape(t.boardShapeId)}"] section[data-list-id="${CSS.escape(t.listId)}"]{outline:3px solid #4f7cff;outline-offset:2px;border-radius:10px}` : "";
-    const css = `${dim}{opacity:.3 !important}${lit}`;
+    const css = `${drag.copy ? "" : `${dim}{opacity:.3 !important}`}${lit}`;
     if (drag.marks.textContent !== css) drag.marks.textContent = css;
   };
 
   const moveDrag = (drag: Drag, e: PointerEvent) => {
     if (!press) return;
     drag.ghost.style.transform = `translate(${e.clientX - press.x}px, ${e.clientY - press.y}px) scale(var(--gc-scale))`;
-    const target = dropTargetAt(editor, e.clientX, e.clientY, new Set(drag.cards.map((c) => c.el)));
+    drag.copy = e.altKey;
+    drag.ghost.dataset.copy = drag.copy ? "true" : "false";
+    // Copies: the dragged cards stay where they are, and count.
+    const target = drag.copy ? dropTargetAt(editor, e.clientX, e.clientY, new Set(), drag.cards.length) : dropTargetAt(editor, e.clientX, e.clientY, new Set(drag.cards.map((c) => c.el)));
     drag.target = target;
     drag.line.hidden = !target || target.full;
     drag.note.hidden = !target?.full;
@@ -223,6 +229,15 @@ export function keepCardPointer(editor: Editor): () => void {
   /** Moves the dragged cards to `target` in Boardkit's data, as one step of
       the page's undo, and picks them where they are now. */
   const drop = (drag: Drag, target: DropTarget) => {
+    if (drag.copy) {
+      // Copies of the dragged cards, each a new card, where the line is.
+      const cards = drag.cards.flatMap((c) => copyWhiteboardCards({ boardId: c.shape.props.boardId, cardIds: [c.shape.props.cardId] }) ?? []);
+      if (cards.length === 0) return;
+      editor.markHistoryStoppingPoint("card copy");
+      const ids = putWhiteboardCards({ boardId: target.boardId, listId: target.listId, index: target.index, cards });
+      if (ids) pickCardsSoon(editor, target.boardShapeId, ids);
+      return;
+    }
     // Cards of several boards: board by board, kept in the order drawn.
     const groups = new Map<string, string[]>();
     for (const c of drag.cards) groups.set(c.shape.props.boardId, [...(groups.get(c.shape.props.boardId) ?? []), c.shape.props.cardId]);
@@ -264,13 +279,17 @@ export function keepCardPointer(editor: Editor): () => void {
     const made: TLShapePartial<FreeCardShape>[] = [];
     editor.markHistoryStoppingPoint("card out");
     together(() => {
-      for (const [boardId, cardIds] of groups) {
-        for (const card of takeWhiteboardCards({ boardId, cardIds }) ?? []) {
-          const place = places.get(key(boardId, card.id));
-          if (!place) continue;
-          const { x, y, ...size } = place;
-          made.push({ id: createShapeId(), type: FREE_CARD_TYPE, parentId: editor.getCurrentPageId(), x, y, props: { card: JSON.parse(JSON.stringify(card)) as Record<string, JsonValue>, ...size } });
-        }
+      const make = (boardId: string, wasId: string, card: unknown) => {
+        const place = places.get(key(boardId, wasId));
+        if (!place) return;
+        const { x, y, ...size } = place;
+        made.push({ id: createShapeId(), type: FREE_CARD_TYPE, parentId: editor.getCurrentPageId(), x, y, props: { card: JSON.parse(JSON.stringify(card)) as Record<string, JsonValue>, ...size } });
+      };
+      // Alt held: copies land on the page, the cards stay in their lists.
+      if (drag.copy) {
+        for (const c of drag.cards) for (const card of copyWhiteboardCards({ boardId: c.shape.props.boardId, cardIds: [c.shape.props.cardId] }) ?? []) make(c.shape.props.boardId, c.shape.props.cardId, card);
+      } else {
+        for (const [boardId, cardIds] of groups) for (const card of takeWhiteboardCards({ boardId, cardIds }) ?? []) make(boardId, card.id, card);
       }
       if (made.length > 0) editor.createShapes(made);
     });
@@ -292,6 +311,8 @@ export function keepCardPointer(editor: Editor): () => void {
   const onUp = (e: PointerEvent) => {
     if (!press || e.pointerId !== press.pointerId) return;
     take(e);
+    // Alt pressed or let go since the last move: where they land now.
+    if (press.drag && e.type === "pointerup" && press.drag.copy !== e.altKey) moveDrag(press.drag, e);
     const { drag, card, pickAloneOnUp, x, y } = press;
     press = null;
     if (!drag) {

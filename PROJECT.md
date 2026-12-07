@@ -1409,6 +1409,38 @@ Changes to the plan, newest last. Each says what and why.
     Delete / Ctrl+D / copy do to one (tldraw's own for now).
   * Tests: e2e/freecards.e2e.ts (6), src/cards/cards.test.ts
     (landingOrder); Boardkit: app/whiteboard/cards.test.ts (6 new).
+- 2026-12-06 — GT-6 step 3: copy and delete (owner: "GT-6, your defaults";
+  the three defaults are in docs/GT-6-PLAN.md, "Step 3 as built" too).
+  * src/cards/copyDelete.ts wraps four editor methods on the instance
+    (tldraw is pinned for them): deleteShapes, duplicateShapes,
+    getContentFromCurrentPage, putContentOntoCurrentPage. Every way tldraw
+    deletes, duplicates, copies, cuts and pastes goes through them (the
+    keys are native clipboard events, not actions), so the cards among
+    what is picked are done in Boardkit's data and the rest goes on as
+    before, `together()` making it one page step. sync.ts's guards stay:
+    a card object is still never tldraw's to delete or make.
+  * Delete (select tool only, so not the eraser): Boardkit
+    `deleteWhiteboardCards` (v0.0.111: to the board's trash, one undo
+    step for many). Ctrl+D: `copyWhiteboardCards` (new ids) then
+    `putWhiteboardCards` right under the original (drop.ts copyPlaces).
+  * Copy: a list card in the copied content becomes a FREE card record
+    holding a copy of the card, with `meta.gcFrom` = where it came from.
+    Paste: a free card with gcFrom whose original is in a list drawn on
+    this page lands under it (never made as a shape); otherwise it is
+    pasted as a card on the page, gcFrom taken off. Not for
+    `preservePosition` pastes (archive files put things back in place).
+    A card copied with its board is still the board's (not a root shape).
+  * Alt-drag: cardPointer.ts, `drag.copy` follows e.altKey; copies land
+    in the list (the dragged cards count: dropTargetAt `more`) or on the
+    page; the dragged cards are not dimmed.
+  * A card on the page: tldraw's own delete, Ctrl+D, copy, Alt-drag. A
+    double-click types in it (FreeCardShape.tsx: canEdit, a textarea laid
+    on the card's title, the card drawn with the draft so it grows). Its
+    keys are taken at the window, in the capture phase: tldraw's own
+    listeners sit under React's root and would see Escape and Enter first.
+  * Tests: e2e/cardcopies.e2e.ts (5), src/cards/cards.test.ts (copyPlaces,
+    cardsAlone); Boardkit: app/whiteboard/cards.test.ts (4 new). The e2e
+    waits 0.7 s between clicks on one card: faster is a double-click.
 
 IDEAS
 

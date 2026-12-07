@@ -5,7 +5,8 @@ this file is only the order of the work. Status: the owner OK'd the steps (2026-
 Claude chat the same day: GT-6 is steps 1-4 below. The old steps 4-6 (arrows on a card, things stuck to a card,
 arrows on a map box) are GT-18, GT-19, GT-20 under Held in the backlog, not part of this plan. The owner answered
 both questions and said to build (2026-11-21). STEP 1 DONE 2026-11-21 (what was built: PROJECT.md DECISIONS, same
-date). STEP 2 DONE 2026-11-21 (owner: "Start gt-6 step 2"). NEXT: step 3, when the owner says so.
+date). STEP 2 DONE 2026-11-21 (owner: "Start gt-6 step 2"). STEP 3 DONE 2026-12-06 (owner: "GT-6, your defaults",
+for steps 3 and 4). NEXT: step 4 (the owner said go).
 
 Rules for every step: one step at a time, stop and report after each. Each step has its own e2e tests, goes live
 on its own, and takes nothing away that works today. Tick steps off here; a fresh session reads this file first.
@@ -48,7 +49,7 @@ on its own, and takes nothing away that works today. Tick steps off here; a fres
   again. One Ctrl+Z either way. Free cards are saved, backed up, archived and exported with the page.
   Tests: out and back in; undo/redo each; reload keeps it; backup + restore keeps it; archive file keeps it;
   a card taken out of a board with a linked map is gone from the map too.
-- [ ] 3. **Copy and delete.** A copied card (copy/paste, Ctrl+D, Alt-drag) is a new card of its own, in a list or
+- [x] 3. **Copy and delete.** A copied card (copy/paste, Ctrl+D, Alt-drag) is a new card of its own, in a list or
   free, wherever it is put. Delete removes the picked cards (a list's card goes to Boardkit's trash, as now).
   Tests: each way of copying, in a list and free; the copy changes alone; delete + undo.
 - [ ] 4. **Speed and clean-up.** Measure a realistic page (many boards, many cards) against today's limits in
@@ -61,12 +62,30 @@ on its own, and takes nothing away that works today. Tick steps off here; a fres
 2. (step 2) A card dragged out of a board scaled to 50% **stays small** (the size it had on that board); dropped
    into a board at another scale, it takes that board's size.
 
+## The owner's answers (2026-12-06: "your defaults", so these are Claude's, OK'd)
+
+3. (step 3) A copy of a list's card made with Ctrl+D or Ctrl+V lands **right under the card it was copied from**.
+4. (step 3) A deleted card on the page is **just gone; Ctrl+Z brings it back** (it has no trash).
+5. (step 2's open point) **A double-click types in a card on the page**, as on a list's card.
+
+## Step 3 as built: what differs from the step's text
+
+- Several cards of one list copied together: their copies land as one block under the lowest of them.
+- A copied card pasted on a page where its list is not (another page, or the card was cut) is a card on the page,
+  where it was pasted. A cut card is in its board's trash.
+- A drag with Alt held copies: the dragged cards stay, a green "+" shows on the lifted cards. Into a list or onto
+  the page.
+- A full list takes no copy: "This list is full. A list holds 50 cards." shows by the list for 3 seconds.
+- The eraser does not delete cards (only Delete, Backspace and cut, with the select tool).
+- Typing in a card on the page: Enter or a click away keeps the text, Escape doesn't, empty text keeps the old one.
+- Not tested by a script: the "list is full" note for copies (it needs a 50-card list; the rule itself is
+  Boardkit's and is unit-tested there).
+
 ## Step 2 as built: what differs from the step's text
 
 - A card on the page shows what is its own (text, colour, highlight, check mark, link). What its list gave it is
   gone: its number and the list's colour. Without the number its text has a little more room.
-- A card on the page can't be typed in yet (a double-click does nothing): the step's text doesn't say, the owner
-  decides. To change its text, drop it on a list first.
+- A card on the page couldn't be typed in until step 3 (2026-12-06: a double-click types in it).
 - A card on the page is the page's own item: it moves, nudges and lines up like a picture. Delete, Ctrl+D and copy
   on it are tldraw's own for now (step 3 says what they should do). It has no handles: it keeps its size.
 - Let go anywhere over a board, a card goes to the nearest list of that board (as in step 1), never "on top of" it.

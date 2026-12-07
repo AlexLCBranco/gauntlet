@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-06
+- Cards are copied and deleted on the whiteboard (third step of "Cards go anywhere")
+  Pick a card and press Ctrl+D: a copy lands right under it. Copy and paste, or a drag with Alt held, copy too. Delete sends a list's card to its board's trash; Ctrl+Z brings it back. A double-click types in a card that is loose on the page.
 - GT-22 — Past-season games in the Slate widget's season-series popup are clickable
   In the NBA Slate on the whiteboard, point at a card's season-series chip, press ◀ for an earlier season, and click a game: NBA.com's games of that day open in a new tab; the widget stays where it is, not selected.
 - GT-16 — Countdown button in the Slate widgets

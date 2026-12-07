@@ -1,9 +1,10 @@
-import { useLayoutEffect, useRef } from "react";
-import { BaseBoxShapeUtil, HTMLContainer, T, useEditor, type JsonValue, type RecordProps, type TLShape } from "tldraw";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { BaseBoxShapeUtil, HTMLContainer, T, useEditor, useValue, type JsonValue, type RecordProps, type TLShape } from "tldraw";
 
 import { WhiteboardCard } from "../boards/boardkit";
 import { ExportStyles, useInExport } from "../whiteboard/exportStyles";
 import { CARD_TYPE } from "./CardShape";
+import "./cards.css";
 
 export const FREE_CARD_TYPE = "boardkit-free-card";
 
@@ -35,7 +36,9 @@ export const isCardType = (type: string) => type === CARD_TYPE || type === FREE_
  * backups, archive files and exports carry it. Unlike a list's card
  * (CardShape.tsx) it is the whiteboard's to move, like any item. Dropped on
  * a list, it is that list's card again (freeDrop.ts). It keeps the size it
- * had on the board it left (owner, 2026-11-21).
+ * had on the board it left (owner, 2026-11-21). A double-click types in its
+ * text, as on a list's card (owner, 2026-12-06): Enter or a click away
+ * keeps it, Escape doesn't.
  */
 export class FreeCardShapeUtil extends BaseBoxShapeUtil<FreeCardShape> {
   static override type = FREE_CARD_TYPE;
@@ -45,7 +48,7 @@ export class FreeCardShapeUtil extends BaseBoxShapeUtil<FreeCardShape> {
     return { card: { id: "", title: "" }, w: 264, h: 40, scale: 1 };
   }
   override canEdit() {
-    return false;
+    return true;
   }
   override canResize() {
     return false;
@@ -77,6 +80,84 @@ function FreeCard({ shape }: { shape: FreeCardShape }) {
   const { card, w, scale } = shape.props;
   const s = scale > 0 ? scale : 1;
 
+  // Typing in the card's text (a double-click): the card is drawn with what
+  // is typed, so it grows as in a list; kept as one undo step at the end.
+  const editing = useValue("editing", () => editor.getEditingShapeId() === shape.id, [editor, shape.id]);
+  const [draft, setDraft] = useState<string | null>(null);
+  const typed = useRef<string | null>(null);
+  useEffect(() => {
+    if (!editing) return;
+    const now = editor.getShape<FreeCardShape>(shape.id)?.props.card.title;
+    typed.current = typeof now === "string" ? now : "";
+    setDraft(typed.current);
+    return () => {
+      const title = typed.current?.trim();
+      typed.current = null;
+      setDraft(null);
+      const current = editor.getShape<FreeCardShape>(shape.id);
+      // Nothing typed (or Escape): the card keeps its text.
+      if (!title || !current || current.props.card.title === title) return;
+      editor.markHistoryStoppingPoint("card text");
+      editor.updateShape<FreeCardShape>({ id: shape.id, type: FREE_CARD_TYPE, props: { card: { ...current.props.card, title } } });
+    };
+  }, [editor, shape.id, editing]);
+  const shown = useMemo(() => (draft === null ? card : { ...card, title: draft || " " }), [card, draft]);
+
+  // The field sits exactly on the card's text, in the same letters.
+  const field = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const el = content.current;
+    const input = field.current;
+    const title = el?.querySelector<HTMLElement>("[data-card-title]");
+    if (!el || !input || !title) return;
+    const outer = el.getBoundingClientRect();
+    const inner = title.getBoundingClientRect();
+    const ratio = outer.width / (el.offsetWidth || outer.width) || 1;
+    const look = getComputedStyle(title);
+    Object.assign(input.style, {
+      left: `${(inner.left - outer.left) / ratio}px`,
+      top: `${(inner.top - outer.top) / ratio}px`,
+      width: `${inner.width / ratio}px`,
+      height: `${inner.height / ratio}px`,
+      font: look.font,
+      letterSpacing: look.letterSpacing,
+      textAlign: look.textAlign,
+      color: look.color,
+    });
+  }, [draft, w, s]);
+  // Keys typed in the field are the field's, before tldraw sees them (it
+  // would end the typing on Escape itself, and what was typed would be kept).
+  // Enter keeps the text, Escape doesn't; both end the typing.
+  const typing = draft !== null;
+  useEffect(() => {
+    if (!typing) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target !== field.current) return;
+      e.stopPropagation();
+      if (e.key !== "Enter" && e.key !== "Escape") return;
+      e.preventDefault();
+      if (e.key === "Escape") typed.current = null;
+      // The key let go is still this field's: tldraw would take an Enter on
+      // a picked card as "type in it" and open it again.
+      const key = e.key;
+      const letGo = (up: KeyboardEvent) => {
+        if (up.key !== key) return;
+        up.stopImmediatePropagation();
+        window.removeEventListener("keyup", letGo, true);
+      };
+      window.addEventListener("keyup", letGo, true);
+      // Ends the typing as a click away does (back to picking).
+      editor.complete();
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [editor, typing]);
+  useEffect(() => {
+    if (draft === null || document.activeElement === field.current) return;
+    field.current?.focus({ preventScroll: true });
+    field.current?.select();
+  }, [draft]);
+
   // The box is as tall as the card drawn (its text wraps). Not an undo step.
   useLayoutEffect(() => {
     const el = content.current;
@@ -96,8 +177,22 @@ function FreeCard({ shape }: { shape: FreeCardShape }) {
   return (
     <HTMLContainer id={shape.id} style={{ pointerEvents: "none", overflow: "visible" }}>
       <ExportStyles shapeId={shape.id} />
-      <div ref={content} className="gc-free" data-testid="free-card" data-card-id={typeof card.id === "string" ? card.id : undefined} style={{ width: w / s, transform: `scale(${s})` }}>
-        <WhiteboardCard card={card} />
+      <div ref={content} className="gc-free" data-testid="free-card" data-card-id={typeof card.id === "string" ? card.id : undefined} data-typing={draft === null ? undefined : ""} style={{ width: w / s, transform: `scale(${s})` }}>
+        <WhiteboardCard card={shown} />
+        {draft !== null && (
+          <textarea
+            ref={field}
+            className="gc-free-field"
+            data-testid="free-card-field"
+            aria-label="Card text"
+            value={draft}
+            onChange={(e) => {
+              typed.current = e.target.value.replace(/[\r\n]+/g, " ");
+              setDraft(typed.current);
+            }}
+            onPointerDown={(e) => e.stopPropagation()}
+          />
+        )}
       </div>
     </HTMLContainer>
   );

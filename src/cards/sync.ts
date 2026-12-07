@@ -105,6 +105,9 @@ export function syncCards(editor: Editor, boardShapeId: TLShapeId, content: HTML
 
 /** Set while `syncCards` itself adds and removes card objects. */
 let syncing = false;
+/** True while the card objects are being matched to the cards drawn: those
+    deletes are never the owner's (copyDelete.ts). */
+export const isSyncingCards = () => syncing;
 
 /**
  * Card objects only ever mirror the cards their boards draw: tldraw's own

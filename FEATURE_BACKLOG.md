@@ -34,7 +34,10 @@ leave their list, copy and delete, speed and clean-up). Arrows on a card, things
 map box are now GT-18, GT-19, GT-20 under Held: decided after the owner has used GT-6 for real.
 **Answered (2026-11-21):** How do you edit a card's text without entering the board first? → Double-click the card.
 **Answered (2026-11-21):** A card dragged out of a board scaled to 50%: small or full size? → It stays small; dropped into another board, it takes that board's size.
-Owner said "go" 2026-11-21, steps OK'd. Step 1 (pick and move cards) and step 2 (cards leave their list) built 2026-11-21; steps 3-4 wait for the owner's word, one at a time.
+**Answered (2026-12-06):** Where does a copy of a card in a list land (Ctrl+D, Ctrl+V)? → Right under the card it was copied from (Claude's default, OK'd).
+**Answered (2026-12-06):** What does Delete do to a card loose on the page? → It is gone; Ctrl+Z brings it back (Claude's default, OK'd).
+**Answered (2026-12-06):** Does a double-click type in a card loose on the page? → Yes, as on a card in a list (Claude's default, OK'd).
+Owner said "go" 2026-11-21, steps OK'd. Step 1 (pick and move cards) and step 2 (cards leave their list) built 2026-11-21; step 3 (copy and delete) built 2026-12-06. Step 4 (speed and clean-up) is left: the owner said go for it too (2026-12-06).
 
 ### GT-23 — A link opens the page of a given day
 **In short:** Opening gauntlet with a day in the address (for example from bettracker) jumps straight to the whiteboard page named with that day, or says there is no board for it.
