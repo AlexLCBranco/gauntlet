@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 
-import { expect, test, type BrowserContext, type Page } from "./test";
+import { expect, test, type Page } from "./test";
 
 import { box, openBoardList, seedBoard, whiteboardSaved } from "./helpers";
 

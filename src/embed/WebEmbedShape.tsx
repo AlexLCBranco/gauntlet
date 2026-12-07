@@ -25,10 +25,6 @@ import { WidgetBoundary } from "../widgets/WidgetBoundary";
 
 export const WEB_EMBED_TYPE = "web-embed";
 
-/** "loading" until the preview comes back; then whether the site lets
-    itself be shown inside a page ("unknown": it couldn't be read). */
-export type Frameable = "loading" | "yes" | "no" | "unknown";
-
 declare module "tldraw" {
   interface TLGlobalShapePropsMap {
     [WEB_EMBED_TYPE]: {

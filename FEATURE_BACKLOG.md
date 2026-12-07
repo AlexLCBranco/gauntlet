@@ -14,31 +14,6 @@ checklists, no browser windows left open. tldraw is pinned at 5.5.2: check its o
 
 ## Ready
 
-### GT-6 — Cards go anywhere
-**In short:** Cards become real whiteboard objects you can grab and move anywhere, in or out of lists.
-**Batch:** C
-Build one step at a time (docs/GT-6-PLAN.md), stopping to report after each.
-Owner's decisions (2026-10-20, 2026-11-12):
-- Cards become real whiteboard objects: directly clickable, draggable, selectable by box and lasso, no double-click
-  to enter a board first. No interim "two clicks" mode.
-- A board works like a frame: a named container, moved by its title AND by the gaps between its lists, or by
-  selecting it. Dragging a board's corner still scales everything together.
-- A card dropped on the empty page leaves its list and lives only on the whiteboard until dropped into a list again.
-  If its board has a linked map, the card leaves the map too.
-- A copied card is a new, independent card.
-- While dragging a card, a line shows where it will land and the target list is highlighted.
-- Ctrl+Z on the whiteboard undoes a card move that also changed Boardkit data, in one step.
-- Every card change on the whiteboard saves to Boardkit too (same live board in /boardkit).
-Scope cut 2026-11-21 (owner, chat): GT-6 is only the four steps in docs/GT-6-PLAN.md (pick and move cards, cards
-leave their list, copy and delete, speed and clean-up). Arrows on a card, things stuck to a card and arrows on a
-map box are now GT-18, GT-19, GT-20 under Held: decided after the owner has used GT-6 for real.
-**Answered (2026-11-21):** How do you edit a card's text without entering the board first? → Double-click the card.
-**Answered (2026-11-21):** A card dragged out of a board scaled to 50%: small or full size? → It stays small; dropped into another board, it takes that board's size.
-**Answered (2026-12-06):** Where does a copy of a card in a list land (Ctrl+D, Ctrl+V)? → Right under the card it was copied from (Claude's default, OK'd).
-**Answered (2026-12-06):** What does Delete do to a card loose on the page? → It is gone; Ctrl+Z brings it back (Claude's default, OK'd).
-**Answered (2026-12-06):** Does a double-click type in a card loose on the page? → Yes, as on a card in a list (Claude's default, OK'd).
-Owner said "go" 2026-11-21, steps OK'd. Step 1 (pick and move cards) and step 2 (cards leave their list) built 2026-11-21; step 3 (copy and delete) built 2026-12-06. Step 4 (speed and clean-up) is left: the owner said go for it too (2026-12-06).
-
 ### GT-23 — A link opens the page of a given day
 **In short:** Opening gauntlet with a day in the address (for example from bettracker) jumps straight to the whiteboard page named with that day, or says there is no board for it.
 **Batch:** D

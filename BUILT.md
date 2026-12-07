@@ -6,6 +6,12 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
+## 2026-12-07
+- GT-6 — Cards go anywhere
+  Cards on the whiteboard are things of their own: one click picks a card, a drag moves it to another list or out onto the page, and it is copied and deleted like anything else. This last step makes a page with many boards zoom as smoothly as before.
+### Internal
+- test: a new speed check for a page of 6 boards and 360 cards (pan, zoom, a board dragged, a card dragged, the pointer swept over the cards, a selection box)
+
 ## 2026-12-06
 - Cards are copied and deleted on the whiteboard (third step of "Cards go anywhere")
   Pick a card and press Ctrl+D: a copy lands right under it. Copy and paste, or a drag with Alt held, copy too. Delete sends a list's card to its board's trash; Ctrl+Z brings it back. A double-click types in a card that is loose on the page.

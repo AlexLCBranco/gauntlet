@@ -6,7 +6,7 @@ Claude chat the same day: GT-6 is steps 1-4 below. The old steps 4-6 (arrows on 
 arrows on a map box) are GT-18, GT-19, GT-20 under Held in the backlog, not part of this plan. The owner answered
 both questions and said to build (2026-11-21). STEP 1 DONE 2026-11-21 (what was built: PROJECT.md DECISIONS, same
 date). STEP 2 DONE 2026-11-21 (owner: "Start gt-6 step 2"). STEP 3 DONE 2026-12-06 (owner: "GT-6, your defaults",
-for steps 3 and 4). NEXT: step 4 (the owner said go).
+for steps 3 and 4). STEP 4 DONE 2026-12-07: GT-6 is finished and in BUILT.md. Nothing is left in this plan.
 
 Rules for every step: one step at a time, stop and report after each. Each step has its own e2e tests, goes live
 on its own, and takes nothing away that works today. Tick steps off here; a fresh session reads this file first.
@@ -52,7 +52,7 @@ on its own, and takes nothing away that works today. Tick steps off here; a fres
 - [x] 3. **Copy and delete.** A copied card (copy/paste, Ctrl+D, Alt-drag) is a new card of its own, in a list or
   free, wherever it is put. Delete removes the picked cards (a list's card goes to Boardkit's trash, as now).
   Tests: each way of copying, in a list and free; the copy changes alone; delete + undo.
-- [ ] 4. **Speed and clean-up.** Measure a realistic page (many boards, many cards) against today's limits in
+- [x] 4. **Speed and clean-up.** Measure a realistic page (many boards, many cards) against today's limits in
   e2e/perf.e2e.ts and fix what got slower. Remove dead code, update PROJECT.md DECISIONS and HANDOFF. GT-6 moves
   to BUILT.md here; steps 1-3 are listed there as they go live, without the ID.
 
@@ -67,6 +67,13 @@ on its own, and takes nothing away that works today. Tick steps off here; a fres
 3. (step 3) A copy of a list's card made with Ctrl+D or Ctrl+V lands **right under the card it was copied from**.
 4. (step 3) A deleted card on the page is **just gone; Ctrl+Z brings it back** (it has no trash).
 5. (step 2's open point) **A double-click types in a card on the page**, as on a list's card.
+
+## Step 4 as built
+
+- Measured a page of 6 boards and 360 cards (e2e/perf.e2e.ts, last test). Only zooming had got slower: two screen
+  refreshes a frame with the card objects, one without. Fixed (the card objects' empty elements are switched off,
+  src/cards/cards.css): one refresh again. Numbers and cause: PROJECT.md DECISIONS, 2026-12-07.
+- Clean-up was small: one function no longer exported, one stale comment, one unused type, one unused import.
 
 ## Step 3 as built: what differs from the step's text
 

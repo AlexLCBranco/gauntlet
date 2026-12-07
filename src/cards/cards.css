@@ -1,3 +1,13 @@
+/* A card object (CardShape.tsx) draws nothing: its board draws the card. Its
+   empty element on the page is switched off for good, so the browser never
+   lays out or paints one per card (GT-6 step 4: with 360 cards on a page,
+   zooming took two screen refreshes a frame with them, one without; tldraw
+   sets `display` itself for off-screen items, hence !important). Picking,
+   boxes and the outline of a picked card need no element. */
+.tl-shape[data-shape-type="boardkit-card"] {
+  display: none !important;
+}
+
 /* Cards dragged on the whiteboard (src/cards/cardPointer.ts). All of it is
    drawn at the page's top level, over everything, and ignores the pointer. */
 

@@ -1441,6 +1441,34 @@ Changes to the plan, newest last. Each says what and why.
   * Tests: e2e/cardcopies.e2e.ts (5), src/cards/cards.test.ts (copyPlaces,
     cardsAlone); Boardkit: app/whiteboard/cards.test.ts (4 new). The e2e
     waits 0.7 s between clicks on one card: faster is a double-click.
+- 2026-12-07 — GT-6 step 4: speed and clean-up (owner: "go", 2026-12-06).
+  GT-6 is finished (BUILT.md).
+  * Measured: a page of 6 boards, 4 lists x 15 cards each (360 card
+    objects), all in the window, against the big board's limits
+    (e2e/perf.e2e.ts, last test; median of 3 runs): pan, zoom, a board
+    dragged by a gap, a card dragged over three boards (Escape), the
+    pointer swept over the cards, a selection box over everything.
+  * What got slower: zoom. With the card objects, median 33 ms a frame
+    (2 screen refreshes), p95 83; the same page with the objects taken
+    away, median 17, p95 67. Box select p95 50 against 33. Pan, both drags
+    and the sweep: one refresh, the same with and without.
+  * Cause: tldraw makes an element on the page for every shape. A card
+    object draws nothing, but the browser still laid out 360 empty
+    elements on every zoom step. Fix (src/cards/cards.css): card objects'
+    elements are `display: none !important` (tldraw's culling sets
+    `display` inline). Nothing needs them: hit tests, boxes, the lasso and
+    the picked outline work from the shape's geometry. After: zoom median
+    17, p95 83; box p95 33. The perf test also checks that no card
+    object's element is laid out.
+  * The remaining gap (zoom p95 one refresh over "no objects") is inside
+    the limit (108) and left: it is tldraw's own per-shape work.
+  * Clean-up: sync.ts `syncCards` no longer exported (only used there),
+    its stale "Delete does nothing" comment rewritten; an unused type in
+    WebEmbedShape.tsx and an unused import in e2e/freecards.e2e.ts gone.
+    No other dead code found (every export in src/ is used; every class
+    in cards.css and boards.css is used). Kept on purpose: the board's
+    "edited" mode for a double-click off the cards (the only way to drag
+    a list).
 
 IDEAS
 

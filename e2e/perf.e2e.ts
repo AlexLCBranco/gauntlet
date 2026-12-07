@@ -423,3 +423,170 @@ test("Slate widgets: a file with one on each of 30 pages opens about as fast as 
   await files.with.ctx.close();
   await files.without.ctx.close();
 });
+// ---- Cards as objects (GT-6 step 4): a realistic page ----
+
+test("a page of 6 boards (360 cards, each an object) stays smooth: pan, zoom, a board dragged, a card dragged, the pointer swept over the cards, a selection box", async ({ page, context }) => {
+  test.setTimeout(300_000);
+  const id = await seedBoard(context);
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  await openWhiteboard(page);
+  // One board of 4 lists, 15 cards each (set up: a person can't type 60
+  // cards quickly), then five copies of it, each a board of its own.
+  await page.evaluate((id) => {
+    const key = `boardkit:board:${id}`;
+    const rec = JSON.parse(localStorage.getItem(key)!);
+    const b = rec.board;
+    b.lists = {};
+    b.cards = {};
+    b.cardOrder = {};
+    b.listOrder = [];
+    for (let l = 0; l < 4; l++) {
+      const lid = `perf-l${l}`;
+      b.listOrder.push(lid);
+      b.lists[lid] = { id: lid, title: `List ${l + 1}`, color: ["red", "blue", "green", "yellow"][l] };
+      b.cardOrder[lid] = [];
+      for (let c = 0; c < 15; c++) {
+        const cid = `perf-c${l}-${c}`;
+        b.cards[cid] = { id: cid, title: `Game ${c + 1}: Team ${l}A vs Team ${l}B, 7:05pm`, ...(c % 7 === 0 ? { highlight: "red" } : {}) };
+        b.cardOrder[lid].push(cid);
+      }
+    }
+    rec.rev += 1;
+    localStorage.setItem(key, JSON.stringify(rec));
+  }, id);
+  await placeBoard(page, id);
+  const count = (type: string) => page.evaluate((type) => (window as any).editor.getCurrentPageShapes().filter((s: any) => s.type === type && (type !== "boardkit-board" || s.props.scale > 0)).length, type);
+  for (let n = 2; n <= 6; n++) {
+    await page.evaluate(() => {
+      const editor = (window as any).editor;
+      editor.select(editor.getCurrentPageShapes().find((s: any) => s.type === "boardkit-board").id);
+    });
+    await page.keyboard.press("Control+d");
+    await expect.poll(() => count("boardkit-board")).toBe(n);
+  }
+  // Three across, two down, all inside the window.
+  await page.evaluate(() => {
+    const editor = (window as any).editor;
+    editor.setCamera({ x: 0, y: 0, z: 1 });
+    const all = editor.getCurrentPageShapes().filter((s: any) => s.type === "boardkit-board");
+    const scale = Math.min(480 / (all[0].props.w / all[0].props.scale), 400 / (all[0].props.h / all[0].props.scale));
+    editor.updateShapes(
+      all.map((s: any, i: number) => ({ id: s.id, type: s.type, x: 60 + (i % 3) * 510, y: 90 + Math.floor(i / 3) * 450, props: { ...s.props, scale, w: (s.props.w / s.props.scale) * scale, h: (s.props.h / s.props.scale) * scale } })),
+    );
+    editor.selectNone();
+  });
+  // Every card has its object, where its card is drawn.
+  await expect.poll(() => count("boardkit-card")).toBe(360);
+  await expect(page.locator("[data-boardkit-board] article[data-card-id]")).toHaveCount(360);
+  // A card object draws nothing: its own element is never laid out (cards.css).
+  expect(await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.tl-shape[data-shape-type="boardkit-card"]')].filter((el) => el.getClientRects().length > 0).length)).toBe(0);
+  expect(await page.locator('.tl-shape[data-shape-type="boardkit-card"]').count()).toBe(360);
+  await page.waitForTimeout(500);
+
+  const boardsAt = () =>
+    page.evaluate(() => {
+      const editor = (window as any).editor;
+      return editor
+        .getCurrentPageShapes()
+        .filter((s: any) => s.type === "boardkit-board")
+        .map((s: any) => {
+          const r = document.getElementById(s.id)!.querySelector("[data-boardkit-board]")!.getBoundingClientRect();
+          const cards = [...document.getElementById(s.id)!.querySelectorAll("article[data-card-id]")].map((c) => c.getBoundingClientRect());
+          const lists = [...document.getElementById(s.id)!.querySelectorAll("section[data-list-id]")].map((c) => c.getBoundingClientRect());
+          return { id: s.id as string, x: r.x, y: r.y, w: r.width, h: r.height, card: { x: cards[0].x + cards[0].width / 2, y: cards[0].y + cards[0].height / 2 }, gap: { x: (lists[0].right + lists[1].left) / 2, y: lists[0].top + 4 }, lastList: { x: lists[3].x + lists[3].width / 2, y: lists[3].y + lists[3].height / 2 } };
+        })
+        .sort((a: any, b: any) => a.y - b.y || a.x - b.x);
+    });
+  const reset = async () => {
+    await page.keyboard.press("Escape");
+    await page.evaluate(() => {
+      const editor = (window as any).editor;
+      editor.selectNone();
+      editor.setCamera({ x: 0, y: 0, z: 1 });
+    });
+    await page.waitForTimeout(300);
+  };
+
+  const runs: Record<"pan" | "zoom" | "board" | "card" | "hover" | "box", { median: number; p95: number; longest: number }[]> = { pan: [], zoom: [], board: [], card: [], hover: [], box: [] };
+  for (let r = 0; r < 3; r++) {
+    await reset();
+    runs.zoom.push(
+      await measureFrames(page, async () => {
+        await page.mouse.move(800, 500);
+        await page.keyboard.down("Control");
+        for (let i = 0; i < 20; i++) await page.mouse.wheel(0, i < 10 ? -120 : 120);
+        await page.keyboard.up("Control");
+      }),
+    );
+    await reset();
+    runs.pan.push(
+      await measureFrames(page, async () => {
+        for (let i = 0; i < 30; i++) await page.mouse.wheel(i % 10 < 5 ? 80 : -80, i < 15 ? 60 : -60);
+      }),
+    );
+    await reset();
+    // The pointer swept across the boards and their cards.
+    runs.hover.push(
+      await measureFrames(page, async () => {
+        for (let k = 0; k < 2; k++) for (let i = 0; i <= 120; i++) await page.mouse.move(20 + i * 13, 100 + i * 7 + k * 30);
+      }),
+    );
+    // A selection box from the page's corner across every board.
+    await reset();
+    runs.box.push(
+      await measureFrames(page, async () => {
+        await page.mouse.move(8, 70);
+        await page.mouse.down();
+        for (let i = 1; i <= 100; i++) await page.mouse.move(8 + i * 15.5, 70 + i * 9);
+        await page.mouse.up();
+      }),
+    );
+    await reset();
+    // A board dragged by the gap between two of its lists, there and back.
+    let at = await boardsAt();
+    runs.board.push(
+      await measureFrames(page, async () => {
+        const g = at[0].gap;
+        await page.mouse.move(g.x, g.y);
+        await page.mouse.down();
+        for (let i = 1; i <= 120; i++) await page.mouse.move(g.x + Math.sin(i / 19.1) * 200, g.y + Math.sin(i / 38.2) * 120);
+        await page.mouse.move(g.x, g.y);
+        await page.mouse.up();
+      }),
+    );
+    await reset();
+    // A card dragged over its own board and two others, then let go with
+    // Escape (nothing moves: every run starts the same).
+    at = await boardsAt();
+    runs.card.push(
+      await measureFrames(page, async () => {
+        const from = at[0].card;
+        const stops = [at[0].lastList, at[1].lastList, at[4].lastList, at[0].lastList];
+        await page.mouse.move(from.x, from.y);
+        await page.mouse.down();
+        let p = from;
+        for (const to of stops) {
+          for (let i = 1; i <= 30; i++) await page.mouse.move(p.x + ((to.x - p.x) * i) / 30, p.y + ((to.y - p.y) * i) / 30);
+          p = to;
+        }
+        await page.keyboard.press("Escape");
+        await page.mouse.up();
+      }),
+    );
+  }
+  const out = Object.fromEntries(Object.entries(runs).map(([k, xs]) => [k, { median: mid(xs.map((x) => x.median)), p95: mid(xs.map((x) => x.p95)), longest: mid(xs.map((x) => x.longest)) }]));
+  console.log(`6 boards, 360 cards: frames (median of 3 runs, ms) ${JSON.stringify(out)}`);
+  test.info().annotations.push({ type: "cards perf", description: JSON.stringify(out) });
+  // Nothing moved for good.
+  expect(await count("boardkit-card")).toBe(360);
+
+  // Today's limits (the big board's, above): zoom p95 6.5 refreshes, the
+  // rest 4.5; median 2.5; no stall of a quarter second.
+  const REFRESH = 1000 / 60;
+  for (const k of ["pan", "zoom", "board", "card", "hover", "box"] as const) {
+    const m = out[k]!;
+    expect(m.median, `${k} median`).toBeLessThan(2.5 * REFRESH);
+    expect(m.p95, `${k} p95`).toBeLessThan((k === "zoom" ? 6.5 : 4.5) * REFRESH);
+    expect(m.longest, `${k} longest stall`).toBeLessThan(250);
+  }
+});

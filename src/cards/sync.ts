@@ -63,7 +63,7 @@ function drawnCards(content: HTMLElement, scale: number): DrawnCard[] | null {
 
 /** Makes the card objects of the board widget `boardShapeId` match the
     cards it draws. Never an undo step. */
-export function syncCards(editor: Editor, boardShapeId: TLShapeId, content: HTMLElement): void {
+function syncCards(editor: Editor, boardShapeId: TLShapeId, content: HTMLElement): void {
   const board = editor.getShape(boardShapeId);
   if (!board || board.type !== "boardkit-board") return;
   const { boardId, scale } = board.props as { boardId: string; scale: number };
@@ -110,11 +110,11 @@ let syncing = false;
 export const isSyncingCards = () => syncing;
 
 /**
- * Card objects only ever mirror the cards their boards draw: tldraw's own
- * ways of deleting and copying things don't apply to them (deleting and
- * copying cards is GT-6 step 3, done in Boardkit's data). So:
- *  - a card object is deleted only by the sync, or along with its board
- *    (Delete on a picked card does nothing);
+ * Card objects only ever mirror the cards their boards draw: tldraw never
+ * deletes or copies one itself. Deleting and copying cards is done in
+ * Boardkit's data (copyDelete.ts takes Delete, Ctrl+D, copy and paste
+ * before tldraw does); this is the guard under it. So:
+ *  - a card object is deleted only by the sync, or along with its board;
  *  - a card object made any other way (a duplicate, a paste) is taken away
  *    at once.
  * Returns a stop function.
