@@ -3,6 +3,26 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-06 — Batch C: GT-6 (step 3 of 4)
+
+**Built:** GT-6 step 3, copy and delete (the owner: "GT-6, your defaults", for steps 3 and 4). GT-6 stays in the
+backlog until step 4.
+- Pick a card and press Ctrl+D: a copy lands right under it. Copy and paste does the same; a drag with Alt held
+  leaves the card and lands a copy (in a list or on the page). A copy is a new card of its own.
+- Delete, Backspace and cut send a list's card to its board's trash; one Ctrl+Z brings it back. A card loose on the
+  page is just gone, and Ctrl+Z brings it back.
+- A double-click types in a card that is loose on the page (Enter or a click away keeps it, Escape doesn't).
+- Boardkit v0.0.111 made and pinned for this (nothing changes on Boardkit's own screen). Its e2e suite was not run:
+  unit 246 ✓, build ✓.
+**Tests:** unit 190 ✓, e2e 379 ✓ and 4 failed, all four known before this batch (HANDOFF): slate.e2e.ts:256 and
+slatehover.e2e.ts:301 (stale since calendarkit moved on), perf.e2e.ts:127 (big map zoom 117 ms, limit 108) and
+perf.e2e.ts:265 (Slate hover 29 ms, limit 25). Live: Vercel deployed 091d132, the site answers.
+**Left in Batch C:** GT-6 step 4 (speed and clean-up): this session was past half its context. It also looks at the
+two speed tests above. **Batches waiting:** D (GT-23).
+**Blocked:** nothing. **Ideas added:** none.
+**By hand:** only the feel of it (does a copy land where you expect; is Alt-drag comfortable).
+**Not covered by a script:** the "This list is full" note when a copy has no room (needs a 50-card list).
+
 ## 2026-12-06 — Batch B: GT-16, GT-22
 
 **Built:** GT-16 Countdown button in the Slate widgets, GT-22 past-season games in the season-series popup are
