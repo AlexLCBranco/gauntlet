@@ -28,6 +28,8 @@ of what `SlateWidget.tsx` wires up for them (hover popups, notes).
   100 ms, close on pan / zoom), every click (team, game, links, ⋯), notes with ⇄ PRE / LIVE / POST (GT-4, GT-11),
   Hide scores / Show score, live scores and new kits arriving (GT-5), frozen boards, copy.
 - Put that list in the report with a tick per behaviour. Anything that cannot work gets a `Blocked:` line saying why.
+- Owner, 2026-12-07: "it should work just like the individual slate, no differences", only the design may differ
+  slightly. Any difference left at the end is a bug, not a choice.
 - Card sizes and the layout do not change here (layout is GT-25).
 - Tests: e2e on a combined Slate for each behaviour, reusing the single Slates' checks.
 
@@ -63,7 +65,8 @@ answer and proposal, waiting for his "go":
 - Today every cell is footykit's card size (561 × 96) and an NBA card (509 × 78) sits centred in it, so each NBA game
   is a box inside a box with dead space round it; and cards are in start-time order, so on nights when South American
   football overlaps the NBA the two kinds of card alternate.
-- Proposal: football block first, NBA block under it, each in start-time order, each with a thin heading
-  ("Football · 8", "NBA · 7"). The NBA card keeps its size (owner, 2026-11-21) but loses its own frame inside the
+- Owner, 2026-12-07: "NBA will always be the priority", so the NBA block is on top.
+- Proposal: NBA block first, football block under it, each in start-time order, each with a thin heading
+  ("NBA · 7", "Football · 8"). The NBA card keeps its size (owner, 2026-11-21) but loses its own frame inside the
   cell: the cell's line is its only border.
 - Needs to be tried live before it is final (owner's rule for layouts).
