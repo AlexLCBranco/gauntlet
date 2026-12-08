@@ -34,20 +34,6 @@ of what `SlateWidget.tsx` wires up for them (hover popups, notes).
 - Card sizes and the layout do not change here (layout is GT-25).
 - Tests: e2e on a combined Slate for each behaviour, reusing the single Slates' checks.
 
-### GT-26 — gauntlet-home.vercel.app/bets opens bettracker
-**In short:** bettracker opens at gauntlet-home.vercel.app/bets, like /calendar and /football.
-**Batch:** B
-
-From the owner, 2026-12-07: the bet cards of bettracker will "mainly be displayed in the gauntlet whiteboard", as a
-live widget like the Slate (plan agreed in chat; bettracker BT-80 to BT-83). bettracker's bets sit behind a password
-on its own address; served under gauntlet's address, its login is valid for the whiteboard.
-Blocked: waits for bettracker BT-80
-- `vercel.json`: `/bets`, `/bets/` and `/bets/:path+` rewrite to bettracker's production address (written in
-  bettracker's README.md by BT-80), as the other apps. Same for the local setup (`scripts/dev-proxy.mjs`, e2e site).
-- Logging in at `/bets` works and stays logged in (the cookie comes back through the rewrite).
-- The backup page and the whiteboard are untouched; bettracker keeps nothing in this site's browser storage.
-- Tests: `/bets` answers bettracker's page through the local proxy; the other apps' rewrites still work.
-
 ### GT-27 — Bets widget: a day's bets from bettracker as cards on the whiteboard
 **In short:** A new "Bets" button next to Slate puts a day's bets on the page as bettracker's own cards, sized and moved like a Slate.
 **Batch:** C

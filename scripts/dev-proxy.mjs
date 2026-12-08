@@ -42,6 +42,9 @@ export function localTargets(env = process.env) {
     "https://calendarkit-brown.vercel.app": env.CALENDARKIT_DEV ?? "http://localhost:4180",
     // footykit (gauntlet-home.vercel.app/football): its `npm run preview` (a build served under /football/)
     "https://footykit.vercel.app": env.FOOTYKIT_DEV ?? "http://localhost:4190",
+    // bettracker (gauntlet-home.vercel.app/bets, GT-26): a Next app that lives under /bets by itself
+    // (`npm run dev -- -p 4200` in its checkout; local-e2e.mjs starts its build with a test password)
+    "https://bettracker-mocha.vercel.app": env.BETTRACKER_DEV ?? "http://localhost:4200",
   };
 }
 

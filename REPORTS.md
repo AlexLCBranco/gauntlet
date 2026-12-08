@@ -3,6 +3,22 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-08 — Batch B: GT-26
+
+**Built:** GT-26: bettracker opens at gauntlet-home.vercel.app/bets, like /calendar and /football. Logging in there
+works and lasts (the login cookie comes back through the rewrite, for /bets only); bettracker keeps nothing in this
+site's browser storage; the whiteboard, the backup page and the other apps are as before. It unblocked itself:
+bettracker BT-80 shipped (v0.119.0).
+The local copy (`npm run e2e`) now also starts bettracker's build on an empty database with a test password.
+**Tests:** unit 230 ✓ (205 + 25), e2e 391 ✓ and 2 failed, both known before this batch (HANDOFF): slate.e2e.ts:256 and
+slatehover.e2e.ts:301. New: e2e/bets.e2e.ts (3 tests), 6 more checks in scripts/dev-proxy.test.mjs.
+**Needs your attention:** the whole e2e suite no longer fits the 10-minute limit for one test command (about 22
+minutes, 2 browsers at once); it was stopped twice at 10 minutes and then run in 6 parts, every test finishing once.
+The login step of bets.e2e.ts is skipped on the live site (no password there). Lint: 2 old warnings, none new.
+**Batches waiting:** A (GT-24, blocked on its four questions), C (GT-27, GT-28: everything GT-27 waits for has now
+shipped, so it unblocks itself on the next "build the backlog").
+**Blocked:** nothing new. **Ideas added:** none. **By hand:** nothing.
+
 ## 2026-12-07 — Batch A: GT-24
 
 **Built:** GT-24, first step: the NBA cards of the NBA + Football Slate hover and click like the NBA Slate's. GT-24

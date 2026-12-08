@@ -36,6 +36,13 @@ test("vercel.json's rewrites go to the local dev servers", () => {
   assert.equal(local("/calendar/"), "http://localhost:4180/calendar/");
   assert.equal(local("/calendar/assets/index.js"), "http://localhost:4180/calendar/assets/index.js");
   assert.equal(local("/calendar/data/schedule.json"), "http://localhost:4180/calendar/data/schedule.json");
+  // GT-26: bettracker lives under /bets by itself (Next basePath): no trailing slash added
+  assert.equal(local("/bets"), "http://localhost:4200/bets");
+  assert.equal(local("/bets/"), "http://localhost:4200/bets");
+  assert.equal(local("/bets/login"), "http://localhost:4200/bets/login");
+  assert.equal(local("/bets/api/cards?date=2026-12-07"), "http://localhost:4200/bets/api/cards?date=2026-12-07");
+  assert.equal(local("/bets/betkit/manifest.json"), "http://localhost:4200/bets/betkit/manifest.json");
+  assert.equal(local("/betsy"), null);
   assert.equal(local("/elsewhere"), null);
 });
 
@@ -62,6 +69,7 @@ test("serves the home page and forwards each app to its own server", async (t) =
   const bk = await fake("boardkit");
   const ck = await fake("calendarkit");
   const fk = await fake("footykit");
+  const bt = await fake("bettracker");
   const root = mkdtempSync(path.join(os.tmpdir(), "gauntlet-dist-"));
   writeFileSync(path.join(root, "index.html"), "<!doctype html><html><body>whiteboard</body></html>");
   mkdirSync(path.join(root, "backup"));
@@ -74,9 +82,10 @@ test("serves the home page and forwards each app to its own server", async (t) =
       "https://boardkit-iota.vercel.app": `http://localhost:${bk.address().port}`,
       "https://calendarkit-brown.vercel.app": `http://localhost:${ck.address().port}`,
       "https://footykit.vercel.app": `http://localhost:${fk.address().port}`,
+      "https://bettracker-mocha.vercel.app": `http://localhost:${bt.address().port}`,
     },
   });
-  t.after(() => [lk, bk, ck, fk, proxy].forEach((s) => s.close()));
+  t.after(() => [lk, bk, ck, fk, bt, proxy].forEach((s) => s.close()));
   const base = `http://localhost:${proxy.address().port}`;
   const get = async (p) => {
     const r = await fetch(base + p);
@@ -105,6 +114,10 @@ test("serves the home page and forwards each app to its own server", async (t) =
   assert.deepEqual(await get("/calendar/data/schedule.json"), [200, "calendarkit /calendar/data/schedule.json"]);
   assert.deepEqual(await get("/football?view=slate"), [200, "footykit /football/?view=slate"]);
   assert.deepEqual(await get("/football/api/day?date=20261121"), [200, "footykit /football/api/day?date=20261121"]);
+  assert.deepEqual(await get("/bets"), [200, "bettracker /bets"]);
+  assert.deepEqual(await get("/bets/"), [200, "bettracker /bets"]);
+  assert.deepEqual(await get("/bets/login?next=%2F"), [200, "bettracker /bets/login?next=%2F"]);
+  assert.deepEqual(await get("/bets/api/cards?date=2026-12-07"), [200, "bettracker /bets/api/cards?date=2026-12-07"]);
   assert.equal((await get("/nowhere"))[0], 404);
   assert.equal((await get("/scripts/dev-proxy.mjs"))[0], 404);
   assert.equal((await get("/.env"))[0], 404);
@@ -126,7 +139,7 @@ test("an app server that drops a reply halfway doesn't stop the proxy", async (t
   const proxy = await start({
     port: 0,
     root: mkdtempSync(path.join(os.tmpdir(), "gauntlet-dist-")),
-    targets: { "https://linkkit-lake.vercel.app": port, "https://boardkit-iota.vercel.app": port, "https://calendarkit-brown.vercel.app": port, "https://footykit.vercel.app": port },
+    targets: { "https://linkkit-lake.vercel.app": port, "https://boardkit-iota.vercel.app": port, "https://calendarkit-brown.vercel.app": port, "https://footykit.vercel.app": port, "https://bettracker-mocha.vercel.app": port },
   });
   t.after(() => [cut, proxy].forEach((s) => (s.closeAllConnections(), s.close())));
   const base = `http://localhost:${proxy.address().port}`;

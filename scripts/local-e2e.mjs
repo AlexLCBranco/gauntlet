@@ -5,9 +5,10 @@
 //   node scripts/local-e2e.mjs linkkit e2e/held.e2e.ts        # some of Linkkit's
 //
 // Builds the canvas (`npm run build`, served from `dist/` as on Vercel),
-// starts Linkkit's and Boardkit's dev servers and calendarkit's and footykit's
+// starts Linkkit's and Boardkit's dev servers, calendarkit's and footykit's
 // builds (`npm run build && npm run preview`, served under /calendar/ on 4180
-// and /football/ on 4190, for the Slate widgets) from their checkouts (whatever branch each has checked
+// and /football/ on 4190, for the Slate widgets) and bettracker's build
+// (under /bets/ on 4200, an empty database and a test password) from their checkouts (whatever branch each has checked
 // out: check it out first), unless one already listens on its port, then this repo's proxy (`dev-proxy.mjs`, the same
 // rewrites as production), then Playwright in each repo with BRIDGE_SITE
 // pointing at the proxy. Stops what it started when the tests end, also
@@ -16,7 +17,7 @@
 // stopped), and exits non-zero if any suite failed. Every browser runs
 // headless; `--headed` (passed on to Playwright) shows them.
 //
-// Folders and ports: LINKKIT_DIR, BOARDKIT_DIR, CALENDARKIT_DIR, FOOTYKIT_DIR,
+// Folders and ports: LINKKIT_DIR, BOARDKIT_DIR, CALENDARKIT_DIR, FOOTYKIT_DIR, BETTRACKER_DIR,
 // LINKKIT_PORT (5181), BOARDKIT_PORT (5173), PORT (3000, the proxy);
 // calendarkit's preview is always on 4180 and footykit's on 4190 (their own
 // `preview` scripts).
@@ -31,12 +32,24 @@ import { killLeftovers } from "./leftovers.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const env = process.env;
+/** The password of the local bettracker (a test value, the one its own e2e uses); e2e/bets.e2e.ts logs in with it. */
+const BETS_PASSWORD = "e2e-local-password";
 const apps = [
   { name: "Linkkit", dir: env.LINKKIT_DIR ?? path.resolve(ROOT, "../linkkit"), port: Number(env.LINKKIT_PORT ?? 5181) },
   { name: "Boardkit", dir: env.BOARDKIT_DIR ?? path.resolve(ROOT, "../Projects/boardkit"), port: Number(env.BOARDKIT_PORT ?? 5173) },
   { name: "calendarkit", dir: env.CALENDARKIT_DIR ?? path.resolve(ROOT, "../calendarkit"), port: 4180, cmd: "npm run build && npm run preview", wait: 180_000 },
   // GT-14: footykit's build, for the Football Slate (its Slate kit and its recorded snapshot, under /football/)
   { name: "footykit", dir: env.FOOTYKIT_DIR ?? path.resolve(ROOT, "../footykit"), port: 4190, cmd: "npm run build && npm run preview", wait: 180_000 },
+  // GT-26: bettracker's build under /bets/, as its own e2e starts it (its scripts/e2e-server.mjs): a fresh,
+  // empty database file of its own and a test password, so /bets asks for a login as the live one does.
+  {
+    name: "bettracker",
+    dir: env.BETTRACKER_DIR ?? path.resolve(ROOT, "../bettracker"),
+    port: 4200,
+    cmd: "node scripts/e2e-server.mjs 4200",
+    wait: 300_000,
+    env: { APP_PASSWORD: BETS_PASSWORD, TURSO_DATABASE_URL: "file:data/e2e.db", E2E_INSECURE_COOKIE: "1", NBA_SCHEDULE_FILE: "tests/fixtures/nba-schedule.json" },
+  },
 ];
 const proxyPort = Number(env.PORT ?? 3000);
 
@@ -100,7 +113,7 @@ try {
       continue;
     }
     console.log(`${app.name}: starting its dev server on ${app.port} from ${app.dir} (${branch(app.dir)})`);
-    const child = spawn(app.cmd ?? `npm run dev -- --port ${app.port} --strictPort`, { cwd: app.dir, shell: true, stdio: "ignore", windowsHide: true });
+    const child = spawn(app.cmd ?? `npm run dev -- --port ${app.port} --strictPort`, { cwd: app.dir, shell: true, stdio: "ignore", windowsHide: true, env: { ...env, ...app.env } });
     started.push(child);
     await waitFor(app.port, app.wait);
   }
@@ -112,6 +125,7 @@ try {
       "https://boardkit-iota.vercel.app": `http://localhost:${apps[1].port}`,
       "https://calendarkit-brown.vercel.app": `http://localhost:${apps[2].port}`,
       "https://footykit.vercel.app": `http://localhost:${apps[3].port}`,
+      "https://bettracker-mocha.vercel.app": `http://localhost:${apps[4].port}`,
     },
   });
   const site = `http://localhost:${proxyPort}`;
@@ -127,7 +141,7 @@ try {
       shell: true,
       stdio: "inherit",
       windowsHide: true,
-      env: { ...env, BRIDGE_SITE: site },
+      env: { ...env, BRIDGE_SITE: site, BETS_PASSWORD },
     });
     started.push(run);
     const status = await new Promise((resolve) => run.on("exit", (s) => resolve(s ?? 1)));

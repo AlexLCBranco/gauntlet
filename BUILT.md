@@ -6,6 +6,10 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
+## 2026-12-08
+- GT-26 — gauntlet-home.vercel.app/bets opens bettracker
+  bettracker now opens at gauntlet-home.vercel.app/bets, like /calendar and /football; you log in there once and stay logged in, and the whiteboard and the backup page are as before.
+
 ## 2026-12-07
 - NBA cards hover and click on the NBA + Football Slate (first step of "The NBA + Football Slate does everything the single Slates do")
   On the combined Slate, point at an NBA card's record, tired-team chip, streak or season series and the same little window opens as on the NBA Slate; a click on ↗, a final score or a team name opens its page in a new tab.
