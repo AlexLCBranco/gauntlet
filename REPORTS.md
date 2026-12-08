@@ -22,7 +22,8 @@ Every behaviour of the single Slates, on the combined Slate:
   nothing from the pointer on the whiteboard today, so the football cards already match it. Question 2.
 - ✗ Frozen boards: archive files freeze only the NBA Slate; no sport Slate is frozen today. Question 3.
 - ✗ "Hide scores / Show score" and "⋯": on no Slate widget today (not in gauntlet, calendarkit or footykit). Question 4.
-**Tests:** see the closeout line below.
+**Tests:** unit 205 ✓, e2e 387 ✓ and 3 failed, all three known before this batch (HANDOFF): slate.e2e.ts:256,
+slatehover.e2e.ts:301 and perf.e2e.ts:265 (Slate hover 27 ms, limit 25). New: e2e/sportslatehover.e2e.ts (3 tests).
 **Batches waiting:** B (GT-26, waits for bettracker BT-80), C (GT-27, GT-28, wait for GT-26 and bettracker).
 **Blocked:** GT-24, the four questions in its `Blocked:` line. **Ideas added:** none. **By hand:** nothing.
 
