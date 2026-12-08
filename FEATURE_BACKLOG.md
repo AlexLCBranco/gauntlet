@@ -102,20 +102,18 @@ whiteboard for some reason".
 - Tests: e2e that the gap between the widget's edge and the outer cards is 0 on each side, for a 1-game and a
   full night.
 
-## Held (needs the owner's "go"; never built from "build the backlog")
-
 ### GT-32 — Saved boards stay alive: a library to open them, and a way to put them back
 **In short:** A saved board opens with every widget working as on the day you made it, nothing frozen, from a list of all your saved boards.
+**Batch:** C
 From the owner, 2026-12-08: "the saves needs improvement in general it should never freeze anything it should save a
 live copy of the thing that i can access through a secondary vieweing app and or a put it back in the gauntlet im
 open to suggestions cause revisiting boards is very important". Today (GT-10, `src/archive/`): "Save board to file"
-writes a file; opening it adds frozen copies with an archive badge. Claude's proposal, waiting for his "go":
+writes a file; opening it adds frozen copies with an archive badge. Claude's proposal, with the owner's answers below; his "go": 2026-12-08.
 - A "Saved boards" page inside gauntlet (its own address, a second app for looking): every saved board listed by its
   day and name, newest first, with a search. One click opens it.
 - An opened board is the whiteboard itself, alive: hovers, clicks, notes, links all work; nothing is frozen and there
   is no archive badge. A Slate shows the day it was saved for, with what is known now (final scores), and falls
   back to what the file holds when the source no longer has that day.
-- What you change in an opened board is saved back into that board's file, never into today's whiteboard.
 - "Put back in the whiteboard" adds the board as a page of the main whiteboard, alive.
 - Saving is not a button to remember: each page is saved to the library on its own (the backup folder already
   exists). The main whiteboard can then hold only recent pages and stay fast.
@@ -125,12 +123,23 @@ writes a file; opening it adds frozen copies with an archive badge. Claude's pro
   board is look-only and fully hoverable and clickable. An "Add changes" button turns on marking only: write and draw
   on top (text, pen, arrows, the red laser marks that stay), saved with that board. Nothing under the marks can be
   moved, edited or deleted there. Real changes need "Put back in the whiteboard".
-  This replaces the line above that says changes are saved back into the board's file: only the marks are.
+  Only the marks are saved into the board's file, never anything into today's whiteboard.
 - **Answered (2026-12-08):** how many pages stay in the main whiteboard? → "i have 26 pages currently so put 30
   right now so it doesnt glitch" (screenshot: page 25 / 26). So: the newest 30 pages stay. Only when there are more
   than 30 do the oldest leave the main whiteboard on their own, each one only after its copy in the library has been
   checked. Nothing leaves at the moment this ships (26 pages today). The number is a setting he can change, and a
   page he pins stays (the setting and the pin are Claude's additions, 2026-12-08).
+- Build order inside this item, one step at a time, each with its report: (1) pages save themselves to the library,
+  with the check that a copy is whole; (2) the "Saved boards" page and the look-only, alive view; (3) "Add changes";
+  (4) "Put back in the whiteboard"; (5) pages past the newest 30 leave the main whiteboard.
+- The old "Save board to file" / "Open board file…" and its frozen copies (GT-10) keep working until step 2 is
+  live; say in the report when they can go, do not remove them unasked.
+- Tests: e2e for each step: a page appears in the library after an edit; an opened board hovers and clicks and
+  cannot be edited; marks from "Add changes" survive a reload and move nothing; put back gives a live page; with 31
+  pages the oldest leaves only after its copy is checked, and a pinned page stays. Speed: the main whiteboard's
+  existing speed tests still pass.
+
+## Held (needs the owner's "go"; never built from "build the backlog")
 
 ### GT-18 — Arrows attach to one card
 **In short:** An arrow's end can snap to a single card and stays on it wherever the card goes.
