@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 import { useEditor, useValue, type Editor, type TLShapeId } from "tldraw";
 
 import { useInExport } from "../whiteboard/exportStyles";
@@ -34,7 +34,7 @@ const slateCardBase = (kit: Kit) => (1840 - kit.SLATE_GRID_GAP) / 2;
     copySlate takes the on-screen card's): with notes, the on-screen card
     narrowed by slateCopyCardWidth; notes hidden, calendarkit's info-only
     card (slateCardWidth, as its Slate shows with notes hidden). */
-const copyCardWidth = (kit: Kit, data: CalendarData, games: ReturnType<Kit["slateGames"]>, hideNotes: boolean) => {
+export const copyCardWidth = (kit: Kit, data: CalendarData, games: ReturnType<Kit["slateGames"]>, hideNotes: boolean) => {
   const cup = kit.slateCopyCup(data, games);
   return hideNotes ? kit.slateCardWidth(cup) : kit.slateCopyCardWidth(slateCardBase(kit), cup);
 };
@@ -162,6 +162,32 @@ function useDayOdds(s: Stores, date: string, allOver: boolean | null): DayOdds |
   return day;
 }
 
+/** GT-24: a night's odds, live scores and early finals for a card drawn outside this file (a Combined Slate's NBA
+    card with its note box): the same shared request as the NBA Slate's, stopped once every game of the night is over. */
+export function useNightOdds(kit: Kit, s: Stores, games: ReturnType<Kit["slateGames"]> | null, date: string): DayOdds | undefined {
+  const night = useSyncExternalStore(
+    useMemo(() => (fn: () => void) => s.odds.subscribe(date, fn), [s, date]),
+    () => s.odds.get(date),
+  );
+  const allOver = games?.length ? kit.withFinals(games, night).every((g) => g.status === "final") : null;
+  return useDayOdds(s, date, allOver);
+}
+
+/** GT-11: a note open for typing is 3 lines and scrolls inside; the wheel over it scrolls the note, not the
+    whiteboard (tldraw pans and zooms on a wheel it is given: a native listener here, before the canvas's own). */
+export function useNoteWheel(content: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const el = content.current;
+    if (!el) return;
+    const wheel = (e: WheelEvent) => {
+      const t = e.target instanceof Element ? e.target.closest("textarea") : null;
+      if (t && document.activeElement === t && t.scrollHeight > t.clientHeight) e.stopPropagation();
+    };
+    el.addEventListener("wheel", wheel);
+    return () => el.removeEventListener("wheel", wheel);
+  }, [content]);
+}
+
 /** The widget, drawn with the kit loaded now; a newer kit draws it again from scratch. */
 export default function SlateWidget({ shape }: { shape: SlateShape }) {
   const kit = useSyncExternalStore(subscribeKit, getKit);
@@ -237,12 +263,7 @@ function SlateView({ kit, shape, d, s, frozen: frozenKey }: { kit: Kit; shape: S
   // null until the schedule is here, or on a night without games: nothing
   // asked. Over: every game final, in the snapshot or by ESPN's finals
   // (GT-5, the odds answer); the odds stop refreshing then.
-  const night = useSyncExternalStore(
-    useMemo(() => (fn: () => void) => s.odds.subscribe(date, fn), [s, date]),
-    () => s.odds.get(date),
-  );
-  const allOver = games?.length ? kit.withFinals(games, night).every((g) => g.status === "final") : null;
-  const dayOdds = useDayOdds(s, date, allOver);
+  const dayOdds = useNightOdds(kit, s, games, date);
   const hover = useSlateHover(kit, editor, d.status === "ready" ? d.data : undefined, date);
   // The date bar (‹ date ›) and ← / →: while this widget alone is selected.
   const lone = useValue("slate alone selected", () => editor.getOnlySelectedShapeId() === shape.id && editor.isIn("select.idle") && !editor.getEditingShapeId(), [editor, shape.id]);
@@ -262,19 +283,7 @@ function SlateView({ kit, shape, d, s, frozen: frozenKey }: { kit: Kit; shape: S
     return () => ro.disconnect();
   }, [editor, shape.id, games, hideNotes, inExport]);
 
-  // GT-11: a note open for typing is 3 lines and scrolls inside; the wheel
-  // over it scrolls the note, not the whiteboard (tldraw pans and zooms on a
-  // wheel it is given: a native listener here, before the canvas's own).
-  useEffect(() => {
-    const el = content.current;
-    if (!el) return;
-    const wheel = (e: WheelEvent) => {
-      const t = e.target instanceof Element ? e.target.closest("textarea") : null;
-      if (t && document.activeElement === t && t.scrollHeight > t.clientHeight) e.stopPropagation();
-    };
-    el.addEventListener("wheel", wheel);
-    return () => el.removeEventListener("wheel", wheel);
-  }, []);
+  useNoteWheel(content);
 
   // The cards, made again only when what they show changes: a popup
   // opening or closing (hover state, kept in this component) never redraws
@@ -374,7 +383,7 @@ function controlRects() {
  * and ↑ / ↓ still nudge the widget, and with anything else selected the
  * arrows nudge as always (owner's step 3 "arrow keys vs nudging").
  */
-export function DateBar({ editor, id, sport }: { editor: Editor; id: TLShapeId; /** GT-14: a sport Slate's bar: days, not nights; no notes; `step` moves its day */ sport?: { step: (dir: -1 | 1) => void } }) {
+export function DateBar({ editor, id, sport }: { editor: Editor; id: TLShapeId; /** GT-14: a sport Slate's bar: days, not nights; `step` moves its day; `notes` (GT-24: a Slate with note boxes) shows or hides them */ sport?: { step: (dir: -1 | 1) => void; notes?: () => void } }) {
   const propsOf = () => editor.getShape(id)?.props as { date?: string; hideNotes?: boolean } | undefined;
   const date = useValue("slate date", () => propsOf()?.date ?? "", [editor, id]);
   const hidden = useValue("slate notes hidden", () => !!propsOf()?.hideNotes, [editor, id]);
@@ -436,14 +445,15 @@ export function DateBar({ editor, id, sport }: { editor: Editor; id: TLShapeId; 
         <button type="button" aria-label={`Next ${unit}`} title={`Next ${unit} (→)`} data-testid="slate-next" onClick={() => step(1)}>
           ›
         </button>
-        {!sport && <button
+        {(!sport || sport.notes) && <button
           type="button"
           className="gs-slate-notes"
           aria-pressed={hidden}
           title={hidden ? "Show the notes" : "Hide the notes (they are kept)"}
           data-testid="slate-notes"
           onClick={() => {
-            toggleSlateNotes(editor, id as SlateShape["id"]);
+            if (sport?.notes) sport.notes();
+            else toggleSlateNotes(editor, id as SlateShape["id"]);
             back();
           }}
         >

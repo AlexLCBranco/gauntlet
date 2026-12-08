@@ -10,7 +10,7 @@ import type { CalendarData } from "../calendarkit";
 import { useSlateHover } from "../hover";
 import { useLinkPress } from "../linkPress";
 import { getKit, KIT_CHECK_MS, kitReady, subscribeKit, type Kit } from "../kit";
-import { DateBar, retrySlateData, slateRoom, storesOf, useSlateData, watch as watchNbaKit } from "../SlateWidget";
+import { copyCardWidth, DateBar, retrySlateData, slateRoom, storesOf, useNightOdds, useNoteWheel, useSlateData, watch as watchNbaKit } from "../SlateWidget";
 import { slateSizeOf } from "../slateMemory";
 import { SLATE_TIME_ZONE, slateDateLabel, slateDayOf, stepSlateDate } from "../today";
 import { countdownOf, countdownTip, startTime, type Starter } from "./countdown";
@@ -35,6 +35,12 @@ import "./sport.css";
 // (561 × 96) and an NBA card (509 × 78) sits centred in its cell. An NBA game
 // counts for the Slate day it starts on (the same 05:00 rule), not for the
 // NBA's own date: the nights either side are looked through.
+//
+// GT-24, notes (the shape's `hideNotes` false; hidden on a new Slate): each NBA card is the NBA Slate widget's own
+// card with its note box (calendarkit's live copy of that one game, `NbaNoteCard`), at the size it has there, never
+// squeezed (owner, 2026-12-08: "the nba cards should keep their size … the soccer slate has to adjust"): every cell is
+// as wide as the widest NBA card plus the room it has round it today, each row as tall as its tallest card, and a
+// football card sits centred in its cell. The football cards' own note boxes are GT-29.
 
 /** Two columns, as the NBA Slate (a one-match day: its one card). */
 export const SPORT_SLATE_COLS = 2;
@@ -111,6 +117,14 @@ export function nbaGamesOf(kit: Kit, data: Parameters<Kit["slateNight"]>[0], dat
   });
 }
 
+/** Show or hide the Slate's notes (as the NBA Slate's switch, GT-7): one undo step; no note is touched. */
+export function toggleSportSlateNotes(editor: Editor, id: SportSlateShape["id"]) {
+  const cur = editor.getShape<SportSlateShape>(id);
+  if (!cur) return;
+  editor.markHistoryStoppingPoint("slate notes");
+  editor.updateShape<SportSlateShape>({ id, type: SPORT_SLATE_TYPE, props: { hideNotes: !cur.props.hideNotes } });
+}
+
 /** The day before or after, one undo step. */
 export function stepSportSlate(editor: Editor, id: SportSlateShape["id"], dir: -1 | 1) {
   const cur = editor.getShape<SportSlateShape>(id);
@@ -123,6 +137,9 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
   const editor = useEditor();
   const content = useRef<HTMLDivElement>(null);
   const { date, w, h, scale } = shape.props;
+  // GT-24: note boxes, where the Slate has cards that take notes (a Combined Slate's NBA cards)
+  const notes = !!nba && !shape.props.hideNotes;
+  useNoteWheel(content);
   const inExport = useInExport();
   const d = useSyncExternalStore(subscribeData, () => data);
   useEffect(() => load(kit), [kit]);
@@ -179,23 +196,27 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [editor, shape.id, matches, inExport]);
+  }, [editor, shape.id, matches, notes, inExport]);
 
   const { SlateMatchCard } = kit;
   const cards = useMemo(() => {
     if (!ready || !matches?.length) return null;
     const cols = Math.min(SPORT_SLATE_COLS, matches.length);
     // footykit's grid: cards share their 1 px borders (each track is a card less 1 px)
+    // GT-24, notes on show: the NBA card with its note box keeps the NBA Slate's size and the cells take it, with the
+    // room an NBA card has round it in a cell today (561 − 509)
+    const noteCards = notes && nba && nbaReady ? (games ?? []).map((g) => copyCardWidth(nba, nbaReady, [g.game], false)) : [];
+    const cellW = noteCards.length ? Math.max(kit.SLATE_CARD_WIDTH, Math.max(...noteCards) + kit.SLATE_CARD_WIDTH - nba!.slateCardWidth(false)) : kit.SLATE_CARD_WIDTH;
     const grid = {
-      gridTemplateColumns: `repeat(${cols}, ${kit.SLATE_CARD_WIDTH - 1}px)`,
+      gridTemplateColumns: `repeat(${cols}, ${cellW - 1}px)`,
       "--fk-slate-pad": "8px",
-      "--gs-cell-w": `${kit.SLATE_CARD_WIDTH}px`,
+      "--gs-cell-w": `${cellW}px`,
       "--gs-cell-h": `${kit.SLATE_CARD_HEIGHT}px`,
     } as CSSProperties;
     const SlateGame = nba?.SlateGame;
     const byId = new Map((games ?? []).map((g) => [g.id, g.game]));
     const all = (
-      <div className={`fk-root gs-sport-grid${nba ? " gs-sport-mixed" : ""}`} style={grid}>
+      <div className={`fk-root gs-sport-grid${nba ? " gs-sport-mixed" : ""}${notes ? " gs-sport-notes" : ""}`} style={grid}>
         <div className="fk-slate-header" data-testid="sport-slate-header">
           <span data-testid="sport-slate-header-label">{kit.slateHeaderLabel(date, nba ? ["NBA", "Football"] : ["Football"])}</span>
           {starters && <CountdownButton starters={starters} noun={nba ? "game" : "match"} />}
@@ -207,7 +228,7 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
             ) : (
               SlateGame && nbaReady && byId.has(m.id) && (
                 <div className="ck-root ck-slate-widget gs-sport-nba">
-                  <SlateGame data={nbaReady} game={byId.get(m.id)!} timeZone={SLATE_TIME_ZONE} odds={storesOf(nba).odds} gameLink={nba.hoopsjunkieLink} />
+                  {notes ? <NbaNoteCard kit={nba} data={nbaReady} game={byId.get(m.id)!} /> : <SlateGame data={nbaReady} game={byId.get(m.id)!} timeZone={SLATE_TIME_ZONE} odds={storesOf(nba).odds} gameLink={nba.hoopsjunkieLink} />}
                 </div>
               )
             )}
@@ -222,7 +243,7 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
     );
     // GT-24: the NBA cards hover and click as on the NBA Slate
     return nba && nbaReady ? <NbaHover kit={nba} data={nbaReady} date={date}>{all}</NbaHover> : all;
-  }, [kit, nba, SlateMatchCard, ready, nbaReady, games, matches, starters, date, teamLink]);
+  }, [kit, nba, SlateMatchCard, ready, nbaReady, games, matches, starters, date, teamLink, notes]);
 
   const z = scale || 1;
   const keep = { width: w / z, height: h / z };
@@ -240,6 +261,7 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
       data-sports={shape.props.sports}
       data-date={date}
       data-state={state}
+      data-notes={nba ? (notes ? "shown" : "hidden") : undefined}
       data-kit={kit.kitSource}
       data-kit-version={kit.kitVersion}
       style={{ transform: `scale(${z})`, visibility: scale ? "visible" : "hidden" }}
@@ -256,9 +278,24 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
       ) : (
         <div style={keep} />
       )}
-      {lone && scale > 0 && <DateBar editor={editor} id={shape.id} sport={{ step: (dir) => stepSportSlate(editor, shape.id, dir) }} />}
+      {lone && scale > 0 && <DateBar editor={editor} id={shape.id} sport={{ step: (dir) => stepSportSlate(editor, shape.id, dir), notes: nba ? () => toggleSportSlateNotes(editor, shape.id) : undefined }} />}
     </div>
   );
+}
+
+/**
+ * GT-24: an NBA game's card with its note box, on a Combined Slate: the NBA Slate widget's own card (calendarkit's
+ * live copy, `SlateCopy` with `editNotes`, here of this one game), so the note opens, saves, switches PRE / LIVE /
+ * POST and scrolls exactly as there, and is the same note (calendarkit's store: the game's, wherever it is typed).
+ * The copy's own header line and margin are taken off in sport.css: the Slate has its own.
+ */
+function NbaNoteCard({ kit, data, game }: { kit: Kit; data: CalendarData; game: NbaGame["game"] }) {
+  const s = storesOf(kit);
+  const night = useMemo(() => kit.slateGames(data, game.dateEt), [kit, data, game.dateEt]);
+  const odds = useNightOdds(kit, s, night, game.dateEt);
+  const one = useMemo(() => [game], [game]);
+  const { SlateCopy } = kit;
+  return <SlateCopy data={data} games={one} cols={1} cardWidth={copyCardWidth(kit, data, one, false)} timeZone={SLATE_TIME_ZONE} notes={s.notes} editNotes odds={odds} gameLink={kit.hoopsjunkieLink} />;
 }
 
 const COUNTDOWN_LINK = "a.gs-sport-countdown";

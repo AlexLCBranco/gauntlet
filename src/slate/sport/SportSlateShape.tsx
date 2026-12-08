@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { BaseBoxShapeUtil, HTMLContainer, T, resizeBox, type RecordProps, type TLResizeInfo, type TLShape } from "tldraw";
+import { BaseBoxShapeUtil, HTMLContainer, T, createShapePropsMigrationIds, createShapePropsMigrationSequence, resizeBox, type RecordProps, type TLResizeInfo, type TLShape } from "tldraw";
 
 import { ExportStyles } from "../../whiteboard/exportStyles";
 import { WidgetBoundary } from "../../widgets/WidgetBoundary";
@@ -26,11 +26,31 @@ declare module "tldraw" {
       h: number;
       /** How much the cards are scaled; 0 until first sized. */
       scale: number;
+      /** GT-24: the note boxes hidden (true, a new sport Slate's: with notes on show a whole day "would be way too
+          big", owner 2026-12-08) or on show. Today only a Combined Slate's NBA cards have a note box (the football
+          cards': GT-29). Hiding never touches a note. */
+      hideNotes: boolean;
     };
   }
 }
 
 export type SportSlateShape = TLShape<typeof SPORT_SLATE_TYPE>;
+
+const versions = createShapePropsMigrationIds(SPORT_SLATE_TYPE, { Notes: 1 });
+/** GT-24: `hideNotes` comes; sport Slates already on a board keep their notes hidden, as they were drawn. */
+export const sportSlateMigrations = createShapePropsMigrationSequence({
+  sequence: [
+    {
+      id: versions.Notes,
+      up(props: Record<string, unknown>) {
+        props.hideNotes = true;
+      },
+      down(props: Record<string, unknown>) {
+        delete props.hideNotes;
+      },
+    },
+  ],
+});
 
 /** footykit's code, loaded with the first sport Slate a page shows: its
     current Slate kit, else the pinned copy (footyKit.ts). */
@@ -49,16 +69,18 @@ const SportSlateWidget = lazy(async () => {
  */
 export class SportSlateShapeUtil extends BaseBoxShapeUtil<SportSlateShape> {
   static override type = SPORT_SLATE_TYPE;
+  static override migrations = sportSlateMigrations;
   static override props: RecordProps<SportSlateShape> = {
     date: T.string,
     sports: T.string,
     w: T.number,
     h: T.number,
     scale: T.number,
+    hideNotes: T.boolean,
   };
 
   override getDefaultProps(): SportSlateShape["props"] {
-    return { date: "", sports: "football", w: 480, h: 140, scale: 0 };
+    return { date: "", sports: "football", w: 480, h: 140, scale: 0, hideNotes: true };
   }
   override canEdit() {
     return false;

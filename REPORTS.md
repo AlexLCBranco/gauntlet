@@ -3,6 +3,34 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-08 — Batch A: GT-24 (step 3: notes)
+
+**Built:** notes on the NBA cards of the NBA + Football Slate (your answer 1: "the nba cards should keep their size … the
+soccer slate has to adjust"). Each a test, with the NBA Slate of the same night next to it on the page:
+- ✓ Pick the Slate: its little bar has "Show notes" / "Hide notes". A new Slate starts with notes hidden; one undo step.
+- ✓ With notes on show every NBA card is the NBA Slate's own card: same size, same words, same note box (3 lines).
+- ✓ A click opens the note; typing, Enter, ⇄ PRE / LIVE / POST; a click away saves and closes it.
+- ✓ It is the same note everywhere: typed here it shows on the NBA Slate at once, and the other way round.
+- ✓ A drag from a note moves the Slate. No card is squeezed or cut; the football cards keep their size, centred in the bigger cells.
+
+**Blocked (GT-24 stays in the backlog, two new questions there):**
+- (5) "Hide scores / Show score" is in neither calendarkit nor footykit (looked in both: no button, no code, no backlog
+  item). Should each app get it first, or should the whiteboard cover the scores itself on top of their cards?
+- (6) "⋯": calendarkit never draws it on the cards it gives the whiteboard. It needs a change in calendarkit: plan it there?
+
+**Differences left:**
+1. Football cards have no note box yet (GT-29), so with notes on show they sit in cells bigger than themselves.
+2. On an NBA Cup night, a game that is not a Cup game gets a narrower card here than on the NBA Slate (there every card
+   of the night gets the Cup column). calendarkit would have to change.
+
+**Tests:** unit 217 ✓; e2e 404 ✓, 7 ✗; speed 9 ✓ (e2e/sportslatenotes.e2e.ts, 2 new, ✓). None of the 7 is from this change:
+- The 3 in HANDOFF: edges.e2e.ts:209, slate.e2e.ts:256, slatehover.e2e.ts:301.
+- 4 board tests (boards.e2e.ts:289, boardwidget.e2e.ts:79, parity.e2e.ts:131 and :357): they compare the whiteboard's
+  board (Boardkit v0.0.111, pinned) with the Boardkit on this PC, which is now v0.0.118. The pin needs a bump.
+- footyhover.e2e.ts:176 (football) failed 1 run in 3 while building, passed in the full run: flaky, in HANDOFF.
+
+**Still waiting:** GT-25, GT-19, Batch B (GT-29, GT-33, GT-30, GT-31), Batch C (GT-32). Held: GT-18, GT-20.
+
 ## 2026-12-08 — Batch A: GT-24 (step 2: football cards)
 
 **Your answer (2026-12-08)** to question 2, "should football cards hover and click, on both Slates?": "yeah every slate

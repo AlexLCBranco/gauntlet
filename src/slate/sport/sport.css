@@ -59,6 +59,25 @@
   background: none;
   line-height: normal;
 }
+/* GT-24, notes on show: an NBA card is the NBA Slate widget's card with its note box (calendarkit's live copy of one
+   game), at its own size; the cells take the widest one's width (--gs-cell-w) and each row its tallest card's height,
+   with the 9 px an NBA card has above and below it in a cell without notes. The copy's own header line and margin
+   go: the Slate has its own. */
+.gs-sport-mixed.gs-sport-notes {
+  grid-auto-rows: auto;
+}
+.gs-sport-mixed.gs-sport-notes .gs-sport-cell {
+  height: auto;
+  min-height: var(--gs-cell-h);
+  padding: 9px 0;
+}
+.gs-sport-nba .ck-slate-copy {
+  width: max-content !important;
+  padding: 0 1px 1px 0;
+}
+.gs-sport-nba .ck-slate-copy > .ck-slate-header {
+  display: none;
+}
 /* the small sport mark, in the card's top right corner */
 .gs-sport-mark {
   position: absolute;
