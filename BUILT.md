@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-08
+- GT-28 — The Bets widget stays live
+  Settle or edit a bet in bettracker and the cards on the whiteboard show it when you come back to the tab, open the widget's page, or click the small ⟳ next to its title; after "Log in to bettracker", coming back shows the cards.
 - GT-27 — Bets widget: a day's bets from bettracker as cards on the whiteboard
   A new "Bets" button next to Slate (key G) puts a day's bets on the page as bettracker's own cards, sized and moved like a Slate: the day in the page's name, or today; it says "No bets on 07/12", "Log in to bettracker" or shows the last cards marked as old when bettracker does not answer.
 - GT-26 — gauntlet-home.vercel.app/bets opens bettracker

@@ -77,3 +77,32 @@
 .gb-retry:hover {
   border-color: #4ea1ff;
 }
+
+/* GT-28: the refresh mark, right of the title. */
+.gb-refresh {
+  pointer-events: auto;
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: #9aa3b2;
+  font: inherit;
+  font-size: 15px;
+  line-height: 20px;
+  cursor: pointer;
+}
+.gb-refresh:hover {
+  border-color: #2a2f3a;
+  color: #e6e8ec;
+}
+.gb-refresh[data-waiting] {
+  opacity: 0.45;
+  cursor: default;
+}
+.gb-retry:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

@@ -10,7 +10,7 @@ import { SHEET } from "../pages/sheet";
 import { useLinkPress } from "../slate/linkPress";
 import { useInExport } from "../whiteboard/exportStyles";
 import { getBetKit, loadBetKit, subscribeBetKit, type BetKit } from "./betKit";
-import { askDay, showKept, useDay } from "./betsData";
+import { refreshDay, refreshNow, showKept, useDay, watchBets } from "./betsData";
 import { dayMonthOf, dayTitleOf, usableDay, type DayCards } from "./betsDay";
 import { BETS_TYPE, type BetsShape } from "./BetsShape";
 import "./bets.css";
@@ -57,15 +57,18 @@ function LiveBets({ shape, kit, kitFailed, retryKit }: Shared) {
   useEffect(() => {
     if (!kit) return;
     showKept(kit, date);
-    void askDay(kit, date);
+    // GT-28: drawn (its page opened, or the widget placed): the day is asked, at most once every 30 seconds
+    refreshDay(kit, date);
   }, [kit, date]);
+  useEffect(() => watchBets(), []);
   let view: BetsView;
   if (d.status === "login") view = "login";
   else if (!kit) view = kitFailed ? "failed" : "loading";
   else if (d.answer) view = d.status === "failed" ? "old" : d.answer.cards.length ? "ready" : "empty";
   else view = d.status === "failed" ? "failed" : "loading";
-  const retry = retryKit ?? (kit ? () => void askDay(kit, date, true) : undefined);
-  return <Bets shape={shape} kit={kit} view={view} answer={view === "login" ? null : d.answer} retry={retry} />;
+  const retry = retryKit ?? (kit ? () => refreshDay(kit, date) : undefined);
+  const refresh = kit ? () => refreshNow(kit, date) : undefined;
+  return <Bets shape={shape} kit={kit} view={view} answer={view === "login" ? null : d.answer} retry={retry} refresh={refresh} waiting={!!d.waiting} />;
 }
 
 /** A frozen copy (an opened board file): the cards kept in the file, never asked from bettracker again. */
@@ -91,7 +94,27 @@ function FrozenBets({ shape, kit, kitFailed, bundle, retryKit }: Shared & { bund
   return <Bets shape={shape} kit={kit} view={view} answer={answer} retry={retryKit} missing={!!kit && !!kept && !answer} />;
 }
 
-function Bets({ shape, kit, view, answer, retry, missing }: { shape: BetsShape; kit: BetKit | null; view: BetsView; answer: DayCards | null; retry?: () => void; missing?: boolean }) {
+function Bets({
+  shape,
+  kit,
+  view,
+  answer,
+  retry,
+  refresh,
+  waiting,
+  missing,
+}: {
+  shape: BetsShape;
+  kit: BetKit | null;
+  view: BetsView;
+  answer: DayCards | null;
+  retry?: () => void;
+  /** GT-28: the refresh mark's click (a live widget only). */
+  refresh?: () => void;
+  /** GT-28: asked again too soon: bettracker is asked in a few seconds. */
+  waiting?: boolean;
+  missing?: boolean;
+}) {
   const editor = useEditor();
   const content = useRef<HTMLDivElement>(null);
   const inExport = useInExport();
@@ -121,8 +144,8 @@ function Bets({ shape, kit, view, answer, retry, missing }: { shape: BetsShape; 
     editor.markEventAsHandled(e as never);
   };
   const again = retry && (
-    <button type="button" className="gb-retry" data-testid="bets-retry" onPointerDown={own} onPointerUp={own} onClick={retry}>
-      Try again
+    <button type="button" className="gb-retry" data-testid="bets-retry" disabled={waiting} onPointerDown={own} onPointerUp={own} onClick={retry}>
+      {waiting ? "Trying again in a few seconds…" : "Try again"}
     </button>
   );
   const z = scale || 1;
@@ -135,6 +158,7 @@ function Bets({ shape, kit, view, answer, retry, missing }: { shape: BetsShape; 
       data-state={view}
       data-kit-version={kit?.kitVersion}
       data-stamp={answer?.stamp}
+      data-waiting={waiting || undefined}
       style={{ transform: `scale(${z})`, visibility: scale ? "visible" : "hidden" }}
       {...links}
     >
@@ -142,6 +166,21 @@ function Bets({ shape, kit, view, answer, retry, missing }: { shape: BetsShape; 
         <a className="gb-title" href={BETS_URL} target="_blank" rel="noopener" draggable={false} title="Open bettracker in a new tab" data-testid="bets-title">
           Bets · {dayTitleOf(date)}
         </a>
+        {refresh && !inExport && (
+          <button
+            type="button"
+            className="gb-refresh"
+            data-testid="bets-refresh"
+            data-waiting={waiting || undefined}
+            title={waiting ? "bettracker was asked a moment ago. It is asked again in a few seconds, by itself." : "Get the bets from bettracker again"}
+            aria-label="Get the bets from bettracker again"
+            onPointerDown={own}
+            onPointerUp={own}
+            onClick={refresh}
+          >
+            ⟳
+          </button>
+        )}
         {view === "old" && (
           <span className="gb-old" data-testid="bets-old" title="bettracker did not answer. These are the last bets it gave. They may have changed since.">
             Old: bettracker did not answer

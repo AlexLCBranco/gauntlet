@@ -21,6 +21,8 @@ import type { DayCards } from "./betsDay";
 /** The kit API this code is written for (bettracker's src/betkit/api.ts). */
 export const BETKIT_API = 1;
 export const BETS_MANIFEST_URL = "/bets/betkit/manifest.json";
+/** GT-28: how often, at most, an open whiteboard looks for a newer kit (when the tab comes back or a widget's refresh mark is clicked; no timer). */
+export const BETKIT_CHECK_MS = 5 * 60_000;
 const KEPT_MANIFEST = "gauntlet:betkit";
 
 /** What the whiteboard uses of the kit (bettracker's src/betkit/kit.tsx). */
@@ -184,6 +186,18 @@ async function use(m: Manifest): Promise<boolean> {
   }
 }
 
+let checkedAt = 0;
+/**
+ * GT-28: looks for a newer kit, as the Slate does for its own (../slate/kit.ts): a manifest naming other files is
+ * loaded and the widgets draw again with it. At most once every BETKIT_CHECK_MS; a failure keeps the kit shown.
+ */
+export async function checkBetKit(now: number = Date.now()): Promise<void> {
+  if (state.status !== "ready" || now - checkedAt < BETKIT_CHECK_MS) return;
+  checkedAt = now;
+  const m = await readManifest();
+  if (m) await use(m);
+}
+
 let loading: Promise<void> | null = null;
 /**
  * Starts loading the kit (once; again after a failure): at once from the manifest kept in this browser, then the
@@ -193,6 +207,7 @@ export function loadBetKit(): Promise<void> {
   if (state.status === "ready") return Promise.resolve();
   loading ??= (async () => {
     if (state.status !== "loading") set({ status: "loading" });
+    checkedAt = Date.now();
     const fresh = readManifest();
     const kept = keptManifest();
     if (kept) {

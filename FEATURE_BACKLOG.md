@@ -34,23 +34,6 @@ of what `SlateWidget.tsx` wires up for them (hover popups, notes).
 - Card sizes and the layout do not change here (layout is GT-25).
 - Tests: e2e on a combined Slate for each behaviour, reusing the single Slates' checks.
 
-### GT-28 — The Bets widget stays live
-**In short:** Settle or edit a bet in bettracker and the cards on the whiteboard show it when you come back to the tab, or on a click of the widget's refresh.
-**Batch:** C
-
-From the owner, 2026-12-07 (see GT-26, GT-27 and his speed rule there).
-Blocked: waits for gauntlet GT-27
-- The widgets on the page in view ask again when the tab comes back, when their page is opened, and on a small
-  refresh mark on the widget. No timer asking every few seconds: Vercel requests are a budget shared by all the
-  owner's sites, and a request through `/bets` likely counts on both projects.
-- At most one request per day every 30 seconds whatever the trigger; an answer with the same stamp (BT-81) redraws
-  nothing.
-- A newer betkit is picked up as the Slate picks up a newer slatekit (`src/slate/kit.ts`).
-- After logging in from the "Log in to bettracker" state, coming back to the tab shows the cards.
-- Tests: e2e: a changed answer shows after the tab comes back and after the refresh mark; an unchanged stamp causes
-  no redraw; no request while the tab is hidden; the 30-second limit; the hover speed check of `perf.e2e.ts` still
-  passes with Bets widgets on the page.
-
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 ### GT-18 — Arrows attach to one card

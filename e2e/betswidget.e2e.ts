@@ -136,6 +136,7 @@ test("never an empty box: a day with no bets says so; not logged in, it says so 
 });
 
 test("bettracker not answering: with no cards kept the widget says so and \"Try again\" works; with cards kept it shows them, marked as old", async ({ page }) => {
+  await page.clock.install({ time: NOON });
   const s = await standIn(page, { [DAY]: 500 });
   await openBoard(page);
   // the day's read is broken, nothing kept yet
@@ -143,6 +144,8 @@ test("bettracker not answering: with no cards kept the widget says so and \"Try 
   await expect(widget(page)).toHaveAttribute("data-state", "failed");
   await expect(widget(page).getByTestId("bets-message")).toContainText("bettracker did not answer");
   s.days[DAY] = answer(DAY, 5, "Kept");
+  // (a day is asked at most once every 30 seconds, GT-28: e2e/betslive.e2e.ts)
+  await page.clock.fastForward(31_000);
   await widget(page).getByTestId("bets-retry").click();
   await expect(widget(page)).toHaveAttribute("data-state", "ready");
   expect(await titles(page)).toEqual(["Kept 1", "Kept 2", "Kept 3", "Kept 4", "Kept 5"]);
@@ -173,6 +176,7 @@ test("bettracker not answering: with no cards kept the widget says so and \"Try 
   await expect(widget(page, "shape:none")).toHaveAttribute("data-state", "failed");
   s.down = false;
   s.days[OTHER] = answer(OTHER, 2, "Back");
+  await page.clock.fastForward(31_000);
   await widget(page, "shape:none").getByTestId("bets-retry").click();
   await expect(widget(page, "shape:none")).toHaveAttribute("data-state", "ready");
   expect(await titles(page, "shape:none")).toEqual(["Back 1", "Back 2"]);
