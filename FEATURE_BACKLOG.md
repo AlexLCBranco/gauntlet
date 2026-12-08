@@ -57,6 +57,45 @@ attached: by dropping it on top of the card (and dragging it off lets go), or so
 before answering, don't build: put a `Blocked:` note with this question.
 **Tests:** e2e: attach each kind; follows through list moves, board moves, scaling; delete; detach; undo.
 
+### GT-29 — Football Slate: notes, exactly like the NBA Slate's
+**In short:** Every football card on the whiteboard has the same note box as the NBA cards: PRE / LIVE / POST, saved in footykit too.
+**Batch:** B
+From the owner, 2026-12-08: "descriptions for the footykit slate that work exactly like the calendarkit slate ones".
+Checked that day: footykit's own Slate already has the same note box as calendarkit's; the Football Slate widget here
+has none (GT-24's report, 2026-12-08: "Not built: notes").
+- On the Football Slate widget, each card gets footykit's note box, behaving as the NBA Slate widget's does (GT-4,
+  GT-11): three spaces switched with ⇄, the label of the space on show, saved as typed and on a click away, its own
+  scrollbar at a fixed height, "hide notes" on by default, and the text is the match's: the same in footykit.
+- Any difference from the NBA Slate widget's notes is a bug.
+- The football cards on the NBA + Football Slate get the same. The NBA cards there are GT-24's question 1, not this.
+- Tests: reuse the NBA Slate widget's note checks on a Football Slate; a note typed here shows in footykit's storage.
+
+### GT-30 — Football Slate: hover without glitches
+**In short:** Pointing at things on a football card on the whiteboard behaves as calmly as on an NBA card.
+**Batch:** B
+From the owner, 2026-12-08: "the footykit slate is very glitchy with the hover on the gauntlet".
+- First reproduce and list the glitches in the report (he did not say which): hover every chip on a Football Slate at
+  several zooms, while moving fast between cards, near the window's edges, with another item on top of the Slate.
+- Known from the 2026-12-08 report and to be fixed here: the season-series window is drawn inside the Slate (an item
+  on top covers it) while the NBA one is drawn on the page; football windows close up to 100 ms after a pan or zoom
+  while NBA ones close at once; a football and an NBA window can be open together for up to 100 ms.
+- Target: the same rules as the NBA Slate (GT-9): one window at a time, on top of everything, closed at once on pan,
+  zoom or leaving, no flicker, no window left behind.
+- If a fix needs a change in footykit's kit, write a `Blocked:` line naming it; do not work round it.
+- Tests: e2e for each glitch found, on the Football Slate and on the NBA + Football Slate.
+
+### GT-31 — NBA Slate: no empty band round its edges
+**In short:** The NBA Slate on the whiteboard ends where its cards end, with no empty space round them.
+**Batch:** B
+From the owner, 2026-12-08: "the calendarkit slate has a space around the edges when it appears in the gauntlet
+whiteboard for some reason".
+- Find where the space comes from before changing anything (a place to look first: the padding in
+  `src/slate/calendarkit.css`) and say it in the report.
+- The widget's box and its selection outline hug the header line and the outer cards. Slates already on a board lose
+  the band too, without moving their cards on the page.
+- Tests: e2e that the gap between the widget's edge and the outer cards is 0 on each side, for a 1-game and a
+  full night.
+
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 ### GT-18 — Arrows attach to one card
