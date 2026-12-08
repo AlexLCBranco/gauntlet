@@ -18,7 +18,10 @@ checklists, no browser windows left open. tldraw is pinned at 5.5.2: check its o
 ### GT-24 — The NBA + Football Slate does everything the single Slates do
 **In short:** On the combined Slate every card hovers, clicks and takes notes exactly like the NBA Slate and the Football Slate.
 **Batch:** A
-Blocked: hover and clicks are built on the NBA cards (2026-12-07) and on the football cards, on both Slates (2026-12-08; REPORTS.md has the lists). What is left needs your answers: (1) Notes: an NBA card with its note box is much wider than its 561 × 96 cell, and this item says sizes do not change; where do the notes go, or do they wait for GT-25? (3) Archive files freeze no sport Slate today (Football or NBA + Football); build that here? (4) "Hide scores / Show score" and "⋯" are on no Slate widget today; what should they do?
+Built so far: hover and clicks on the NBA cards (2026-12-07) and on the football cards, on both Slates (2026-12-08; REPORTS.md has the lists). Left to build: notes, "Hide scores / Show score", the game's "⋯" button.
+**Answered (2026-12-08):** (1) Notes: an NBA card with its note box is much wider than its 561 × 96 cell; where do the notes go, or do they wait for GT-25? → "the nba cards should keep their size on the combined slate cause they will always be the priority so the soccer slate has to adjust". So the NBA card with its note box is drawn at its own size, never squeezed, and the football cards and the cells adjust to it.
+**Answered (2026-12-08):** (3) Archive files freeze no sport Slate today; build that here? → No. "it should never freeze anything it should save a live copy of the thing". Nothing about board files is built in this item; the new way of saving is GT-32.
+**Answered (2026-12-08):** (4) "Hide scores / Show score" and "⋯" are on no Slate widget today; what should they do? → Build "Hide scores / Show score" on every Slate widget (NBA, Football, NBA + Football), as in calendarkit and footykit: scores on show by default, "Show score" per game when hidden. "⋯" is calendarkit's game button (its links menu, ❄ when it is cold): by the owner's rule that every Slate has every feature, it is built on the NBA cards of both Slates too.
 **Answered (2026-12-08):** (2) The Football Slate itself takes nothing from the pointer today (no hover, no click, no notes); should football cards hover and click, on both Slates? → "yeah every slate combined or not should have all the features available man"
 
 From the owner, 2026-12-07: "the combined slates have to be hoverable and have every other function that the usual
@@ -46,6 +49,9 @@ answer and proposal, waiting for his "go":
 - Proposal: NBA block first, football block under it, each in start-time order, each with a thin heading
   ("NBA · 7", "Football · 8"). The NBA card keeps its size (owner, 2026-11-21) but loses its own frame inside the
   cell: the cell's line is its only border.
+- Owner, 2026-12-08: "the nba cards should keep their size on the combined slate cause they will always be the
+  priority so the soccer slate has to adjust". The NBA card (with its note box when notes are on) sets the size;
+  the football cards adjust to it, never the other way.
 - Needs to be tried live before it is final (owner's rule for layouts).
 
 ### GT-19 — Things stick to a card
@@ -97,6 +103,24 @@ whiteboard for some reason".
   full night.
 
 ## Held (needs the owner's "go"; never built from "build the backlog")
+
+### GT-32 — Saved boards stay alive: a library to open them, and a way to put them back
+**In short:** A saved board opens with every widget working as on the day you made it, nothing frozen, from a list of all your saved boards.
+From the owner, 2026-12-08: "the saves needs improvement in general it should never freeze anything it should save a
+live copy of the thing that i can access through a secondary vieweing app and or a put it back in the gauntlet im
+open to suggestions cause revisiting boards is very important". Today (GT-10, `src/archive/`): "Save board to file"
+writes a file; opening it adds frozen copies with an archive badge. Claude's proposal, waiting for his "go":
+- A "Saved boards" page inside gauntlet (its own address, a second app for looking): every saved board listed by its
+  day and name, newest first, with a search. One click opens it.
+- An opened board is the whiteboard itself, alive: hovers, clicks, notes, links all work; nothing is frozen and there
+  is no archive badge. A Slate shows the day it was saved for, with what is known now (final scores), and falls
+  back to what the file holds when the source no longer has that day.
+- What you change in an opened board is saved back into that board's file, never into today's whiteboard.
+- "Put back in the whiteboard" adds the board as a page of the main whiteboard, alive.
+- Saving is not a button to remember: each page is saved to the library on its own (the backup folder already
+  exists). The main whiteboard can then hold only recent pages and stay fast.
+- Open questions for the owner before "go": should old boards be editable or look-only by default? How many days
+  stay in the main whiteboard?
 
 ### GT-18 — Arrows attach to one card
 **In short:** An arrow's end can snap to a single card and stays on it wherever the card goes.
