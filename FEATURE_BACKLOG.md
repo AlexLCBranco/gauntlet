@@ -126,10 +126,11 @@ writes a file; opening it adds frozen copies with an archive badge. Claude's pro
   on top (text, pen, arrows, the red laser marks that stay), saved with that board. Nothing under the marks can be
   moved, edited or deleted there. Real changes need "Put back in the whiteboard".
   This replaces the line above that says changes are saved back into the board's file: only the marks are.
-- How many days stay in the main whiteboard: the owner does not know yet (2026-12-08, "idk yet what do u suggest").
-  Claude's suggestion, waiting for his word: the last 14 days of pages stay, older ones leave the main whiteboard on
-  their own once they are safely in the library; the number is a setting he can change, and a page he pins stays.
-  A page is never removed before its copy in the library has been checked.
+- **Answered (2026-12-08):** how many pages stay in the main whiteboard? → "i have 26 pages currently so put 30
+  right now so it doesnt glitch" (screenshot: page 25 / 26). So: the newest 30 pages stay. Only when there are more
+  than 30 do the oldest leave the main whiteboard on their own, each one only after its copy in the library has been
+  checked. Nothing leaves at the moment this ships (26 pages today). The number is a setting he can change, and a
+  page he pins stays (the setting and the pin are Claude's additions, 2026-12-08).
 
 ### GT-18 — Arrows attach to one card
 **In short:** An arrow's end can snap to a single card and stays on it wherever the card goes.
