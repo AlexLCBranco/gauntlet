@@ -1,0 +1,36 @@
+// A stand-in for bettracker's betkit (its /bets/betkit/betkit-<hash>.js), for the Bets widget's e2e: the same names
+// and the same contract (the page's React from globalThis.__betkitHost), with plain cards of bettracker's width.
+const { jsx, jsxs } = globalThis.__betkitHost.jsxRuntime;
+
+export const BETKIT_API = 1;
+export const DAY_CARDS_API = 1;
+export const dayCardsUrl = (date) => `/bets/api/cards?date=${encodeURIComponent(date)}`;
+
+/** A day's cards side by side. Every draw is counted (window.__betkitDraws), for "nothing is drawn again". */
+export function BetCards({ day }) {
+  globalThis.__betkitDraws = (globalThis.__betkitDraws ?? 0) + 1;
+  return jsx("div", {
+    className: "betkit",
+    "data-betkit": "",
+    "data-kit-mark": "__MARK__",
+    children: jsx("div", {
+      className: "fx-sheet",
+      "data-testid": "card-sheet",
+      style: { gridTemplateColumns: `repeat(${Math.max(1, Math.min(4, day.cards.length))}, 280px)` },
+      children: day.cards.map((c) =>
+        jsxs(
+          "div",
+          {
+            className: "fx-card",
+            "data-testid": "bet-card",
+            children: [
+              jsxs("div", { className: "fx-top", children: [jsx("b", { children: c.title }), jsx("i", { className: "fx-pill", children: c.pill.label })] }),
+              jsx("span", { children: `@ ${c.odds} · ${c.stake}` }),
+            ],
+          },
+          c.key,
+        ),
+      ),
+    }),
+  });
+}

@@ -5,7 +5,7 @@
     the right holds the rest. Always exactly these on the bar, at every
     window size: there is no overflow. */
 export const SEPARATOR = "|";
-export const BAR: readonly string[] = ["select", "rectangle", "arrow", "line", SEPARATOR, "widgets", "board", "map", "slate", "stamps"];
+export const BAR: readonly string[] = ["select", "rectangle", "arrow", "line", SEPARATOR, "widgets", "board", "map", "slate", "bets", "stamps"];
 export const MORE: readonly string[] = ["asset", "embed", "lasso", "markup", "text", "draw"];
 
 /** Each tool's name on the toolbar and in the ⋮ menu, as the owner named
@@ -19,6 +19,7 @@ export const LABELS: Readonly<Record<string, string>> = {
   board: "Board",
   map: "Map",
   slate: "Slate",
+  bets: "Bets",
   stamps: "Stamps",
   asset: "Insert image",
   embed: "Web embed",
@@ -34,7 +35,7 @@ export const LABELS: Readonly<Record<string, string>> = {
  * toolbar shows: as Excalidraw (components/Tools.tsx), the letter, else the
  * number, in the button's corner and on the right of the ⋮ menu's entry.
  * Excalidraw's keys where it has them; ours, picked so nothing clashes:
- * B board (it was a second key for Draw), M map, S slate, I web embed, W lasso,
+ * B board (it was a second key for Draw), M map, S slate, G bets, I web embed, W lasso,
  * K markup (Excalidraw's laser key; Markup replaces the laser).
  */
 export const KEYS: Readonly<Record<string, { kbd: string; hint: string }>> = {
@@ -47,6 +48,8 @@ export const KEYS: Readonly<Record<string, { kbd: string; hint: string }>> = {
   board: { kbd: "b", hint: "B" },
   map: { kbd: "m", hint: "M" },
   slate: { kbd: "s", hint: "S" },
+  // G: no tldraw or Excalidraw key (B is Board's).
+  bets: { kbd: "g", hint: "G" },
   // Y: no tldraw or Excalidraw key.
   stamps: { kbd: "y", hint: "Y" },
   asset: { kbd: "cmd+u,ctrl+u,9", hint: "9" },
@@ -146,7 +149,15 @@ export function normalizeLayout(raw: unknown): Layout {
     list.filter((x): x is string => typeof x === "string" && known.has(x) && !seen.has(x) && (seen.add(x), true));
   const bar = keep(r.bar);
   const more = keep(r.more).filter((x) => !FIXED_ON_BAR.has(x) || (bar.push(x), false));
-  for (const id of BAR) if (!seen.has(id) && !bar.includes(id)) bar.push(id);
+  // A tool the stored layout never knew (a new one, as Bets): right after the tool it follows in the default, when
+  // that one is on the bar; otherwise at the end.
+  for (const [i, id] of BAR.entries()) {
+    if (seen.has(id) || bar.includes(id)) continue;
+    const after = i > 0 && seen.has(BAR[i - 1]!) ? bar.indexOf(BAR[i - 1]!) : -1;
+    if (after >= 0) bar.splice(after + 1, 0, id);
+    else bar.push(id);
+    seen.add(id);
+  }
   for (const id of MORE) if (!seen.has(id)) more.push(id);
   return { bar, more };
 }

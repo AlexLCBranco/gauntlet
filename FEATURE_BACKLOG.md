@@ -34,38 +34,6 @@ of what `SlateWidget.tsx` wires up for them (hover popups, notes).
 - Card sizes and the layout do not change here (layout is GT-25).
 - Tests: e2e on a combined Slate for each behaviour, reusing the single Slates' checks.
 
-### GT-27 — Bets widget: a day's bets from bettracker as cards on the whiteboard
-**In short:** A new "Bets" button next to Slate puts a day's bets on the page as bettracker's own cards, sized and moved like a Slate.
-**Batch:** C
-
-From the owner, 2026-12-07 (see GT-26). His rule for this, same day: "its gonna have to be really smooth man it cant
-slow down the website".
-Blocked: waits for gauntlet GT-26, bettracker BT-81, bettracker BT-82
-- Built like the Slate (`src/slate/`): its own folder, a tldraw shape scaled like a picture whose box follows the
-  content, the cards drawn by bettracker's betkit loaded at run time from `/bets/betkit/manifest.json` (bettracker
-  BT-82) with the data from bettracker's one-day read (BT-81). A card redesign in bettracker reaches the whiteboard
-  with bettracker's deploy.
-- Inserting: a "Bets" button on the toolbar next to Slate. The widget is pinned to a day when inserted and never
-  follows "today" by itself: the day in the page's name when it has one (`src/pages/dayLink.ts` reads it), otherwise
-  today, where a day runs until 5:00 (bettracker's rule, BT-43). It arrives at a size that fits the page.
-- Read only in this item: no settling or editing from the board. The widget's title (the day) opens `/bets` in a
-  new tab.
-- Empty and failing states, never an empty box: "No bets on dd/mm"; not logged in → "Log in to bettracker" opening
-  `/bets/login`; bettracker unreachable → the last cards it had, marked as old (as `widgetfail.e2e.ts` covers for
-  the others).
-- Works with what every widget has: copy / paste / delete, undo, lasso, PNG export (`exportStyles.tsx`), frozen
-  boards (GT-10), the backup file.
-- Speed, the owner's rule, each one a test:
-  - A page without a Bets widget loads none of this (no kit, no stylesheet, no request).
-  - The widget draws at once from the last answer kept in this browser; the network never holds up drawing, panning
-    or page changes.
-  - One request per day however many widgets show that day; widgets on other pages ask nothing.
-  - `perf.e2e.ts`, as for the Slate: a page with 3 Bets widgets (20 cards each) and a board zooms, pans and follows
-    the pointer as smoothly as the same page without them; a file with one on each of 30 pages opens about as fast
-    as without.
-- Tests: e2e with a stand-in for `/bets` (fixture answers and a fixture kit): insert, the pinned day, each state
-  above, export, frozen; the speed tests above.
-
 ### GT-28 — The Bets widget stays live
 **In short:** Settle or edit a bet in bettracker and the cards on the whiteboard show it when you come back to the tab, or on a click of the widget's refresh.
 **Batch:** C

@@ -9,6 +9,7 @@
 // - a map widget: its Linkkit map;
 // - a Slate: the schedule snapshot it was drawn from, that night's odds and
 //   ESPN finals, and the night's notes (one bundle per snapshot);
+// - a Bets widget (GT-27): its day's cards as bettracker last gave them;
 // - a web embed: its link (it is in the shape already).
 // "Open board file…" adds it as a NEW PAGE; its widgets are frozen copies
 // (Boardkit and Linkkit list theirs as "Name (archive d/m)"), edited there
@@ -20,12 +21,12 @@ export const ARCHIVE_VERSION = 1;
 /** On a frozen widget (shape meta `frozen`): where its data came from. */
 export interface Frozen {
   /** The widget's kind. */
-  readonly kind: "board" | "map" | "slate";
+  readonly kind: "board" | "map" | "slate" | "bets";
   /** When the file was saved (ISO). */
   readonly savedAt: string;
   /** Board and map: the live board's or map's id at save time, for "Go live". */
   readonly liveId?: string;
-  /** Slate: its bundle (archive store key: schedule, odds, notes). */
+  /** Slate: its bundle (archive store key: schedule, odds, notes). Bets (GT-27): its day's cards, the same way. */
   readonly bundle?: string;
 }
 
@@ -56,6 +57,8 @@ export interface ArchiveFile {
   readonly maps: Readonly<Record<string, unknown>>;
   /** Slate bundles by key (a frozen Slate's `bundle`, "live" for Slates live at save time). */
   readonly slates: Readonly<Record<string, SlateBundle>>;
+  /** GT-27: the Bets widgets' days by key (a frozen Bets widget's `bundle`): bettracker's answer for that day at save time. Not in older files. */
+  readonly bets?: Readonly<Record<string, unknown>>;
 }
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
@@ -67,6 +70,7 @@ export function archiveProblem(v: unknown): string | null {
   const c = v.content;
   if (!isObj(c) || !Array.isArray(c.shapes) || !Array.isArray(c.assets) || !Array.isArray(c.rootShapeIds) || !isObj(c.schema)) return "This board file is damaged (no page content).";
   if (!isObj(v.boards) || !isObj(v.maps) || !isObj(v.slates)) return "This board file is damaged (no widget data).";
+  if (v.bets !== undefined && (!isObj(v.bets) || !Object.values(v.bets).every(isObj))) return "This board file is damaged (the bets).";
   for (const b of Object.values(v.boards)) if (!isObj(b) || typeof b.name !== "string" || !isObj(b.board)) return "This board file is damaged (a board).";
   for (const s of Object.values(v.slates)) if (!isObj(s) || !isObj(s.schedule) || !isObj(s.odds) || !isObj(s.notes)) return "This board file is damaged (a Slate).";
   return null;

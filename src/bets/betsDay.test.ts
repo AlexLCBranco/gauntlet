@@ -1,0 +1,75 @@
+import { describe, expect, it } from "vitest";
+
+import { dayMonthOf, dayTitleOf, keepDay, KEPT_DAYS, keptDay, usableDay, type DayCards } from "./betsDay";
+
+const answer = (date = "2026-12-07", over: Record<string, unknown> = {}): DayCards => ({ api: 1, date, cards: [{ key: "a" }], labelTones: {}, stamp: "s1", ...over }) as DayCards;
+
+/** localStorage, in memory. */
+function storage(): Storage {
+  const m = new Map<string, string>();
+  return {
+    get length() {
+      return m.size;
+    },
+    clear: () => m.clear(),
+    key: (i: number) => [...m.keys()][i] ?? null,
+    getItem: (k: string) => m.get(k) ?? null,
+    setItem: (k: string, v: string) => void m.set(k, v),
+    removeItem: (k: string) => void m.delete(k),
+  } as Storage;
+}
+
+describe("usableDay (GT-27)", () => {
+  it("takes bettracker's answer for the day asked, of the kit's api", () => {
+    expect(usableDay(answer(), "2026-12-07", 1)).toEqual(answer());
+    expect(usableDay(answer("2026-12-07", { cards: [] }), "2026-12-07", 1)?.cards).toEqual([]);
+  });
+  it("refuses another day, another api, or something that is not an answer", () => {
+    expect(usableDay(answer(), "2026-12-08", 1)).toBeNull();
+    expect(usableDay(answer(), "2026-12-07", 2)).toBeNull();
+    for (const bad of [null, "x", [], {}, { ...answer(), cards: "none" }, { ...answer(), stamp: 3 }, { error: "Not logged in" }]) expect(usableDay(bad, "2026-12-07", 1)).toBeNull();
+  });
+  it("an answer with no label colours has none", () => {
+    expect(usableDay({ ...answer(), labelTones: undefined }, "2026-12-07", 1)?.labelTones).toEqual({});
+  });
+});
+
+describe("the days kept in this browser (GT-27)", () => {
+  it("keeps a day's last answer and gives it back", () => {
+    const s = storage();
+    expect(keptDay("2026-12-07", s)).toBeNull();
+    keepDay(answer(), 1, s);
+    keepDay(answer("2026-12-07", { stamp: "s2" }), 2, s);
+    expect(keptDay("2026-12-07", s)).toEqual(answer("2026-12-07", { stamp: "s2" }));
+    expect(keptDay("2026-12-06", s)).toBeNull();
+  });
+  it("something unreadable kept is no answer", () => {
+    const s = storage();
+    s.setItem("gauntlet:bets-day:2026-12-07", "{not json");
+    expect(keptDay("2026-12-07", s)).toBeNull();
+  });
+  it(`keeps ${KEPT_DAYS} days: past that, the ones kept longest ago go`, () => {
+    const s = storage();
+    const day = (i: number) => new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10);
+    for (let i = 0; i < KEPT_DAYS + 3; i++) keepDay(answer(day(i)), 1000 + i, s);
+    expect(s.length).toBe(KEPT_DAYS);
+    expect(keptDay(day(0), s)).toBeNull();
+    expect(keptDay(day(2), s)).toBeNull();
+    expect(keptDay(day(3), s)).not.toBeNull();
+    // a day kept again counts as new
+    keepDay(answer(day(3)), 5000, s);
+    keepDay(answer("2027-06-01"), 5001, s);
+    expect(keptDay(day(3), s)).not.toBeNull();
+    expect(keptDay(day(4), s)).toBeNull();
+    s.setItem("other", "x");
+    expect(s.getItem("other")).toBe("x");
+  });
+});
+
+describe("how a day is written (GT-27)", () => {
+  it("day/month in the messages, with the year in the title", () => {
+    expect(dayMonthOf("2026-12-07")).toBe("07/12");
+    expect(dayTitleOf("2026-12-07")).toBe("07/12/2026");
+    expect(dayMonthOf("soon")).toBe("soon");
+  });
+});

@@ -22,16 +22,16 @@ function openDb(): Promise<IDBDatabase> {
   return done(r);
 }
 
-const cache = new Map<string, Promise<SlateBundle | undefined>>();
+const cache = new Map<string, Promise<unknown>>();
 
-/** A bundle by key (undefined when this browser doesn't have it). */
-export function getBundle(key: string): Promise<SlateBundle | undefined> {
-  let p = cache.get(key);
+/** A bundle by key (undefined when this browser doesn't have it). A Bets widget's (GT-27) is its day's answer, in the same store. */
+export function getBundle<T = SlateBundle>(key: string): Promise<T | undefined> {
+  let p = cache.get(key) as Promise<T | undefined> | undefined;
   if (!p) {
     p = (async () => {
       const db = await openDb();
       try {
-        return (await done(db.transaction(STORE, "readonly").objectStore(STORE).get(key))) as SlateBundle | undefined;
+        return (await done(db.transaction(STORE, "readonly").objectStore(STORE).get(key))) as T | undefined;
       } finally {
         db.close();
       }
@@ -42,7 +42,7 @@ export function getBundle(key: string): Promise<SlateBundle | undefined> {
   return p;
 }
 
-export async function putBundle(key: string, bundle: SlateBundle): Promise<void> {
+export async function putBundle<T = SlateBundle>(key: string, bundle: T): Promise<void> {
   const db = await openDb();
   try {
     const tx = db.transaction(STORE, "readwrite");

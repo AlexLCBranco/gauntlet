@@ -64,6 +64,43 @@ export function findDayPage<T extends { readonly name: string }>(pages: readonly
   return found;
 }
 
+/** "2026-11-24", as an address or a widget keeps a day. */
+export const isoDay = (d: Day): string => `${d.year}-${String(d.month).padStart(2, "0")}-${String(d.day).padStart(2, "0")}`;
+
+/**
+ * GT-27: the day a page's name says, the other way round from nameMatch: "24/11/2026", "24/11/26", "2026-11-24" or
+ * "24/11", with any other words around it. A day written with its year wins over one without; the first of each
+ * kind counts. With no year ("24/11") it is the 24/11 nearest to `today` ("2026-12-08"): this year's, or the
+ * one just before or after. Null when the name has no real day in it.
+ */
+export function dayInName(name: string, today: string): Day | null {
+  for (const m of name.matchAll(ISO)) {
+    const [year, month, day] = [Number(m[1]), Number(m[2]), Number(m[3])];
+    if (realDay(year, month, day)) return { year, month, day };
+  }
+  let bare: { month: number; day: number } | null = null;
+  for (const m of name.matchAll(DMY)) {
+    const [day, month] = [Number(m[1]), Number(m[2])];
+    if (m[3] === undefined) {
+      bare ??= { month, day };
+      continue;
+    }
+    const year = m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3]);
+    if (realDay(year, month, day)) return { year, month, day };
+  }
+  const now = parseDay(today);
+  if (!bare || !now) return null;
+  const at = Date.UTC(now.year, now.month - 1, now.day);
+  let best: Day | null = null;
+  let gap = Infinity;
+  for (const year of [now.year - 1, now.year, now.year + 1]) {
+    if (!realDay(year, bare.month, bare.day)) continue;
+    const g = Math.abs(Date.UTC(year, bare.month - 1, bare.day) - at);
+    if (g < gap) [best, gap] = [{ year, ...bare }, g];
+  }
+  return best;
+}
+
 export const DAY_LINK_EVENT = "gauntlet:day-link";
 /** A miss told before the note was on screen: it picks it up when it arrives. */
 let waiting: string | null = null;

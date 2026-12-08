@@ -7,6 +7,9 @@ import { registryChanged } from "../boards/registry";
 import { linkedMaps, readWhiteboardMap, writeWhiteboardMap } from "../maps/linkkit";
 import { mapListChanged } from "../maps/mapList";
 import { MAP_TYPE } from "../maps/MapShape";
+import { BETS_TYPE } from "../bets/BetsShape";
+import { dayNow } from "../bets/betsData";
+import { keptDay } from "../bets/betsDay";
 import { SLATE_TYPE } from "../slate/SlateShape";
 import { placingLive } from "../widgets/copies";
 import { ARCHIVE_FORMAT, ARCHIVE_VERSION, archiveFileName, archiveName, archivePageName, archiveProblem, frozenMark, type ArchiveFile, type Frozen, type SlateBundle } from "./format";
@@ -90,6 +93,7 @@ export async function archiveOfPage(editor: Editor, now = new Date()): Promise<A
   const boards: Record<string, { name: string; board: unknown }> = {};
   const maps: Record<string, unknown> = {};
   const slates: Record<string, SlateBundle> = {};
+  const bets: Record<string, unknown> = {};
   const links = linkedMaps();
   const liveDates = new Set<string>();
   const frozenAt = (s: TLShape, f: Omit<Frozen, "savedAt">) => ({ ...s, meta: { ...s.meta, frozen: { savedAt, ...f } } }) as TLShape;
@@ -124,6 +128,16 @@ export async function archiveOfPage(editor: Editor, now = new Date()): Promise<A
       }
       liveDates.add((s.props as { date: string }).date);
       shapes.push(frozenAt(s, { kind: "slate", bundle: "live" }));
+    } else if (s.type === BETS_TYPE) {
+      // GT-27: a frozen one keeps its cards; a live one the day's cards as bettracker last gave them (shown now, or
+      // kept in this browser). With none to keep it is saved as it is: live.
+      const date = (s.props as { date: string }).date;
+      const key = was?.kind === "bets" && was.bundle ? was.bundle : `day-${date}`;
+      const answer = bets[key] ?? (was?.kind === "bets" && was.bundle ? await getBundle<unknown>(was.bundle) : (dayNow(date) ?? keptDay(date)));
+      if (answer && typeof answer === "object") {
+        bets[key] = answer;
+        shapes.push(frozenAt(s, { kind: "bets", bundle: key }));
+      } else shapes.push({ ...s, meta: { ...s.meta, frozen: null } } as TLShape);
     } else shapes.push(s);
   }
   if (liveDates.size) slates.live = await liveBundle(liveDates);
@@ -138,6 +152,7 @@ export async function archiveOfPage(editor: Editor, now = new Date()): Promise<A
     boards,
     maps,
     slates,
+    ...(Object.keys(bets).length ? { bets } : {}),
   };
 }
 
@@ -205,12 +220,18 @@ export async function openBoardFile(editor: Editor, text: string): Promise<strin
     bundleKeys[key] = newBundleKey();
     await putBundle(bundleKeys[key], bundle);
   }
+  const betsKeys: Record<string, string> = {};
+  for (const [key, answer] of Object.entries(a.bets ?? {})) {
+    betsKeys[key] = newBundleKey();
+    await putBundle(betsKeys[key], answer);
+  }
 
   const shapes = (a.content.shapes as TLShape[]).map((s) => {
     const f = frozenOf(s);
     if (!f) return s;
     if (s.type === BOARD_TYPE && boardIds[(s.props as { boardId: string }).boardId]) return { ...s, props: { ...s.props, boardId: boardIds[(s.props as { boardId: string }).boardId] } } as TLShape;
     if (s.type === MAP_TYPE && mapIds[(s.props as { mapId: string }).mapId]) return { ...s, props: { ...s.props, mapId: mapIds[(s.props as { mapId: string }).mapId] } } as TLShape;
+    if (s.type === BETS_TYPE && f.bundle && betsKeys[f.bundle]) return { ...s, meta: { ...s.meta, frozen: { ...f, bundle: betsKeys[f.bundle] } } } as TLShape;
     if (s.type === SLATE_TYPE && f.bundle && bundleKeys[f.bundle]) return { ...s, meta: { ...s.meta, frozen: { ...f, bundle: bundleKeys[f.bundle] } } } as TLShape;
     return s;
   });

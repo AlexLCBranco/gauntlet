@@ -47,7 +47,8 @@ export function insertSportSlate(editor: Editor, sports: SlateSports, date = sla
   return placed(editor, id);
 }
 
-function placed<T extends TLShapeId>(editor: Editor, id: T): T {
+/** Selected, the keys back on the whiteboard (also the Bets widget's: ../bets/AddBets.tsx). */
+export function placed<T extends TLShapeId>(editor: Editor, id: T): T {
   editor.setCurrentTool("select");
   editor.select(id);
   // The keys go to the whiteboard (← / → step the night, Shift+arrows

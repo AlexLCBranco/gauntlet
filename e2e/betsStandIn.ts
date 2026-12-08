@@ -1,0 +1,85 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+
+import { expect, type Page } from "./test";
+
+/**
+ * GT-27: a stand-in for bettracker at /bets, for the Bets widget's e2e: its betkit (the manifest, a fixture kit and
+ * its stylesheet: e2e/fixtures/betkit/) and its one-day read (/bets/api/cards?date=), answered here. Each test
+ * says what bettracker would answer and reads back what was asked.
+ */
+
+const FIXTURES = path.resolve("e2e/fixtures/betkit");
+
+export type Card = { key: string; kind: string; title: string; odds: string; stake: string; money: string; pill: { label: string; tone: string }; lines: unknown[] };
+export type Answer = { api: number; date: string; unitsView: boolean; money: string; cards: Card[]; labelTones: Record<string, string>; stamp: string };
+
+/** bettracker's answer for a day: `n` cards named `${name} 1..n`. */
+export function answer(date: string, n: number, name = "Bet", stamp = `${date}-${name}-${n}`): Answer {
+  const cards = Array.from({ length: n }, (_, i): Card => ({ key: `${name}-${i + 1}`, kind: "single", title: `${name} ${i + 1}`, odds: (1.5 + i / 10).toFixed(2), stake: `R$ ${10 * (i + 1)},00`, money: "real", pill: { label: "Open", tone: "open" }, lines: [] }));
+  return { api: 1, date, unitsView: false, money: "real", cards, labelTones: {}, stamp };
+}
+
+export interface StandIn {
+  /** What bettracker answers for a day: its cards, or a status (401: not logged in; 500: broken); unset: no bets. */
+  days: Record<string, Answer | number>;
+  /** Every day asked, in order. */
+  asked: string[];
+  /** Every request to /bets/, in order (the path and query). */
+  requests: string[];
+  /** bettracker is down: every request to it fails. */
+  down: boolean;
+  /** While set, the manifest and the days wait for it before answering. */
+  hold: Promise<void> | null;
+  /** The kit's files: a new name is a new kit (its cards carry `mark`). */
+  kit: { version: string; file: string; mark: string };
+}
+
+export async function standIn(page: Page, days: Record<string, Answer | number> = {}): Promise<StandIn> {
+  const s: StandIn = { days, asked: [], requests: [], down: false, hold: null, kit: { version: "9.9.9", file: "fixture-kit-A", mark: "A" } };
+  const [js, css] = await Promise.all([readFile(path.join(FIXTURES, "kit.js"), "utf8"), readFile(path.join(FIXTURES, "kit.css"), "utf8")]);
+  await page.context().route(/\/bets(\/|$|\?)/, async (route) => {
+    const url = new URL(route.request().url());
+    s.requests.push(url.pathname + url.search);
+    if (s.down) return route.abort("connectionrefused");
+    if (url.pathname === "/bets/betkit/manifest.json") {
+      await s.hold;
+      return route.fulfill({ json: { api: 1, version: s.kit.version, js: `/bets/betkit/${s.kit.file}.js`, css: `/bets/betkit/${s.kit.file}.css` }, headers: { "Cache-Control": "no-cache" } });
+    }
+    if (/^\/bets\/betkit\/[\w-]+\.js$/.test(url.pathname)) return route.fulfill({ contentType: "text/javascript", body: js.replace("__MARK__", s.kit.mark) });
+    if (/^\/bets\/betkit\/[\w-]+\.css$/.test(url.pathname)) return route.fulfill({ contentType: "text/css", body: css });
+    if (url.pathname === "/bets/api/cards") {
+      const date = url.searchParams.get("date") ?? "";
+      s.asked.push(date);
+      await s.hold;
+      const a = s.days[date] ?? answer(date, 0);
+      if (typeof a === "number") return route.fulfill({ status: a, json: { error: a === 401 ? "Not logged in" : "Broken" } });
+      return route.fulfill({ json: a, headers: { ETag: `"${a.stamp}"`, "Cache-Control": "private, no-cache" } });
+    }
+    // bettracker's own pages (the title's and the login link's new tabs)
+    return route.fulfill({ contentType: "text/html", body: `<html><body><h1>bettracker stand-in</h1><p>${url.pathname}</p></body></html>` });
+  });
+  return s;
+}
+
+export async function openBoard(page: Page) {
+  await page.goto("/");
+  await page.waitForFunction(() => "editor" in window);
+  await expect(page.getByTestId("sheet")).toBeVisible();
+}
+
+export const widget = (page: Page, id = "shape:bets") => page.locator(`[id="${id}"] [data-testid="bets-widget"]`);
+export const cardsOf = (page: Page, id = "shape:bets") => widget(page, id).getByTestId("bet-card");
+export const titles = (page: Page, id = "shape:bets") => cardsOf(page, id).locator("b").allTextContents();
+
+/** A Bets widget for `date` on the page, drawn (anything but "Getting the bets…"). */
+export async function place(page: Page, date: string, id = "shape:bets", at = { x: 200, y: 150 }) {
+  await page.evaluate(({ id, date, at }) => void (window as any).editor.createShape({ id, type: "bets-day", ...at, props: { date } }), { id, date, at });
+  await expect(widget(page, id)).not.toHaveAttribute("data-state", "loading", { timeout: 20_000 });
+  await expect(widget(page, id)).toBeVisible();
+}
+
+export const shapeOf = (page: Page, id = "shape:bets") =>
+  page.evaluate((id) => (window as any).editor.getShape(id), id) as Promise<{ id: string; type: string; x: number; y: number; props: { date: string; w: number; h: number; scale: number }; meta: Record<string, any> } | undefined>;
+export const betsShapes = (page: Page) =>
+  page.evaluate(() => ((window as any).editor.getCurrentPageShapes() as any[]).filter((s) => s.type === "bets-day").map((s) => ({ id: s.id as string, props: s.props as { date: string; w: number; h: number; scale: number }, meta: s.meta as Record<string, any> })));

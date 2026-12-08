@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "./test";
 
 import { box, seedBoard, openBoardList, openMapList, whiteboardSaved } from "./helpers";
+import { answer, standIn } from "./betsStandIn";
 
 /**
  * Speed checks. They measure frame times, so they run alone: Playwright
@@ -586,4 +587,152 @@ test("a page of 6 boards (360 cards, each an object) stays smooth: pan, zoom, a 
     expect(m.p95, `${k} p95`).toBeLessThan((k === "zoom" ? 6.5 : 4.5) * REFRESH);
     expect(m.longest, `${k} longest stall`).toBeLessThan(250);
   }
+});
+
+// ---- Bets widget (GT-27, src/bets/): the owner's rule, "it can't slow down the website" ----
+
+test("Bets widgets: a page with 3 of them (20 cards each) and a board zooms, pans and follows the pointer as smoothly as the same page without them", async ({ page, context }) => {
+  test.setTimeout(300_000);
+  const id = await seedBoard(context);
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  const days = ["2026-12-05", "2026-12-06", "2026-12-07"];
+  await standIn(page, Object.fromEntries(days.map((d) => [d, answer(d, 20)])));
+  await openWhiteboard(page);
+  await page.evaluate((days) => {
+    const editor = (window as any).editor;
+    days.forEach((date: string, i: number) => editor.createShape({ id: `shape:bets${i}`, type: "bets-day", x: 100, y: 100, props: { date } }));
+  }, days);
+  await expect(page.locator('[data-testid="bets-widget"] [data-testid="bet-card"]')).toHaveCount(60);
+  await expect.poll(() => page.evaluate(() => (window as any).editor.getCurrentPageShapes().filter((s: any) => s.type === "bets-day").every((s: any) => s.props.scale > 0))).toBe(true);
+  // Side by side, each a third of the page wide (set up), and a board.
+  await page.evaluate(() => {
+    const editor = (window as any).editor;
+    const v = editor.getViewportPageBounds();
+    const ws = editor.getCurrentPageShapes().filter((s: any) => s.type === "bets-day");
+    ws.forEach((s: any, i: number) => {
+      const k = (v.w / 3 - 20) / (s.props.w / s.props.scale);
+      editor.updateShape({ id: s.id, type: s.type, x: v.x + 10 + i * (v.w / 3), y: v.y + 60, props: { scale: k, w: (s.props.w / s.props.scale) * k, h: (s.props.h / s.props.scale) * k } });
+    });
+    editor.selectNone();
+  });
+  await placeBoard(page, id);
+  await page.evaluate(() => void (window as any).editor.selectNone());
+  // The same page without the Bets widgets: a copy of it, the widgets left out.
+  const pages = await page.evaluate(() => {
+    const editor = (window as any).editor;
+    const with_ = editor.getCurrentPageId();
+    editor.duplicatePage(with_);
+    const without = editor.getPages().at(-1).id;
+    editor.setCurrentPage(without);
+    editor.deleteShapes(editor.getCurrentPageShapes().filter((s: any) => s.type === "bets-day").map((s: any) => s.id));
+    editor.selectNone();
+    return { with: with_, without };
+  });
+
+  const REFRESH = 1000 / 60;
+  const runs: Record<"with" | "without", { zoom: any[]; pan: any[]; hover: any[] }> = { with: { zoom: [], pan: [], hover: [] }, without: { zoom: [], pan: [], hover: [] } };
+  for (let r = 0; r < 3; r++)
+    for (const v of ["with", "without"] as const) {
+      await page.evaluate((p) => {
+        const editor = (window as any).editor;
+        editor.setCurrentPage(p);
+        editor.selectNone();
+        editor.setCamera({ x: 0, y: 0, z: 1 });
+      }, pages[v]);
+      await page.waitForTimeout(400);
+      if (v === "with") await expect(page.locator('[data-testid="bets-widget"] [data-testid="bet-card"]')).toHaveCount(60);
+      runs[v].zoom.push(
+        await measureFrames(page, async () => {
+          await page.mouse.move(800, 500);
+          await page.keyboard.down("Control");
+          for (let i = 0; i < 20; i++) await page.mouse.wheel(0, i < 10 ? -120 : 120);
+          await page.keyboard.up("Control");
+        }),
+      );
+      await page.evaluate(() => void (window as any).editor.setCamera({ x: 0, y: 0, z: 2 }));
+      await page.waitForTimeout(200);
+      runs[v].pan.push(
+        await measureFrames(page, async () => {
+          for (let i = 0; i < 30; i++) await page.mouse.wheel(i % 10 < 5 ? 80 : -80, i < 15 ? 60 : -60);
+        }),
+      );
+      await page.evaluate(() => void (window as any).editor.setCamera({ x: 0, y: 0, z: 1 }));
+      await page.waitForTimeout(200);
+      runs[v].hover.push(
+        await measureFrames(page, async () => {
+          for (let k = 0; k < 2; k++) for (let i = 0; i <= 120; i++) await page.mouse.move(20 + i * 13, 80 + i * 6 + k * 30);
+        }),
+      );
+    }
+  const summary = (xs: any[]) => ({ median: mid(xs.map((x) => x.median)), p95: mid(xs.map((x) => x.p95)), longest: mid(xs.map((x) => x.longest)) });
+  const out = Object.fromEntries((["with", "without"] as const).map((v) => [v, { zoom: summary(runs[v].zoom), pan: summary(runs[v].pan), hover: summary(runs[v].hover) }]));
+  console.log(`bets page: frames (median of 3 interleaved runs, ms) ${JSON.stringify(out)}`);
+  test.info().annotations.push({ type: "bets perf", description: JSON.stringify(out) });
+
+  // The Slate page's limits, with the Bets widgets.
+  const w = out.with!;
+  for (const [m, p95] of [[w.zoom, 6.5 * REFRESH], [w.pan, 4.5 * REFRESH]] as const) {
+    expect(m.median).toBeLessThan(2.5 * REFRESH);
+    expect(m.p95).toBeLessThan(p95);
+    expect(m.longest).toBeLessThan(250);
+  }
+  expect(w.hover.median).toBeLessThan(1.5 * REFRESH);
+  expect(w.hover.p95).toBeLessThan(1.5 * REFRESH);
+  expect(w.hover.longest).toBeLessThan(100);
+});
+
+test("Bets widgets: a file with one on each of 30 pages opens about as fast as the same file without them", async ({ browser, baseURL }) => {
+  test.setTimeout(300_000);
+  const DAY = "2026-12-07";
+  const make = async (bets: boolean) => {
+    const ctx = await browser.newContext({ baseURL, viewport: { width: 1600, height: 1000 } });
+    const page = await ctx.newPage();
+    const s = await standIn(page, { [DAY]: answer(DAY, 20) });
+    await openWhiteboard(page);
+    await page.evaluate(
+      ({ bets, DAY }) => {
+        const editor = (window as any).editor;
+        const first = editor.getCurrentPageId();
+        const put = () => (bets ? editor.createShape({ type: "bets-day", x: 100, y: 100, props: { date: DAY } }) : editor.createShape({ type: "geo", x: 100, y: 100, props: { w: 300, h: 200 } }));
+        put();
+        for (let i = 2; i <= 30; i++) {
+          editor.createPage({ name: `Page ${i}` });
+          editor.setCurrentPage(editor.getPages().at(-1).id);
+          put();
+        }
+        editor.setCurrentPage(first);
+      },
+      { bets, DAY },
+    );
+    if (bets) await expect(page.locator('[data-testid="bets-widget"] [data-testid="bet-card"]')).toHaveCount(20);
+    await whiteboardSaved(page);
+    return { ctx, page, s };
+  };
+  const files = { with: await make(true), without: await make(false) };
+  /** Reload: time to the whiteboard drawn (its sheet), and, with Bets widgets, to the first page's cards. */
+  const open = async (page: Page) => {
+    const t0 = Date.now();
+    await page.reload();
+    await page.waitForFunction(() => "editor" in window && document.querySelector('[data-testid="sheet"]'), null, { polling: 16 });
+    const ready = Date.now() - t0;
+    await page.waitForFunction(() => {
+      const w = document.querySelector<HTMLElement>('[data-testid="bets-widget"]');
+      return !w || (w.dataset.state === "ready" && getComputedStyle(w).visibility === "visible");
+    }, null, { polling: 16 });
+    return { ready, cards: Date.now() - t0 };
+  };
+  files.with.s.asked.length = 0;
+  const times: Record<"with" | "without", { ready: number; cards: number }[]> = { with: [], without: [] };
+  for (let r = 0; r < 4; r++) for (const v of ["with", "without"] as const) times[v].push(await open(files[v].page));
+  const result = Object.fromEntries((["with", "without"] as const).map((v) => [v, { ready: Math.round(mid(times[v].map((t) => t.ready))), cards: Math.round(mid(times[v].map((t) => t.cards))) }]));
+  console.log(`30 pages with Bets: open (median of 4 interleaved, ms from reload) ${JSON.stringify(result)}; runs ${JSON.stringify(times)}`);
+  test.info().annotations.push({ type: "30 pages bets", description: JSON.stringify(result) });
+  expect(await files.with.page.evaluate(() => (window as any).editor.getPages().length)).toBe(30);
+  // 30 widgets of that day in the file: each open asks bettracker for the day once (only the page in view is drawn)
+  expect(files.with.s.asked).toEqual([DAY, DAY, DAY, DAY]);
+  expect(files.without.s.requests).toEqual([]);
+  // The whiteboard itself is ready no later than 25% after the file without them.
+  expect(result.with!.ready).toBeLessThan(result.without!.ready * 1.25 + 100);
+  await files.with.ctx.close();
+  await files.without.ctx.close();
 });

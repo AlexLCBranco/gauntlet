@@ -31,6 +31,8 @@ import { takeBackEmptyNewMaps } from "../maps/emptyNewMaps";
 import { keepCopiesIndependent } from "../widgets/copies";
 import { MapParts } from "../maps/linkkit";
 import { MapShapeUtil } from "../maps/MapShape";
+import { betsToolItem } from "../bets/AddBets";
+import { BetsShapeUtil } from "../bets/BetsShape";
 import { slateToolItem } from "../slate/AddSlate";
 import { SlateKindPicker, toggleSlateKinds } from "../slate/SlateKinds";
 import { SlateShapeUtil } from "../slate/SlateShape";
@@ -149,6 +151,8 @@ const overrides: TLUiOverrides = {
     tools.map = mapToolItem(editor);
     // The Slate button asks which Slate (NBA, Football, both): src/slate/SlateKinds.tsx.
     tools.slate = { ...slateToolItem(editor), onSelect: () => toggleSlateKinds(editor) };
+    // GT-27: the Bets button, next to Slate: a day's bets from bettracker (src/bets/).
+    tools.bets = betsToolItem(editor);
     for (const [id, { kbd }] of Object.entries(KEYS)) if (tools[id]) tools[id] = { ...tools[id], kbd };
     return tools;
   },
@@ -178,7 +182,7 @@ const overrides: TLUiOverrides = {
     if (actions["edit-link"]) actions["edit-link"] = { ...actions["edit-link"], kbd: "cmd+k,ctrl+k", onSelect: () => editSelectedLink(editor) };
     return actions;
   },
-  translations: { en: { "tool.lasso": "Lasso select", "tool.widgets": "Add widget", "tool.stamps": "Stamps","tool.board": "Board", "tool.map": "Map", "tool.slate": "Slate", "tool.markup": "Markup", ...LINK_TRANSLATIONS } },
+  translations: { en: { "tool.lasso": "Lasso select", "tool.widgets": "Add widget", "tool.stamps": "Stamps","tool.board": "Board", "tool.map": "Map", "tool.slate": "Slate", "tool.bets": "Bets", "tool.markup": "Markup", ...LINK_TRANSLATIONS } },
 };
 
 /** tldraw's shapes with our extra styles (`src/style/`), and Boardkit boards,
@@ -187,7 +191,7 @@ const overrides: TLUiOverrides = {
 /** tldraw's selection handles, with grab zones that work at the page's edge. */
 const overlayUtils = [EdgeSelectionForeground];
 
-const shapeUtils = [...styleShapeUtils, BoardShapeUtil, CardShapeUtil, FreeCardShapeUtil, MapShapeUtil, SlateShapeUtil, SportSlateShapeUtil, WebEmbedShapeUtil];
+const shapeUtils = [...styleShapeUtils, BoardShapeUtil, CardShapeUtil, FreeCardShapeUtil, MapShapeUtil, SlateShapeUtil, SportSlateShapeUtil, BetsShapeUtil, WebEmbedShapeUtil];
 
 /** Under the main menu (top left): the style panel, as in Excalidraw. */
 function UnderMenu() {

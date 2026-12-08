@@ -12,9 +12,9 @@ import "./widgets.css";
 // and everything else on the whiteboard keeps working. `ShapeFailed` is
 // also tldraw's ShapeErrorFallback (Whiteboard.tsx) for any other shape.
 
-export type WidgetKind = "board" | "map" | "slate" | "embed";
+export type WidgetKind = "board" | "map" | "slate" | "bets" | "embed";
 
-const NAMES: Record<WidgetKind, string> = { board: "Board", map: "Map", slate: "Slate", embed: "Web embed" };
+const NAMES: Record<WidgetKind, string> = { board: "Board", map: "Map", slate: "Slate", bets: "Bets", embed: "Web embed" };
 
 /** Test hook (e2e/widgetfail.e2e.ts): the widget kinds listed in
     `window.__gkFailWidgets` throw while rendering, as a real bug would. */

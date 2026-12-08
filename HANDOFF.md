@@ -99,4 +99,4 @@ Finished work goes to docs/HISTORY.md.
 
 ## Next step
 
-- Batch D: GT-23 (a link opens the page of a given day). The plan is FEATURE_BACKLOG.md on origin/main.
+- The plan is FEATURE_BACKLOG.md on origin/main (GT-24 waits on the owner's 4 answers).

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { findDayPage, nameMatch, parseDay, showDay } from "./dayLink";
+import { dayInName, findDayPage, isoDay, nameMatch, parseDay, showDay } from "./dayLink";
 
 const day = { year: 2026, month: 11, day: 24 };
 const early = { year: 2026, month: 11, day: 5 };
@@ -84,5 +84,32 @@ describe("findDayPage (GT-23)", () => {
   it("among equals, the one furthest down the list", () => {
     expect(findDayPage(pages("24/11", "x", "24/11 NBA"), day)?.id).toBe(2);
     expect(findDayPage(pages("24/11/2026", "2026-11-24", "24/11"), day)?.id).toBe(1);
+  });
+});
+
+describe("dayInName (GT-27)", () => {
+  const today = "2026-12-08";
+  const iso = (name: string, now = today) => {
+    const d = dayInName(name, now);
+    return d ? isoDay(d) : null;
+  };
+  it("reads the day a page name says, in every way the owner writes it, with other words around", () => {
+    expect(iso("24/11/2026")).toBe("2026-11-24");
+    expect(iso("24/11/26 NBA")).toBe("2026-11-24");
+    expect(iso("Board 2026-11-24 night")).toBe("2026-11-24");
+    expect(iso("5/1/2027")).toBe("2027-01-05");
+  });
+  it("with no year, it is that day nearest to today", () => {
+    expect(iso("24/11")).toBe("2026-11-24");
+    expect(iso("2/1 NBA")).toBe("2027-01-02");
+    expect(iso("28/12", "2027-01-03")).toBe("2026-12-28");
+    expect(iso("29/2", "2027-06-01")).toBe("2028-02-29");
+  });
+  it("a day with its year wins over one without; the first of each counts", () => {
+    expect(iso("23/11 and 24/11/2026")).toBe("2026-11-24");
+    expect(iso("23/11, 24/11")).toBe("2026-11-23");
+  });
+  it("is null when the name has no real day", () => {
+    for (const name of ["Page 1", "", "31/2/2026", "40/13", "1/24/11", "2026-13-01", "v1.2"]) expect(iso(name)).toBeNull();
   });
 });

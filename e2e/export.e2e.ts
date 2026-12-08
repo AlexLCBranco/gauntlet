@@ -1,6 +1,7 @@
 import { writeFile } from "node:fs/promises";
 
 import { expect, test, type APIRequestContext, type Page, type TestInfo } from "./test";
+import { answer, standIn } from "./betsStandIn";
 
 import { openBoardList, openMapList, seedBoard, seedMap } from "./helpers";
 
@@ -184,4 +185,46 @@ test("Part 9: a page exported to PNG shows its board, map and Slate exactly as t
   }
   console.log("export vs screen, share of pixels off:", JSON.stringify(shares));
   for (const [type, share] of Object.entries(shares)) expect(share, `${type}: share of pixels that differ`).toBeLessThan(0.02);
+});
+
+test("GT-27: a Bets widget is exported to PNG exactly as the screen shows it (title, cards and all)", async ({ page }, testInfo) => {
+  const DAY = "2026-12-07";
+  await standIn(page, { [DAY]: answer(DAY, 6) });
+  await page.goto("/");
+  await page.waitForFunction(() => "editor" in window);
+  await expect(page.getByTestId("sheet")).toBeVisible();
+  await page.evaluate((date) => void (window as any).editor.createShape({ id: "shape:bets", type: "bets-day", x: 40, y: 120, props: { date } }), DAY);
+  await expect(page.locator('[id="shape:bets"] [data-testid="bet-card"]')).toHaveCount(6);
+  await expect.poll(() => page.evaluate(() => (window as any).editor.getShape("shape:bets").props.scale)).toBeGreaterThan(0);
+  const at = await page.evaluate(() => {
+    const editor = (window as any).editor;
+    editor.updateShape({ id: "shape:bets", type: "bets-day", x: 40, y: 120 });
+    editor.selectNone();
+    editor.setCamera({ x: 0, y: 0, z: 1 });
+    const p = editor.getShape("shape:bets").props;
+    return { x: 40, y: 120, w: Math.floor(p.w), h: Math.floor(p.h) };
+  });
+  const origin = await page.evaluate((at) => (window as any).editor.pageToScreen({ x: at.x, y: at.y }), at);
+  expect(origin.x + at.w).toBeLessThan(1920);
+  expect(origin.y + at.h).toBeLessThan(1080);
+  await page.mouse.move(1910, 1070);
+  await page.waitForTimeout(600);
+  const shot = await page.screenshot({ clip: { x: origin.x, y: origin.y, width: at.w, height: at.h }, animations: "disabled", caret: "hide" });
+  const before = await page.evaluate(() => (window as any).editor.getShape("shape:bets").props);
+  const exported = await page.evaluate(async (at) => {
+    const editor = (window as any).editor;
+    const Box = editor.getViewportPageBounds().constructor;
+    const { blob } = await editor.toImage([...editor.getCurrentPageShapeIds()], { format: "png", scale: 1, pixelRatio: 1, padding: 0, background: false, bounds: new Box(at.x, at.y, at.w, at.h) });
+    return await new Promise<string>((resolve) => {
+      const r = new FileReader();
+      r.onload = () => resolve(r.result as string);
+      r.readAsDataURL(blob);
+    });
+  }, at);
+  await page.waitForTimeout(300);
+  // exporting leaves the widget's size as it was
+  expect(await page.evaluate(() => (window as any).editor.getShape("shape:bets").props)).toEqual(before);
+  const share = await difference(page, shot, exported, { x: 0, y: 0, w: at.w, h: at.h }, testInfo, "bets-day");
+  console.log("bets export vs screen, share of pixels off:", share);
+  expect(share).toBeLessThan(0.02);
 });

@@ -1,0 +1,198 @@
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEditor, type Editor } from "tldraw";
+
+import { frozenMark } from "../archive/format";
+import { getBundle } from "../archive/store";
+import { fitBoard } from "../boards/fit";
+import { arrivalRoom, arriveDeltaNow } from "../pages/arrive";
+import { pageBox } from "../pages/keepFilled";
+import { SHEET } from "../pages/sheet";
+import { useLinkPress } from "../slate/linkPress";
+import { useInExport } from "../whiteboard/exportStyles";
+import { getBetKit, loadBetKit, subscribeBetKit, type BetKit } from "./betKit";
+import { askDay, showKept, useDay } from "./betsData";
+import { dayMonthOf, dayTitleOf, usableDay, type DayCards } from "./betsDay";
+import { BETS_TYPE, type BetsShape } from "./BetsShape";
+import "./bets.css";
+
+// The Bets widget's content (GT-27): loaded (lazily, by BetsShape.tsx) with the first one a page shows, and with it
+// bettracker's betkit (betKit.ts) and the day's bets (betsData.ts). The cards are bettracker's own, the whole day
+// drawn by the kit's `BetCards` as its "Copy cards" draws them, under a title line (the day) that opens bettracker.
+// Read only: nothing is settled or edited from the whiteboard.
+//
+// Never an empty box: no bets that day, bettracker wanting its password, and bettracker not answering each say so;
+// when bettracker does not answer, the last cards it gave are shown, marked as old.
+
+/** bettracker itself, and its login page (through this site's /bets: vercel.json). */
+export const BETS_URL = "/bets";
+export const BETS_LOGIN_URL = "/bets/login";
+
+/** What the widget shows (its `data-state`). */
+export type BetsView = "loading" | "ready" | "empty" | "old" | "login" | "failed";
+
+/** A frozen widget's bundle key (an opened board file: ../archive/), or undefined: a live one. */
+const frozenKeyOf = (shape: BetsShape) => {
+  const f = frozenMark(shape.meta);
+  return f?.kind === "bets" && typeof f.bundle === "string" ? f.bundle : undefined;
+};
+
+export default function BetsWidget({ shape }: { shape: BetsShape }) {
+  const ks = useSyncExternalStore(subscribeBetKit, getBetKit);
+  useEffect(() => void loadBetKit(), []);
+  const kit = ks.status === "ready" ? ks.kit : null;
+  const frozen = frozenKeyOf(shape);
+  const retryKit = ks.status === "failed" ? () => void loadBetKit() : undefined;
+  return frozen ? (
+    <FrozenBets key={`${kit?.kitKey} ${frozen}`} shape={shape} kit={kit} kitFailed={ks.status === "failed"} bundle={frozen} retryKit={retryKit} />
+  ) : (
+    <LiveBets key={kit?.kitKey} shape={shape} kit={kit} kitFailed={ks.status === "failed"} retryKit={retryKit} />
+  );
+}
+
+type Shared = { shape: BetsShape; kit: BetKit | null; kitFailed: boolean; retryKit?: () => void };
+
+function LiveBets({ shape, kit, kitFailed, retryKit }: Shared) {
+  const { date } = shape.props;
+  const d = useDay(date);
+  useEffect(() => {
+    if (!kit) return;
+    showKept(kit, date);
+    void askDay(kit, date);
+  }, [kit, date]);
+  let view: BetsView;
+  if (d.status === "login") view = "login";
+  else if (!kit) view = kitFailed ? "failed" : "loading";
+  else if (d.answer) view = d.status === "failed" ? "old" : d.answer.cards.length ? "ready" : "empty";
+  else view = d.status === "failed" ? "failed" : "loading";
+  const retry = retryKit ?? (kit ? () => void askDay(kit, date, true) : undefined);
+  return <Bets shape={shape} kit={kit} view={view} answer={view === "login" ? null : d.answer} retry={retry} />;
+}
+
+/** A frozen copy (an opened board file): the cards kept in the file, never asked from bettracker again. */
+function FrozenBets({ shape, kit, kitFailed, bundle, retryKit }: Shared & { bundle: string }) {
+  const { date } = shape.props;
+  const [kept, setKept] = useState<{ answer: unknown } | "missing" | null>(null);
+  useEffect(() => {
+    let on = true;
+    getBundle<unknown>(bundle).then(
+      (b) => on && setKept(b === undefined ? "missing" : { answer: b }),
+      () => on && setKept("missing"),
+    );
+    return () => {
+      on = false;
+    };
+  }, [bundle]);
+  const answer = useMemo(() => (kit && kept && kept !== "missing" ? usableDay(kept.answer, date, kit.DAY_CARDS_API) : null), [kit, kept, date]);
+  let view: BetsView;
+  if (!kept) view = "loading";
+  else if (!kit) view = kitFailed ? "failed" : "loading";
+  else if (!answer) view = "failed";
+  else view = answer.cards.length ? "ready" : "empty";
+  return <Bets shape={shape} kit={kit} view={view} answer={answer} retry={retryKit} missing={!!kit && !!kept && !answer} />;
+}
+
+function Bets({ shape, kit, view, answer, retry, missing }: { shape: BetsShape; kit: BetKit | null; view: BetsView; answer: DayCards | null; retry?: () => void; missing?: boolean }) {
+  const editor = useEditor();
+  const content = useRef<HTMLDivElement>(null);
+  const inExport = useInExport();
+  const { date, scale } = shape.props;
+  const links = useLinkPress("a.gb-title, a.gb-link");
+  const drawn = view !== "loading";
+
+  // Keep the box the size of what is drawn (as a Slate): the first time (scale 0) it is fitted to the window.
+  useLayoutEffect(() => {
+    const el = content.current;
+    if (!drawn || !el || inExport) return;
+    const measure = () => fit(editor, shape.id, el);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [editor, shape.id, drawn, inExport]);
+
+  // The same answer (its stamp unchanged) and kit: the cards are not drawn again.
+  const cards = useMemo(() => {
+    if (!kit || !answer?.cards.length) return null;
+    const { BetCards } = kit;
+    return <BetCards day={answer} />;
+  }, [kit, answer]);
+  const own = (e: { stopPropagation: () => void }) => {
+    e.stopPropagation();
+    editor.markEventAsHandled(e as never);
+  };
+  const again = retry && (
+    <button type="button" className="gb-retry" data-testid="bets-retry" onPointerDown={own} onPointerUp={own} onClick={retry}>
+      Try again
+    </button>
+  );
+  const z = scale || 1;
+  return (
+    <div
+      ref={content}
+      className="gb-bets"
+      data-testid="bets-widget"
+      data-date={date}
+      data-state={view}
+      data-kit-version={kit?.kitVersion}
+      data-stamp={answer?.stamp}
+      style={{ transform: `scale(${z})`, visibility: scale ? "visible" : "hidden" }}
+      {...links}
+    >
+      <div className="gb-head">
+        <a className="gb-title" href={BETS_URL} target="_blank" rel="noopener" draggable={false} title="Open bettracker in a new tab" data-testid="bets-title">
+          Bets · {dayTitleOf(date)}
+        </a>
+        {view === "old" && (
+          <span className="gb-old" data-testid="bets-old" title="bettracker did not answer. These are the last bets it gave. They may have changed since.">
+            Old: bettracker did not answer
+          </span>
+        )}
+      </div>
+      {cards}
+      {view === "loading" && (
+        <div className="gb-msg" data-testid="bets-message">
+          Getting the bets…
+        </div>
+      )}
+      {(view === "empty" || (view === "old" && !cards)) && (
+        <div className="gb-msg" data-testid="bets-message">
+          No bets on {dayMonthOf(date)}
+        </div>
+      )}
+      {view === "login" && (
+        <div className="gb-msg" data-testid="bets-message">
+          <a className="gb-link" href={BETS_LOGIN_URL} target="_blank" rel="noopener" draggable={false} data-testid="bets-login">
+            Log in to bettracker
+          </a>
+          <span>It opens in a new tab. Your bets show here after you log in.</span>
+        </div>
+      )}
+      {view === "failed" && (
+        <div className="gb-msg" data-testid="bets-message">
+          {missing ? "The bets kept in this board file are not in this browser" : "bettracker did not answer"}
+          {again}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function fit(editor: Editor, id: BetsShape["id"], el: HTMLElement) {
+  const cur = editor.getShape<BetsShape>(id);
+  if (!cur || el.offsetWidth === 0) return;
+  const p = cur.props;
+  const page = pageBox.get() ?? SHEET;
+  const natural = { w: el.offsetWidth, h: el.offsetHeight };
+  if (!(p.scale > 0)) {
+    // First sizing: bettracker's own size, or smaller when the day would not fit in the window; it grows from
+    // where it was put, kept inside the window.
+    const next = fitBoard(natural, 0, page, arrivalRoom(editor));
+    const at = { x: cur.x + (p.w - next.w) / 2, y: cur.y + (p.h - next.h) / 2 };
+    const d = arriveDeltaNow(editor, { ...at, w: next.w, h: next.h });
+    editor.run(() => editor.updateShape<BetsShape>({ id, type: BETS_TYPE, x: at.x + d.x, y: at.y + d.y, props: next }), { history: "ignore" });
+    return;
+  }
+  const f = fitBoard(natural, p.scale, page);
+  if (Math.abs(f.w - p.w) < 0.5 && Math.abs(f.h - p.h) < 0.5 && f.scale === p.scale) return;
+  editor.run(() => editor.updateShape<BetsShape>({ id, type: BETS_TYPE, props: f }), { history: "ignore" });
+}

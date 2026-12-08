@@ -27,6 +27,13 @@ describe("GT-5: the Slate kit manifest", () => {
     for (const js of ["https://evil.example/football/x.js", "/football/../calendar/x.js", "/footballx/x.js", "/football"]) expect(usableManifest({ ...footy, js }, "football"), js).toBeNull();
     expect(usableManifest({ ...footy, css: "/calendar/slatekit/style.css" }, "football")).toBeNull();
   });
+  it("GT-27: bettracker's betkit: its own files under /bets/, of the kit API asked for", () => {
+    const bets = { api: 1, version: "0.122.0", js: "/bets/betkit/betkit-4L6ZI5CM.js", css: "/bets/betkit/betkit-6E58A3C9.css" };
+    expect(usableManifest(bets, "bets", 1)).toEqual(bets);
+    expect(usableManifest(bets, "bets", 2)).toBeNull();
+    expect(usableManifest(bets, "calendar", 1)).toBeNull();
+    for (const js of ["https://evil.example/bets/x.js", "/bets/../calendar/x.js", "/betsx/x.js"]) expect(usableManifest({ ...bets, js }, "bets", 1), js).toBeNull();
+  });
   it("junk: not used", () => {
     for (const m of [null, undefined, "x", 1, [], {}]) expect(usableManifest(m)).toBeNull();
   });

@@ -1,0 +1,79 @@
+/* GT-27: the Bets widget (BetsWidget.tsx). Its cards are bettracker's own (the betkit's stylesheet, kept under
+   ".betkit"); this is only the widget's box: its title line and its messages. Scaled as a whole, like a picture. */
+.gb-bets {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: max-content;
+  transform-origin: 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  /* bettracker's cards ask for its own font by this name; here they use the same plain one as the title */
+  --font-geist-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-geist-sans);
+  color: #e6e8ec;
+  text-align: left;
+  line-height: 1.4;
+}
+.gb-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 15px;
+}
+.gb-title {
+  pointer-events: auto;
+  color: #e6e8ec;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.gb-title:hover {
+  text-decoration: underline;
+}
+.gb-old {
+  padding: 1px 8px;
+  border: 1px solid #b8860b;
+  border-radius: 999px;
+  color: #f0c95a;
+  font-size: 12px;
+}
+.gb-msg {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  width: 400px;
+  padding: 16px 20px;
+  border: 1px solid #2a2f3a;
+  border-radius: 10px;
+  background: #151821;
+  font-size: 16px;
+}
+.gb-msg span {
+  color: #9aa3b2;
+  font-size: 13px;
+}
+.gb-link,
+.gb-retry {
+  pointer-events: auto;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid #2a2f3a;
+  border-radius: 7px;
+  background: #1d212c;
+  color: #e6e8ec;
+  font: inherit;
+  font-size: 13px;
+  text-decoration: none;
+  cursor: pointer;
+}
+.gb-link:hover,
+.gb-retry:hover {
+  border-color: #4ea1ff;
+}

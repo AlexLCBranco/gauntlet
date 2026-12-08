@@ -147,6 +147,16 @@ const slate = icon(
   modifiedTabler,
 );
 
+/** Bets: a bet card, its result pill top right and two lines under the title. */
+const bets = icon(
+  <g strokeWidth="1.25">
+    <rect x="2.917" y="3.333" width="14.167" height="13.333" rx="1.5" />
+    <path d="M5.833 7.083h3.334M5.833 10.417h8.334M5.833 13.333h5" />
+    <rect x="11.667" y="6.25" width="2.917" height="1.667" rx="0.833" />
+  </g>,
+  modifiedTabler,
+);
+
 const markup = icon(
   <g strokeWidth="1.25">
     <path d="m11.667 4.167 4.166 4.166-6.666 6.667H5v-4.167l6.667-6.666Z" />
@@ -164,6 +174,7 @@ export const TOOL_ICONS: Readonly<Record<string, ReactElement>> = {
   board,
   map,
   slate,
+  bets,
   asset: image,
   embed,
   lasso,
