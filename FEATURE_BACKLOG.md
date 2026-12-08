@@ -35,31 +35,6 @@ of what `SlateWidget.tsx` wires up for them (hover popups, notes).
 - Card sizes and the layout do not change here (layout is GT-25).
 - Tests: e2e on a combined Slate for each behaviour, reusing the single Slates' checks.
 
-## Held (needs the owner's "go"; never built from "build the backlog")
-
-### GT-18 — Arrows attach to one card
-**In short:** An arrow's end can snap to a single card and stays on it wherever the card goes.
-**What:** after GT-6. An arrow's end snaps to a single card (in a list or free on the page) and stays attached when
-the card, its list or its board moves, and when the card changes list. Deleting the card deletes its arrows.
-**Tests:** e2e: attach, then move card / list / board / to another list / out to the page; delete card.
-
-### GT-19 — Things stick to a card
-**In short:** Text, shapes, pictures or drawings can be attached to a card and then follow it everywhere.
-**What:** after GT-6. Anything can be attached to a card (owner, 2026-11-21); it follows the card through list
-moves, board moves and scaling, and is deleted with it.
-**Open question (not asked yet: the owner decides after using GT-6 for real, 2026-11-21):** how does a thing get
-attached: by dropping it on top of the card (and dragging it off lets go), or some other way? If the owner says "go"
-before answering, don't build: put a `Blocked:` note with this question.
-**Tests:** e2e: attach each kind; follows through list moves, board moves, scaling; delete; detach; undo.
-
-### GT-20 — Arrows attach to one box of a map
-**In short:** An arrow's end can snap to a single box inside a Linkkit map and stays on it.
-**What:** after GT-18. Same as GT-18, for a single box inside a map on the whiteboard. Needs a Linkkit release.
-**Open question (not asked yet: the owner decides after using GT-6 and GT-18 for real, 2026-11-21):** do only arrows
-attach to map boxes, or do boxes also become objects picked with one click, like cards? If the owner says "go" before
-answering, don't build: put a `Blocked:` note with this question.
-**Tests:** e2e: attach; edit the map so the box moves; move/scale the map; delete the box.
-
 ### GT-25 — Combined Slate layout: one block per sport, no box inside a box
 **In short:** The combined Slate shows football together and NBA together, and the NBA cards stop floating inside bigger empty boxes.
 From the owner, 2026-12-07 (screenshot): "is this really the best layout for both slates when they combine". Claude's
@@ -72,3 +47,28 @@ answer and proposal, waiting for his "go":
   ("NBA · 7", "Football · 8"). The NBA card keeps its size (owner, 2026-11-21) but loses its own frame inside the
   cell: the cell's line is its only border.
 - Needs to be tried live before it is final (owner's rule for layouts).
+
+### GT-19 — Things stick to a card
+**In short:** Text, shapes, pictures or drawings can be attached to a card and then follow it everywhere.
+**What:** after GT-6. Anything can be attached to a card (owner, 2026-11-21); it follows the card through list
+moves, board moves and scaling, and is deleted with it.
+**Open question (not asked yet: the owner decides after using GT-6 for real, 2026-11-21):** how does a thing get
+attached: by dropping it on top of the card (and dragging it off lets go), or some other way? If the owner says "go"
+before answering, don't build: put a `Blocked:` note with this question.
+**Tests:** e2e: attach each kind; follows through list moves, board moves, scaling; delete; detach; undo.
+
+## Held (needs the owner's "go"; never built from "build the backlog")
+
+### GT-18 — Arrows attach to one card
+**In short:** An arrow's end can snap to a single card and stays on it wherever the card goes.
+**What:** after GT-6. An arrow's end snaps to a single card (in a list or free on the page) and stays attached when
+the card, its list or its board moves, and when the card changes list. Deleting the card deletes its arrows.
+**Tests:** e2e: attach, then move card / list / board / to another list / out to the page; delete card.
+
+### GT-20 — Arrows attach to one box of a map
+**In short:** An arrow's end can snap to a single box inside a Linkkit map and stays on it.
+**What:** after GT-18. Same as GT-18, for a single box inside a map on the whiteboard. Needs a Linkkit release.
+**Open question (not asked yet: the owner decides after using GT-6 and GT-18 for real, 2026-11-21):** do only arrows
+attach to map boxes, or do boxes also become objects picked with one click, like cards? If the owner says "go" before
+answering, don't build: put a `Blocked:` note with this question.
+**Tests:** e2e: attach; edit the map so the box moves; move/scale the map; delete the box.
