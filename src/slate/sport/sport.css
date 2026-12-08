@@ -95,3 +95,15 @@ a.gs-sport-countdown:hover {
   opacity: 0.5;
   cursor: default;
 }
+
+/* GT-24: the football cards take the pointer, for footykit's own hover windows and links (footyHover.ts); a press
+   still reaches the whiteboard (select, move). The season-series window is drawn inside the card: it takes the
+   pointer too. The streak's and the competition's windows are drawn on the page itself: above the whiteboard. */
+.gs-sport-slate .fk-card,
+.gs-sport-slate .fk-series-pop {
+  pointer-events: auto;
+}
+body > .fk-pop {
+  z-index: 550;
+  line-height: normal;
+}

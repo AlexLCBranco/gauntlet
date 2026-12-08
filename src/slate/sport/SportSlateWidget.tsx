@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type FocusEvent as ReactFocusEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { useEditor, useValue, type Editor } from "tldraw";
 
 import { fitBoard } from "../../boards/fit";
@@ -14,6 +14,7 @@ import { DateBar, retrySlateData, slateRoom, storesOf, useSlateData, watch as wa
 import { slateSizeOf } from "../slateMemory";
 import { SLATE_TIME_ZONE, slateDateLabel, slateDayOf, stepSlateDate } from "../today";
 import { countdownOf, countdownTip, startTime, type Starter } from "./countdown";
+import { FOOTY_POPUPS, useFootyPopups, useFootyPress } from "./footyHover";
 import { checkFootyKit, getFootyKit, subscribeFootyKit, type FootyKit } from "./footyKit";
 import type { FootyData } from "./footyPinned";
 import { SPORT_SLATE_TYPE, type SportSlateShape } from "./SportSlateShape";
@@ -162,6 +163,10 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
     return out;
   }, [ready, footy, nba, games]);
   const links = useLinkPress(COUNTDOWN_LINK);
+  // GT-24: the football cards hover and click as on footykit's own Slate
+  const footyPress = useFootyPress();
+  useFootyPopups(content, editor);
+  const teamLink = useMemo(() => (teamId: string, day: string) => kit.teamCalendarUrl(teamId, day), [kit]);
   const lone = useValue("sport slate alone selected", () => editor.getOnlySelectedShapeId() === shape.id && editor.isIn("select.idle") && !editor.getEditingShapeId(), [editor, shape.id]);
 
   // Keep the box the size of the cards (as the NBA Slate): the first time
@@ -198,7 +203,7 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
         {matches.map((m) => (
           <div key={`${m.sport} ${m.id}`} className="gs-sport-cell" data-testid="sport-slate-cell" data-sport={m.sport} data-id={m.id} data-start={m.start}>
             {m.sport === "football" ? (
-              <SlateMatchCard data={ready} matchId={m.id} timeZone={SLATE_TIME_ZONE} live />
+              <SlateMatchCard data={ready} matchId={m.id} timeZone={SLATE_TIME_ZONE} teamLink={teamLink} live />
             ) : (
               SlateGame && nbaReady && byId.has(m.id) && (
                 <div className="ck-root ck-slate-widget gs-sport-nba">
@@ -217,7 +222,7 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
     );
     // GT-24: the NBA cards hover and click as on the NBA Slate
     return nba && nbaReady ? <NbaHover kit={nba} data={nbaReady} date={date}>{all}</NbaHover> : all;
-  }, [kit, nba, SlateMatchCard, ready, nbaReady, games, matches, starters, date]);
+  }, [kit, nba, SlateMatchCard, ready, nbaReady, games, matches, starters, date, teamLink]);
 
   const z = scale || 1;
   const keep = { width: w / z, height: h / z };
@@ -238,7 +243,9 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
       data-kit={kit.kitSource}
       data-kit-version={kit.kitVersion}
       style={{ transform: `scale(${z})`, visibility: scale ? "visible" : "hidden" }}
-      {...links}
+      {...footyPress}
+      onPointerDownCapture={(e) => (links.onPointerDownCapture(e), footyPress.onPointerDownCapture(e))}
+      onClickCapture={(e) => (links.onClickCapture(e), footyPress.onClickCapture(e))}
     >
       {state === "ready" ? (
         cards
@@ -255,6 +262,8 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
 }
 
 const COUNTDOWN_LINK = "a.gs-sport-countdown";
+/** What is footykit's: a football card, and its hover windows (drawn in the card or on the page itself). */
+const FOOTBALL_CELL = `.gs-sport-cell[data-sport="football"], ${FOOTY_POPUPS}`;
 
 /**
  * GT-24: a Combined Slate's NBA cards behave as the NBA Slate's (../hover.tsx, the same code): calendarkit's hover
@@ -266,9 +275,16 @@ function NbaHover({ kit, data, date, children }: { kit: Kit; data: CalendarData;
   const editor = useEditor();
   const hover = useSlateHover(kit, editor, data, date);
   const { TeamLinkContext } = kit;
-  const own = (e: { target: EventTarget }) => !(e.target as Element).closest?.(COUNTDOWN_LINK);
+  // not the header's link, and not a football card: those are footykit's (footyHover.ts). Its streak chips carry the
+  // same mark as calendarkit's (data-streak), which opened an empty NBA window next to footykit's own.
+  const own = (e: { target: EventTarget }) => !(e.target as Element).closest?.(`${COUNTDOWN_LINK}, ${FOOTBALL_CELL}`);
+  const football = (e: { target: EventTarget }) => !!(e.target as Element).closest?.(FOOTBALL_CELL);
   const handlers = {
     ...hover.handlers,
+    // the pointer on a football card has left the NBA cards
+    onMouseOver: (e: ReactMouseEvent) => (football(e) ? hover.handlers.onMouseLeave() : hover.handlers.onMouseOver(e)),
+    onFocus: (e: ReactFocusEvent) => (football(e) ? hover.handlers.onMouseLeave() : hover.handlers.onFocus(e)),
+    onPointerDown: (e: ReactPointerEvent) => own(e) && hover.handlers.onPointerDown(e),
     onPointerDownCapture: (e: ReactPointerEvent) => own(e) && hover.handlers.onPointerDownCapture(e),
     onClickCapture: (e: ReactMouseEvent) => own(e) && hover.handlers.onClickCapture(e),
   };

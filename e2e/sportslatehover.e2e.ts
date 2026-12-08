@@ -114,7 +114,7 @@ test("GT-24: on a Combined Slate an NBA card's record, streak and season-series 
   expect(await onMix.innerText()).toBe(await onNba.innerText());
   expect(await onMix.evaluate((el) => [(el as HTMLElement).offsetWidth, (el as HTMLElement).offsetHeight])).toEqual([509, 78]);
 
-  // the football cards: as on the Football Slate of that day, which takes nothing from the pointer
+  // the football cards: as on the Football Slate of that day (their own hover and clicks: footyhover.e2e.ts)
   await page.evaluate((date) => void (window as any).editor.createShape({ id: "shape:foot", type: "sport-slate", x: 60, y: 700, props: { date, sports: "football" }, meta: { corner: true } }), date);
   const foot = page.locator('[id="shape:foot"] [data-testid="sport-slate-widget"]');
   await expect(foot).toHaveAttribute("data-state", "ready", { timeout: 30_000 });

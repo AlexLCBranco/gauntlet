@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-08
+- Football cards hover and click on the Football Slate and the NBA + Football Slate (second step of "The NBA + Football Slate does everything the single Slates do")
+  Point at a football card's streak (W3), its meeting chip (2/3) or its competition icon and the same little window opens as in footykit; a click on a team name or logo opens that club's calendar and ↗ opens the match's search, each in a new tab, and a drag from a card still moves the Slate.
 - GT-28 — The Bets widget stays live
   Settle or edit a bet in bettracker and the cards on the whiteboard show it when you come back to the tab, open the widget's page, or click the small ⟳ next to its title; after "Log in to bettracker", coming back shows the cards.
 - GT-27 — Bets widget: a day's bets from bettracker as cards on the whiteboard

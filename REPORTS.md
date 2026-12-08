@@ -3,6 +3,42 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-08 — Batch A: GT-24 (step 2: football cards)
+
+**Your answer (2026-12-08)** to question 2, "should football cards hover and click, on both Slates?": "yeah every slate
+combined or not should have all the features available man". Built for the football cards; GT-24 stays in the backlog
+for questions 1, 3 and 4.
+
+**Cause:** footykit's cards already had their hover windows and links; the whiteboard let no pointer reach them.
+
+**Built, on the Football Slate and the NBA + Football Slate (each a test, on both):**
+- ✓ Streak chip (W3, D2, L1): hover opens the games of the streak; a game there opens its search.
+- ✓ Meeting chip (2/3): hover opens the season series; ◀ ▶ show earlier seasons; a click keeps it open.
+- ✓ Competition icon: hover opens its table or tie.
+- ✓ The small hints (full team name, stadium, tags): the browser's own, on hover.
+- ✓ A team name or logo opens that club's calendar in footykit; ↗ opens the match's search. New tab, one per click.
+- ✓ The windows are at reading size whatever the Slate's size, inside the window, on top of the whiteboard.
+- ✓ They close on leaving (within 100 ms, footykit's own rule), on a pan, on a zoom and on a press elsewhere.
+- ✓ Nothing is selected by a hover; a drag from a card moves the Slate.
+
+**Two bugs found on the way, fixed and tested:**
+- On the NBA + Football Slate, pointing at a football streak also opened an empty NBA streak window (both kits mark
+  their chips the same way).
+- A drag from a team logo made the browser drag the link and drop a "footykit" web box on the page.
+
+**Differences left (footykit would have to change; say if you want them planned):**
+1. The season-series window is drawn inside the Slate, so an item lying on top of the Slate can cover it. The NBA
+   one is drawn on the page, above everything.
+2. After a pan or zoom the football windows close within 100 ms; the NBA ones close at once.
+3. A football window and an NBA window can be open together for up to 100 ms when you go from one card to the other.
+
+**Not built (still your call):** notes (question 1), sport Slates frozen in board files (3), "Hide scores" and "⋯" (4).
+A football card has no score link and no game button on any Slate: footykit's kit draws none.
+
+**Tests:** e2e/footyhover.e2e.ts (6, new) ✓; full results in the line below once the batch check has run.
+
+**Still waiting:** Batch A (GT-24, questions 1, 3, 4). Held: GT-18, 19, 20, 25.
+
 ## 2026-12-08 — Batch C: GT-27, GT-28
 
 **Built:**
