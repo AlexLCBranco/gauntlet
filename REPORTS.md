@@ -39,7 +39,7 @@ A football card has no score link and no game button on any Slate: footykit's ki
 from this change: edges.e2e.ts:209 (a one-game night), slate.e2e.ts:256 notes hidden (pixels 5.4% > 5%),
 slatehover.e2e.ts:301 (`team-header` gone from /calendar).
 
-**Still waiting:** Batch A (GT-24, questions 1, 3, 4). Held: GT-18, 19, 20, 25.
+**Still waiting:** Batch A (GT-24, questions 1, 3, 4). Ready since today (moved in backlogkit): GT-25, GT-19. Held: GT-18, 20.
 
 ## 2026-12-08 — Batch C: GT-27, GT-28
 
