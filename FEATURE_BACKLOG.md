@@ -33,6 +33,69 @@ of what `SlateWidget.tsx` wires up for them (hover popups, notes).
 - Card sizes and the layout do not change here (layout is GT-25).
 - Tests: e2e on a combined Slate for each behaviour, reusing the single Slates' checks.
 
+### GT-26 — gauntlet-home.vercel.app/bets opens bettracker
+**In short:** bettracker opens at gauntlet-home.vercel.app/bets, like /calendar and /football.
+**Batch:** B
+
+From the owner, 2026-12-07: the bet cards of bettracker will "mainly be displayed in the gauntlet whiteboard", as a
+live widget like the Slate (plan agreed in chat; bettracker BT-80 to BT-83). bettracker's bets sit behind a password
+on its own address; served under gauntlet's address, its login is valid for the whiteboard.
+Blocked: waits for bettracker BT-80
+- `vercel.json`: `/bets`, `/bets/` and `/bets/:path+` rewrite to bettracker's production address (written in
+  bettracker's README.md by BT-80), as the other apps. Same for the local setup (`scripts/dev-proxy.mjs`, e2e site).
+- Logging in at `/bets` works and stays logged in (the cookie comes back through the rewrite).
+- The backup page and the whiteboard are untouched; bettracker keeps nothing in this site's browser storage.
+- Tests: `/bets` answers bettracker's page through the local proxy; the other apps' rewrites still work.
+
+### GT-27 — Bets widget: a day's bets from bettracker as cards on the whiteboard
+**In short:** A new "Bets" button next to Slate puts a day's bets on the page as bettracker's own cards, sized and moved like a Slate.
+**Batch:** C
+
+From the owner, 2026-12-07 (see GT-26). His rule for this, same day: "its gonna have to be really smooth man it cant
+slow down the website".
+Blocked: waits for gauntlet GT-26, bettracker BT-81, bettracker BT-82
+- Built like the Slate (`src/slate/`): its own folder, a tldraw shape scaled like a picture whose box follows the
+  content, the cards drawn by bettracker's betkit loaded at run time from `/bets/betkit/manifest.json` (bettracker
+  BT-82) with the data from bettracker's one-day read (BT-81). A card redesign in bettracker reaches the whiteboard
+  with bettracker's deploy.
+- Inserting: a "Bets" button on the toolbar next to Slate. The widget is pinned to a day when inserted and never
+  follows "today" by itself: the day in the page's name when it has one (`src/pages/dayLink.ts` reads it), otherwise
+  today, where a day runs until 5:00 (bettracker's rule, BT-43). It arrives at a size that fits the page.
+- Read only in this item: no settling or editing from the board. The widget's title (the day) opens `/bets` in a
+  new tab.
+- Empty and failing states, never an empty box: "No bets on dd/mm"; not logged in → "Log in to bettracker" opening
+  `/bets/login`; bettracker unreachable → the last cards it had, marked as old (as `widgetfail.e2e.ts` covers for
+  the others).
+- Works with what every widget has: copy / paste / delete, undo, lasso, PNG export (`exportStyles.tsx`), frozen
+  boards (GT-10), the backup file.
+- Speed, the owner's rule, each one a test:
+  - A page without a Bets widget loads none of this (no kit, no stylesheet, no request).
+  - The widget draws at once from the last answer kept in this browser; the network never holds up drawing, panning
+    or page changes.
+  - One request per day however many widgets show that day; widgets on other pages ask nothing.
+  - `perf.e2e.ts`, as for the Slate: a page with 3 Bets widgets (20 cards each) and a board zooms, pans and follows
+    the pointer as smoothly as the same page without them; a file with one on each of 30 pages opens about as fast
+    as without.
+- Tests: e2e with a stand-in for `/bets` (fixture answers and a fixture kit): insert, the pinned day, each state
+  above, export, frozen; the speed tests above.
+
+### GT-28 — The Bets widget stays live
+**In short:** Settle or edit a bet in bettracker and the cards on the whiteboard show it when you come back to the tab, or on a click of the widget's refresh.
+**Batch:** C
+
+From the owner, 2026-12-07 (see GT-26, GT-27 and his speed rule there).
+Blocked: waits for gauntlet GT-27
+- The widgets on the page in view ask again when the tab comes back, when their page is opened, and on a small
+  refresh mark on the widget. No timer asking every few seconds: Vercel requests are a budget shared by all the
+  owner's sites, and a request through `/bets` likely counts on both projects.
+- At most one request per day every 30 seconds whatever the trigger; an answer with the same stamp (BT-81) redraws
+  nothing.
+- A newer betkit is picked up as the Slate picks up a newer slatekit (`src/slate/kit.ts`).
+- After logging in from the "Log in to bettracker" state, coming back to the tab shows the cards.
+- Tests: e2e: a changed answer shows after the tab comes back and after the refresh mark; an unchanged stamp causes
+  no redraw; no request while the tab is hidden; the 30-second limit; the hover speed check of `perf.e2e.ts` still
+  passes with Bets widgets on the page.
+
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 ### GT-18 — Arrows attach to one card
