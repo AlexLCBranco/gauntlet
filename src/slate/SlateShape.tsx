@@ -24,13 +24,16 @@ declare module "tldraw" {
           their note boxes. Always 2 columns, so notes growing a card never
           reflow the night under the drawings. Hiding never touches a note. */
       hideNotes: boolean;
+      /** GT-24: every score hidden, and the games shown again while hidden (hideScores.tsx). */
+      hideScores: boolean;
+      shownScores: string[];
     };
   }
 }
 
 export type SlateShape = TLShape<typeof SLATE_TYPE>;
 
-const versions = createShapePropsMigrationIds(SLATE_TYPE, { TwoColumns: 1 });
+const versions = createShapePropsMigrationIds(SLATE_TYPE, { TwoColumns: 1, Scores: 2 });
 /** GT-7: `cols` (columns chosen once at insert) goes, always 2 columns;
     `hideNotes` comes, notes shown. Saved Slates (and backups) switch to
     the new layout as they load. */
@@ -45,6 +48,18 @@ export const slateMigrations = createShapePropsMigrationSequence({
       down(props: Record<string, unknown>) {
         delete props.hideNotes;
         props.cols = 2;
+      },
+    },
+    {
+      // GT-24: "Hide scores": Slates already on a board keep their scores on show
+      id: versions.Scores,
+      up(props: Record<string, unknown>) {
+        props.hideScores = false;
+        props.shownScores = [];
+      },
+      down(props: Record<string, unknown>) {
+        delete props.hideScores;
+        delete props.shownScores;
       },
     },
   ],
@@ -76,10 +91,12 @@ export class SlateShapeUtil extends BaseBoxShapeUtil<SlateShape> {
     h: T.number,
     scale: T.number,
     hideNotes: T.boolean,
+    hideScores: T.boolean,
+    shownScores: T.arrayOf(T.string),
   };
 
   override getDefaultProps(): SlateShape["props"] {
-    return { date: "", w: 480, h: 140, scale: 0, hideNotes: false };
+    return { date: "", w: 480, h: 140, scale: 0, hideNotes: false, hideScores: false, shownScores: [] };
   }
   override canEdit() {
     return false;

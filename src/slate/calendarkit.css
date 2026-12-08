@@ -113,7 +113,8 @@
   cursor: pointer;
 }
 /* GT-7: show / hide the notes, after the night's arrows */
-.gs-slate-bar button.gs-slate-notes {
+.gs-slate-bar button.gs-slate-notes,
+.gs-slate-bar button.gs-slate-scores {
   width: auto;
   margin-left: 4px;
   padding: 0 8px;
@@ -124,4 +125,47 @@
 .gs-slate-bar button:hover {
   background: var(--ck-surface-2, #1f232c);
   color: var(--ck-text, #e6e8ec);
+}
+.gs-slate-bar button.gs-slate-scores:not(:last-child) {
+  border-radius: 0;
+}
+
+/* GT-24, "Hide scores" (hideScores.tsx): on a Slate whose scores are hidden, every card's score, until that game's
+   "Show score" is pressed. The score keeps its room, so no card changes size. */
+.gs-slate[data-scores="hidden"] [data-game-id]:not([data-gs-score="shown"]) :is(.ck-slate-score, .fk-card-score) {
+  visibility: hidden;
+}
+/* …and what else gives the result away on a card that has a score: each team's record and streak (they count this
+   game once it is over: "5-19 L1") and the loser's greyed line (calendarkit greys the whole row, footykit the name). A game not started keeps its record and streak. */
+.gs-slate[data-scores="hidden"] [data-gs-score="hidden"] :is(.ck-slate-rec, .ck-slate-streak, .fk-card-streak) {
+  visibility: hidden;
+}
+.gs-slate[data-scores="hidden"] [data-gs-score="hidden"] :is(.ck-slate-row.ck-loss, .ck-slate-row.ck-loss .ck-slate-name, .fk-loss .fk-card-team .fk-team-name) {
+  color: inherit;
+}
+/* The "Show score" buttons, on top of the cards: each ends where its game's score ends, half-way down the two rows. */
+.gs-score-covers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.gs-show-score {
+  position: absolute;
+  transform: translate(-100%, -50%);
+  width: min-content;
+  padding: 2px 4px;
+  border: 1px solid var(--ck-border, #2a2f3a);
+  border-radius: 4px;
+  background: var(--ck-surface-2, #1f232c);
+  color: var(--ck-text, #e6e8ec);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.gs-show-score:hover {
+  border-color: var(--ck-text, #e6e8ec);
 }

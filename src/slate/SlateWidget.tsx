@@ -15,6 +15,7 @@ import { bundleNotesStorage, getBundle } from "../archive/store";
 const NOTES_KEY = "ck:notes:v1";
 import { SLATE_TYPE, type SlateShape } from "./SlateShape";
 import { barPlace } from "./barPlace";
+import { ScoreCovers, toggleScores } from "./hideScores";
 import { InLayer, useSlateHover } from "./hover";
 import { slateSizeOf } from "./slateMemory";
 import { SLATE_TIME_ZONE, slateDateLabel, stepSlateDate } from "./today";
@@ -256,7 +257,7 @@ function FrozenSlate({ kit, shape, bundle }: { kit: Kit; shape: SlateShape; bund
 function SlateView({ kit, shape, d, s, frozen: frozenKey }: { kit: Kit; shape: SlateShape; d: Data; s: Stores; frozen: boolean }) {
   const editor = useEditor();
   const content = useRef<HTMLDivElement>(null);
-  const { date, w, h, scale, hideNotes } = shape.props;
+  const { date, w, h, scale, hideNotes, hideScores, shownScores } = shape.props;
   // Drawn for an export: the shape is left as it is (exportStyles.tsx).
   const inExport = useInExport();
   const games = useMemo(() => (d.status === "ready" ? kit.slateGames(d.data, date) : null), [kit, d, date]);
@@ -321,6 +322,7 @@ function SlateView({ kit, shape, d, s, frozen: frozenKey }: { kit: Kit; shape: S
       data-date={date}
       data-state={state}
       data-notes={hideNotes ? "hidden" : "shown"}
+      data-scores={hideScores ? "hidden" : "shown"}
       data-kit={kit.kitSource}
       data-kit-version={kit.kitVersion}
       style={{ transform: `scale(${z})`, visibility: scale ? "visible" : "hidden" }}
@@ -335,6 +337,7 @@ function SlateView({ kit, shape, d, s, frozen: frozenKey }: { kit: Kit; shape: S
       ) : (
         <div style={keep} />
       )}
+      <ScoreCovers editor={editor} id={shape.id} root={content} hidden={hideScores} shown={shownScores} />
       {hover.node}
       {lone && scale > 0 && <DateBar editor={editor} id={shape.id} />}
     </div>
@@ -384,9 +387,10 @@ function controlRects() {
  * arrows nudge as always (owner's step 3 "arrow keys vs nudging").
  */
 export function DateBar({ editor, id, sport }: { editor: Editor; id: TLShapeId; /** GT-14: a sport Slate's bar: days, not nights; `step` moves its day; `notes` (GT-24: a Slate with note boxes) shows or hides them */ sport?: { step: (dir: -1 | 1) => void; notes?: () => void } }) {
-  const propsOf = () => editor.getShape(id)?.props as { date?: string; hideNotes?: boolean } | undefined;
+  const propsOf = () => editor.getShape(id)?.props as { date?: string; hideNotes?: boolean; hideScores?: boolean } | undefined;
   const date = useValue("slate date", () => propsOf()?.date ?? "", [editor, id]);
   const hidden = useValue("slate notes hidden", () => !!propsOf()?.hideNotes, [editor, id]);
+  const noScores = useValue("slate scores hidden", () => !!propsOf()?.hideScores, [editor, id]);
   const stepBy = (dir: -1 | 1) => (sport ? sport.step(dir) : stepSlate(editor, id as SlateShape["id"], dir));
   const stepRef = useRef(stepBy);
   stepRef.current = stepBy;
@@ -444,6 +448,19 @@ export function DateBar({ editor, id, sport }: { editor: Editor; id: TLShapeId; 
         <span data-testid="slate-date">{slateDateLabel(date)}</span>
         <button type="button" aria-label={`Next ${unit}`} title={`Next ${unit} (→)`} data-testid="slate-next" onClick={() => step(1)}>
           ›
+        </button>
+        <button
+          type="button"
+          className="gs-slate-scores"
+          aria-pressed={noScores}
+          title={noScores ? "Show every score again" : "Hide every score on this Slate"}
+          data-testid="slate-scores"
+          onClick={() => {
+            toggleScores(editor, id);
+            back();
+          }}
+        >
+          {noScores ? "Show scores" : "Hide scores"}
         </button>
         {(!sport || sport.notes) && <button
           type="button"

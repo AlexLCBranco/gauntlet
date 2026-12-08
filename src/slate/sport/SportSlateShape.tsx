@@ -30,13 +30,16 @@ declare module "tldraw" {
           big", owner 2026-12-08) or on show. Today only a Combined Slate's NBA cards have a note box (the football
           cards': GT-29). Hiding never touches a note. */
       hideNotes: boolean;
+      /** GT-24: every score hidden, and the games shown again while hidden (../hideScores.tsx). */
+      hideScores: boolean;
+      shownScores: string[];
     };
   }
 }
 
 export type SportSlateShape = TLShape<typeof SPORT_SLATE_TYPE>;
 
-const versions = createShapePropsMigrationIds(SPORT_SLATE_TYPE, { Notes: 1 });
+const versions = createShapePropsMigrationIds(SPORT_SLATE_TYPE, { Notes: 1, Scores: 2 });
 /** GT-24: `hideNotes` comes; sport Slates already on a board keep their notes hidden, as they were drawn. */
 export const sportSlateMigrations = createShapePropsMigrationSequence({
   sequence: [
@@ -47,6 +50,18 @@ export const sportSlateMigrations = createShapePropsMigrationSequence({
       },
       down(props: Record<string, unknown>) {
         delete props.hideNotes;
+      },
+    },
+    {
+      // GT-24: "Hide scores": Slates already on a board keep their scores on show
+      id: versions.Scores,
+      up(props: Record<string, unknown>) {
+        props.hideScores = false;
+        props.shownScores = [];
+      },
+      down(props: Record<string, unknown>) {
+        delete props.hideScores;
+        delete props.shownScores;
       },
     },
   ],
@@ -77,10 +92,12 @@ export class SportSlateShapeUtil extends BaseBoxShapeUtil<SportSlateShape> {
     h: T.number,
     scale: T.number,
     hideNotes: T.boolean,
+    hideScores: T.boolean,
+    shownScores: T.arrayOf(T.string),
   };
 
   override getDefaultProps(): SportSlateShape["props"] {
-    return { date: "", sports: "football", w: 480, h: 140, scale: 0, hideNotes: true };
+    return { date: "", sports: "football", w: 480, h: 140, scale: 0, hideNotes: true, hideScores: false, shownScores: [] };
   }
   override canEdit() {
     return false;

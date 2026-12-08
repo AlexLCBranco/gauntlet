@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-08
+- "Hide scores" on every Slate on the whiteboard (fourth step of "The NBA + Football Slate does everything the single Slates do")
+  Pick an NBA, Football or NBA + Football Slate and click "Hide scores" on its little bar: every score goes, and so do the record, the streak and the grey name that would tell who won; each game that has a score gets a "Show score" button for that game only, and "Show scores" brings them all back.
 - NBA cards take notes on the NBA + Football Slate (third step of "The NBA + Football Slate does everything the single Slates do")
   Pick an NBA + Football Slate and click "Show notes" on its little bar: every NBA card gets the same note box as on the NBA Slate (PRE / LIVE / POST with ⇄, the same note everywhere), at its full size, and the football cards make room; a new Slate starts with notes hidden.
 - Football cards hover and click on the Football Slate and the NBA + Football Slate (second step of "The NBA + Football Slate does everything the single Slates do")

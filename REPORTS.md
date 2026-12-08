@@ -3,6 +3,41 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-08 — Batch A: GT-24 (step 4: Hide scores)
+
+**Your answer (2026-12-08)** to question 5, "where should Hide scores be built?": "In the whiteboard only, now".
+calendarkit's and footykit's own pages still have none.
+
+**Built, on the NBA Slate, the Football Slate and the NBA + Football Slate (each a test):**
+- ✓ Pick the Slate: its little bar has "Hide scores". A new Slate has its scores on show.
+- ✓ Hidden: no score on any card. Also gone on a game that has a score: each team's record and streak (they count
+  the game once it is over, "5-19 L1" tells who lost) and the loser's grey name.
+- ✓ No card and no Slate changes size.
+- ✓ Each game that has a score gets a "Show score" button where its score is. It shows that game only.
+- ✓ A game not started has no score, so no button, and keeps its record and streak.
+- ✓ A drag from the button moves the Slate. One undo step each. "Show scores" brings everything back.
+- ✓ It is kept on the Slate itself, like its notes switch (the test reads what the Slate keeps; no reload in it).
+- ✓ On the NBA + Football Slate it also works with the notes on show.
+
+**Not covered (say if you want them):**
+1. The little hover windows (streak, season series) still show results when you point at them on a game whose score
+   is shown; on a hidden game the streak cannot be pointed at.
+2. A football card's league place and its tags (champion, relegated) are footykit's and can change with the result.
+3. Slates already on a board keep their scores on show (nothing changes until you click "Hide scores").
+
+**Blocked (GT-24 stays in the backlog):** question 6, "⋯". calendarkit turns it off on the cards it gives the
+whiteboard. It needs a small change in calendarkit: plan it there?
+
+**Tests:** unit 217 ✓; e2e 408 ✓, 7 ✗; speed 9 ✓ (e2e/slatescores.e2e.ts, 4 new, ✓). None of the 7 is from this change,
+the same 7 as in the report below: edges.e2e.ts:209, slate.e2e.ts:256, slatehover.e2e.ts:301, and the 4 board tests
+that wait for the Boardkit pin (boards.e2e.ts:289, boardwidget.e2e.ts:79, parity.e2e.ts:131 and :357).
+- 3 tests failed once in the full run and passed when run again: betswidget.e2e.ts:85 (the save wait),
+  slatehover.e2e.ts:623 (63 ms, limit 50), sportslate.e2e.ts:130 (3 of 3 alone). Flaky, in HANDOFF.
+- 3 older tests list what a Slate stores; the two new fields were added to them (slatelive.e2e.ts, sportslate.e2e.ts).
+- The full run went in 5 parts; one part took 9.4 minutes of tests and passed the 10-minute limit with its setup.
+
+**Still waiting:** GT-25, GT-19, Batch B (GT-29, GT-33, GT-30, GT-31), Batch C (GT-32). Held: GT-18, GT-20.
+
 ## 2026-12-08 — Batch A: GT-24 (step 3: notes)
 
 **Built:** notes on the NBA cards of the NBA + Football Slate (your answer 1: "the nba cards should keep their size … the

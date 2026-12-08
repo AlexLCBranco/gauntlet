@@ -86,7 +86,7 @@ test("GT-14: a Football Slate draws the day's matches with footykit's current ki
 
   // sized and shown; it stores its day and size, never the matches
   await expect.poll(async () => (await shape(page)).props.scale as number).toBeGreaterThan(0);
-  expect(Object.keys((await shape(page)).props).sort()).toEqual(["date", "h", "hideNotes", "scale", "sports", "w"]);
+  expect(Object.keys((await shape(page)).props).sort()).toEqual(["date", "h", "hideNotes", "hideScores", "scale", "shownScores", "sports", "w"]);
   await expect(widget(page)).toBeVisible();
 });
 

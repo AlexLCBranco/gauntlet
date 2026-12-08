@@ -7,6 +7,7 @@ import { pageBox } from "../../pages/keepFilled";
 import { SHEET } from "../../pages/sheet";
 import { useInExport } from "../../whiteboard/exportStyles";
 import type { CalendarData } from "../calendarkit";
+import { ScoreCovers } from "../hideScores";
 import { useSlateHover } from "../hover";
 import { useLinkPress } from "../linkPress";
 import { getKit, KIT_CHECK_MS, kitReady, subscribeKit, type Kit } from "../kit";
@@ -136,7 +137,7 @@ export function stepSportSlate(editor: Editor, id: SportSlateShape["id"], dir: -
 function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape: SportSlateShape }) {
   const editor = useEditor();
   const content = useRef<HTMLDivElement>(null);
-  const { date, w, h, scale } = shape.props;
+  const { date, w, h, scale, hideScores, shownScores } = shape.props;
   // GT-24: note boxes, where the Slate has cards that take notes (a Combined Slate's NBA cards)
   const notes = !!nba && !shape.props.hideNotes;
   useNoteWheel(content);
@@ -262,6 +263,7 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
       data-date={date}
       data-state={state}
       data-notes={nba ? (notes ? "shown" : "hidden") : undefined}
+      data-scores={hideScores ? "hidden" : "shown"}
       data-kit={kit.kitSource}
       data-kit-version={kit.kitVersion}
       style={{ transform: `scale(${z})`, visibility: scale ? "visible" : "hidden" }}
@@ -278,6 +280,7 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
       ) : (
         <div style={keep} />
       )}
+      <ScoreCovers editor={editor} id={shape.id} root={content} hidden={hideScores} shown={shownScores} />
       {lone && scale > 0 && <DateBar editor={editor} id={shape.id} sport={{ step: (dir) => stepSportSlate(editor, shape.id, dir), notes: nba ? () => toggleSportSlateNotes(editor, shape.id) : undefined }} />}
     </div>
   );
