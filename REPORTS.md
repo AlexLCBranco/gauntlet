@@ -3,6 +3,61 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-08 — Batch C: GT-27, GT-28
+
+**Built:**
+- GT-27: a "Bets" button next to Slate (key G) puts a day's bets on the page as bettracker's own cards, under a title
+  ("Bets · 07/12/2026") that opens bettracker. The day is the one in the page's name, otherwise today (a day runs until
+  5:00), and never changes by itself. It is moved, scaled, copied, deleted, undone, lassoed, exported and kept in board
+  files like a Slate. It says "No bets on 07/12", "Log in to bettracker" (opens the login page), or, when bettracker
+  does not answer, shows the last cards marked "Old: bettracker did not answer". Read only.
+- GT-28: the cards stay live: bettracker is asked again when you come back to the tab, when you open the widget's
+  page, and on the small ⟳ next to the title. After logging in from "Log in to bettracker", coming back shows the cards.
+- Both unblocked themselves: gauntlet GT-26, bettracker BT-81 (v0.120.0) and BT-82 (v0.121.0) had shipped; GT-28
+  waited only for GT-27.
+
+**Speed (your rule), each one a test:** a page without a Bets widget loads none of it; the widget draws at once from
+the last answer kept in this browser, and a bettracker that does not answer holds up nothing; one request per day
+however many widgets; widgets on other pages ask nothing; no timer; at most one request per day every 30 seconds.
+Measured: a page with 3 Bets widgets (20 cards each) and a board: 16.7 ms a frame zooming, panning and following the
+pointer, the same as without them; a file with one on each of 30 pages opens in 334 ms (388 ms without).
+
+**Choices where the spec said nothing (say if you want another):**
+1. The button's key is G (every tool has a key; B is Board's).
+2. A page name with no year ("24/11") means that day nearest to today.
+3. The cards show real money, not units: bettracker's own default for this read.
+4. Not logged in: only "Log in to bettracker" is shown, not the cards kept from before.
+5. The 30 seconds also hold for ⟳ and "Try again": asked too soon, it waits its turn and says so ("Trying again in a
+   few seconds…").
+6. A newer card design from bettracker is looked for when the tab comes back or on ⟳, at most every 5 minutes. No
+   5-minute timer as the Slate has, to save Vercel requests.
+7. A board file keeps the day's cards; opened, the widget is "Frozen" and asks bettracker nothing until "Go live".
+8. It arrives at bettracker's own card size, or smaller when the day would not fit the window. No size is remembered.
+9. bettracker's card code is also kept in the browser, so old cards can be drawn when bettracker is fully down.
+10. With every tool pinned, the toolbar now needs a window about 790 px wide (750 before): one more button.
+
+**Blocked:** nothing in this batch. Still waiting: Batch A (GT-24, on your 4 answers). Held: GT-18, 19, 20, 25.
+
+**Ideas added:** none.
+
+**Tests:** unit 217 ✓; e2e 407 ✓, 4 ✗ (none from this batch, below); speed 9 ✓ (perf 8, perf-save 1); live: see the push report.
+New: e2e/betswidget.e2e.ts (11), e2e/betslive.e2e.ts (5), 2 speed tests, 1 export test, the Bets row of widgetfail.
+
+**Needs your attention:**
+- edges.e2e.ts:209 fails, and fails the same on the commit before this batch: its Slate is today's real NBA night
+  (one game on 8 Dec), so the test depends on the day it runs. Not fixed here (outside the batch).
+- mapediting.e2e.ts:98 failed once in the full run and passes alone (here and on the old commit): a flake.
+- slate.e2e.ts:256 and slatehover.e2e.ts:301 still fail: the two stale tests already in HANDOFF.
+- The full e2e was run in parts to keep each under 10 minutes; the m to r part took 9.6 minutes plus the build, so the
+  command ran past the limit (two real-data tests take over 2 minutes each; nothing hung).
+- GT-27's commit missed its HANDOFF note (the edit matched nothing and said so only later); GT-28's commit has both.
+- HANDOFF.md is over its 100-line limit (it was before this batch too).
+- bettracker's real cards on the whiteboard are tested only locally (a throwaway bet on its test database). On the
+  live site the widget shows your bets only after you log in at /bets.
+
+**By hand (cannot be automated: judging the look):** put a Bets widget on a page with real bets and see whether the
+cards look right next to a Slate. They use the system font here, not bettracker's own.
+
 ## 2026-12-08 — Batch B: GT-26
 
 **Built:** GT-26: bettracker opens at gauntlet-home.vercel.app/bets, like /calendar and /football. Logging in there
