@@ -35,7 +35,9 @@ for questions 1, 3 and 4.
 **Not built (still your call):** notes (question 1), sport Slates frozen in board files (3), "Hide scores" and "⋯" (4).
 A football card has no score link and no game button on any Slate: footykit's kit draws none.
 
-**Tests:** e2e/footyhover.e2e.ts (6, new) ✓; full results in the line below once the batch check has run.
+**Tests:** unit 217 ✓, e2e 415 ✓ and 3 ✗ (e2e/footyhover.e2e.ts, 6 new, ✓). The 3 are the ones HANDOFF already lists, none
+from this change: edges.e2e.ts:209 (a one-game night), slate.e2e.ts:256 notes hidden (pixels 5.4% > 5%),
+slatehover.e2e.ts:301 (`team-header` gone from /calendar).
 
 **Still waiting:** Batch A (GT-24, questions 1, 3, 4). Held: GT-18, 19, 20, 25.
 
