@@ -34,6 +34,19 @@ of what `SlateWidget.tsx` wires up for them (hover popups, notes).
 - Card sizes and the layout do not change here (layout is GT-25).
 - Tests: e2e on a combined Slate for each behaviour, reusing the single Slates' checks.
 
+### GT-25 — Combined Slate layout: one block per sport, no box inside a box
+**In short:** The combined Slate shows football together and NBA together, and the NBA cards stop floating inside bigger empty boxes.
+From the owner, 2026-12-07 (screenshot): "is this really the best layout for both slates when they combine". Claude's
+answer and proposal, waiting for his "go":
+- Today every cell is footykit's card size (561 × 96) and an NBA card (509 × 78) sits centred in it, so each NBA game
+  is a box inside a box with dead space round it; and cards are in start-time order, so on nights when South American
+  football overlaps the NBA the two kinds of card alternate.
+- Owner, 2026-12-07: "NBA will always be the priority", so the NBA block is on top.
+- Proposal: NBA block first, football block under it, each in start-time order, each with a thin heading
+  ("NBA · 7", "Football · 8"). The NBA card keeps its size (owner, 2026-11-21) but loses its own frame inside the
+  cell: the cell's line is its only border.
+- Needs to be tried live before it is final (owner's rule for layouts).
+
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 ### GT-18 — Arrows attach to one card
@@ -58,16 +71,3 @@ before answering, don't build: put a `Blocked:` note with this question.
 attach to map boxes, or do boxes also become objects picked with one click, like cards? If the owner says "go" before
 answering, don't build: put a `Blocked:` note with this question.
 **Tests:** e2e: attach; edit the map so the box moves; move/scale the map; delete the box.
-
-### GT-25 — Combined Slate layout: one block per sport, no box inside a box
-**In short:** The combined Slate shows football together and NBA together, and the NBA cards stop floating inside bigger empty boxes.
-From the owner, 2026-12-07 (screenshot): "is this really the best layout for both slates when they combine". Claude's
-answer and proposal, waiting for his "go":
-- Today every cell is footykit's card size (561 × 96) and an NBA card (509 × 78) sits centred in it, so each NBA game
-  is a box inside a box with dead space round it; and cards are in start-time order, so on nights when South American
-  football overlaps the NBA the two kinds of card alternate.
-- Owner, 2026-12-07: "NBA will always be the priority", so the NBA block is on top.
-- Proposal: NBA block first, football block under it, each in start-time order, each with a thin heading
-  ("NBA · 7", "Football · 8"). The NBA card keeps its size (owner, 2026-11-21) but loses its own frame inside the
-  cell: the cell's line is its only border.
-- Needs to be tried live before it is final (owner's rule for layouts).
