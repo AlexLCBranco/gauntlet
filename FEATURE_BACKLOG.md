@@ -119,8 +119,17 @@ writes a file; opening it adds frozen copies with an archive badge. Claude's pro
 - "Put back in the whiteboard" adds the board as a page of the main whiteboard, alive.
 - Saving is not a button to remember: each page is saved to the library on its own (the backup folder already
   exists). The main whiteboard can then hold only recent pages and stay fast.
-- Open questions for the owner before "go": should old boards be editable or look-only by default? How many days
-  stay in the main whiteboard?
+- **Answered (2026-12-08):** should old boards be editable or look-only by default? → "look only at first but
+  hoverable and slightly editable through an add changes button but subtle changes like writing stuff on top like on
+  excaildraw slideshow so to make real changes i would have to open that board in the gauntlet". So: an opened saved
+  board is look-only and fully hoverable and clickable. An "Add changes" button turns on marking only: write and draw
+  on top (text, pen, arrows, the red laser marks that stay), saved with that board. Nothing under the marks can be
+  moved, edited or deleted there. Real changes need "Put back in the whiteboard".
+  This replaces the line above that says changes are saved back into the board's file: only the marks are.
+- How many days stay in the main whiteboard: the owner does not know yet (2026-12-08, "idk yet what do u suggest").
+  Claude's suggestion, waiting for his word: the last 14 days of pages stay, older ones leave the main whiteboard on
+  their own once they are safely in the library; the number is a setting he can change, and a page he pins stays.
+  A page is never removed before its copy in the library has been checked.
 
 ### GT-18 — Arrows attach to one card
 **In short:** An arrow's end can snap to a single card and stays on it wherever the card goes.
