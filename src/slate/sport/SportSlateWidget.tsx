@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { useEditor, useValue, type Editor } from "tldraw";
 
 import { fitBoard } from "../../boards/fit";
@@ -6,6 +6,8 @@ import { arriveDeltaNow, windowSize } from "../../pages/arrive";
 import { pageBox } from "../../pages/keepFilled";
 import { SHEET } from "../../pages/sheet";
 import { useInExport } from "../../whiteboard/exportStyles";
+import type { CalendarData } from "../calendarkit";
+import { useSlateHover } from "../hover";
 import { useLinkPress } from "../linkPress";
 import { getKit, KIT_CHECK_MS, kitReady, subscribeKit, type Kit } from "../kit";
 import { DateBar, retrySlateData, slateRoom, storesOf, useSlateData, watch as watchNbaKit } from "../SlateWidget";
@@ -187,7 +189,7 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
     } as CSSProperties;
     const SlateGame = nba?.SlateGame;
     const byId = new Map((games ?? []).map((g) => [g.id, g.game]));
-    return (
+    const all = (
       <div className={`fk-root gs-sport-grid${nba ? " gs-sport-mixed" : ""}`} style={grid}>
         <div className="fk-slate-header" data-testid="sport-slate-header">
           <span data-testid="sport-slate-header-label">{kit.slateHeaderLabel(date, nba ? ["NBA", "Football"] : ["Football"])}</span>
@@ -200,7 +202,7 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
             ) : (
               SlateGame && nbaReady && byId.has(m.id) && (
                 <div className="ck-root ck-slate-widget gs-sport-nba">
-                  <SlateGame data={nbaReady} game={byId.get(m.id)!} timeZone={SLATE_TIME_ZONE} odds={storesOf(nba).odds} />
+                  <SlateGame data={nbaReady} game={byId.get(m.id)!} timeZone={SLATE_TIME_ZONE} odds={storesOf(nba).odds} gameLink={nba.hoopsjunkieLink} />
                 </div>
               )
             )}
@@ -213,6 +215,8 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
         ))}
       </div>
     );
+    // GT-24: the NBA cards hover and click as on the NBA Slate
+    return nba && nbaReady ? <NbaHover kit={nba} data={nbaReady} date={date}>{all}</NbaHover> : all;
   }, [kit, nba, SlateMatchCard, ready, nbaReady, games, matches, starters, date]);
 
   const z = scale || 1;
@@ -251,6 +255,30 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
 }
 
 const COUNTDOWN_LINK = "a.gs-sport-countdown";
+
+/**
+ * GT-24: a Combined Slate's NBA cards behave as the NBA Slate's (../hover.tsx, the same code): calendarkit's hover
+ * popups (record and fatigue tooltips, streak, season series) in the page's one popup layer, with the same closing
+ * rules (GT-9), and its links (↗, a final score, a team name, a game in a popup) opening in a new tab on a click; a
+ * press that moves still moves the widget. The header's Countdown link stays the widget's own (useLinkPress).
+ */
+function NbaHover({ kit, data, date, children }: { kit: Kit; data: CalendarData; date: string; children: ReactNode }) {
+  const editor = useEditor();
+  const hover = useSlateHover(kit, editor, data, date);
+  const { TeamLinkContext } = kit;
+  const own = (e: { target: EventTarget }) => !(e.target as Element).closest?.(COUNTDOWN_LINK);
+  const handlers = {
+    ...hover.handlers,
+    onPointerDownCapture: (e: ReactPointerEvent) => own(e) && hover.handlers.onPointerDownCapture(e),
+    onClickCapture: (e: ReactMouseEvent) => own(e) && hover.handlers.onClickCapture(e),
+  };
+  return (
+    <div className="gs-sport-hover" data-testid="sport-slate-nba-hover" {...handlers}>
+      <TeamLinkContext.Provider value={hover.teamLinks}>{children}</TeamLinkContext.Provider>
+      {hover.node}
+    </div>
+  );
+}
 
 /**
  * GT-16: the header's "⏱ Countdown" button, as footykit's and calendarkit's Slates have it: halftime-timer in a new

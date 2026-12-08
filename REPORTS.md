@@ -3,6 +3,29 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-07 — Batch A: GT-24
+
+**Built:** GT-24, first step: the NBA cards of the NBA + Football Slate hover and click like the NBA Slate's. GT-24
+stays in the backlog, blocked on four questions (below).
+Every behaviour of the single Slates, on the combined Slate:
+- ✓ Hover windows on NBA cards: record, back-to-back / 3-in-4 (tired-team chip with its day squares), streak, season
+  series with ◀ and clickable games. Word for word the NBA Slate's (the test puts both on one page and compares).
+- ✓ Closing rules (GT-9): gone within 100 ms of leaving, one window at a time, closed at once on a pan or zoom.
+- ✓ Clicks on NBA cards: ↗ and a final score open the game, a team name its Team Calendar, a game in a hover window
+  its page, all in a new tab; a drag that starts on a name still moves the Slate. ↗ is new on these cards.
+- ✓ Already there since GT-21, same code as the single Slates: Countdown, the day bar and ← / →, live scores and odds,
+  a newer kit picked up, copy / paste / delete, resize. (Countdown now has a test that it opens one tab, not two.
+  Live scores on the combined Slate have no test of their own.)
+- ✗ Notes with ⇄ PRE / LIVE / POST and "Hide notes": not built. A card with its note is much wider than its cell and
+  GT-24 says sizes do not change. Question 1.
+- ✗ Football cards (last / next squares, streak, series, links): not built. Found: the Football Slate itself takes
+  nothing from the pointer on the whiteboard today, so the football cards already match it. Question 2.
+- ✗ Frozen boards: archive files freeze only the NBA Slate; no sport Slate is frozen today. Question 3.
+- ✗ "Hide scores / Show score" and "⋯": on no Slate widget today (not in gauntlet, calendarkit or footykit). Question 4.
+**Tests:** see the closeout line below.
+**Batches waiting:** B (GT-26, waits for bettracker BT-80), C (GT-27, GT-28, wait for GT-26 and bettracker).
+**Blocked:** GT-24, the four questions in its `Blocked:` line. **Ideas added:** none. **By hand:** nothing.
+
 ## 2026-12-07 — Batch D: GT-23
 
 **Built:** GT-23, a link opens the page of a given day.

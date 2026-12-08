@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-07
+- NBA cards hover and click on the NBA + Football Slate (first step of "The NBA + Football Slate does everything the single Slates do")
+  On the combined Slate, point at an NBA card's record, tired-team chip, streak or season series and the same little window opens as on the NBA Slate; a click on ↗, a final score or a team name opens its page in a new tab.
 - GT-23 — A link opens the page of a given day
   Open gauntlet with a day in the address (gauntlet-home.vercel.app/?date=2026-11-24, for example from bettracker) and it jumps to the whiteboard page whose name has that day in it ("24/11/2026", "24/11/26", "2026-11-24" or "24/11", with any other words around it); with no such page, a small note says "No board for 24/11/2026" and goes away.
 - GT-6 — Cards go anywhere

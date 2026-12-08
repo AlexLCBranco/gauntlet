@@ -209,6 +209,12 @@ test("GT-16: the Combined Slate's Countdown button counts to the first game of e
   expect(later.name).toMatch(new RegExp(`^Next ${noun(shown[k]!.sport)} · .+ ${spTime(shown[k]!.start)}$`));
 
   await clickThenDrag(page, context, button);
+  // GT-24: one tab, not two (the NBA cards' link handling leaves the Countdown to the widget)
+  const tabs = context.pages().length;
+  const [tab] = await Promise.all([context.waitForEvent("page"), button.click()]);
+  await page.waitForTimeout(500);
+  expect(context.pages().length).toBe(tabs + 1);
+  await tab.close();
 
   await laterAt(page, button, shown.at(-1)!.start + 60_000);
   await expect(button).toHaveAttribute("aria-disabled", "true");

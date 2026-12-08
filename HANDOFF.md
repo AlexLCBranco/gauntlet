@@ -1,5 +1,7 @@
 # HANDOFF
 
+GT-24 step 1 DONE 2026-12-07: a Combined Slate's NBA cards use the NBA Slate's hover and links (src/slate/sport/SportSlateWidget.tsx `NbaHover` wraps the grid with ../hover.tsx `useSlateHover`; e2e/sportslatehover.e2e.ts). GT-24 is Blocked on 4 questions (notes, football hover, frozen sport Slates, "Hide scores"). Fact found: the Football Slate's cards have pointer-events none (no hover, click or notes on the whiteboard). `npm run e2e -- <files> --project=e2e` still runs the perf project after (its teardown).
+
 Read PROJECT.md first (the plan + DECISIONS), then this file. Update this
 file after every step. Hard limit: 100 lines (PROJECT.md section 7).
 Finished work goes to docs/HISTORY.md.
