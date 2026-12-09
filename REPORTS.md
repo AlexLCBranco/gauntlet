@@ -19,6 +19,13 @@ ideas"), so the owner's Claude chat can read it without a paste.
 
 **To try by hand (feel only):** point at the chips of a football card and pan. Does it feel calm?
 
+**Full local run:** unit 248 ✓, speed 9 ✓, e2e 450 run, 9 ✗, none in the football Slate. The run takes longer than
+10 minutes, so it ran in 3 parts. The failures:
+- Boardkit's local copy is 6 releases ahead of the whiteboard's (BD-3 to BD-8): boards:289, boardwidget:79, parity:131, parity:357.
+- calendarkit's local copy is ahead too (1.107.1, whiteboard 1.102.0): slate:984 (the version check), slatehover:301 (its team page).
+- A day with no NBA games (known): arrive:153, sync:160.
+- maps:579 and media:144 failed under load and passed alone.
+
 ## 2026-12-09 — Batch B: GT-33, GT-31
 
 **Built:** GT-33 — "My Slate" on the whiteboard.
