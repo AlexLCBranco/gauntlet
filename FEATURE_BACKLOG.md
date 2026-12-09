@@ -26,9 +26,7 @@ an NBA one both are open for ~5 frames; (3) draw the season-series window on the
 (an item over the Slate covers it). Not seen: wrong size or place at zoom 0.5, 1 and 2 or near the window's edges.
 Should footykit's kit get this first, as a new footykit item (a "close now" call, one window at a time across cards,
 and a host layer for its windows, as calendarkit's kit has)? → "Yes, footykit first".
-Blocked: waits for a footykit item that is not written yet (no ID): its Slate kit closes its hover windows at once
-on the host's call, keeps one window open at a time across cards, and draws them in a layer the host gives. Put its
-ID here when it is written.
+Blocked: waits for footykit FK-108
 From the owner, 2026-12-08: "the footykit slate is very glitchy with the hover on the gauntlet".
 - First reproduce and list the glitches in the report (he did not say which): hover every chip on a Football Slate at
   several zooms, while moving fast between cards, near the window's edges, with another item on top of the Slate.
