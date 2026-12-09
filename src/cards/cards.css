@@ -50,6 +50,17 @@
   display: none;
 }
 
+/* The card a dragged thing will stick to (stick.ts). */
+.gc-stick-mark {
+  position: fixed;
+  z-index: 100001;
+  box-sizing: border-box;
+  border: 3px solid #4f7cff;
+  border-radius: 8px;
+  box-shadow: 0 0 0 1px rgb(15 17 21 / 0.6);
+  pointer-events: none;
+}
+
 /* Why nothing lands (a full list). */
 .gc-note {
   position: fixed;

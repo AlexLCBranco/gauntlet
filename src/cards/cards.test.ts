@@ -3,6 +3,7 @@ import type { TLShapeId } from "tldraw";
 
 import { boardOrCards } from "./brush";
 import { cardsAlone, copyPlaces, landingOrder, placeAmong } from "./drop";
+import { followTo, stuckAt, stuckOn } from "./stuck";
 import { cardChanges, type DrawnCard } from "./sync";
 
 const id = (s: string) => `shape:${s}` as TLShapeId;
@@ -96,5 +97,30 @@ describe("cardsAlone (a board picked with its cards takes them along)", () => {
   it("keeps the cards whose board is not picked", () => {
     const cards = [card("c1", "b1"), card("c2", "b2")];
     expect(cardsAlone(cards, new Set([id("c1"), id("c2"), id("b2")]))).toEqual([cards[0]]);
+  });
+});
+
+describe("things stuck to a card (GT-19)", () => {
+  const on = { card: "a", dx: 20, dy: 6, s: 0.5 };
+  it("a stuck thing goes where its card is, in the same place on it", () => {
+    expect(followTo(on, { x: 100, y: 40, s: 0.5 })).toEqual({ x: 120, y: 46, k: 1 });
+  });
+  it("a card twice as big: the thing is twice as far from its corner, and scaled by 2", () => {
+    expect(followTo(on, { x: 100, y: 40, s: 1 })).toEqual({ x: 140, y: 52, k: 2 });
+  });
+  it("a size that differs by a rounding (a card measured on the page) scales nothing", () => {
+    expect(followTo(on, { x: 0, y: 0, s: 0.5004 }).k).toBe(1);
+  });
+  it("stuckAt keeps the place on the card, and followTo gives it back", () => {
+    const card = { x: 300, y: 200, s: 0.7 };
+    const made = stuckAt(318, 207, "a", card);
+    expect(made).toEqual({ card: "a", dx: 18, dy: 7, s: 0.7 });
+    expect(followTo(made, card)).toEqual({ x: 318, y: 207, k: 1 });
+  });
+  it("reads only a whole mark", () => {
+    expect(stuckOn({ meta: { gcOn: on } })).toEqual(on);
+    expect(stuckOn({ meta: { gcOn: { card: "a", dx: 1 } } })).toBeNull();
+    expect(stuckOn({ meta: {} })).toBeNull();
+    expect(stuckOn(undefined)).toBeNull();
   });
 });

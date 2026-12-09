@@ -4,6 +4,7 @@ import { putWhiteboardCards, whiteboardListRoom } from "../boards/boardkit";
 import { together } from "../whiteboard/pageUndo";
 import { dropTargetAt, landingOrder, LIST_HOLDS, type DropTarget } from "./drop";
 import { isFreeCard, type FreeCardShape } from "./FreeCardShape";
+import { keepingThings } from "./stick";
 import { pickCardsSoon } from "./sync";
 import "./cards.css";
 
@@ -86,7 +87,8 @@ export function keepFreeCardDrops(editor: Editor): () => void {
       () => {
         // Off the page first: still the drag's own step in tldraw's undo
         // (a board step ends it).
-        editor.deleteShapes(live.map((s) => s.id));
+        // What is stuck to them stays: it follows them into the list (stick.ts).
+        keepingThings(() => editor.deleteShapes(live.map((s) => s.id)));
         ids = putWhiteboardCards({ boardId: t.boardId, listId: t.listId, index: t.index, cards: live.map((s) => s.props.card) });
         // Not taken after all: they stay on the page.
         if (!ids) editor.createShapes(live as TLShape[]);

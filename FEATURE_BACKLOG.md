@@ -15,16 +15,6 @@ checklists, no browser windows left open. tldraw is pinned at 5.5.2: check its o
 ## Ready
 
 
-### GT-19 — Things stick to a card
-**In short:** Text, shapes, pictures or drawings can be attached to a card and then follow it everywhere.
-Blocked: how does a thing get attached to a card: by dropping it on top of the card (and dragging it off lets go), or some other way? (GT-6 shipped 2026-12-07; asked 2026-12-08 on "build GT-19")
-**What:** after GT-6. Anything can be attached to a card (owner, 2026-11-21); it follows the card through list
-moves, board moves and scaling, and is deleted with it.
-**Open question (not asked yet: the owner decides after using GT-6 for real, 2026-11-21):** how does a thing get
-attached: by dropping it on top of the card (and dragging it off lets go), or some other way? If the owner says "go"
-before answering, don't build: put a `Blocked:` note with this question.
-**Tests:** e2e: attach each kind; follows through list moves, board moves, scaling; delete; detach; undo.
-
 ### GT-29 — Football Slate: notes, exactly like the NBA Slate's
 **In short:** Every football card on the whiteboard has the same note box as the NBA cards: PRE / LIVE / POST, saved in footykit too.
 **Batch:** B

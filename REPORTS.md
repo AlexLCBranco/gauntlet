@@ -3,6 +3,44 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-08 — GT-19
+
+**Built:** GT-19 — Things stick to a card (it has no batch letter: a batch of its own).
+- ✓ Drag a text, a shape, a picture or a drawing over a card: the card gets a blue line round it. Let go: it is stuck.
+- ✓ It keeps its place on the card when the card goes to another place in its list, to another list, to another
+  board, out on the page and back into a list, and when the board is moved.
+- ✓ The board made bigger or smaller: the thing is made bigger or smaller with it, and stays on the same spot of the card.
+- ✓ The card deleted (Delete, Backspace, cut, in a list or on the page): its things go too. Ctrl+Z brings all back.
+- ✓ Drag the thing off the card: it is let go. Drop it on another card: it is that card's.
+- ✓ Every one of these is undone by one Ctrl+Z.
+
+**Answered by the owner (2026-12-08):** how does a thing get attached? → "Drop it on the card".
+
+**Choices made without asking** (say if you want any changed):
+- "On the card" means the MIDDLE of the thing is on the card when you let go, wherever you grabbed it. A thing
+  hanging over the card's edge stays stuck while its middle is on the card.
+- What can stick: everything on the page except boards, maps, Slates, Bets, web pages, arrows (GT-18) and frames.
+- Only a drop sticks. Typing or drawing straight on top of a card does not; drag it a little and let go.
+- A thing under its card's board is lifted over it, so it is never hidden.
+- A whole board deleted from the page: the things on its cards go with it.
+- A copy of a card is a bare card: its things are not copied. A cut card's things are deleted, not pasted back.
+
+**Not done (needs your word):**
+- A card deleted with its own "×" button (Boardkit's, on the card) or in /boardkit: its things stay on the page
+  where they were. Only Delete, Backspace and cut on the whiteboard take them along. Cause: that button is
+  Boardkit's and the whiteboard only sees the card vanish, the same as when a card moves to another board.
+- A card moved to a board that already has a card with the same id gets a new id there, and its things are left
+  behind (only possible with copies of one board on the page).
+
+**Tests:** e2e/stick.e2e.ts (2 tests: each kind sticks; follows to another list, board moved, board scaled, out on
+the page, back into a list of another size; delete in a list and on the page; drag off; Ctrl+Z for each).
+Unit: 5 new in src/cards/cards.test.ts.
+
+**By hand (feel only, cannot be automated):** drop a few things on a card and move the card about: say if the
+middle rule and the blue line feel right.
+
+**Still waiting:** Batch B (GT-29, GT-33, GT-30, GT-31), Batch C (GT-32).
+
 ## 2026-12-08 — GT-19 (blocked, nothing built)
 
 **Built:** nothing.

@@ -1466,6 +1466,31 @@ Changes to the plan, newest last. Each says what and why.
     in cards.css and boards.css is used). Kept on purpose: the board's
     "edited" mode for a double-click off the cards (the only way to drag
     a list).
+- 2026-12-08 — GT-19: things stick to a card (owner: "Drop it on the
+  card"; src/cards/stick.ts, stuck.ts; e2e/stick.e2e.ts).
+  * A stuck thing stays an item of the page. Its `meta.gcOn` holds
+    {card: the Boardkit card id, dx, dy: from the card's corner to the
+    thing's, s: the card's scale then}. Not a child of the card object:
+    that object is remade (another id) on every move to another board
+    or out on the page, and tldraw deletes children with their parent.
+  * After every store change (operation-complete side effect): a stuck
+    thing the owner moved gets its new dx, dy (same undo step); every
+    other one is put at card + (dx, dy) and resized by s_now / s
+    (history "ignore": an undo moves the card back and the thing
+    follows). While its card has no object (between boards, not drawn)
+    a thing waits where it is.
+  * Sticking and letting go happen when a drag ends (select.translating):
+    the card under the MIDDLE of the thing, or none. Claude's choice,
+    not asked: independent of where the thing is grabbed.
+  * Deleting: copyDelete.ts's deleteShapes also takes the things of the
+    cards deleted (list cards, cards on the page, cards of a deleted
+    board); freeDrop.ts wraps its own delete in `keepingThings`.
+  * tldraw facts used: a shape partial's meta is laid over the old one
+    (a key is cleared with null, not by leaving it out); a pointermove
+    reaches window before tldraw moves the dragged shape.
+  * Not covered: a card deleted by Boardkit's own "×" or in /boardkit
+    leaves its things on the page (still marked: they follow again if
+    the card comes back).
 
 IDEAS
 

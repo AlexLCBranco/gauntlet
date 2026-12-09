@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-08
+- GT-19 — Things stick to a card
+  Drop a text, a shape, a picture or a drawing on a card (the card lights up blue) and it is stuck to it: it goes wherever the card goes, gets bigger or smaller with its board, and is deleted with the card; drag it off the card and it is let go.
 - GT-25 — Combined Slate layout: one block per sport, no box inside a box
   On the NBA + Football Slate the NBA games are together on top and the football matches together under them, each under a thin heading ("NBA · 7", "Football · 8"); an NBA card fills its box with one line round it, and the football cards are drawn a little smaller (91%) so both blocks are the same width.
 - GT-24 — The NBA + Football Slate does everything the single Slates do

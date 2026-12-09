@@ -5,6 +5,7 @@ import { together, undoingOrRedoing } from "../whiteboard/pageUndo";
 import { cardShapeId, isCard, type CardShape } from "./CardShape";
 import { FREE_CARD_TYPE, isFreeCard } from "./FreeCardShape";
 import { cardsAlone, copyPlaces, LIST_HOLDS, type Landing } from "./drop";
+import { thingsGoingWith } from "./stick";
 import { isSyncingCards, syncCardsNow } from "./sync";
 import "./cards.css";
 
@@ -82,7 +83,8 @@ function withoutFrom<T extends TLShape>(shape: T): T {
  * whiteboard's own ways of doing both are taken here, for the cards among
  * what is picked (anything else picked with them goes on as before):
  *  - Delete, Backspace, cut: the cards go to their board's trash, as a card
- *    deleted in Boardkit does;
+ *    deleted in Boardkit does; what is stuck to a card (stick.ts) goes with
+ *    it, also with a card on the page and with a whole board;
  *  - Ctrl+D: a copy of each lands right under it, a new card of its own;
  *  - copy: the clipboard gets the card itself (its text, colour...), as a
  *    card of the page; pasted where its list is on the page, it lands right
@@ -120,9 +122,11 @@ export function keepCardCopyDelete(editor: Editor): () => void {
       const ids = idsOf(shapes);
       // Only what the owner deletes with the select tool (not the eraser).
       const cards = quiet() || !editor.isIn("select") ? [] : listCards(editor, ids);
-      if (cards.length === 0) return own.deleteShapes.call(editor, shapes);
+      // What is stuck to a deleted card goes with it (GT-19; stick.ts).
+      const stuck = quiet() ? [] : thingsGoingWith(editor, ids, cards);
+      if (cards.length === 0) return own.deleteShapes.call(editor, stuck.length > 0 ? [...ids, ...stuck] : shapes);
       const gone = new Set(cards.map((card) => card.id));
-      const rest = ids.filter((id) => !gone.has(id));
+      const rest = [...ids.filter((id) => !gone.has(id)), ...stuck];
       editor.markHistoryStoppingPoint("card delete");
       together(() => {
         if (rest.length > 0) own.deleteShapes.call(editor, rest);

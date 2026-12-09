@@ -78,6 +78,7 @@ import { keepCardPointer } from "../cards/cardPointer";
 import { brushPicksCards } from "../cards/brush";
 import { keepCardObjectsTrue } from "../cards/sync";
 import { keepCardCopyDelete } from "../cards/copyDelete";
+import { keepThingsOnCards } from "../cards/stick";
 import { undoSkipsSelection } from "./undoSkipsSelection";
 import { unsavedJournal } from "./unsavedJournal";
 import { ZoomUndo } from "./ZoomUndo";
@@ -335,6 +336,8 @@ function setUp(editor: Editor) {
   const stopFreeCards = keepFreeCardDrops(editor);
   // Delete, Ctrl+D, copy and paste work on cards (GT-6 step 3).
   const stopCardCopies = keepCardCopyDelete(editor);
+  // Things dropped on a card stick to it and follow it (GT-19).
+  const stopStick = keepThingsOnCards(editor);
   const stopTakeBack = takeBackEmptyNewBoards(editor);
   const stopTakeBackMaps = takeBackEmptyNewMaps(editor);
   const stopCopies = keepCopiesIndependent(editor);
@@ -346,6 +349,7 @@ function setUp(editor: Editor) {
   return () => {
     stopArrive();
     stopCardCopies();
+    stopStick();
     stopApps();
     stopTakeBackMaps();
     stopCopies();
