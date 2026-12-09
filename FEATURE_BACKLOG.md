@@ -18,13 +18,15 @@ checklists, no browser windows left open. tldraw is pinned at 5.5.2: check its o
 ### GT-33 — "My Slate" on the whiteboard: your picked football matches, notes on show
 **In short:** You can put a Slate with only the football matches you picked on the whiteboard, and its notes are on show from the start, like the NBA Slate's.
 **Batch:** B
-Blocked: footykit FK-97 (v0.110.0) and gauntlet GT-29 have shipped, but footykit's Slate kit (the part the whiteboard
+**Answered (2026-12-09):** footykit FK-97 (v0.110.0) and gauntlet GT-29 have shipped, but footykit's Slate kit (the part the whiteboard
 draws with, `src/slate/index.ts`) does not give "My Slate" yet: it has no list of the starred matches (the stars'
 store, `picks.ts`, and `slateMatchesOn(…, picked)` are not in it), no star on its cards, and its one-match card
 (`SlateMatchCard`) draws only the followed clubs' matches, while a star can be on any match of a league's or cup's
 Slate (so some starred matches could not be drawn at all). Reading the stars straight from the browser's storage here
 would leave those out without saying so. Should footykit's kit get this first, as a new footykit item (the starred
-matches of a day, the stars' store, and a card for any match)?
+matches of a day, the stars' store, and a card for any match)? → "Yes, footykit first".
+Blocked: waits for a footykit item that is not written yet (no ID): its Slate kit gives the starred matches of a
+day, the stars' store, and a card for any match. Put its ID here when it is written.
 
 From the owner, 2026-12-08: "the default for the custom soccer slate is to always display the notes on the whiteboard
 like on the nba slate same rules apply BUT ONLY FOR THE CUSTOM SLATE CAUSE IF THAT WAS THE CASE FOR THE GLOBAL ONE
