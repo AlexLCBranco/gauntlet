@@ -31,17 +31,22 @@ import "./sport.css";
 //
 // GT-21, the Combined Slate (`sports` "nba+football"): the same day's NBA
 // games too, calendarkit's own cards (its kit's `SlateGame`, one per game of
-// `slateNight`), all in start-time order with a small sport mark on each.
-// Neither card changes size: every cell of the grid is footykit's card
-// (561 × 96) and an NBA card (509 × 78) sits centred in its cell. An NBA game
+// `slateNight`), with a small sport mark on each. An NBA game
 // counts for the Slate day it starts on (the same 05:00 rule), not for the
 // NBA's own date: the nights either side are looked through.
+//
+// GT-25, its layout: one block per sport, the NBA's on top ("NBA will always
+// be the priority", owner 2026-12-07), each under a thin heading ("NBA · 7",
+// "Football · 8") and in start-time order. The NBA card sets the size: a cell
+// is an NBA card (509 × 78) and nothing more, the cell's line its only border.
+// The football cards adjust: drawn smaller (owner, 2026-12-08: 91%, 509 wide)
+// so both blocks are the same width.
 //
 // GT-24, notes (the shape's `hideNotes` false; hidden on a new Slate): each NBA card is the NBA Slate widget's own
 // card with its note box (calendarkit's live copy of that one game, `NbaNoteCard`), at the size it has there, never
 // squeezed (owner, 2026-12-08: "the nba cards should keep their size … the soccer slate has to adjust"): every cell is
-// as wide as the widest NBA card plus the room it has round it today, each row as tall as its tallest card, and a
-// football card sits centred in its cell. The football cards' own note boxes are GT-29.
+// as wide as the widest NBA card, each row as tall as its tallest card, and a
+// football card sits at its own size, centred in its cell. The football cards' own note boxes are GT-29.
 
 /** Two columns, as the NBA Slate (a one-match day: its one card). */
 export const SPORT_SLATE_COLS = 2;
@@ -202,30 +207,36 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
   const { SlateMatchCard } = kit;
   const cards = useMemo(() => {
     if (!ready || !matches?.length) return null;
-    const cols = Math.min(SPORT_SLATE_COLS, matches.length);
     // footykit's grid: cards share their 1 px borders (each track is a card less 1 px)
-    // GT-24, notes on show: the NBA card with its note box keeps the NBA Slate's size and the cells take it, with the
-    // room an NBA card has round it in a cell today (561 − 509)
-    const noteCards = notes && nba && nbaReady ? (games ?? []).map((g) => copyCardWidth(nba, nbaReady, [g.game], false)) : [];
-    const cellW = noteCards.length ? Math.max(kit.SLATE_CARD_WIDTH, Math.max(...noteCards) + kit.SLATE_CARD_WIDTH - nba!.slateCardWidth(false)) : kit.SLATE_CARD_WIDTH;
+    // GT-25, a Combined Slate: the NBA card sets the cell (the widest one of the night; with notes on show, GT-24, the
+    // NBA Slate's card with its note box), and a football card wider than it is drawn smaller to fit
+    const cardW = (hideNotes: boolean) => (nba && nbaReady && games?.length ? Math.max(...games.map((g) => copyCardWidth(nba, nbaReady, [g.game], hideNotes))) : nba!.slateCardWidth(false));
+    const cellW = nba ? cardW(!notes) : kit.SLATE_CARD_WIDTH;
+    const zoom = Math.min(1, cellW / kit.SLATE_CARD_WIDTH);
+    const tracks = (n: number) => `repeat(${Math.min(SPORT_SLATE_COLS, n)}, ${cellW - 1}px)`;
     const grid = {
-      gridTemplateColumns: `repeat(${cols}, ${cellW - 1}px)`,
+      gridTemplateColumns: nba ? undefined : tracks(matches.length),
       "--fk-slate-pad": "8px",
       "--gs-cell-w": `${cellW}px`,
-      "--gs-cell-h": `${kit.SLATE_CARD_HEIGHT}px`,
     } as CSSProperties;
     const SlateGame = nba?.SlateGame;
     const byId = new Map((games ?? []).map((g) => [g.id, g.game]));
-    const all = (
-      <div className={`fk-root gs-sport-grid${nba ? " gs-sport-mixed" : ""}${notes ? " gs-sport-notes" : ""}`} style={grid}>
-        <div className="fk-slate-header" data-testid="sport-slate-header">
-          <span data-testid="sport-slate-header-label">{kit.slateHeaderLabel(date, nba ? ["NBA", "Football"] : ["Football"])}</span>
-          {starters && <CountdownButton starters={starters} noun={nba ? "game" : "match"} />}
-        </div>
-        {matches.map((m) => (
+    const header = (
+      <div className="fk-slate-header" data-testid="sport-slate-header">
+        <span data-testid="sport-slate-header-label">{kit.slateHeaderLabel(date, nba ? ["NBA", "Football"] : ["Football"])}</span>
+        {starters && <CountdownButton starters={starters} noun={nba ? "game" : "match"} />}
+      </div>
+    );
+    const cell = (m: Entry) => (
           <div key={`${m.sport} ${m.id}`} className="gs-sport-cell" data-testid="sport-slate-cell" data-sport={m.sport} data-id={m.id} data-start={m.start}>
             {m.sport === "football" ? (
-              <SlateMatchCard data={ready} matchId={m.id} timeZone={SLATE_TIME_ZONE} teamLink={teamLink} live />
+              nba ? (
+                <div className="gs-sport-zoom" data-gs-zoom={zoom} style={{ zoom }}>
+                  <SlateMatchCard data={ready} matchId={m.id} timeZone={SLATE_TIME_ZONE} teamLink={teamLink} live />
+                </div>
+              ) : (
+                <SlateMatchCard data={ready} matchId={m.id} timeZone={SLATE_TIME_ZONE} teamLink={teamLink} live />
+              )
             ) : (
               SlateGame && nbaReady && byId.has(m.id) && (
                 <div className="ck-root ck-slate-widget gs-sport-nba">
@@ -239,7 +250,33 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
               </span>
             )}
           </div>
-        ))}
+    );
+    // GT-25: a block per sport, the NBA's first; a sport with nothing that day has no block
+    const block = (sport: Entry["sport"], name: string) => {
+      const list = matches.filter((m) => m.sport === sport);
+      if (!list.length) return null;
+      return (
+        <>
+          <div className="gs-sport-heading" data-testid="sport-slate-heading" data-sport={sport}>
+            {name} · {list.length}
+          </div>
+          <div className="gs-sport-block" data-testid="sport-slate-block" data-sport={sport} style={{ gridTemplateColumns: tracks(list.length) }}>
+            {list.map(cell)}
+          </div>
+        </>
+      );
+    };
+    const all = (
+      <div className={`fk-root gs-sport-grid${nba ? " gs-sport-mixed" : ""}${notes ? " gs-sport-notes" : ""}`} style={grid}>
+        {header}
+        {nba ? (
+          <>
+            {block("nba", "NBA")}
+            {block("football", "Football")}
+          </>
+        ) : (
+          matches.map(cell)
+        )}
       </div>
     );
     // GT-24: the NBA cards hover and click as on the NBA Slate

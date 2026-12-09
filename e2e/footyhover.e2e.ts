@@ -52,7 +52,7 @@ async function open(page: Page, date: string, sports: string, scale = 0.6) {
     e.updateShape({ id: s.id, type: s.type, props: { scale, w: (s.props.w / s.props.scale) * scale, h: (s.props.h / s.props.scale) * scale } });
     e.selectNone();
   }, scale);
-  await expect.poll(async () => (await box(widget(page).locator(".fk-card").first())).width).toBeCloseTo(561 * scale, 0);
+  await expect.poll(async () => (await box(widget(page).locator(".fk-card").first())).width).toBeCloseTo((sports === "football" ? 561 : 509) * scale, 0); // GT-25: drawn smaller on a Combined Slate
 }
 
 const EMPTY = { x: 1800, y: 1040 };

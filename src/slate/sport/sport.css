@@ -24,23 +24,43 @@
   margin: 0 -1px -1px 0;
 }
 
-/* GT-21, the Combined Slate: every cell is footykit's card size (561 × 96),
-   with the grid's line round it and the cards' grey behind; an NBA card
-   (509 × 78, calendarkit's) sits centred in its cell. */
+/* GT-21, the Combined Slate; GT-25, its layout: under the header line a block per sport, the NBA's first, each a thin
+   heading ("NBA · 7") and a grid of its own. The NBA card sets the size: a cell is as wide as an NBA card
+   (--gs-cell-w) and as tall as its row's tallest card, with the grid's line round it; the card has no frame of its
+   own, so no box sits inside a box. A football card (561 wide) is drawn smaller to fit (.gs-sport-zoom). */
 .gs-sport-mixed {
-  /* the header line keeps its own height; every row of cards is one cell high (less the shared 1 px) */
-  grid-template-rows: auto;
-  grid-auto-rows: calc(var(--gs-cell-h) - 1px);
+  display: block;
+}
+.gs-sport-heading {
+  margin: 0 -1px -1px 0;
+  padding: 2px var(--fk-slate-pad);
+  background: var(--fk-surface);
+  border: 1px solid var(--fk-slate-line);
+  color: var(--fk-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 14px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.gs-sport-block {
+  display: grid;
+  gap: 0;
+  grid-auto-rows: auto;
+  align-content: start;
 }
 .gs-sport-mixed .gs-sport-cell {
   position: relative;
   box-sizing: border-box;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
   width: var(--gs-cell-w);
-  height: var(--gs-cell-h);
-  background: var(--fk-surface);
+  background: var(--fk-surface-2);
+}
+.gs-sport-mixed .gs-sport-cell[data-sport="nba"] {
+  background: var(--ck-surface-2);
 }
 .gs-sport-mixed .gs-sport-cell::after {
   content: "";
@@ -48,6 +68,14 @@
   inset: 0;
   border: 1px solid var(--fk-slate-line);
   pointer-events: none;
+}
+/* the cell's line is the card's only border (the card keeps its size: the border's room stays) */
+.gs-sport-mixed .gs-sport-cell :is(.fk-card, .ck-slate-card) {
+  margin: 0;
+  border-color: transparent;
+}
+.gs-sport-zoom {
+  flex: none;
 }
 .gs-sport-nba.ck-root {
   flex: none;
@@ -60,20 +88,14 @@
   line-height: normal;
 }
 /* GT-24, notes on show: an NBA card is the NBA Slate widget's card with its note box (calendarkit's live copy of one
-   game), at its own size; the cells take the widest one's width (--gs-cell-w) and each row its tallest card's height,
-   with the 9 px an NBA card has above and below it in a cell without notes. The copy's own header line and margin
-   go: the Slate has its own. */
-.gs-sport-mixed.gs-sport-notes {
-  grid-auto-rows: auto;
-}
-.gs-sport-mixed.gs-sport-notes .gs-sport-cell {
-  height: auto;
-  min-height: var(--gs-cell-h);
-  padding: 9px 0;
-}
+   game), at its own size (its one grid track is a card less the shared 1 px, as on the NBA Slate). The copy's own
+   header line and margin go: the Slate has its own. */
 .gs-sport-nba .ck-slate-copy {
   width: max-content !important;
   padding: 0 1px 1px 0;
+}
+.gs-sport-mixed .gs-sport-nba .ck-slate-copy .ck-slate-card {
+  margin: 0 -1px -1px 0;
 }
 .gs-sport-nba .ck-slate-copy > .ck-slate-header {
   display: none;

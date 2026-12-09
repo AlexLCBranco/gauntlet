@@ -75,7 +75,9 @@ export function useFootyPress() {
 /** Puts a season-series window drawn inside the scaled widget `root` where footykit asked for it (window pixels), at reading size. */
 function placeSeries(root: HTMLElement, pop: HTMLElement) {
   const r = root.getBoundingClientRect();
-  const s = root.offsetWidth ? r.width / root.offsetWidth : 1;
+  // GT-25: a card drawn smaller (a Combined Slate's, CSS zoom) draws its window smaller too
+  const zoom = Number(pop.closest<HTMLElement>("[data-gs-zoom]")?.dataset.gsZoom) || 1;
+  const s = (root.offsetWidth ? r.width / root.offsetWidth : 1) * zoom;
   const left = parseFloat(pop.style.left) || 0;
   const top = parseFloat(pop.style.top) || 0;
   const want = `translate(${(left - r.left) / s - left}px, ${(top - r.top) / s - top}px) scale(${1 / s})`;

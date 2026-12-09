@@ -3,6 +3,35 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-08 — GT-25
+
+**Built:** GT-25 — Combined Slate layout: one block per sport, no box inside a box (it has no batch letter: a batch
+of its own).
+- ✓ The NBA + Football Slate has the NBA games on top and the football matches under them, each in start-time order.
+- ✓ A thin heading on each block says the sport and how many: "NBA · 7", "Football · 8". A day with only football
+  has only the "Football" block.
+- ✓ An NBA card keeps its size (509 × 78) and fills its box: no empty space round it, and one line round it, not two.
+- ✓ The football cards adjust: drawn at 91% (509 wide, was 561), so both blocks are the same width and the Slate is
+  one clean rectangle. The Football Slate on its own is unchanged (561 × 96).
+- ✓ Hover windows, clicks, notes, Hide scores, "⋯" and the Countdown work as before on both kinds of card.
+
+**Answered by the owner (2026-12-08):** how do the football cards (561 wide) fit under NBA columns (509 wide)? →
+"Shrink football to 91%".
+
+**Choices made without asking** (say if you want any changed):
+- With notes on show the NBA cards are wider than a football card (737), so there the football cards are at their
+  full size, centred in boxes as wide as the NBA's (as before), with no line of their own.
+- The small 🏀 / ⚽ mark stays on every card, though the headings now say the sport too.
+- Slates already on a board take the new layout by themselves (their box follows the cards).
+
+**Tests:** e2e/sportslate.e2e.ts: 2 new GT-25 tests (the old "start-time order, 561 × 96 cells" test is replaced).
+Updated for the new order and sizes: footyhover, slatecountdown, sportslatehover, sportslatenotes.
+
+**By hand (feel only, cannot be automated):** look at an NBA + Football Slate on a real night and say if the layout
+is right (the spec: "needs to be tried live before it is final").
+
+**Still waiting in the backlog:** GT-19 (no batch), Batch B (GT-29, GT-33 blocked, GT-30, GT-31), Batch C (GT-32).
+
 ## 2026-12-08 — Batch A: GT-24
 
 **Built:** GT-24, its last step: the game's "⋯" button. GT-24 is done and out of the backlog. It unblocked itself:

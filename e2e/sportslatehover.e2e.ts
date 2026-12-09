@@ -47,7 +47,7 @@ async function open(page: Page, date: string, withNba = false) {
   await page.evaluate(
     ({ date, withNba }) => {
       const e = (window as any).editor;
-      e.createShape({ id: "shape:mix", type: "sport-slate", x: 60, y: 120, props: { date, sports: "nba+football" }, meta: { corner: true } });
+      e.createShape({ id: "shape:mix", type: "sport-slate", x: 240, y: 120, props: { date, sports: "nba+football" }, meta: { corner: true } });
       if (withNba) e.createShape({ id: "shape:nba", type: "calendarkit-slate", x: 900, y: 120, props: { date, hideNotes: true }, meta: { corner: true } });
     },
     { date, withNba },

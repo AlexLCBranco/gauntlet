@@ -15,22 +15,6 @@ checklists, no browser windows left open. tldraw is pinned at 5.5.2: check its o
 ## Ready
 
 
-### GT-25 — Combined Slate layout: one block per sport, no box inside a box
-**In short:** The combined Slate shows football together and NBA together, and the NBA cards stop floating inside bigger empty boxes.
-From the owner, 2026-12-07 (screenshot): "is this really the best layout for both slates when they combine". Claude's
-answer and proposal, waiting for his "go":
-- Today every cell is footykit's card size (561 × 96) and an NBA card (509 × 78) sits centred in it, so each NBA game
-  is a box inside a box with dead space round it; and cards are in start-time order, so on nights when South American
-  football overlaps the NBA the two kinds of card alternate.
-- Owner, 2026-12-07: "NBA will always be the priority", so the NBA block is on top.
-- Proposal: NBA block first, football block under it, each in start-time order, each with a thin heading
-  ("NBA · 7", "Football · 8"). The NBA card keeps its size (owner, 2026-11-21) but loses its own frame inside the
-  cell: the cell's line is its only border.
-- Owner, 2026-12-08: "the nba cards should keep their size on the combined slate cause they will always be the
-  priority so the soccer slate has to adjust". The NBA card (with its note box when notes are on) sets the size;
-  the football cards adjust to it, never the other way.
-- Needs to be tried live before it is final (owner's rule for layouts).
-
 ### GT-19 — Things stick to a card
 **In short:** Text, shapes, pictures or drawings can be attached to a card and then follow it everywhere.
 **What:** after GT-6. Anything can be attached to a card (owner, 2026-11-21); it follows the card through list

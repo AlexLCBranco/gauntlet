@@ -187,7 +187,8 @@ test("GT-16: the Combined Slate's Countdown button counts to the first game of e
 
   await open(page, context, dayStart(date));
   const w = await place(page, "sport-slate", { date, sports: "nba+football" });
-  const shown = await cells(w);
+  // in start order, whichever block each is drawn in (GT-25: a block per sport)
+  const shown = (await cells(w)).sort((a, b) => a.start - b.start);
   expect(new Set(shown.map((c) => c.sport)).size).toBe(2);
   const button = w.getByTestId("sport-slate-countdown");
   const noun = (sport: string) => (sport === "nba" ? "game" : "match");
