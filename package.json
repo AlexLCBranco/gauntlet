@@ -17,7 +17,7 @@
     "@tldraw/tlschema": "5.5.2",
     "@tldraw/utils": "5.5.2",
     "boardkit": "https://codeload.github.com/AlexLCBranco/boardkit/tar.gz/a082d4035ff1de3a2fa1a508feabdbc0a0c03c00",
-    "calendarkit": "https://codeload.github.com/AlexLCBranco/calendarkit/tar.gz/d39ac0b04294530d7d52764f192adf7dc7653aee",
+    "calendarkit": "https://codeload.github.com/AlexLCBranco/calendarkit/tar.gz/600b40dfc9a152e39b98de701952c42034ca48db",
     "footykit": "https://codeload.github.com/AlexLCBranco/footykit/tar.gz/395e96c70d6ae6da0e1040335f488c1cbfc37081",
     "linkkit": "https://codeload.github.com/AlexLCBranco/linkkit/tar.gz/f41cbe8bf889513a68a708aeb14ee40349d37492",
     "react": "^19.3.1",

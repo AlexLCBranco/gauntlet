@@ -3,6 +3,36 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-08 — Batch A: GT-24
+
+**Built:** GT-24, its last step: the game's "⋯" button. GT-24 is done and out of the backlog. It unblocked itself:
+calendarkit CK-47 shipped (v1.102.0).
+- ✓ Every NBA card has calendarkit's own "⋯" button, on the NBA Slate and on the NBA + Football Slate, with the notes
+  hidden or on show. A football card has none (footykit has no such button).
+- ✓ Point at it: calendarkit's little window opens, on top of everything, at reading size: "Player props", each
+  team's injuries, "Official NBA injury report". A click on one opens it in a new tab.
+- ✓ It closes like the other little windows: when the pointer leaves, and at once on a pan.
+- ✓ A drag that starts on the button moves the Slate. No card changes size.
+- ✓ On a very cold game (it feels like −10 °C or colder where it is played) the button is "❄" and the window says
+  "Feels like −20 °C at tip-off in …", as on calendarkit's Slate page.
+
+**GT-24's whole list, every behaviour of the single Slates on the NBA + Football Slate:** ✓ hover windows on NBA
+cards (step 1) ✓ hover windows and clicks on football cards (step 2) ✓ notes on NBA cards (step 3) ✓ Hide scores /
+Show score (step 4) ✓ "⋯" (this step) ✓ live scores, new kits arriving and the Countdown (already there). Not in
+GT-24 by your answers: football cards' notes (GT-29), saved boards (GT-32).
+
+**Choices made without asking** (say if you want any changed):
+- The weather for "❄" is asked from Open-Meteo by your browser, once per night shown, only for nights near today
+  (2 days back to 14 ahead), as calendarkit's page does. A Slate from an old board file asks nothing.
+- A picture exported from the whiteboard shows the "⋯" too, because an export shows what the screen shows (the
+  Countdown button is in it for the same reason). calendarkit's own copied image has none.
+
+**Tests:** e2e/slatemenu.e2e.ts (3, new). e2e/slate.e2e.ts:256 now expects the button on every card.
+**Blocked:** nothing. **Ideas added:** none.
+**Still waiting:** GT-25 (needs your "go"), GT-19 (open question), Batch B (GT-29, GT-33, GT-30, GT-31), Batch C
+(GT-32). Held: GT-18, GT-20.
+**Test by hand:** nothing.
+
 ## 2026-12-08 — Batch A: GT-24 (step 4: Hide scores)
 
 **Your answer (2026-12-08)** to question 5, "where should Hide scores be built?": "In the whiteboard only, now".

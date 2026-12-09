@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-08
+- GT-24 — The NBA + Football Slate does everything the single Slates do
+  Last step, the game's "⋯" button: every NBA card on the NBA Slate and on the NBA + Football Slate has calendarkit's small "⋯" button; point at it and a little window opens with links to player props, each team's injuries and the official injury report, and on a very cold game the button is a "❄" and the window says how cold it feels.
 - "Hide scores" on every Slate on the whiteboard (fourth step of "The NBA + Football Slate does everything the single Slates do")
   Pick an NBA, Football or NBA + Football Slate and click "Hide scores" on its little bar: every score goes, and so do the record, the streak and the grey name that would tell who won; each game that has a score gets a "Show score" button for that game only, and "Show scores" brings them all back.
 - NBA cards take notes on the NBA + Football Slate (third step of "The NBA + Football Slate does everything the single Slates do")
@@ -19,6 +21,9 @@ No version numbers here: gauntlet's package.json stays 0.1.0, so entries go unde
   A new "Bets" button next to Slate (key G) puts a day's bets on the page as bettracker's own cards, sized and moved like a Slate: the day in the page's name, or today; it says "No bets on 07/12", "Log in to bettracker" or shows the last cards marked as old when bettracker does not answer.
 - GT-26 — gauntlet-home.vercel.app/bets opens bettracker
   bettracker now opens at gauntlet-home.vercel.app/bets, like /calendar and /football; you log in there once and stay logged in, and the whiteboard and the backup page are as before.
+### Internal
+- Pin calendarkit v1.102.0 (600b40d): the fallback copy can draw the "⋯" game button
+- Tests never reach the weather service (Open-Meteo): each test that needs an answer gives its own
 
 ## 2026-12-07
 - NBA cards hover and click on the NBA + Football Slate (first step of "The NBA + Football Slate does everything the single Slates do")

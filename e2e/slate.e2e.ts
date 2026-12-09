@@ -297,7 +297,9 @@ test(`Slate: at 100% the widget is calendarkit's copy of that night, notes ${hid
   // times in the widget (never in a copy: hidden for the comparison too).
   await expect(w.locator("textarea")).toHaveCount(0);
   await expect(w.getByTestId("note-switch")).toHaveCount(hide ? 0 : night.ids.length);
-  await expect(w.locator('button:not([data-testid="note-switch"])')).toHaveCount(0);
+  // GT-24: each card has calendarkit's game button ("⋯", CK-47) too; never in a copy: hidden for the comparison.
+  await expect(w.getByTestId("game-menu")).toHaveCount(night.ids.length);
+  await expect(w.locator('button:not([data-testid="note-switch"]):not([data-testid="game-menu"])')).toHaveCount(0);
   await expect(w.getByTestId("game-link")).toHaveCount(night.ids.length);
   // Slot labels as saved; none with the notes hidden.
   const slots = await w.locator('[data-testid="note-slot"]').allTextContents();
@@ -306,7 +308,7 @@ test(`Slate: at 100% the widget is calendarkit's copy of that night, notes ${hid
   // Nothing drawn behind the cards: no background on the widget or its grid.
   for (const sel of [".gs-slate", ".ck-slate-copy"])
     expect(await page.locator(`[id="${s.id}"] ${sel}`).evaluate((e) => getComputedStyle(e).backgroundColor)).toBe("rgba(0, 0, 0, 0)");
-  await page.addStyleTag({ content: ".tlui-layout, .tl-user-indicator-bounds, [data-testid='backup-banner'], [data-testid='game-link'], [data-testid='note-switch'] { visibility: hidden !important; }" });
+  await page.addStyleTag({ content: ".tlui-layout, .tl-user-indicator-bounds, [data-testid='backup-banner'], [data-testid='game-link'], [data-testid='note-switch'], [data-testid='game-menu'] { visibility: hidden !important; }" });
 
   const { w: pw, h: ph } = await sizeOf(page, copy.png);
   const shot = (await page.screenshot({ clip: { x: 0, y: 0, width: pw / copy.ratio, height: ph / copy.ratio }, animations: "disabled", caret: "hide" })).toString("base64");

@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useRef, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type SyntheticEvent } from "react";
+import { useEffect, useMemo, useRef, useSyncExternalStore, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type SyntheticEvent } from "react";
 import { createPortal } from "react-dom";
 import { react, type Editor } from "tldraw";
 
-import type { CalendarData, TeamLinks } from "./calendarkit";
+import type { CalendarData, NightCold, TeamLinks } from "./calendarkit";
 import type { Kit } from "./kit";
 
 // Slate step 3 (speed session Part 4): hovering a Slate widget feels like
@@ -51,6 +51,23 @@ function closePopupsNow(kit: Kit) {
   kit.releasePopup(noPopup);
 }
 
+/**
+ * GT-24: how cold each game of a night is where it is played (calendarkit's own store: one weather request per night
+ * however many widgets show it, only for nights near today). A cold game's "⋯" button is drawn as "❄". `games` null:
+ * nothing is asked (a Slate from an archive file, a night not loaded yet).
+ */
+export function useNightCold(kit: Kit, date: string, games: Parameters<ReturnType<Kit["liveColdStore"]>["show"]>[1] | null): NightCold | undefined {
+  const cold = kit.liveColdStore();
+  const night = useSyncExternalStore(
+    useMemo(() => (fn: () => void) => cold.subscribe(date, fn), [cold, date]),
+    () => cold.get(date),
+  );
+  useEffect(() => {
+    if (games?.length) cold.show(date, games);
+  }, [cold, date, games]);
+  return night;
+}
+
 /** What of an open note takes presses itself (GT-4): its field and ⇄. */
 const OWN_NOTE = 'textarea, [data-testid="note-switch"]';
 
@@ -72,12 +89,15 @@ export function useSlateHover(kit: Kit, editor: Editor, data: CalendarData | und
   const tooltip = kit.useTooltip(stripGames);
   const streak = kit.useStreakPopup(data, { gameLink: kit.hoopsjunkieLink });
   const series = kit.useSeriesPopup(data, { gameLink: kit.hoopsjunkieLink });
-  const all = [tooltip, streak, series];
+  // GT-24: the game button ("⋯", "❄" on a cold game) opens calendarkit's own little window of links, as on its Slate page
+  const links = kit.useGameLinksPopup(data, { cold: kit.liveColdStore() });
+  const all = [tooltip, streak, series, links];
   const hideRef = useRef(() => {});
   hideRef.current = () => {
     tooltip.handlers.onMouseLeave();
     streak.handlers.onMouseLeave();
     series.handlers.onMouseLeave();
+    links.handlers.onMouseLeave();
   };
 
   // The popups stay with what they point at: a pan or zoom, or a press
@@ -155,11 +175,12 @@ export function useSlateHover(kit: Kit, editor: Editor, data: CalendarData | und
   return {
     handlers,
     teamLinks,
-    node: (tooltip.node || streak.node || series.node) && (
+    node: (tooltip.node || streak.node || series.node || links.node) && (
       <InLayer>
         {tooltip.node}
         {streak.node}
         {series.node}
+        {links.node}
       </InLayer>
     ),
   };

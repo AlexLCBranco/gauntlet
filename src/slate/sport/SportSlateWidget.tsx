@@ -8,7 +8,7 @@ import { SHEET } from "../../pages/sheet";
 import { useInExport } from "../../whiteboard/exportStyles";
 import type { CalendarData } from "../calendarkit";
 import { ScoreCovers } from "../hideScores";
-import { useSlateHover } from "../hover";
+import { useNightCold, useSlateHover } from "../hover";
 import { useLinkPress } from "../linkPress";
 import { getKit, KIT_CHECK_MS, kitReady, subscribeKit, type Kit } from "../kit";
 import { copyCardWidth, DateBar, retrySlateData, slateRoom, storesOf, useNightOdds, useNoteWheel, useSlateData, watch as watchNbaKit } from "../SlateWidget";
@@ -229,7 +229,7 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
             ) : (
               SlateGame && nbaReady && byId.has(m.id) && (
                 <div className="ck-root ck-slate-widget gs-sport-nba">
-                  {notes ? <NbaNoteCard kit={nba} data={nbaReady} game={byId.get(m.id)!} /> : <SlateGame data={nbaReady} game={byId.get(m.id)!} timeZone={SLATE_TIME_ZONE} odds={storesOf(nba).odds} gameLink={nba.hoopsjunkieLink} />}
+                  {notes ? <NbaNoteCard kit={nba} data={nbaReady} game={byId.get(m.id)!} /> : <SlateGame data={nbaReady} game={byId.get(m.id)!} timeZone={SLATE_TIME_ZONE} odds={storesOf(nba).odds} gameLink={nba.hoopsjunkieLink} gameMenu cold={nba.liveColdStore()} />}
                 </div>
               )
             )}
@@ -296,9 +296,10 @@ function NbaNoteCard({ kit, data, game }: { kit: Kit; data: CalendarData; game: 
   const s = storesOf(kit);
   const night = useMemo(() => kit.slateGames(data, game.dateEt), [kit, data, game.dateEt]);
   const odds = useNightOdds(kit, s, night, game.dateEt);
+  const cold = useNightCold(kit, game.dateEt, night);
   const one = useMemo(() => [game], [game]);
   const { SlateCopy } = kit;
-  return <SlateCopy data={data} games={one} cols={1} cardWidth={copyCardWidth(kit, data, one, false)} timeZone={SLATE_TIME_ZONE} notes={s.notes} editNotes odds={odds} gameLink={kit.hoopsjunkieLink} />;
+  return <SlateCopy data={data} games={one} cols={1} cardWidth={copyCardWidth(kit, data, one, false)} timeZone={SLATE_TIME_ZONE} notes={s.notes} editNotes odds={odds} gameLink={kit.hoopsjunkieLink} gameMenu cold={cold} />;
 }
 
 const COUNTDOWN_LINK = "a.gs-sport-countdown";

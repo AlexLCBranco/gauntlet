@@ -24,6 +24,8 @@ export const test = base.extend({
     const site = baseURL ?? "";
     if (fs.existsSync(CHECKPOINT_FILE)) testInfo.skip(true, `Vercel's security checkpoint answered 403 earlier in this run (${fs.readFileSync(CHECKPOINT_FILE, "utf8")}): stopped, not retried`);
     await sendBypass(context, site);
+    // GT-24: the Slate's cold-weather mark asks Open-Meteo; no test reaches it (a test that needs an answer gives its own)
+    await context.route("https://api.open-meteo.com/**", (r) => r.fulfill({ status: 404, body: "" }));
     context.on("response", (r) => {
       if (r.request().resourceType() === "document" && isCheckpoint(site, r.url(), r.status())) {
         fs.mkdirSync(path.dirname(CHECKPOINT_FILE), { recursive: true });

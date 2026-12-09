@@ -16,7 +16,7 @@ const NOTES_KEY = "ck:notes:v1";
 import { SLATE_TYPE, type SlateShape } from "./SlateShape";
 import { barPlace } from "./barPlace";
 import { ScoreCovers, toggleScores } from "./hideScores";
-import { InLayer, useSlateHover } from "./hover";
+import { InLayer, useNightCold, useSlateHover } from "./hover";
 import { slateSizeOf } from "./slateMemory";
 import { SLATE_TIME_ZONE, slateDateLabel, stepSlateDate } from "./today";
 
@@ -266,6 +266,8 @@ function SlateView({ kit, shape, d, s, frozen: frozenKey }: { kit: Kit; shape: S
   // (GT-5, the odds answer); the odds stop refreshing then.
   const dayOdds = useNightOdds(kit, s, games, date);
   const hover = useSlateHover(kit, editor, d.status === "ready" ? d.data : undefined, date);
+  // GT-24: the cards' game button is "❄" on a cold game (nothing asked for a Slate from an archive file)
+  const cold = useNightCold(kit, date, frozenKey ? null : games);
   // The date bar (‹ date ›) and ← / →: while this widget alone is selected.
   const lone = useValue("slate alone selected", () => editor.getOnlySelectedShapeId() === shape.id && editor.isIn("select.idle") && !editor.getEditingShapeId(), [editor, shape.id]);
 
@@ -306,10 +308,12 @@ function SlateView({ kit, shape, d, s, frozen: frozenKey }: { kit: Kit; shape: S
             editNotes
             odds={dayOdds}
             gameLink={kit.hoopsjunkieLink}
+            gameMenu
+            cold={cold}
           />
         </TeamLinkContext.Provider>
       ) : null,
-    [kit, s, SlateCopy, TeamLinkContext, ready, games, hideNotes, dayOdds, hover.teamLinks],
+    [kit, s, SlateCopy, TeamLinkContext, ready, games, hideNotes, dayOdds, hover.teamLinks, cold],
   );
   const z = scale || 1;
   const keep = { width: w / z, height: h / z };

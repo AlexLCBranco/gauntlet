@@ -15,33 +15,6 @@ checklists, no browser windows left open. tldraw is pinned at 5.5.2: check its o
 ## Ready
 
 
-### GT-24 — The NBA + Football Slate does everything the single Slates do
-**In short:** On the combined Slate every card hovers, clicks and takes notes exactly like the NBA Slate and the Football Slate.
-**Batch:** A
-Built so far: hover and clicks on the NBA cards (2026-12-07) and on the football cards, on both Slates (2026-12-08; REPORTS.md has the lists); notes on the NBA cards of the NBA + Football Slate (2026-12-08; the football cards' notes are GT-29).; "Hide scores / Show score" on the three Slates (2026-12-08). Left to build: the game's "⋯" button.
-Blocked: waits for calendarkit CK-47
-**Answered (2026-12-08):** (7) "⋯" on the whiteboard's NBA cards needs a calendarkit item that does not exist yet (its SlateCard turns the button off on the cards it gives the whiteboard: `gameMenu && !copy`). Should Claude Code add that item to calendarkit's backlog, or will you write it in Claude chat? → "Yes, add it". Added as calendarkit CK-47.
-**Answered (2026-12-08):** (6) "⋯": calendarkit draws it only on its own page's cards, never on the cards it gives the whiteboard (its live copy, `SlateCopy`, used by the NBA Slate and now by the NBA + Football Slate's note cards). It needs a change in calendarkit: plan it there? → "that button should appear on both man uc im still figuring out what to put in that button". So: yes, the button shows on calendarkit's page and on the whiteboard's cards; what is inside it is calendarkit's to decide and the whiteboard shows whatever it holds.
-**Answered (2026-12-08):** (5) "Hide scores / Show score" is in neither calendarkit nor footykit today (looked in both repos on 2026-12-08: no button, no code, no backlog item), and the cards the whiteboard draws are theirs. Should each app get it first, so every Slate has it, there and here? Or should the whiteboard cover the scores itself, on top of their cards (then the apps' own pages still have none)? → "In the whiteboard only, now". Built on the three Slate widgets; calendarkit's and footykit's own pages have none.
-**Answered (2026-12-08):** (1) Notes: an NBA card with its note box is much wider than its 561 × 96 cell; where do the notes go, or do they wait for GT-25? → "the nba cards should keep their size on the combined slate cause they will always be the priority so the soccer slate has to adjust". So the NBA card with its note box is drawn at its own size, never squeezed, and the football cards and the cells adjust to it.
-**Answered (2026-12-08):** (3) Archive files freeze no sport Slate today; build that here? → No. "it should never freeze anything it should save a live copy of the thing". Nothing about board files is built in this item; the new way of saving is GT-32.
-**Answered (2026-12-08):** (4) "Hide scores / Show score" and "⋯" are on no Slate widget today; what should they do? → Build "Hide scores / Show score" on every Slate widget (NBA, Football, NBA + Football), as in calendarkit and footykit: scores on show by default, "Show score" per game when hidden. "⋯" is calendarkit's game button (its links menu, ❄ when it is cold): by the owner's rule that every Slate has every feature, it is built on the NBA cards of both Slates too.
-**Answered (2026-12-08):** (2) The Football Slate itself takes nothing from the pointer today (no hover, no click, no notes); should football cards hover and click, on both Slates? → "yeah every slate combined or not should have all the features available man"
-
-From the owner, 2026-12-07: "the combined slates have to be hoverable and have every other function that the usual
-slates have". Checked that day: `SportSlateWidget.tsx` draws the NBA cards with calendarkit's `SlateGame` but has none
-of what `SlateWidget.tsx` wires up for them (hover popups, notes).
-- List every behaviour of the NBA Slate widget (`SlateWidget.tsx`) and of the Football Slate, then make each one work
-  on the combined Slate: hover popups (back-to-back, 3-in-4, season series with ◀ and clickable games, streak,
-  football's last / next squares and any other), their closing rules (GT-9: one popup at a time, close within
-  100 ms, close on pan / zoom), every click (team, game, links, ⋯), notes with ⇄ PRE / LIVE / POST (GT-4, GT-11),
-  Hide scores / Show score, live scores and new kits arriving (GT-5), frozen boards, copy.
-- Put that list in the report with a tick per behaviour. Anything that cannot work gets a `Blocked:` line saying why.
-- Owner, 2026-12-07: "it should work just like the individual slate, no differences", only the design may differ
-  slightly. Any difference left at the end is a bug, not a choice.
-- Card sizes and the layout do not change here (layout is GT-25).
-- Tests: e2e on a combined Slate for each behaviour, reusing the single Slates' checks.
-
 ### GT-25 — Combined Slate layout: one block per sport, no box inside a box
 **In short:** The combined Slate shows football together and NBA together, and the NBA cards stop floating inside bigger empty boxes.
 From the owner, 2026-12-07 (screenshot): "is this really the best layout for both slates when they combine". Claude's
