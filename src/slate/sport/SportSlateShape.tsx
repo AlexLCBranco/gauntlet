@@ -8,9 +8,13 @@ import { footyKitReady } from "./footyKit";
 
 export const SPORT_SLATE_TYPE = "sport-slate";
 
-/** What a sport Slate shows: football only (GT-14), or football and NBA
-    games together in start-time order (GT-21). */
-export type SlateSports = "football" | "nba+football";
+/** What a sport Slate shows: football only (GT-14), football and NBA
+    games together in start-time order (GT-21), or "My Slate" (GT-33): only
+    the football matches starred in footykit. */
+export type SlateSports = "football" | "nba+football" | "my-football";
+/** GT-33: a new "My Slate" has its notes on show, as the NBA Slate (a few picked matches); every other sport Slate
+    starts with them hidden (a whole day "would be way too big", owner 2026-12-08). */
+export const notesHiddenAtFirst = (sports: string) => sports !== "my-football";
 
 declare module "tldraw" {
   interface TLGlobalShapePropsMap {

@@ -15,32 +15,6 @@ checklists, no browser windows left open. tldraw is pinned at 5.5.2: check its o
 ## Ready
 
 
-### GT-33 — "My Slate" on the whiteboard: your picked football matches, notes on show
-**In short:** You can put a Slate with only the football matches you picked on the whiteboard, and its notes are on show from the start, like the NBA Slate's.
-**Batch:** B
-**Answered (2026-12-09):** footykit FK-97 (v0.110.0) and gauntlet GT-29 have shipped, but footykit's Slate kit (the part the whiteboard
-draws with, `src/slate/index.ts`) does not give "My Slate" yet: it has no list of the starred matches (the stars'
-store, `picks.ts`, and `slateMatchesOn(…, picked)` are not in it), no star on its cards, and its one-match card
-(`SlateMatchCard`) draws only the followed clubs' matches, while a star can be on any match of a league's or cup's
-Slate (so some starred matches could not be drawn at all). Reading the stars straight from the browser's storage here
-would leave those out without saying so. Should footykit's kit get this first, as a new footykit item (the starred
-matches of a day, the stars' store, and a card for any match)? → "Yes, footykit first".
-Blocked: waits for footykit FK-99
-
-From the owner, 2026-12-08: "the default for the custom soccer slate is to always display the notes on the whiteboard
-like on the nba slate same rules apply BUT ONLY FOR THE CUSTOM SLATE CAUSE IF THAT WAS THE CASE FOR THE GLOBAL ONE
-THEN IT WOULD BE WAY TOO BIG".
-- A new kind in the Slate picker: footykit's "My Slate" (FK-97), the day's matches he starred there. Like every
-  Slate it is tied to the day it was added for, and it follows the stars: star or unstar a match in footykit and the
-  widget shows it or drops it.
-- Notes are on show by default, with the NBA Slate widget's rules (GT-4, GT-11): ⇄ PRE / LIVE / POST, saved as typed
-  and on a click away, fixed height with its own scrollbar, the "hide notes" switch. Any difference is a bug.
-- Every other football Slate (all matches, a league's, a cup's, NBA + Football) keeps notes hidden by default.
-- A day with no starred match says so in plain words and how to star one.
-- Hover, clicks and everything else as on the Football Slate (GT-24, GT-30).
-- Tests: e2e: the widget shows only starred matches; notes are on show when it is added; a note typed here is the
-  same on footykit's Slates; a new all-matches Football Slate starts with notes hidden.
-
 ### GT-30 — Football Slate: hover without glitches
 **In short:** Pointing at things on a football card on the whiteboard behaves as calmly as on an NBA card.
 **Batch:** B

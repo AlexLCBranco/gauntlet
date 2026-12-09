@@ -2,7 +2,7 @@ import { expect, test, type Page } from "./test";
 
 /**
  * The Slate button asks which Slate (owner, 2026-12-06; src/slate/SlateKinds.tsx,
- * slateMemory.ts): S or a click opens a three-row list (1 NBA, 2 Football,
+ * slateMemory.ts): S or a click opens a four-row list (1 NBA, 2 Football,
  * 3 NBA + Football), the kind placed last lit; a number, Enter or a click
  * places it. Each kind arrives at the size the owner last gave one of it.
  * Fresh browser profile per test; the page's clock is noon on footykit's
@@ -46,7 +46,7 @@ test("The Slate button asks which Slate: a number, Enter or a click places it, t
   await page.getByTestId("tools.slate").click();
   await expect(list(page)).toBeVisible();
   await expect(list(page)).toHaveAttribute("data-corner", "middle");
-  await expect(list(page).getByTestId("slate-kind")).toHaveText(["1NBA", "2Football", "3NBA + Football"]);
+  await expect(list(page).getByTestId("slate-kind")).toHaveText(["1NBA", "2Football", "3NBA + Football", "4My Slate (starred football)"]);
   expect(await lit(page)).toBe("nba");
   const button = (await page.getByTestId("tools.slate").boundingBox())!;
   const box = (await list(page).boundingBox())!;

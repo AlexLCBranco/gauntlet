@@ -6,6 +6,12 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
+## 2026-12-09
+- GT-33 — "My Slate" on the whiteboard: your picked football matches, notes on show
+  The Slate button has a 4th kind, "My Slate (starred football)": only the matches you starred (☆) in footykit for that day, with their notes on show from the start; star or unstar a match in footykit and the card comes or goes, and a day with no star says how to star one.
+### Internal
+- footykit's pinned Slate copy moved to v0.112.0 (it knows the stars).
+
 ## 2026-12-08
 - GT-29 — Football Slate: notes, exactly like the NBA Slate's
   Pick a Football Slate or an NBA + Football Slate and click "Show notes" on its little bar: every football card gets a note box (PRE / LIVE / POST with ⇄, 3 lines high with its own scrollbar); click it to type, click away to save, and the note is the same one footykit shows for that match.

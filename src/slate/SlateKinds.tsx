@@ -29,7 +29,7 @@ export function placeSlateKind(editor: Editor, kind: SlateKind, corner?: { x: nu
   return kind === "nba" ? insertSlate(editor, slateToday(), corner) : insertSportSlate(editor, kind, slateDayOf(), corner);
 }
 
-const WIDTH = 220;
+const WIDTH = 250;
 
 export function SlateKindPicker() {
   const editor = useEditor();
@@ -42,7 +42,7 @@ export function SlateKindPicker() {
     if (!open) return;
     setLit(lastSlateKind());
     const clamp = (x: number) => Math.min(Math.max(x, 8), window.innerWidth - WIDTH - 8);
-    if (open.screen) setPos({ left: clamp(open.screen.x), top: Math.min(open.screen.y, window.innerHeight - 170) });
+    if (open.screen) setPos({ left: clamp(open.screen.x), top: Math.min(open.screen.y, window.innerHeight - 200) });
     else {
       const b = document.querySelector('[data-testid="tools.slate"]')?.getBoundingClientRect() ?? document.querySelector(".gk-toolbar")?.getBoundingClientRect();
       setPos({ left: clamp(b ? b.left + b.width / 2 - WIDTH / 2 : window.innerWidth / 2 - WIDTH / 2), top: b ? b.bottom + 6 : 60 });
@@ -107,7 +107,7 @@ export function SlateKindPicker() {
           <span>{SLATE_KIND_NAMES[kind]}</span>
         </button>
       ))}
-      <div className="gs-kinds-hint">Press 1, 2 or 3. Enter picks the lit one.</div>
+      <div className="gs-kinds-hint">Press 1, 2, 3 or 4. Enter picks the lit one.</div>
     </div>
   );
 }

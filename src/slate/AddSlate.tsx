@@ -3,7 +3,7 @@ import { createShapeId, type Editor, type TLShapeId, type TLUiToolItem } from "t
 import { pageBox } from "../pages/keepFilled";
 import { insideDelta, SHEET } from "../pages/sheet";
 import { SLATE_TYPE, type SlateShape } from "./SlateShape";
-import { SPORT_SLATE_TYPE, type SlateSports, type SportSlateShape } from "./sport/SportSlateShape";
+import { notesHiddenAtFirst, SPORT_SLATE_TYPE, type SlateSports, type SportSlateShape } from "./sport/SportSlateShape";
 import { slateDayOf, slateToday } from "./today";
 
 /** The toolbar's "Slate" button, next to Board and Map: a click puts a
@@ -43,7 +43,7 @@ export function insertSportSlate(editor: Editor, sports: SlateSports, date = sla
   const d = insideDelta(corner ? { ...at, w: 1, h: 1 } : at, pageBox.get() ?? SHEET);
   const id = createShapeId();
   editor.markHistoryStoppingPoint("add slate");
-  editor.createShape<SportSlateShape>({ id, type: SPORT_SLATE_TYPE, x: at.x + d.x, y: at.y + d.y, props: { date, sports }, meta: corner ? { corner: true } : {} });
+  editor.createShape<SportSlateShape>({ id, type: SPORT_SLATE_TYPE, x: at.x + d.x, y: at.y + d.y, props: { date, sports, hideNotes: notesHiddenAtFirst(sports) }, meta: corner ? { corner: true } : {} });
   return placed(editor, id);
 }
 

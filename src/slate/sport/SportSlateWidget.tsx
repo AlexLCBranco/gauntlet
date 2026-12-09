@@ -105,12 +105,15 @@ function watch() {
 export default function SportSlateWidget({ shape }: { shape: SportSlateShape }) {
   const kit = useSyncExternalStore(subscribeFootyKit, getFootyKit);
   const both = shape.props.sports === "nba+football";
+  // GT-33: "My Slate" needs a kit that knows the stars (footykit v0.112.0 on; this build's pinned copy does)
+  const mine = shape.props.sports === "my-football";
   // calendarkit's kit, only for a Combined Slate (its own check for a newer kit and schedule too)
   const nba = useSyncExternalStore(subscribeKit, getKit);
   useEffect(() => void (both && kitReady()), [both]);
   useEffect(() => (both ? watchNbaKit() : undefined), [both]);
   useEffect(() => watch(), []);
   if (!kit || (both && !nba)) return null;
+  if (mine && typeof kit.slatePickedMatches !== "function") return <OldKit shape={shape} />;
   return <SportSlate key={`${kit.kitKey} ${both ? nba!.kitKey : ""}`} kit={kit} nba={both ? nba : null} shape={shape} />;
 }
 
@@ -160,7 +163,12 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
   const nd = useSlateData(nba);
   const nbaReady = nba && nd.status === "ready" ? nd.data : undefined;
   const games = useMemo(() => (nba && nbaReady ? nbaGamesOf(nba, nbaReady, date) : null), [nba, nbaReady, date]);
-  const footy = useMemo(() => (ready ? kit.slateMatches(ready, date) : null), [kit, ready, date]);
+  // GT-33, "My Slate": only the matches starred in footykit (its stars' store: this browser's, followed across tabs,
+  // so a star given or taken there shows or drops its card here at once)
+  const mine = shape.props.sports === "my-football";
+  const picks = useMemo(() => (mine ? kit.localPicksStore() : undefined), [kit, mine]);
+  const picked = kit.usePicks(picks, mine);
+  const footy = useMemo(() => (ready ? (mine ? kit.slatePickedMatches(ready, date, picked) : kit.slateMatches(ready, date)) : null), [kit, ready, date, mine, picked]);
   // Every card of the day in start order (a game with no time yet last; at the same instant, NBA first as in the header)
   const matches = useMemo<Entry[] | null>(() => {
     if (!footy || (nba && !games)) return null;
@@ -176,7 +184,8 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
     if (!ready || !footy || (nba && !games)) return null;
     const shown = new Set(footy.map((m) => m.id));
     const out: Starter[] = [];
-    for (const list of ready.byDay.values())
+    // every match of the snapshot: a starred one can be a club's that is not followed (not in byDay)
+    for (const list of [ready.snap.matches])
       for (const m of list) {
         if (!shown.delete(m.id)) continue;
         const start = Date.parse(m.t);
@@ -232,7 +241,7 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
     const byId = new Map((games ?? []).map((g) => [g.id, g.game]));
     const header = (
       <div className="fk-slate-header" data-testid="sport-slate-header">
-        <span data-testid="sport-slate-header-label">{kit.slateHeaderLabel(date, nba ? ["NBA", "Football"] : ["Football"])}</span>
+        <span data-testid="sport-slate-header-label">{kit.slateHeaderLabel(date, nba ? ["NBA", "Football"] : mine ? ["My Slate"] : ["Football"])}</span>
         {starters && <CountdownButton starters={starters} noun={nba ? "game" : "match"} />}
       </div>
     );
@@ -290,7 +299,7 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
     );
     // GT-24: the NBA cards hover and click as on the NBA Slate
     return nba && nbaReady ? <NbaHover kit={nba} data={nbaReady} date={date}>{all}</NbaHover> : all;
-  }, [kit, nba, SlateMatchCard, ready, nbaReady, games, matches, starters, date, teamLink, notes, footyNotes]);
+  }, [kit, nba, mine, SlateMatchCard, ready, nbaReady, games, matches, starters, date, teamLink, notes, footyNotes]);
 
   const z = scale || 1;
   const keep = { width: w / z, height: h / z };
@@ -322,7 +331,11 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
       {state === "ready" ? (
         cards
       ) : state === "empty" ? (
-        <Message date={date} text={nba ? "No games on this day" : "No football matches on this day"} />
+        mine ? (
+          <Message date={date} text="No starred matches on this day" more="To star one: open the Football Slate in footykit and click the ☆ next to the time of a match. It shows up here." />
+        ) : (
+          <Message date={date} text={nba ? "No games on this day" : "No football matches on this day"} />
+        )
       ) : state === "failed" ? (
         <Message date={date} text={nba ? "The games did not load" : "The football matches did not load"} size={keep} retry={retry} editor={editor} />
       ) : (
@@ -409,12 +422,23 @@ function CountdownButton({ starters, noun }: { starters: readonly Starter[]; nou
   );
 }
 
+/** GT-33: "My Slate" with a football kit from before the stars (footykit's site answering with an old one). */
+function OldKit({ shape }: { shape: SportSlateShape }) {
+  const z = shape.props.scale || 1;
+  return (
+    <div className="gs-slate gs-sport-slate" data-testid="sport-slate-widget" data-sports={shape.props.sports} data-date={shape.props.date} data-state="failed" style={{ transform: `scale(${z})` }}>
+      <Message date={shape.props.date} text="My Slate did not load" more="Reload the page to try again." />
+    </div>
+  );
+}
+
 /** The day and why there are no cards; with `retry`, a "Try again". */
-function Message({ date, text, size, retry, editor }: { date: string; text: string; size?: { width: number; height: number }; retry?: () => void; editor?: Editor }) {
+function Message({ date, text, more, size, retry, editor }: { date: string; text: string; /** a second line: what to do */ more?: string; size?: { width: number; height: number }; retry?: () => void; editor?: Editor }) {
   return (
     <div className="gs-slate-msg" data-testid="sport-slate-message" style={size}>
       <b>{slateDateLabel(date)}</b>
       <span>{text}</span>
+      {more && <span data-testid="sport-slate-message-more">{more}</span>}
       {retry && (
         <button type="button" className="gs-slate-retry" data-testid="sport-slate-retry" onPointerDown={(e) => editor?.markEventAsHandled(e)} onClick={retry}>
           Try again
