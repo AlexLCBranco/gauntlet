@@ -52,6 +52,14 @@
 .gs-slate .ck-slate-card {
   pointer-events: auto;
 }
+/* GT-31: no empty band round the cards. calendarkit's Slate copy has a margin (--ck-slate-margin, 12 px) round its
+   cards: the margin of its picture page (padding, and the width set for that page). On the whiteboard the widget ends where its header line and cards end; the
+   1 px right and bottom is the outer cards' own border (they share 1 px borders, -1 px margins). */
+.gs-slate .ck-slate-copy {
+  padding: 0 1px 1px 0;
+  /* its width is set for the picture page, margin included */
+  width: max-content !important;
+}
 /* GT-16: so does the header's "⏱ Countdown" button (calendarkit's link to
    halftime-timer; the header line itself still lets presses through). */
 .gs-slate .ck-slate-countdown-link {

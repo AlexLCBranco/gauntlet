@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-09
+- GT-31 — NBA Slate: no empty band round its edges
+  The NBA Slate on the whiteboard now ends where its cards end: its box and selection line sit right on the header and the outer cards; Slates already on a board lose the band too, their cards staying where they were.
 - GT-33 — "My Slate" on the whiteboard: your picked football matches, notes on show
   The Slate button has a 4th kind, "My Slate (starred football)": only the matches you starred (☆) in footykit for that day, with their notes on show from the start; star or unstar a match in footykit and the card comes or goes, and a day with no star says how to star one.
 ### Internal

@@ -523,13 +523,20 @@ function fit(editor: Editor, id: SlateShape["id"], el: HTMLElement) {
     const room = slateRoom(windowSize(editor));
     // …or at the size the owner last gave an NBA Slate (slateMemory.ts)
     const s = slateSizeOf("nba") ?? Math.min(room.w / natural.w, room.h / natural.h);
-    const next = el.querySelector(".ck-slate-card") ? { scale: s, w: natural.w * s, h: natural.h * s } : fitBoard(natural, 0, page, room);
+    const next = el.querySelector(".ck-slate-card") ? { scale: s, w: natural.w * s, h: natural.h * s, snug: true } : fitBoard(natural, 0, page, room);
     const at = cur.meta?.corner ? { x: cur.x, y: cur.y } : { x: cur.x + (p.w - next.w) / 2, y: cur.y + (p.h - next.h) / 2 };
     const d = arriveDeltaNow(editor, { ...at, w: next.w, h: next.h });
     editor.run(() => editor.updateShape<SlateShape>({ id, type: SLATE_TYPE, x: at.x + d.x, y: at.y + d.y, props: next }), { history: "ignore" });
     return;
   }
   const f = fitBoard(natural, p.scale || 1, page);
+  // GT-31: a Slate placed before the margin round its cards went: moved by that margin, its cards stay where they were
+  const copy = p.snug ? null : el.querySelector<HTMLElement>(".ck-slate-copy");
+  if (copy) {
+    const m = (parseFloat(getComputedStyle(copy).getPropertyValue("--ck-slate-margin")) || 0) * (p.scale || 1);
+    editor.run(() => editor.updateShape<SlateShape>({ id, type: SLATE_TYPE, x: cur.x + m, y: cur.y + m, props: { ...f, snug: true } }), { history: "ignore" });
+    return;
+  }
   if (Math.abs(f.w - p.w) < 0.5 && Math.abs(f.h - p.h) < 0.5 && f.scale === p.scale) return;
   editor.run(() => editor.updateShape<SlateShape>({ id, type: SLATE_TYPE, props: f }), { history: "ignore" });
 }

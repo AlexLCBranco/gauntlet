@@ -27,13 +27,16 @@ declare module "tldraw" {
       /** GT-24: every score hidden, and the games shown again while hidden (hideScores.tsx). */
       hideScores: boolean;
       shownScores: string[];
+      /** GT-31: the box hugs the cards (true, a new Slate's). false: a Slate placed before GT-31, drawn with
+          calendarkit's copy margin round its cards; its first sizing moves it by that margin, so its cards stay put. */
+      snug: boolean;
     };
   }
 }
 
 export type SlateShape = TLShape<typeof SLATE_TYPE>;
 
-const versions = createShapePropsMigrationIds(SLATE_TYPE, { TwoColumns: 1, Scores: 2 });
+const versions = createShapePropsMigrationIds(SLATE_TYPE, { TwoColumns: 1, Scores: 2, Snug: 3 });
 /** GT-7: `cols` (columns chosen once at insert) goes, always 2 columns;
     `hideNotes` comes, notes shown. Saved Slates (and backups) switch to
     the new layout as they load. */
@@ -60,6 +63,16 @@ export const slateMigrations = createShapePropsMigrationSequence({
       down(props: Record<string, unknown>) {
         delete props.hideScores;
         delete props.shownScores;
+      },
+    },
+    {
+      // GT-31: Slates already on a board still have the margin's place round their cards (SlateWidget.tsx fit)
+      id: versions.Snug,
+      up(props: Record<string, unknown>) {
+        props.snug = false;
+      },
+      down(props: Record<string, unknown>) {
+        delete props.snug;
       },
     },
   ],
@@ -93,10 +106,11 @@ export class SlateShapeUtil extends BaseBoxShapeUtil<SlateShape> {
     hideNotes: T.boolean,
     hideScores: T.boolean,
     shownScores: T.arrayOf(T.string),
+    snug: T.boolean,
   };
 
   override getDefaultProps(): SlateShape["props"] {
-    return { date: "", w: 480, h: 140, scale: 0, hideNotes: false, hideScores: false, shownScores: [] };
+    return { date: "", w: 480, h: 140, scale: 0, hideNotes: false, hideScores: false, shownScores: [], snug: true };
   }
   override canEdit() {
     return false;

@@ -37,18 +37,6 @@ From the owner, 2026-12-08: "the footykit slate is very glitchy with the hover o
 - If a fix needs a change in footykit's kit, write a `Blocked:` line naming it; do not work round it.
 - Tests: e2e for each glitch found, on the Football Slate and on the NBA + Football Slate.
 
-### GT-31 — NBA Slate: no empty band round its edges
-**In short:** The NBA Slate on the whiteboard ends where its cards end, with no empty space round them.
-**Batch:** B
-From the owner, 2026-12-08: "the calendarkit slate has a space around the edges when it appears in the gauntlet
-whiteboard for some reason".
-- Find where the space comes from before changing anything (a place to look first: the padding in
-  `src/slate/calendarkit.css`) and say it in the report.
-- The widget's box and its selection outline hug the header line and the outer cards. Slates already on a board lose
-  the band too, without moving their cards on the page.
-- Tests: e2e that the gap between the widget's edge and the outer cards is 0 on each side, for a 1-game and a
-  full night.
-
 ### GT-32 — Saved boards stay alive: a library to open them, and a way to put them back
 **In short:** A saved board opens with every widget working as on the day you made it, nothing frozen, from a list of all your saved boards.
 **Batch:** C
