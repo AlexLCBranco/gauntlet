@@ -3,6 +3,38 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-08 — Batch B: GT-29
+
+**Built:** GT-29 — Football Slate: notes, exactly like the NBA Slate's.
+- ✓ A Football Slate and an NBA + Football Slate: "Show notes" on the little bar gives every football card a note box.
+- ✓ Click the box to type. ⇄ switches PRE / LIVE / POST. Click away: saved. Drag from the box: the Slate moves.
+- ✓ Every box is 3 lines high with its own scrollbar. The note is the match's: the same one footykit shows.
+- ✓ A new Slate starts with notes hidden.
+
+**Blocked:** GT-33 — "My Slate". footykit's Slate kit has no "My Slate" yet: no list of starred matches, no star,
+and its card only draws the followed clubs' matches (a star can be on any match). The question is in the backlog:
+should footykit's kit get this first, as a new footykit item?
+
+**Not built, left in Batch B:** GT-30 (football hover glitches), GT-31 (NBA Slate edge band). The session was past half
+its room (the batch rule), so it stopped after GT-29. Say "build Batch B" in a new session.
+
+**Still waiting:** Batch C (GT-32).
+
+**Choices made without asking** (say if you want any changed):
+- A click on a note also selects the Slate, as on the NBA Slate.
+- With notes on show a football card keeps its width (561); the box goes under its rows.
+
+**Not done:** an exported picture of a Slate shows footykit's note field as it is (not checked).
+
+**Tests:** unit 247 ✓, lint ✓, e2e 426 passed / 9 failed, speed 9 ✓. The full e2e was run in three parts (the whole
+takes over 20 minutes); the second part ran 12.5 minutes because parity.e2e.ts:357 sat until its 5-minute limit.
+The 9 failures, none from this batch: boards:289, boardwidget:79, parity:131, parity:357 (the local Boardkit is
+newer than the pin), slate:256, slatehover:301 (stale since calendarkit moved on): all six already in HANDOFF.
+arrive:153 and sync:160 put today's real NBA Slate on the page and 2026-12-09 has no games. footyhover:112 (football)
+failed once in the full run (a window left behind after a pan: GT-30's subject), passed alone before and after.
+
+**To test by hand:** only the feel of typing a note on a football card.
+
 ## 2026-12-08 — GT-19
 
 **Built:** GT-19 — Things stick to a card (it has no batch letter: a batch of its own).
