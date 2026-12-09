@@ -152,6 +152,14 @@ for (const sports of KINDS) {
     const pop = page.getByTestId("series-popup");
     await expect(pop).toBeVisible();
     const season = await pop.getByTestId("series-season").innerText();
+    // straight from the chip into the window in one move, then to ◀ (GT-30: a path through the few pixels between
+    // chip and window runs on footykit's 100 ms grace, which a slow frame of the test browser could outlast)
+    {
+      const c = await box(target(page, TARGETS[1].sel));
+      const w = await box(pop);
+      await page.mouse.move(c.x + c.width / 2, w.y + 6);
+      await expect(pop).toBeVisible();
+    }
     await hover(page, pop.getByTestId("series-prev-season"));
     await expect(pop).toBeVisible();
     await page.mouse.down();

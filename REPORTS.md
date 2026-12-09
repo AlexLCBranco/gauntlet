@@ -3,6 +3,22 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-09 — Batch B: GT-30
+
+**Unblocked (2026-12-09):** footykit FK-108 shipped (v0.119.0), so GT-30 was built in this run.
+
+**Built:** GT-30 — Football Slate: hover without glitches.
+- ✓ Pan or zoom: a football window closes at once (it stayed about 300 ms before).
+- ✓ One window at a time: football or NBA, never two, also when you sweep fast over the chips.
+- ✓ Every football window (the season series too) is drawn above anything laid over the Slate.
+- ✓ At zoom 50 %, 100 % and 200 %, and near the window's edges, the windows open at reading size, inside the window.
+- Cause found on the way: the whiteboard's own "close on pan or zoom" for football windows never ran (it waited for
+  cards that were still loading). Now it always runs.
+- Tests: e2e/footyglitch.e2e.ts (no longer parked). The pan/zoom and NBA-to-football tests fail on the old code. The
+  "on top of an item" and "click keeps the window" tests pass on the old code too, so they guard but do not prove those parts.
+
+**To try by hand (feel only):** point at the chips of a football card and pan. Does it feel calm?
+
 ## 2026-12-09 — Batch B: GT-33, GT-31
 
 **Built:** GT-33 — "My Slate" on the whiteboard.

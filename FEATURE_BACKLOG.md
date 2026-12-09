@@ -15,29 +15,6 @@ checklists, no browser windows left open. tldraw is pinned at 5.5.2: check its o
 ## Ready
 
 
-### GT-30 — Football Slate: hover without glitches
-**In short:** Pointing at things on a football card on the whiteboard behaves as calmly as on an NBA card.
-**Batch:** B
-**Answered (2026-12-09):** the glitches found (2026-12-09, e2e/footyglitch.e2e.ts, parked) all come from footykit's Slate kit, which
-gives a host no way to (1) close its hover windows at once: after a pan or a zoom they stay ~17 frames (about 300 ms),
-because the kit only closes them on its own 100 ms timer; (2) keep one window open at a time: a fast sweep over the
-chips has 2 to 5 football windows open together (each card closes its own after 100 ms), and from a football chip to
-an NBA one both are open for ~5 frames; (3) draw the season-series window on the page instead of inside the card
-(an item over the Slate covers it). Not seen: wrong size or place at zoom 0.5, 1 and 2 or near the window's edges.
-Should footykit's kit get this first, as a new footykit item (a "close now" call, one window at a time across cards,
-and a host layer for its windows, as calendarkit's kit has)? → "Yes, footykit first".
-Blocked: waits for footykit FK-108
-From the owner, 2026-12-08: "the footykit slate is very glitchy with the hover on the gauntlet".
-- First reproduce and list the glitches in the report (he did not say which): hover every chip on a Football Slate at
-  several zooms, while moving fast between cards, near the window's edges, with another item on top of the Slate.
-- Known from the 2026-12-08 report and to be fixed here: the season-series window is drawn inside the Slate (an item
-  on top covers it) while the NBA one is drawn on the page; football windows close up to 100 ms after a pan or zoom
-  while NBA ones close at once; a football and an NBA window can be open together for up to 100 ms.
-- Target: the same rules as the NBA Slate (GT-9): one window at a time, on top of everything, closed at once on pan,
-  zoom or leaving, no flicker, no window left behind.
-- If a fix needs a change in footykit's kit, write a `Blocked:` line naming it; do not work round it.
-- Tests: e2e for each glitch found, on the Football Slate and on the NBA + Football Slate.
-
 ### GT-32 — Saved boards stay alive: a library to open them, and a way to put them back
 **In short:** A saved board opens with every widget working as on the day you made it, nothing frozen, from a list of all your saved boards.
 **Batch:** C

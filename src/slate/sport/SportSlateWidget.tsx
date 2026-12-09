@@ -204,7 +204,7 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
   const links = useLinkPress(COUNTDOWN_LINK);
   // GT-24: the football cards hover and click as on footykit's own Slate
   const footyPress = useFootyPress();
-  useFootyPopups(content, editor);
+  useFootyPopups(content, editor, !!ready);
   const teamLink = useMemo(() => (teamId: string, day: string) => kit.teamCalendarUrl(teamId, day), [kit]);
   const lone = useValue("sport slate alone selected", () => editor.getOnlySelectedShapeId() === shape.id && editor.isIn("select.idle") && !editor.getEditingShapeId(), [editor, shape.id]);
 

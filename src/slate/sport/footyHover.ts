@@ -1,5 +1,10 @@
 import { useEffect, useRef, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type RefObject, type SyntheticEvent } from "react";
+import { flushSync } from "react-dom";
 import { react, type Editor } from "tldraw";
+
+import { getKit } from "../kit";
+import { popLayer } from "../hover";
+import { footyLayer, getFootyKit } from "./footyKit";
 
 // GT-24: footykit's cards on the whiteboard behave as on footykit's own
 // Slate. The cards bring their own hover windows (the streak, the season
@@ -9,11 +14,14 @@ import { react, type Editor } from "tldraw";
 // - a click: the whiteboard keeps every press (a click never reaches the
 //   card), so a link or button pressed and released on the spot is opened
 //   here, and a press that moves still moves the widget (as ../hover.tsx);
-// - the season-series window is drawn inside the card (the streak's and the
-//   competition's are drawn on the page itself): inside a scaled widget it
-//   would land in the wrong place at the wrong size, so it is put back where
-//   footykit asked for it, at reading size;
-// - a pan, a zoom or a press elsewhere closes the open window (GT-9).
+// - GT-30: every window is drawn in the whiteboard's football layer
+//   (footyLayer, footykit FK-108), above every item and at reading size; with
+//   a live kit older than that, the season-series window is still drawn
+//   inside the card and put back where footykit asked for it (placeSeries);
+// - a pan, a zoom or a press elsewhere closes the open window at once (GT-9,
+//   GT-30: footykit's closeSlatePopups);
+// - one window at a time across both kits (GT-30): a football window opening
+//   closes calendarkit's NBA one in the same frame, and the other way round.
 
 /** How far a press may move and still be a click. */
 const CLICK_SLOP = 4;
@@ -22,9 +30,11 @@ const CARD = ".fk-card";
 /** The season-series window, drawn inside the widget (the streak's is on the page). */
 const SERIES = ".fk-series-pop:not(.fk-streak-pop)";
 /** footykit's hover windows, wherever they are drawn. */
-export const FOOTY_POPUPS = ".fk-series-pop, .fk-cc-pop";
+export const FOOTY_POPUPS = ".fk-pop, .fk-series-pop, .fk-cc-pop";
 const POPUPS = FOOTY_POPUPS;
-const PRESSABLE = "a[href], button:not(:disabled)";
+/** A card's season-series chip: hover opens its window, a click keeps it open. */
+const SERIES_CHIP = '[data-testid="series-chip"]';
+const PRESSABLE ="a[href], button:not(:disabled)";
 /** GT-29: a card's note box and its ⇄: their presses are the note's own (./footyNotes.ts). */
 export const FOOTY_NOTE = ".fk-gnote, .fk-gnote-head";
 
@@ -88,21 +98,54 @@ function placeSeries(root: HTMLElement, pop: HTMLElement) {
   pop.style.transform = want;
 }
 
-/** Tells footykit's cards the pointer left: their hover windows close (footykit's own rule, within 100 ms). */
-function closeFootyPopups() {
+/** Closes the open football hover window now (footykit FK-108). A live kit older than that: tells its cards the
+    pointer left, and the window closes on footykit's own 100 ms timer. */
+export function closeFootyPopups() {
+  const k = getFootyKit();
+  if (k?.closeSlatePopups) {
+    const close = k.closeSlatePopups;
+    flushSync(() => close());
+    return;
+  }
   if (!document.querySelector(POPUPS)) return;
   const over = [...document.querySelectorAll<HTMLElement>(`${CARD} :hover`)].pop();
   over?.dispatchEvent(new MouseEvent("mouseout", { bubbles: true, relatedTarget: document.documentElement }));
 }
 
-/** The widget's football hover windows: the season series in its place, and all closed by a pan, a zoom or a press elsewhere. */
-export function useFootyPopups(root: RefObject<HTMLElement | null>, editor: Editor) {
+const noPopup = () => {};
+/** calendarkit's NBA windows close now (its one-window gate, as ../hover.tsx's closePopupsNow). */
+function closeNbaPopups() {
+  const k = getKit();
+  if (!k) return;
+  flushSync(() => {
+    k.claimPopup(noPopup);
+    k.releasePopup(noPopup);
+  });
+}
+/** What in calendarkit's layer is a hover window (not a selected Slate's date bar). */
+const isNbaWindow = (n: Node) => n instanceof Element && !n.closest(".gs-slate-bar") && !n.querySelector(".gs-slate-bar");
+
+let crossed = false;
+/** GT-30: one window at a time across the two kits, whatever widget each is on. Each kit keeps its own windows one at
+    a time; a window of one kit appearing closes the other kit's before the browser draws the frame. */
+function crossGate() {
+  if (crossed) return;
+  crossed = true;
+  new MutationObserver((ms) => {
+    if (ms.some((m) => m.addedNodes.length)) closeNbaPopups();
+  }).observe(footyLayer(), { childList: true });
+  new MutationObserver((ms) => {
+    if (ms.some((m) => [...m.addedNodes].some(isNbaWindow)) && footyLayer().childElementCount) closeFootyPopups();
+  }).observe(popLayer(), { childList: true, subtree: true });
+}
+
+/** The widget's football hover windows: the season series in its place, and all closed by a pan, a zoom or a press
+    elsewhere. `drawn`: the widget's cards are on the page (its content element exists only once they are). */
+export function useFootyPopups(root: RefObject<HTMLElement | null>, editor: Editor, drawn: boolean) {
+  // GT-30: not tied to the cards being drawn. It was, and the widget starts with "Loading": the effect found no
+  // content, never ran again, and a pan or a zoom left the windows to footykit's own 100 ms timer.
   useEffect(() => {
-    const el = root.current;
-    if (!el) return;
-    const fix = () => el.querySelectorAll<HTMLElement>(SERIES).forEach((pop) => placeSeries(el, pop));
-    const mo = new MutationObserver(fix);
-    mo.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ["style"] });
+    crossGate();
     let first = true;
     const stop = react("football popups follow the camera", () => {
       editor.getCamera();
@@ -110,13 +153,24 @@ export function useFootyPopups(root: RefObject<HTMLElement | null>, editor: Edit
       first = false;
     });
     const down = (e: PointerEvent) => {
-      if (!inside(e.target, POPUPS)) closeFootyPopups();
+      // GT-30: a press on the season-series chip is its own (its click keeps the window open): closing it on the
+      // press drew one frame without it
+      if (inside(e.target, SERIES_CHIP)) return;
+      if (!inside(e.target, POPUPS) && !(e.target instanceof Node && footyLayer().contains(e.target))) closeFootyPopups();
     };
     window.addEventListener("pointerdown", down, true);
     return () => {
-      mo.disconnect();
       stop();
       window.removeEventListener("pointerdown", down, true);
     };
-  }, [root, editor]);
+  }, [editor]);
+  // a live kit older than footykit FK-108 draws the season series inside the card: put back at reading size
+  useEffect(() => {
+    const el = root.current;
+    if (!el || !drawn) return;
+    const fix = () => el.querySelectorAll<HTMLElement>(SERIES).forEach((pop) => placeSeries(el, pop));
+    const mo = new MutationObserver(fix);
+    mo.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ["style"] });
+    return () => mo.disconnect();
+  }, [root, drawn]);
 }

@@ -8,9 +8,6 @@ import { box } from "./helpers";
  * the window's edges. Each test samples what is open on every frame of the browser.
  */
 
-// Parked until footykit's kit can close its windows at once and keep one open at a time (FEATURE_BACKLOG.md, GT-30's
-// Blocked line): these tests fail today on footykit's 100 ms close timers, by design of its kit. Not a flaky test.
-test.fixme(true, "GT-30 waits for footykit's kit (close now, one window at a time, a host layer for its windows)");
 
 const TZ = "America/Sao_Paulo";
 test.use({ timezoneId: TZ, viewport: { width: 1920, height: 1080 } });
@@ -85,15 +82,16 @@ for (const sports of KINDS) {
         const t0 = await page.evaluate((to) => {
           const e = (window as any).editor;
           const c = e.getCamera();
-          // far enough that no chip of the Slate is under the still pointer any more
-          e.setCamera(to === "pan" ? { x: c.x - 3000, y: c.y, z: c.z } : { x: c.x + 2000, y: c.y, z: c.z * 0.5 });
+          // far enough that no chip of the Slate is under the still pointer any more (force: the page's bounds would
+          // hold the camera where it is, and nothing would move)
+          e.setCamera(to === "pan" ? { x: c.x - 3000, y: c.y, z: c.z } : { x: c.x + 2000, y: c.y, z: c.z * 0.5 }, { force: true });
           return performance.now();
         }, to);
         await page.waitForTimeout(300);
         const f = (await frames(page)).filter((x) => x.t > t0);
         const late = f.filter((x) => x.f > 0 && x.t - t0 > 40);
         expect(late.length, `${chip} ${to}: frames with a window still open more than 40 ms after`).toBe(0);
-        await page.evaluate(() => void (window as any).editor.setCamera({ x: 0, y: 0, z: 1 }));
+        await page.evaluate(() => void (window as any).editor.setCamera({ x: 0, y: 0, z: 1 }, { force: true }));
       }
   });
 
@@ -153,18 +151,24 @@ for (const sports of KINDS) {
         await page.mouse.move(EMPTY.x, EMPTY.y);
         await page.evaluate(({ z, corner }) => {
           const e = (window as any).editor;
-          const b = e.getShapePageBounds("shape:s");
-          // the Slate's first card near the right-bottom of the window, or in the middle
-          const sx = corner === "edge" ? 1920 - 120 : 700, sy = corner === "edge" ? 1080 - 60 : 300;
-          e.setCamera({ x: sx / z - b.minX, y: sy / z - b.minY, z });
+          // where the first football card is on the page (on a Combined Slate it is under the NBA games)
+          const r = document.querySelector('[id="shape:s"] .gs-sport-cell[data-sport="football"]')!.getBoundingClientRect();
+          const b = e.screenToPage({ x: r.left, y: r.top });
+          // that card near the right-bottom of the window (just above the whiteboard's bottom bar), or in the middle
+          const sx = corner === "edge" ? 1920 - 260 : 700, sy = corner === "edge" ? 1080 - 220 : 300;
+          e.setCamera({ x: sx / z - b.x, y: sy / z - b.y, z }, { force: true });
         }, { z, corner });
         await page.waitForTimeout(100);
+        let tried = 0;
         for (const chip of CHIPS) {
           await page.mouse.move(EMPTY.x - 600, EMPTY.y - 600);
           const el = widget(page).locator(footyChip(chip)).first();
           const b = await box(el);
           const x = b.x + b.width / 2, y = b.y + b.height / 2;
           if (x < 0 || y < 0 || x > 1920 || y > 1080) continue;
+          // a chip under the whiteboard's own controls (its bottom bar) cannot be pointed at
+          if (!(await el.evaluate((c, p) => c.contains(document.elementFromPoint(p.x, p.y)), { x, y }))) continue;
+          tried++;
           await page.mouse.move(x, y, { steps: 3 });
           const pop = page.locator(FOOTY).first();
           await expect(pop, `${chip} z${z} ${corner}`).toBeVisible();
@@ -172,6 +176,7 @@ for (const sports of KINDS) {
           expect(r.s, `${chip} z${z} ${corner}: reading size`).toBeCloseTo(1, 2);
           expect(r.in, `${chip} z${z} ${corner}: inside the window`).toBe(true);
         }
+        expect(tried, `z${z} ${corner}: chips pointed at`).toBeGreaterThan(0);
       }
     }
   });
@@ -193,4 +198,18 @@ test("GT-30 (nba+football): from an NBA chip straight to a football one and back
     const f = await frames(page);
     expect(f.filter((x) => x.f > 0 && x.n > 0).length, "frames with a football and an NBA window").toBe(0);
   }
+});
+
+test("GT-30 (nba+football): a click on a football season-series chip keeps its window on every frame (no blink)", async ({ page }) => {
+  await open(page, "nba+football");
+  const c = await center(page, footyChip('[data-testid="series-chip"]'));
+  await page.mouse.move(c.x, c.y, { steps: 3 });
+  await expect(page.getByTestId("series-popup")).toBeVisible();
+  await sample(page);
+  await page.mouse.down();
+  await page.mouse.up();
+  await page.waitForTimeout(250);
+  const f = await frames(page);
+  await expect(page.getByTestId("series-popup")).toBeVisible();
+  expect(f.filter((x) => x.f === 0).length, "frames with no football window").toBe(0);
 });

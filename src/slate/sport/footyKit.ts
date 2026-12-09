@@ -21,7 +21,9 @@ import { manifestKey, SLATEKIT_API, usableManifest, type Manifest } from "../man
 
 export const FOOTY_MANIFEST_URL = "/football/slatekit/manifest.json";
 
-export type FootyKitModule = typeof Pinned;
+/** GT-30: the kit's hover-window calls (footykit FK-108, v0.119.0): a live kit older than that has none of them. */
+type GateCalls = "claimPopup" | "releasePopup" | "closeSlatePopups" | "setSlatePopupLayer";
+export type FootyKitModule = Omit<typeof Pinned, GateCalls> & Partial<Pick<typeof Pinned, GateCalls>>;
 export interface FootyKit extends FootyKitModule {
   /** "live": footykit's current kit from its site; "pinned": this build's own copy. */
   readonly kitSource: "live" | "pinned";
@@ -41,10 +43,25 @@ let loading: Promise<FootyKit> | null = null;
 const subs = new Set<() => void>();
 const set = (k: FootyKit) => {
   current = k;
+  // GT-30: the kit draws its hover windows (the season series too) in the whiteboard's layer, above every item
+  k.setSlatePopupLayer?.(footyLayer());
   subs.forEach((f) => f());
 };
 
 export const getFootyKit = () => current;
+
+let layer: HTMLElement | null = null;
+/** GT-30: the one layer the football cards' hover windows are drawn in (as the NBA cards' popLayer, ../hover.tsx): on
+    the page itself, fixed to the window, above the whiteboard, so no item covers a window and it keeps its reading
+    size however the widget is scaled. Only the windows in it take the pointer (sport.css). */
+export function footyLayer(): HTMLElement {
+  if (layer?.isConnected) return layer;
+  layer = document.createElement("div");
+  layer.className = "gs-footy-pops";
+  layer.dataset.testid = "footy-popups";
+  document.body.appendChild(layer);
+  return layer;
+}
 export function subscribeFootyKit(fn: () => void) {
   subs.add(fn);
   return () => void subs.delete(fn);

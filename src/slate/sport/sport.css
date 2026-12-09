@@ -148,6 +148,22 @@ body > .fk-pop {
   z-index: 550;
   line-height: normal;
 }
+/* GT-30: the football windows' own layer (footyKit.ts, footykit FK-108): on the page, fixed to the window, above the
+   whiteboard and every item on it, as the NBA cards' layer (../calendarkit.css). Only its windows take the pointer. */
+.gs-footy-pops {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 550;
+  width: 0;
+  height: 0;
+  overflow: visible;
+  pointer-events: none;
+  line-height: normal;
+}
+.gs-footy-pops > .fk-pop {
+  pointer-events: auto;
+}
 
 /* GT-29: a football card's note box (footykit's), as the NBA Slate widget's (GT-11): 3 lines high whatever its text,
    with its own scrollbar, so every card of a Slate is the same height. Its field and ⇄ take the pointer with the card. */

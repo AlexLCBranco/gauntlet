@@ -9,3 +9,5 @@
 
 export * from "footykit/src/slate";
 export const SLATEKIT_API = 1;
+// GT-30: the kit's hover-window calls (footykit FK-108, v0.119.0), as footykit's src/slate/kit.ts exports them
+export { claimPopup, closeSlatePopups, releasePopup, setSlatePopupLayer } from "footykit/src/components/popupGate";
