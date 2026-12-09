@@ -69,7 +69,7 @@ const noteOf = (w: Locator, gameId: string) => {
 const sizeOf = (l: Locator) => l.evaluate((el) => [(el as HTMLElement).offsetWidth, (el as HTMLElement).offsetHeight]);
 const shapeAt = (page: Page, id: string) => page.evaluate((id) => { const s = (window as any).editor.getShape(id); return { x: s.x as number, y: s.y as number }; }, id);
 
-test("GT-24 notes: a new Combined Slate has its notes hidden; the bar's \"Show notes\" gives every NBA card the NBA Slate's own note box, the card as big as on the NBA Slate, no card squeezed or cut; one undo hides them; a Football Slate's bar has no notes switch", async ({ page }) => {
+test("GT-24 notes: a new Combined Slate has its notes hidden; the bar's \"Show notes\" gives every NBA card the NBA Slate's own note box, the card as big as on the NBA Slate, no card squeezed or cut; one undo hides them", async ({ page }) => {
   const { date, ids } = await bothDay(page);
   await open(page, date, { withNba: true });
   await expect(mix(page)).toHaveAttribute("data-notes", "hidden");
@@ -85,7 +85,7 @@ test("GT-24 notes: a new Combined Slate has its notes hidden; the bar's \"Show n
   await expect(mix(page)).toHaveAttribute("data-notes", "shown");
   await expect(sw).toHaveText("Hide notes");
   await expect(mix(page).locator(".ck-slate-card .ck-gnote")).toHaveCount(ids.length);
-  await expect(mix(page).getByTestId("note-switch")).toHaveCount(ids.length);
+  await expect(mix(page).locator(".ck-slate-card").getByTestId("note-switch")).toHaveCount(ids.length);
   // the copy's own header line is not drawn twice
   await expect(mix(page).locator(".ck-slate-header:visible")).toHaveCount(0);
   await settled(page);
@@ -109,7 +109,7 @@ test("GT-24 notes: a new Combined Slate has its notes hidden; the bar's \"Show n
       cut: cells.filter((c) => { const card = c.querySelector(".ck-slate-card, .fk-card"); return !card || !inside(r(card), r(c)) || !inside(r(c), r(root)); }).length,
       widths: [...new Set(cells.map((c) => (c as HTMLElement).offsetWidth))],
       nbaCard: (root.querySelector(".ck-slate-card") as HTMLElement).offsetWidth,
-      football: [...new Set([...root.querySelectorAll<HTMLElement>(".fk-card")].map((c) => `${c.offsetWidth}x${c.offsetHeight}`))],
+      football: [...new Set([...root.querySelectorAll<HTMLElement>(".fk-card")].map((c) => c.offsetWidth))],
       overlap: cells.some((a, i) => cells.some((b, j) => j > i && r(a).left < r(b).right - 1.5 * s && r(b).left < r(a).right - 1.5 * s && r(a).top < r(b).bottom - 1.5 * s && r(b).top < r(a).bottom - 1.5 * s)),
     };
   });
@@ -117,7 +117,7 @@ test("GT-24 notes: a new Combined Slate has its notes hidden; the bar's \"Show n
   expect(layout.overlap).toBe(false);
   expect(layout.widths).toHaveLength(1);
   expect(layout.widths[0]).toBeGreaterThanOrEqual(layout.nbaCard);
-  expect(layout.football).toEqual(["561x96"]);
+  expect(layout.football).toEqual([561]); // GT-29: with their own note box under the rows
   // the widget's box followed its cards
   const shownBox = await page.evaluate(() => { const e = (window as any).editor; const s = e.getShape("shape:mix"); const el = document.querySelector('[id="shape:mix"] [data-testid="sport-slate-widget"]') as HTMLElement; return { w: s.props.w as number, want: el.offsetWidth * s.props.scale }; });
   expect(shownBox.w).toBeCloseTo(shownBox.want, 0);
@@ -129,12 +129,6 @@ test("GT-24 notes: a new Combined Slate has its notes hidden; the bar's \"Show n
   await expect(mix(page).locator(".ck-gnote")).toHaveCount(0);
   await expect.poll(() => page.evaluate(() => (window as any).editor.getShape("shape:mix").props.w as number)).toBeCloseTo(hiddenBox, 0);
 
-  // a Football Slate has no notes yet (GT-29): no switch on its bar
-  await page.evaluate((date) => { const e = (window as any).editor; e.createShape({ id: "shape:foot", type: "sport-slate", x: 40, y: 800, props: { date, sports: "football", scale: 0.3 }, meta: { corner: true } }); }, date);
-  await expect(page.locator('[id="shape:foot"] [data-testid="sport-slate-widget"]')).toHaveAttribute("data-state", "ready", { timeout: 30_000 });
-  await page.evaluate(() => void (window as any).editor.select("shape:foot"));
-  await expect(page.getByTestId("slate-date-bar")).toBeVisible();
-  await expect(page.getByTestId("slate-notes")).toHaveCount(0);
 });
 
 test("GT-24 notes: on a Combined Slate a click on an NBA card's note opens it; typed, switched with ⇄, saved as the game's note on a click away; the NBA Slate shows the same note at once; a drag from a note moves the Slate and opens nothing", async ({ page }) => {

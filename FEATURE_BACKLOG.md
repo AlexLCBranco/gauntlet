@@ -15,22 +15,6 @@ checklists, no browser windows left open. tldraw is pinned at 5.5.2: check its o
 ## Ready
 
 
-### GT-29 — Football Slate: notes, exactly like the NBA Slate's
-**In short:** Every football card on the whiteboard has the same note box as the NBA cards: PRE / LIVE / POST, saved in footykit too.
-**Batch:** B
-From the owner, 2026-12-08: "descriptions for the footykit slate that work exactly like the calendarkit slate ones".
-Checked that day: footykit's own Slate already has the same note box as calendarkit's; the Football Slate widget here
-has none (GT-24's report, 2026-12-08: "Not built: notes").
-- On the Football Slate widget, each card gets footykit's note box, behaving as the NBA Slate widget's does (GT-4,
-  GT-11): three spaces switched with ⇄, the label of the space on show, saved as typed and on a click away, its own
-  scrollbar at a fixed height, a "hide notes" switch, and the text is the match's: the same in footykit.
-- Default (owner, 2026-12-08): on the Football Slate with every match, notes start hidden, because with notes on
-  show "it would be way too big"; the switch shows them. Only the picked-matches Slate starts with notes on show
-  (GT-33). The NBA Slate widget keeps its own default (notes on show; checked in `SlateShape.tsx` that day).
-- Any difference from the NBA Slate widget's notes is a bug.
-- The football cards on the NBA + Football Slate get the same. The NBA cards there are GT-24's question 1, not this.
-- Tests: reuse the NBA Slate widget's note checks on a Football Slate; a note typed here shows in footykit's storage.
-
 ### GT-33 — "My Slate" on the whiteboard: your picked football matches, notes on show
 **In short:** You can put a Slate with only the football matches you picked on the whiteboard, and its notes are on show from the start, like the NBA Slate's.
 **Batch:** B

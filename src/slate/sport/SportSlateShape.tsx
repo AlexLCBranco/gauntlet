@@ -27,8 +27,8 @@ declare module "tldraw" {
       /** How much the cards are scaled; 0 until first sized. */
       scale: number;
       /** GT-24: the note boxes hidden (true, a new sport Slate's: with notes on show a whole day "would be way too
-          big", owner 2026-12-08) or on show. Today only a Combined Slate's NBA cards have a note box (the football
-          cards': GT-29). Hiding never touches a note. */
+          big", owner 2026-12-08) or on show. Every card has a note box (NBA: GT-24; football: GT-29). Hiding never
+          touches a note. */
       hideNotes: boolean;
       /** GT-24: every score hidden, and the games shown again while hidden (../hideScores.tsx). */
       hideScores: boolean;

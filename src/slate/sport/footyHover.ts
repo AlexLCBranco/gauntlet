@@ -25,6 +25,8 @@ const SERIES = ".fk-series-pop:not(.fk-streak-pop)";
 export const FOOTY_POPUPS = ".fk-series-pop, .fk-cc-pop";
 const POPUPS = FOOTY_POPUPS;
 const PRESSABLE = "a[href], button:not(:disabled)";
+/** GT-29: a card's note box and its ⇄: their presses are the note's own (./footyNotes.ts). */
+export const FOOTY_NOTE = ".fk-gnote, .fk-gnote-head";
 
 const inside = (t: EventTarget | null, sel: string) => (t instanceof Element ? t.closest<HTMLElement>(sel) : null);
 
@@ -48,7 +50,7 @@ export function useFootyPress() {
   }, []);
   return {
     onPointerDownCapture: (e: ReactPointerEvent) => {
-      if (e.button !== 0 || inside(e.target, POPUPS) || !inside(e.target, CARD)) return;
+      if (e.button !== 0 || inside(e.target, POPUPS) || inside(e.target, FOOTY_NOTE) || !inside(e.target, CARD)) return;
       const el = inside(e.target, PRESSABLE);
       if (el) press.current = { x: e.clientX, y: e.clientY, el };
     },
@@ -63,7 +65,7 @@ export function useFootyPress() {
     },
     // the link or button was already opened on the pointer's release (or the press was a drag)
     onClickCapture: (e: ReactMouseEvent) => {
-      if (!e.nativeEvent.isTrusted || inside(e.target, POPUPS) || !inside(e.target, CARD)) return;
+      if (!e.nativeEvent.isTrusted || inside(e.target, POPUPS) || inside(e.target, FOOTY_NOTE) || !inside(e.target, CARD)) return;
       const el = inside(e.target, PRESSABLE);
       if (!el) return;
       e.preventDefault();

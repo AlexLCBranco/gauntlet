@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-08
+- GT-29 — Football Slate: notes, exactly like the NBA Slate's
+  Pick a Football Slate or an NBA + Football Slate and click "Show notes" on its little bar: every football card gets a note box (PRE / LIVE / POST with ⇄, 3 lines high with its own scrollbar); click it to type, click away to save, and the note is the same one footykit shows for that match.
 - GT-19 — Things stick to a card
   Drop a text, a shape, a picture or a drawing on a card (the card lights up blue) and it is stuck to it: it goes wherever the card goes, gets bigger or smaller with its board, and is deleted with the card; drag it off the card and it is let go.
 - GT-25 — Combined Slate layout: one block per sport, no box inside a box

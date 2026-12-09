@@ -158,7 +158,7 @@ test("GT-14: with no usable kit the pinned copy draws the same cards; a newer ki
   expect((await shape(page)).props).toEqual(before);
 });
 
-test("GT-14: the selected Football Slate has the day bar (‹ day ›, no notes button): its arrows and ← / → step the day, one undo step each; a day without matches says so", async ({ page }) => {
+test("GT-14: the selected Football Slate has the day bar (‹ day ›, and since GT-29 the notes button): its arrows and ← / → step the day, one undo step each; a day without matches says so", async ({ page }) => {
   const { snap, date } = await busiest(page);
   await open(page, noonOn(date));
   await place(page, date);
@@ -166,7 +166,7 @@ test("GT-14: the selected Football Slate has the day bar (‹ day ›, no notes 
   await page.evaluate(() => void (window as any).editor.select("shape:foot"));
   const bar = page.getByTestId("slate-date-bar");
   await expect(bar).toBeVisible();
-  await expect(bar.getByTestId("slate-notes")).toHaveCount(0);
+  await expect(bar.getByTestId("slate-notes")).toHaveText("Show notes");
   await expect(bar.getByTestId("slate-next")).toHaveAttribute("aria-label", "Next day");
   await bar.getByTestId("slate-next").click();
   await expect(widget(page)).toHaveAttribute("data-date", nextDay(date));

@@ -16,6 +16,7 @@ import { slateSizeOf } from "../slateMemory";
 import { SLATE_TIME_ZONE, slateDateLabel, slateDayOf, stepSlateDate } from "../today";
 import { countdownOf, countdownTip, startTime, type Starter } from "./countdown";
 import { FOOTY_POPUPS, useFootyPopups, useFootyPress } from "./footyHover";
+import { useFootyNotes } from "./footyNotes";
 import { checkFootyKit, getFootyKit, subscribeFootyKit, type FootyKit } from "./footyKit";
 import type { FootyData } from "./footyPinned";
 import { SPORT_SLATE_TYPE, type SportSlateShape } from "./SportSlateShape";
@@ -46,7 +47,11 @@ import "./sport.css";
 // card with its note box (calendarkit's live copy of that one game, `NbaNoteCard`), at the size it has there, never
 // squeezed (owner, 2026-12-08: "the nba cards should keep their size … the soccer slate has to adjust"): every cell is
 // as wide as the widest NBA card, each row as tall as its tallest card, and a
-// football card sits at its own size, centred in its cell. The football cards' own note boxes are GT-29.
+// football card sits at its own size, centred in its cell.
+//
+// GT-29, the football cards' notes: footykit's own note box (its kit's card with `notes`, footykit's store: the
+// match's note, the same in footykit), made to behave as the NBA Slate widget's (./footyNotes.ts). Hidden on a new
+// Slate (owner, 2026-12-08: with notes on show a whole day "would be way too big"); the bar's switch shows them.
 
 /** Two columns, as the NBA Slate (a one-match day: its one card). */
 export const SPORT_SLATE_COLS = 2;
@@ -143,8 +148,10 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
   const editor = useEditor();
   const content = useRef<HTMLDivElement>(null);
   const { date, w, h, scale, hideScores, shownScores } = shape.props;
-  // GT-24: note boxes, where the Slate has cards that take notes (a Combined Slate's NBA cards)
-  const notes = !!nba && !shape.props.hideNotes;
+  // GT-24, GT-29: note boxes on every card (NBA: calendarkit's; football: footykit's)
+  const notes = !shape.props.hideNotes;
+  const footyNotes = useMemo(() => kit.localNotesStore(), [kit]);
+  const notePress = useFootyNotes();
   useNoteWheel(content);
   const inExport = useInExport();
   const d = useSyncExternalStore(subscribeData, () => data);
@@ -212,6 +219,8 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
     // NBA Slate's card with its note box), and a football card wider than it is drawn smaller to fit
     const cardW = (hideNotes: boolean) => (nba && nbaReady && games?.length ? Math.max(...games.map((g) => copyCardWidth(nba, nbaReady, [g.game], hideNotes))) : nba!.slateCardWidth(false));
     const cellW = nba ? cardW(!notes) : kit.SLATE_CARD_WIDTH;
+    // GT-29: with its note box a football card keeps its width (the box goes under its rows)
+    const footyCard = (id: string) => <SlateMatchCard data={ready} matchId={id} timeZone={SLATE_TIME_ZONE} teamLink={teamLink} live notes={notes ? footyNotes : undefined} width={notes ? kit.SLATE_CARD_WIDTH : undefined} />;
     const zoom = Math.min(1, cellW / kit.SLATE_CARD_WIDTH);
     const tracks = (n: number) => `repeat(${Math.min(SPORT_SLATE_COLS, n)}, ${cellW - 1}px)`;
     const grid = {
@@ -232,10 +241,10 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
             {m.sport === "football" ? (
               nba ? (
                 <div className="gs-sport-zoom" data-gs-zoom={zoom} style={{ zoom }}>
-                  <SlateMatchCard data={ready} matchId={m.id} timeZone={SLATE_TIME_ZONE} teamLink={teamLink} live />
+                  {footyCard(m.id)}
                 </div>
               ) : (
-                <SlateMatchCard data={ready} matchId={m.id} timeZone={SLATE_TIME_ZONE} teamLink={teamLink} live />
+                footyCard(m.id)
               )
             ) : (
               SlateGame && nbaReady && byId.has(m.id) && (
@@ -281,7 +290,7 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
     );
     // GT-24: the NBA cards hover and click as on the NBA Slate
     return nba && nbaReady ? <NbaHover kit={nba} data={nbaReady} date={date}>{all}</NbaHover> : all;
-  }, [kit, nba, SlateMatchCard, ready, nbaReady, games, matches, starters, date, teamLink, notes]);
+  }, [kit, nba, SlateMatchCard, ready, nbaReady, games, matches, starters, date, teamLink, notes, footyNotes]);
 
   const z = scale || 1;
   const keep = { width: w / z, height: h / z };
@@ -299,13 +308,15 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
       data-sports={shape.props.sports}
       data-date={date}
       data-state={state}
-      data-notes={nba ? (notes ? "shown" : "hidden") : undefined}
+      data-notes={notes ? "shown" : "hidden"}
       data-scores={hideScores ? "hidden" : "shown"}
       data-kit={kit.kitSource}
       data-kit-version={kit.kitVersion}
       style={{ transform: `scale(${z})`, visibility: scale ? "visible" : "hidden" }}
       {...footyPress}
-      onPointerDownCapture={(e) => (links.onPointerDownCapture(e), footyPress.onPointerDownCapture(e))}
+      onPointerDown={(e) => (notePress.onPointerDown(e), footyPress.onPointerDown(e))}
+      onMouseDownCapture={notePress.onMouseDownCapture}
+      onPointerDownCapture={(e) => (links.onPointerDownCapture(e), notePress.onPointerDownCapture(e), footyPress.onPointerDownCapture(e))}
       onClickCapture={(e) => (links.onClickCapture(e), footyPress.onClickCapture(e))}
     >
       {state === "ready" ? (
@@ -318,7 +329,7 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
         <div style={keep} />
       )}
       <ScoreCovers editor={editor} id={shape.id} root={content} hidden={hideScores} shown={shownScores} />
-      {lone && scale > 0 && <DateBar editor={editor} id={shape.id} sport={{ step: (dir) => stepSportSlate(editor, shape.id, dir), notes: nba ? () => toggleSportSlateNotes(editor, shape.id) : undefined }} />}
+      {lone && scale > 0 && <DateBar editor={editor} id={shape.id} sport={{ step: (dir) => stepSportSlate(editor, shape.id, dir), notes: () => toggleSportSlateNotes(editor, shape.id) }} />}
     </div>
   );
 }

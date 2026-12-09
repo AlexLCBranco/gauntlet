@@ -148,3 +148,13 @@ body > .fk-pop {
   z-index: 550;
   line-height: normal;
 }
+
+/* GT-29: a football card's note box (footykit's), as the NBA Slate widget's (GT-11): 3 lines high whatever its text,
+   with its own scrollbar, so every card of a Slate is the same height. Its field and ⇄ take the pointer with the card. */
+.gs-sport-slate .fk-gnote-grow {
+  height: calc(3 * 13px * 1.4 + 8px);
+  max-height: none;
+}
+.gs-sport-slate .fk-gnote-text {
+  cursor: text;
+}

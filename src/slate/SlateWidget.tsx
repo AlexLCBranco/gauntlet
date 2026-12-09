@@ -182,7 +182,9 @@ export function useNoteWheel(content: RefObject<HTMLElement | null>) {
     if (!el) return;
     const wheel = (e: WheelEvent) => {
       const t = e.target instanceof Element ? e.target.closest("textarea") : null;
-      if (t && document.activeElement === t && t.scrollHeight > t.clientHeight) e.stopPropagation();
+      // GT-29: footykit's field never scrolls itself: the box round it does
+      const box = t?.closest<HTMLElement>(".fk-gnote-grow") ?? t;
+      if (t && box && document.activeElement === t && box.scrollHeight > box.clientHeight) e.stopPropagation();
     };
     el.addEventListener("wheel", wheel);
     return () => el.removeEventListener("wheel", wheel);

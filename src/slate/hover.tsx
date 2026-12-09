@@ -115,7 +115,8 @@ export function useSlateHover(kit: Kit, editor: Editor, data: CalendarData | und
       // GT-4: a press anywhere but in the open note saves it and closes it
       // (owner's click-away rule; tldraw may keep the focus where it was)
       const open = document.activeElement;
-      if (open instanceof HTMLTextAreaElement && open.closest(".gs-slate") && !(e.target instanceof Element && (open.contains(e.target) || open.closest(".ck-slate-card")?.contains(e.target.closest(OWN_NOTE)))))
+      // (calendarkit's notes only: a football card's are footykit's, sport/footyNotes.ts)
+      if (open instanceof HTMLTextAreaElement && open.closest(".gs-slate .ck-slate-card") && !(e.target instanceof Element && (open.contains(e.target) || open.closest(".ck-slate-card")?.contains(e.target.closest(OWN_NOTE)))))
         open.blur();
     };
     window.addEventListener("pointerdown", down, true);
