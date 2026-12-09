@@ -25,8 +25,7 @@ store, `picks.ts`, and `slateMatchesOn(…, picked)` are not in it), no star on 
 Slate (so some starred matches could not be drawn at all). Reading the stars straight from the browser's storage here
 would leave those out without saying so. Should footykit's kit get this first, as a new footykit item (the starred
 matches of a day, the stars' store, and a card for any match)? → "Yes, footykit first".
-Blocked: waits for a footykit item that is not written yet (no ID): its Slate kit gives the starred matches of a
-day, the stars' store, and a card for any match. Put its ID here when it is written.
+Blocked: waits for footykit FK-99
 
 From the owner, 2026-12-08: "the default for the custom soccer slate is to always display the notes on the whiteboard
 like on the nba slate same rules apply BUT ONLY FOR THE CUSTOM SLATE CAUSE IF THAT WAS THE CASE FOR THE GLOBAL ONE
