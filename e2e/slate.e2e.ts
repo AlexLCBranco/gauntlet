@@ -283,12 +283,13 @@ test(`Slate: at 100% the widget is calendarkit's copy of that night, notes ${hid
     const editor = (window as any).editor;
     editor.selectNone();
     const p = editor.getShape(id).props;
-    editor.updateShape({ id, type: "calendarkit-slate", x: 0, y: 0, props: { scale: 1, w: p.w / p.scale, h: p.h / p.scale } });
+    // GT-31: the widget has no margin round its cards; placed at the copy's margin (12 px), its cards are where the copy's are
+    editor.updateShape({ id, type: "calendarkit-slate", x: 12, y: 12, props: { scale: 1, w: p.w / p.scale, h: p.h / p.scale } });
     editor.setCamera({ x: 0, y: 0, z: 1 });
   }, s.id);
   await page.mouse.move(1919, height - 1);
   const w = widgetOf(page, s.id);
-  await expect.poll(async () => (await box(w)).width).toBeCloseTo(copy.png ? (await sizeOf(page, copy.png)).w / copy.ratio : 0, 0);
+  await expect.poll(async () => (await box(w)).width).toBeCloseTo(copy.png ? (await sizeOf(page, copy.png)).w / copy.ratio - 24 : 0, 0);
   await page.evaluate(() => document.fonts.ready);
   await page.waitForFunction(() => [...document.images].every((i) => i.complete && i.naturalWidth > 0));
   // No controls of step 4 yet: no ⇄, no field. Step 3's ↗ is on every
@@ -322,9 +323,11 @@ test(`Slate: at 100% the widget is calendarkit's copy of that night, notes ${hid
     });
   });
   expect(mine.length).toBe(copy.stage.length);
+  // (from the first card: the copy's grid has its picture margin, the widget's none since GT-31)
+  const d = { x: copy.stage[0]!.x - mine[0]!.x, y: copy.stage[0]!.y - mine[0]!.y, w: 0, h: 0 };
   mine.forEach((m, i) => {
     const c = copy.stage[i]!;
-    for (const k of ["x", "y", "w", "h"] as const) expect(Math.abs(m[k] - c[k]), `${k} of item ${i}`).toBeLessThan(0.01);
+    for (const k of ["x", "y", "w", "h"] as const) expect(Math.abs(m[k] + d[k] - c[k]), `${k} of item ${i}`).toBeLessThan(0.01);
     expect(m.text).toBe(c.text);
   });
   // Pixels where the copy has a card (opaque), less each card's and note
@@ -346,7 +349,7 @@ test(`Slate: at 100% the widget is calendarkit's copy of that night, notes ${hid
     const r = root.querySelector(".ck-slate-header")!.getBoundingClientRect();
     return { x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height };
   });
-  const boxes = [...copy.stage, header];
+  const boxes = [...copy.stage, { ...header, x: header.x + d.x, y: header.y + d.y }];
   const r = await comparePng(page, copy.png, copy.stageShot, shot, boxes, copy.ratio);
   // The copied PNG itself.
   const viaPng = await comparePng(page, copy.png, copy.png, shot, boxes, copy.ratio);

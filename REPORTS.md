@@ -3,6 +3,37 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-09 — Batch B: GT-33, GT-31
+
+**Built:** GT-33 — "My Slate" on the whiteboard.
+- ✓ The Slate button (S) has a 4th kind: "My Slate (starred football)". Press 4.
+- ✓ It shows only the matches you starred (☆) in footykit for that day.
+- ✓ Star or unstar a match in footykit: the card comes or goes on the whiteboard at once.
+- ✓ Its notes are on show from the start, and work as on the NBA Slate. A note typed there is the same in footykit.
+- ✓ A day with no star says so, and says how to star a match.
+- ✓ Every other football Slate still starts with notes hidden.
+
+**Built:** GT-31 — NBA Slate: no empty band round its edges.
+- Cause: calendarkit's Slate copy keeps a 12 px margin round its cards (the margin of its picture). The whiteboard
+  took it too. Now the widget ends where its header and cards end.
+- ✓ Slates already on a board lose the band too, and their cards stay where they were.
+
+**Blocked:** GT-30 — football hover glitches. Found and measured: after a pan or zoom a football window stays about
+300 ms; a fast sweep has 2 to 5 football windows open together; a football and an NBA window overlap for a moment;
+the season-series window is drawn inside the card. All come from footykit's Slate kit (it only closes its windows on
+its own 100 ms timer and has no "close now"). Question in the backlog: should footykit's kit get this first, as a new
+footykit item? Not seen: wrong size or place at any zoom or near the window's edges.
+
+**Tests:** unit 223 ✓; e2e 431 ✓, 12 ✗ before fixes. 5 were this batch's own (old tests expecting the band), now fixed.
+The other 7 were already failing before this batch (Boardkit checkout ×4, no NBA games today ×2, slatehover:301),
+plus slate.e2e.ts:256 "notes hidden" (5.4% pixels, stale since 2026-12-06).
+
+**Still waiting:** Batch C (GT-32).
+
+**Choices made without asking** (say if you want any changed):
+- The picker row is named "My Slate (starred football)". The cards on it have no ☆ (the Football Slate has none).
+- footykit's pinned copy moved to v0.112.0 (it is only used if footykit's site does not answer).
+
 ## 2026-12-08 — Batch B: GT-29
 
 **Built:** GT-29 — Football Slate: notes, exactly like the NBA Slate's.
