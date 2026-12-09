@@ -3,6 +3,19 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-08 — GT-19 (blocked, nothing built)
+
+**Built:** nothing.
+
+**Blocked:** GT-19 — Things stick to a card. Its spec has a question the owner has not answered yet, and says not to
+build before he does: how does a thing get attached to a card: by dropping it on top of the card (and dragging it
+off lets go), or some other way? GT-6, which it waited for, shipped on 2026-12-07. The question is now a `Blocked:`
+line on the item.
+
+**Ideas added:** none. **By hand:** nothing.
+
+**Still waiting:** Batch B (GT-29, GT-33, GT-30, GT-31), Batch C (GT-32).
+
 ## 2026-12-08 — GT-25
 
 **Built:** GT-25 — Combined Slate layout: one block per sport, no box inside a box (it has no batch letter: a batch
