@@ -18,6 +18,14 @@ checklists, no browser windows left open. tldraw is pinned at 5.5.2: check its o
 ### GT-30 — Football Slate: hover without glitches
 **In short:** Pointing at things on a football card on the whiteboard behaves as calmly as on an NBA card.
 **Batch:** B
+Blocked: the glitches found (2026-12-09, e2e/footyglitch.e2e.ts, parked) all come from footykit's Slate kit, which
+gives a host no way to (1) close its hover windows at once: after a pan or a zoom they stay ~17 frames (about 300 ms),
+because the kit only closes them on its own 100 ms timer; (2) keep one window open at a time: a fast sweep over the
+chips has 2 to 5 football windows open together (each card closes its own after 100 ms), and from a football chip to
+an NBA one both are open for ~5 frames; (3) draw the season-series window on the page instead of inside the card
+(an item over the Slate covers it). Not seen: wrong size or place at zoom 0.5, 1 and 2 or near the window's edges.
+Should footykit's kit get this first, as a new footykit item (a "close now" call, one window at a time across cards,
+and a host layer for its windows, as calendarkit's kit has)?
 From the owner, 2026-12-08: "the footykit slate is very glitchy with the hover on the gauntlet".
 - First reproduce and list the glitches in the report (he did not say which): hover every chip on a Football Slate at
   several zooms, while moving fast between cards, near the window's edges, with another item on top of the Slate.
