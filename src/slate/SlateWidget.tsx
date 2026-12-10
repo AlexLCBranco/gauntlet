@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from "react";
-import { useEditor, useValue, type Editor, type TLShapeId } from "tldraw";
+import { useEditor, useValue, type Editor } from "tldraw";
 
 import { useInExport } from "../whiteboard/exportStyles";
 
@@ -7,18 +7,19 @@ import { fitBoard } from "../boards/fit";
 import { pageBox } from "../pages/keepFilled";
 import { arriveDeltaNow, roomForWindow, windowSize } from "../pages/arrive";
 import { SHEET } from "../pages/sheet";
-import { CONTROLS } from "../pages/edges";
 import type { CalendarData, DayOdds, SlateNotes, SlateOdds } from "./calendarkit";
 import { checkKit, getKit, KIT_CHECK_MS, subscribeKit, type Kit } from "./kit";
 import { bundleNotesStorage, getBundle } from "../archive/store";
 
 const NOTES_KEY = "ck:notes:v1";
 import { SLATE_TYPE, type SlateShape } from "./SlateShape";
-import { barPlace } from "./barPlace";
+import { DateBar } from "./DateBar";
 import { ScoreCovers, toggleScores } from "./hideScores";
-import { InLayer, useNightCold, useSlateHover } from "./hover";
+import { useNightCold, useSlateHover } from "./hover";
 import { slateSizeOf } from "./slateMemory";
 import { SLATE_TIME_ZONE, slateDateLabel, stepSlateDate } from "./today";
+
+
 
 // The Slate widget's content, calendarkit's code: loaded (lazily, by
 // SlateShape.tsx) with the first Slate widget a page shows. Every part of
@@ -345,7 +346,16 @@ function SlateView({ kit, shape, d, s, frozen: frozenKey }: { kit: Kit; shape: S
       )}
       <ScoreCovers editor={editor} id={shape.id} root={content} hidden={hideScores} shown={shownScores} />
       {hover.node}
-      {lone && scale > 0 && <DateBar editor={editor} id={shape.id} />}
+      {lone && scale > 0 && (
+        <DateBar
+          editor={editor}
+          id={shape.id}
+          unit="night"
+          step={(dir) => stepSlate(editor, shape.id, dir)}
+          scores={() => toggleScores(editor, shape.id)}
+          notes={() => toggleSlateNotes(editor, shape.id)}
+        />
+      )}
     </div>
   );
 }
@@ -369,122 +379,6 @@ export function toggleSlateNotes(editor: Editor, id: SlateShape["id"]) {
   if (!cur) return;
   editor.markHistoryStoppingPoint("slate notes");
   editor.updateShape<SlateShape>({ id, type: SLATE_TYPE, props: { hideNotes: !cur.props.hideNotes } });
-}
-
-const typing = (t: EventTarget | null) => t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
-const inMenu = (t: EventTarget | null) => t instanceof Element && !!t.closest('.tlui-popover__content, [role="menu"], [role="dialog"], [role="listbox"]');
-
-/** The whiteboard's floating controls (toolbar, style panel, page arrows…)
-    and where they are; read at most every 300 ms (reading a box makes the
-    browser lay out: the bar follows the camera). */
-let controls: { at: number; rects: DOMRect[] } = { at: -Infinity, rects: [] };
-function controlRects() {
-  const now = performance.now();
-  if (now - controls.at > 300) controls = { at: now, rects: CONTROLS.flatMap((sel) => [...document.querySelectorAll(sel)].map((el) => el.getBoundingClientRect())) };
-  return controls.rects;
-}
-
-
-/**
- * The selected widget's night, "‹ Thu, Nov 13, 2026 ›", just above its
- * top-left corner at reading size (in the popups' layer). ‹ › and the
- * ← / → keys step the night as calendarkit's Slate does; Shift+← / →
- * and ↑ / ↓ still nudge the widget, and with anything else selected the
- * arrows nudge as always (owner's step 3 "arrow keys vs nudging").
- */
-export function DateBar({ editor, id, sport }: { editor: Editor; id: TLShapeId; /** GT-14: a sport Slate's bar: days, not nights; `step` moves its day; `notes` (GT-24: a Slate with note boxes) shows or hides them */ sport?: { step: (dir: -1 | 1) => void; notes?: () => void } }) {
-  const propsOf = () => editor.getShape(id)?.props as { date?: string; hideNotes?: boolean; hideScores?: boolean } | undefined;
-  const date = useValue("slate date", () => propsOf()?.date ?? "", [editor, id]);
-  const hidden = useValue("slate notes hidden", () => !!propsOf()?.hideNotes, [editor, id]);
-  const noScores = useValue("slate scores hidden", () => !!propsOf()?.hideScores, [editor, id]);
-  const stepBy = (dir: -1 | 1) => (sport ? sport.step(dir) : stepSlate(editor, id as SlateShape["id"], dir));
-  const stepRef = useRef(stepBy);
-  stepRef.current = stepBy;
-  const unit = sport ? "day" : "night";
-  const at = useValue(
-    "slate bar place",
-    () => {
-      const b = editor.getShapePageBounds(id);
-      if (!b) return null;
-      const p = editor.pageToScreen({ x: b.minX, y: b.minY });
-      const q = editor.pageToScreen({ x: b.maxX, y: b.maxY });
-      return { x: Math.round(p.x), y: Math.round(p.y), r: Math.round(q.x), b: Math.round(q.y) };
-    },
-    [editor, id],
-  );
-  const bar = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const el = bar.current;
-    if (!el || !at) return;
-    const win = { w: document.documentElement.clientWidth, h: window.innerHeight };
-    const p = barPlace(at, el.offsetWidth, el.offsetHeight, win, controlRects());
-    el.style.left = `${p.left}px`;
-    el.style.top = `${p.top}px`;
-  });
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.key !== "ArrowLeft" && e.key !== "ArrowRight") || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey) return;
-      if (typing(e.target) || inMenu(e.target) || editor.getOnlySelectedShapeId() !== id) return;
-      e.preventDefault();
-      e.stopPropagation();
-      stepRef.current(e.key === "ArrowLeft" ? -1 : 1);
-    };
-    window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
-  }, [editor, id]);
-  if (!at) return null;
-  // A press on the bar keeps the keys on the whiteboard (the bar is outside
-  // tldraw's box: a click there would leave the whiteboard unfocused, and
-  // tldraw then stops nudging with the arrows).
-  const keepFocus = (e: { preventDefault(): void }) => e.preventDefault();
-  const back = () => {
-    editor.getContainer().focus({ preventScroll: true });
-    editor.focus();
-  };
-  const step = (dir: -1 | 1) => {
-    stepBy(dir);
-    back();
-  };
-  return (
-    <InLayer>
-      <div ref={bar} className="gs-slate-bar" data-testid="slate-date-bar" onPointerDown={keepFocus}>
-        <button type="button" aria-label={`Previous ${unit}`} title={`Previous ${unit} (←)`} data-testid="slate-prev" onClick={() => step(-1)}>
-          ‹
-        </button>
-        <span data-testid="slate-date">{slateDateLabel(date)}</span>
-        <button type="button" aria-label={`Next ${unit}`} title={`Next ${unit} (→)`} data-testid="slate-next" onClick={() => step(1)}>
-          ›
-        </button>
-        <button
-          type="button"
-          className="gs-slate-scores"
-          aria-pressed={noScores}
-          title={noScores ? "Show every score again" : "Hide every score on this Slate"}
-          data-testid="slate-scores"
-          onClick={() => {
-            toggleScores(editor, id);
-            back();
-          }}
-        >
-          {noScores ? "Show scores" : "Hide scores"}
-        </button>
-        {(!sport || sport.notes) && <button
-          type="button"
-          className="gs-slate-notes"
-          aria-pressed={hidden}
-          title={hidden ? "Show the notes" : "Hide the notes (they are kept)"}
-          data-testid="slate-notes"
-          onClick={() => {
-            if (sport?.notes) sport.notes();
-            else toggleSlateNotes(editor, id as SlateShape["id"]);
-            back();
-          }}
-        >
-          {hidden ? "Show notes" : "Hide notes"}
-        </button>}
-      </div>
-    </InLayer>
-  );
 }
 
 /** The date and why there are no cards; with `retry`, a "Try again". */

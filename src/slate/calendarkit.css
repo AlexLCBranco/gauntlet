@@ -66,77 +66,7 @@
   pointer-events: auto;
 }
 
-/* The popups' layer (hover.tsx): on the page itself, above the whiteboard,
-   so no item covers a popup and its box never clips it; the popups are
-   calendarkit's (fixed, clamped into the window). Only what is drawn in it
-   takes the pointer. */
-.ck-root.gs-slate-pops {
-  position: fixed;
-  left: 0;
-  top: 0;
-  z-index: 550;
-  width: 0;
-  height: 0;
-  overflow: visible;
-  pointer-events: none;
-  /* calendarkit's page leaves it to the browser; the whiteboard's body sets
-     21 px, which made the popups' rows taller than in /calendar */
-  line-height: normal;
-}
-.gs-slate-pops .ck-series-pop,
-.gs-slate-pops .gs-slate-bar {
-  pointer-events: auto;
-}
-
-/* The selected widget's night: ‹ date › above its corner (SlateWidget.tsx). */
-.gs-slate-bar {
-  position: fixed;
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  height: 28px;
-  padding: 0 2px;
-  border: 1px solid var(--ck-border, #2a2f3a);
-  border-radius: 7px;
-  background: var(--ck-surface, #171a21);
-  box-shadow: 0 2px 10px rgb(0 0 0 / 0.35);
-  color: var(--ck-text, #e6e8ec);
-  font-size: 13px;
-  font-weight: 500;
-  white-space: nowrap;
-}
-.gs-slate-bar span {
-  padding: 0 4px;
-}
-.gs-slate-bar button {
-  width: 24px;
-  height: 24px;
-  border: 0;
-  border-radius: 5px;
-  background: none;
-  color: var(--ck-muted, #8b93a3);
-  font: inherit;
-  font-size: 17px;
-  line-height: 1;
-  cursor: pointer;
-}
-/* GT-7: show / hide the notes, after the night's arrows */
-.gs-slate-bar button.gs-slate-notes,
-.gs-slate-bar button.gs-slate-scores {
-  width: auto;
-  margin-left: 4px;
-  padding: 0 8px;
-  border-left: 1px solid var(--ck-border, #2a2f3a);
-  border-radius: 0 5px 5px 0;
-  font-size: 12px;
-}
-.gs-slate-bar button:hover {
-  background: var(--ck-surface-2, #1f232c);
-  color: var(--ck-text, #e6e8ec);
-}
-.gs-slate-bar button.gs-slate-scores:not(:last-child) {
-  border-radius: 0;
-}
+/* The popups' layer and the date bar: dateBar.css (GT-38). */
 
 /* GT-24, "Hide scores" (hideScores.tsx): on a Slate whose scores are hidden, every card's score, until that game's
    "Show score" is pressed. The score keeps its room, so no card changes size. */

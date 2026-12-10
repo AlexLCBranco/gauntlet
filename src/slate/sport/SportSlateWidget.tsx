@@ -7,11 +7,12 @@ import { pageBox } from "../../pages/keepFilled";
 import { SHEET } from "../../pages/sheet";
 import { useInExport } from "../../whiteboard/exportStyles";
 import type { CalendarData } from "../calendarkit";
-import { ScoreCovers } from "../hideScores";
+import { ScoreCovers, toggleScores } from "../hideScores";
 import { useNightCold, useSlateHover } from "../hover";
 import { useLinkPress } from "../linkPress";
 import { getKit, KIT_CHECK_MS, kitReady, subscribeKit, type Kit } from "../kit";
-import { copyCardWidth, DateBar, retrySlateData, slateRoom, storesOf, useNightOdds, useNoteWheel, useSlateData, watch as watchNbaKit } from "../SlateWidget";
+import { DateBar } from "../DateBar";
+import { copyCardWidth, retrySlateData, slateRoom, storesOf, useNightOdds, useNoteWheel, useSlateData, watch as watchNbaKit } from "../SlateWidget";
 import { slateSizeOf } from "../slateMemory";
 import { SLATE_TIME_ZONE, slateDateLabel, slateDayOf, stepSlateDate } from "../today";
 import { countdownOf, countdownTip, startTime, type Starter } from "./countdown";
@@ -342,7 +343,7 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
         <div style={keep} />
       )}
       <ScoreCovers editor={editor} id={shape.id} root={content} hidden={hideScores} shown={shownScores} />
-      {lone && scale > 0 && <DateBar editor={editor} id={shape.id} sport={{ step: (dir) => stepSportSlate(editor, shape.id, dir), notes: () => toggleSportSlateNotes(editor, shape.id) }} />}
+      {lone && scale > 0 && <DateBar editor={editor} id={shape.id} unit="day" step={(dir) => stepSportSlate(editor, shape.id, dir)} scores={() => toggleScores(editor, shape.id)} notes={() => toggleSportSlateNotes(editor, shape.id)} />}
     </div>
   );
 }

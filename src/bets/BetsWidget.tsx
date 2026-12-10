@@ -1,5 +1,5 @@
 import { Component, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { useEditor, type Editor } from "tldraw";
+import { useEditor, useValue, type Editor } from "tldraw";
 
 import { frozenMark } from "../archive/format";
 import { getBundle } from "../archive/store";
@@ -7,11 +7,13 @@ import { fitBoard } from "../boards/fit";
 import { arrivalRoom, arriveDeltaNow } from "../pages/arrive";
 import { pageBox } from "../pages/keepFilled";
 import { SHEET } from "../pages/sheet";
+import { DateBar } from "../slate/DateBar";
 import { useLinkPress } from "../slate/linkPress";
+import { stepSlateDate } from "../slate/today";
 import { useInExport } from "../whiteboard/exportStyles";
 import { getBetKit, loadBetKit, subscribeBetKit, type BetKit } from "./betKit";
 import { refreshDay, refreshNow, showKept, useDay, watchBets } from "./betsData";
-import { dayMonthOf, dayTitleOf, usableDay, type DayCards } from "./betsDay";
+import { dayMonthOf, dayTitleOf, isBetsDay, usableDay, type DayCards } from "./betsDay";
 import { BETS_TYPE, type BetsShape } from "./BetsShape";
 import "./bets.css";
 
@@ -68,7 +70,7 @@ function LiveBets({ shape, kit, kitFailed, retryKit }: Shared) {
   else view = d.status === "failed" ? "failed" : "loading";
   const retry = retryKit ?? (kit ? () => refreshNow(kit, date) : undefined);
   const refresh = kit ? () => refreshNow(kit, date) : undefined;
-  return <Bets shape={shape} kit={kit} view={view} answer={view === "login" ? null : d.answer} retry={retry} refresh={refresh} waiting={!!d.waiting} />;
+  return <Bets shape={shape} kit={kit} view={view} answer={view === "login" ? null : d.answer} retry={retry} refresh={refresh} waiting={!!d.waiting} live />;
 }
 
 /** A frozen copy (an opened board file): the cards kept in the file, never asked from bettracker again. */
@@ -103,6 +105,7 @@ function Bets({
   refresh,
   waiting,
   missing,
+  live,
 }: {
   shape: BetsShape;
   kit: BetKit | null;
@@ -114,6 +117,8 @@ function Bets({
   /** GT-28: asked again too soon: bettracker is asked in a few seconds. */
   waiting?: boolean;
   missing?: boolean;
+  /** GT-38: a live widget (not a frozen copy, which keeps one day only): its day can be changed. */
+  live?: boolean;
 }) {
   const editor = useEditor();
   const content = useRef<HTMLDivElement>(null);
@@ -121,6 +126,8 @@ function Bets({
   const { date, scale } = shape.props;
   const links = useLinkPress("a.gb-title, a.gb-link");
   const drawn = view !== "loading";
+  // GT-38: the Slate's date bar (‹ day ›) and ← / →, while this widget alone is selected (as a Slate's)
+  const lone = useValue("bets alone selected", () => editor.getOnlySelectedShapeId() === shape.id && editor.isIn("select.idle") && !editor.getEditingShapeId(), [editor, shape.id]);
 
   // Keep the box the size of what is drawn (as a Slate): the first time (scale 0) it is fitted to the window.
   useLayoutEffect(() => {
@@ -210,6 +217,7 @@ function Bets({
           <span>It opens in a new tab. Your bets show here after you log in.</span>
         </div>
       )}
+      {live && lone && scale > 0 && !inExport && <DateBar editor={editor} id={shape.id} unit="day" step={(dir) => stepBets(editor, shape.id, dir)} />}
       {view === "failed" && (
         <div className="gb-msg" data-testid="bets-message">
           {missing ? "The bets kept in this board file are not in this browser" : "bettracker did not answer"}
@@ -218,6 +226,15 @@ function Bets({
       )}
     </div>
   );
+}
+
+/** GT-38: the day before or after, one undo step (as a Slate's). Every calendar day, with no end: bettracker has no
+    season. The cards follow (betsData.ts: the day kept in this browser at once, then bettracker's answer). */
+export function stepBets(editor: Editor, id: BetsShape["id"], dir: -1 | 1) {
+  const cur = editor.getShape<BetsShape>(id);
+  if (!cur || !isBetsDay(cur.props.date)) return;
+  editor.markHistoryStoppingPoint("bets date");
+  editor.updateShape<BetsShape>({ id, type: BETS_TYPE, props: { date: stepSlateDate(cur.props.date, dir) } });
 }
 
 /**

@@ -15,21 +15,6 @@ checklists, no browser windows left open. tldraw is pinned at 5.5.2: check its o
 ## Ready
 
 
-### GT-38 — Bets widget: change its day, like a Slate
-**In short:** The Bets widget gets the Slate's ‹ › arrows in its title bar, so you can move it to the day before or after without making a new widget.
-**Batch:** A
-From the owner, 2026-12-10 02:41: "and the date has to be changeable like the slates". Today a Bets widget keeps the
-day it was made with (`date` in `src/bets/BetsShape.tsx`); a Slate has previous / next buttons in its date bar
-(`slate-prev`, `slate-next`, `step()` in `src/slate/SlateWidget.tsx`).
-- The same two arrows, in the same place and look as the Slate's, around the widget's date. A click moves the widget
-  one day back or forward and its cards follow at once (what is kept for that day first, then bettracker's answer).
-- Everything else the Slate's date change does, the Bets widget does the same way (the day is saved with the widget,
-  one undo brings the old day back, the keyboard arrows if the Slate has them when selected). Copy the Slate's
-  behaviour; where the two cannot match, say so in the report instead of inventing a difference.
-- A day with no bets says "No bets on dd/mm" and keeps the arrows, so you can go on to the next day.
-**Tests:** e2e: arrows change the day and the cards, reload keeps the new day, undo brings the old one back, an empty
-day still has both arrows.
-
 ### GT-32 — Saved boards stay alive: a library to open them, and a way to put them back
 **In short:** A saved board opens with every widget working as on the day you made it, nothing frozen, from a list of all your saved boards.
 **Batch:** C

@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useRef, useSyncExternalStore, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type SyntheticEvent } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useMemo, useRef, useSyncExternalStore, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type SyntheticEvent } from "react";
 import { react, type Editor } from "tldraw";
 
 import type { CalendarData, NightCold, TeamLinks } from "./calendarkit";
 import type { Kit } from "./kit";
+import { InLayer, popLayer } from "./popLayer";
+
+export { InLayer, popLayer };
 
 // Slate step 3 (speed session Part 4): hovering a Slate widget feels like
 // hovering calendarkit's Slate in /calendar, without selecting the widget
@@ -14,31 +16,6 @@ import type { Kit } from "./kit";
 // no item covers them and they keep their reading size however small the
 // widget is scaled. The links on the cards (↗, a final score, a team) open
 // in a new tab on a click; a press that moves still moves the widget.
-
-let layer: HTMLElement | null = null;
-/** The one layer every Slate widget's popups and date bar are drawn in:
-    a `.ck-root` (calendarkit's colours and font), above the whiteboard. */
-export function popLayer(): HTMLElement {
-  if (layer?.isConnected) return layer;
-  layer = document.createElement("div");
-  layer.className = "ck-root ck-slate-widget gs-slate-pops";
-  layer.dataset.testid = "slate-popups";
-  document.body.appendChild(layer);
-  return layer;
-}
-
-/** Presses on what is drawn in the layer are its own: React would carry
-    them (through the portal) to the whiteboard's canvas, which would start
-    a selection under them. */
-const own = (e: SyntheticEvent) => e.stopPropagation();
-export function InLayer({ children }: { children: ReactNode }) {
-  return createPortal(
-    <div className="gs-slate-pop-host" onPointerDown={own} onPointerUp={own} onClick={own} onDoubleClick={own} onContextMenu={own}>
-      {children}
-    </div>,
-    popLayer(),
-  );
-}
 
 /** Closes the open popup now, whichever Slate widget's it is: calendarkit's
     one-popup gate (CK-6) closes its holder at once when another claims it.
@@ -111,7 +88,7 @@ export function useSlateHover(kit: Kit, editor: Editor, data: CalendarData | und
       first = false;
     });
     const down = (e: PointerEvent) => {
-      if (!(e.target instanceof Node && layer?.contains(e.target))) closePopupsNow(kit);
+      if (!(e.target instanceof Node && popLayer().contains(e.target))) closePopupsNow(kit);
       // GT-4: a press anywhere but in the open note saves it and closes it
       // (owner's click-away rule; tldraw may keep the focus where it was)
       const open = document.activeElement;

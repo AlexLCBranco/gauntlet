@@ -11,7 +11,7 @@ export const BETS_TYPE = "bets-day";
 declare module "tldraw" {
   interface TLGlobalShapePropsMap {
     [BETS_TYPE]: {
-      /** The day shown (YYYY-MM-DD, bettracker's day): set when inserted, never changed by the clock. */
+      /** The day shown (YYYY-MM-DD, bettracker's day): set when inserted, never changed by the clock; its ‹ › arrows change it (GT-38). */
       date: string;
       /** The box on the page: natural size x `scale` (boards/fit.ts). */
       w: number;

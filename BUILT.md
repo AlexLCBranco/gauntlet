@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-10
+- GT-38 — Bets widget: change its day, like a Slate
+  Click a Bets widget and the Slate's little bar shows above it, ‹ Tue, Dec 8, 2026 ›: the arrows (or ← →) move it to the day before or after, its cards follow, undo brings the old day back, and an empty day keeps the arrows.
 - GT-37 — Bets widget: show every bet of the day, hypothetical and bonus too
   The Bets widget now shows all of a day's bets, real, bonus (B$, amber) and hypothetical (H$, violet), and says "No bets" only when the day has none at all.
 - GT-36 — Bug: the Bets widget crashes ("This bets widget failed")
