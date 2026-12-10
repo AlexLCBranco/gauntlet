@@ -94,14 +94,14 @@ Today (GT-7, `SLATE_COLS` in `src/slate/SlateWidget.tsx`, and `src/slate/sport/S
 middle and right; switch 2 → 3 → 1 on each Slate kind, reload keeps it, undo brings it back,
 hover and notes still work in each, the existing Slate speed tests still pass.
 
-## Held (needs the owner's "go"; never built from "build the backlog")
-
 ### GT-35 — A live stat card on the whiteboard instead of a StatMuse screenshot
 **In short:** You pick a player and a question (say Wembanyama against the Celtics, last 2 games) and a small live table of his numbers sits on the page, instead of a pasted screenshot.
+**Batch:** E
 From the owner, 2026-12-10: "can we make statmuse stats look smoother in the gauntlet like lets say i want wemby stats
 against the celtcis and i want to display the stats of his last 2 games can we get a better way of putting the stats
 into the gauntlet without necessarily getting a dead screenshot pasted into the thing".
-Held: Claude's proposal from the chat, not yet a "go" from the owner, and one thing is not checked.
+The owner's "go": 2026-12-10 ("ok for everything then"), after seeing the card drawn in chat and hearing where the
+numbers come from.
 - Where the numbers come from (checked in chat, 2026-12-10): ESPN's free, unofficial game log, one request per player:
   `site.web.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/<espn id>/gamelog`. It answered for
   Wembanyama (id 5104157) with this season's games, each with date, opponent, result and score, and the columns MIN, FG,
@@ -119,7 +119,18 @@ Held: Claude's proposal from the chat, not yet a "go" from the owner, and one th
 - The quick way in: a "Put on whiteboard" button in statmuse-builder that copies the question, and a paste on the
   whiteboard makes the widget (needs a statmuse-builder item when this gets its "go").
 - The widget keeps the numbers of the day it was made, and a small ⟳ gets them again.
-**Open question (asked in chat 2026-12-10):** game by game rows, or only the averages line StatMuse shows on top, or both?
+**Answered (2026-12-10):** game by game rows, only the averages line, or both? → "ok for everything": as drawn in chat, one
+row per game (date, home or away, opponent, W or L, then the numbers) and an Average row under them.
+- As drawn: the title is the player and the opponent with a small "Last 2 games" chip, a ⟳ and "StatMuse ↗" at the
+  right, a click on a game's row opens its box score, and a small line under the table says the day the numbers are from.
+- What the widget reads when pasted is decided here and written in the report, so statmuse-builder SM-12 (its "Put on
+  whiteboard" button) can be built after it. Until then the widget can also be made from the whiteboard's toolbar by
+  picking the player, the opponent and how many games.
+**Tests:** unit for picking the games (opponent, last N) and the Average row from a saved ESPN answer; e2e with that
+saved answer (never ESPN live in tests): make the widget, scale it, ⟳, ESPN not answering keeps the last numbers and
+says so, the title link and a game row's link open the right pages.
+
+## Held (needs the owner's "go"; never built from "build the backlog")
 
 ### GT-18 — Arrows attach to one card
 **In short:** An arrow's end can snap to a single card and stays on it wherever the card goes.
