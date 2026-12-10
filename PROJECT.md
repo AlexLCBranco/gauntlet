@@ -1491,6 +1491,26 @@ Changes to the plan, newest last. Each says what and why.
   * Not covered: a card deleted by Boardkit's own "×" or in /boardkit
     leaves its things on the page (still marked: they follow again if
     the card comes back).
+- 2026-12-10 — GT-32 step 3: "Add changes" on an opened saved board
+  (src/library/marks.ts, page/marking.ts; e2e/savedmarks.e2e.ts).
+  * Marks = pen, red marker (the pen in red: the "red marks that stay"),
+    arrow, line, highlight, text: new shapes of those kinds on the page.
+    Anything else made there (a paste of a picture or widget) is taken
+    away again.
+  * Kept BESIDE the copy, gauntlet-library/marks/<same name>.json (format
+    "gauntlet-library-marks" v1), never inside it: step 1 rewrites the copy
+    whenever the page changes on the whiteboard, and that must never lose a
+    mark. Written 0.5 s after the last change, read back to check. The
+    whiteboard never reads them. A marks file that can't be read: a note,
+    the marks aren't shown and "Add changes" is hidden (never overwritten).
+  * The copy's things while marking: locked (tldraw's own lock: can't be
+    picked, typed in or erased), outside undo, unlocked on "Done" (a thing
+    locked on the whiteboard stays locked); store guards hold for any key
+    or code: they never move, turn, change stack place or fade, are never
+    deleted or picked. Their props/meta may change (widgets update their
+    own look, as when only looked at).
+  * Opening: the copy's records first; a mark whose id the copy now has is
+    dropped, an arrow's end on a thing the copy no longer has comes loose.
 - 2026-12-10 — GT-32 step 2: the "Saved boards" page (src/library/page/,
   list.ts, open.ts, shelf.ts; e2e/savedboards.e2e.ts).
   * Its own address, /library/ (a third Vite page; vercel.json redirects

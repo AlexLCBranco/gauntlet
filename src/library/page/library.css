@@ -75,3 +75,45 @@ body {
 .lib-board .lib-canvas { position: relative; inset: auto; flex: 1; }
 /* No archive badge on a saved board (a Slate drawing from the copy uses the archive's mark). */
 .lib-board .ga-frozen { display: none; }
+
+/* GT-32 step 3: "Add changes" (write and draw on top). */
+.lib-bar-save { color: var(--lib-muted); font-size: 14px; }
+.lib-bar-add {
+  font: inherit;
+  font-size: 14px;
+  color: var(--lib-text);
+  background: none;
+  border: 1px solid var(--lib-line);
+  border-radius: 6px;
+  padding: 4px 12px;
+  cursor: pointer;
+}
+.lib-bar-add:hover, .lib-bar-add:focus-visible { border-color: var(--lib-accent); }
+.lib-bar-add.on { background: var(--lib-accent); border-color: var(--lib-accent); color: #fff; }
+.lib-board-note { margin: 0; padding: 6px 12px; background: #3a2a1c; color: #f0c890; font-size: 14px; }
+.lib-board .lib-canvas { position: relative; }
+.lib-pens {
+  position: absolute;
+  z-index: 400;
+  top: 56px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--lib-panel);
+  border: 1px solid var(--lib-line);
+  border-radius: 8px;
+}
+.lib-pens button {
+  font: inherit;
+  font-size: 14px;
+  color: var(--lib-text);
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+.lib-pens button:hover { background: var(--lib-line); }
+.lib-pens button[aria-pressed="true"] { background: var(--lib-accent); color: #fff; }

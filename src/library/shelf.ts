@@ -1,10 +1,12 @@
-import { backupFolder, permission, picturesDir, type Folder } from "../backup/folder";
+import { backupFolder, locked, permission, picturesDir, writeFile, type Folder } from "../backup/folder";
 import { LIBRARY_DIR, libraryProblem, type LibraryFile } from "./format";
 import type { ListedBoard } from "./list";
+import { MARKS_DIR, marksProblem, type MarksFile } from "./marks";
 
 // GT-32 step 2: reads the library (step 1 writes it, library.ts) from the
-// picked save folder, for the "Saved boards" page. Reads only: nothing here
-// writes to the folder, the whiteboard or the apps' data.
+// picked save folder, for the "Saved boards" page. Reads only, but for a
+// board's marks (step 3, "Add changes"): those are written beside the copy,
+// never into it, the whiteboard or the apps' data.
 
 export type Shelf =
   | { readonly state: "no-folder" }
@@ -71,5 +73,51 @@ export async function readPicture(name: string): Promise<Blob | null> {
     return pics ? await (await pics.getFileHandle(name)).getFile() : null;
   } catch {
     return null;
+  }
+}
+
+/** The library's marks folder (step 3), or null. */
+async function marksDir(create: boolean): Promise<Folder | null> {
+  const folder = await readyFolder();
+  if (typeof folder === "string") return null;
+  try {
+    const lib = (await folder.getDirectoryHandle(LIBRARY_DIR, { create })) as Folder;
+    return (await lib.getDirectoryHandle(MARKS_DIR, { create })) as Folder;
+  } catch {
+    return null;
+  }
+}
+
+/** The marks of the copy `file` (page `pageId`): null when it has none; a reason when they can't be read. */
+export async function readMarks(file: string, pageId: string): Promise<MarksFile | null | string> {
+  const dir = await marksDir(false);
+  if (!dir) return null;
+  let text: string;
+  try {
+    text = await (await (await dir.getFileHandle(file)).getFile()).text();
+  } catch {
+    return null;
+  }
+  try {
+    const v = JSON.parse(text) as unknown;
+    return marksProblem(v, pageId) ?? (v as MarksFile);
+  } catch {
+    return "These marks are damaged.";
+  }
+}
+
+/** Writes the marks of the copy `file` (the same name, in the marks folder), then reads them back. Returns the problem, or null. */
+export async function writeMarks(file: string, marks: MarksFile): Promise<string | null> {
+  try {
+    const dir = await marksDir(true);
+    if (!dir) return "The save folder can't be written to.";
+    return await locked(async () => {
+      const text = JSON.stringify(marks);
+      await writeFile(dir, file, text);
+      const back = await (await (await dir.getFileHandle(file)).getFile()).text();
+      return back === text ? null : "The marks were not saved whole.";
+    });
+  } catch {
+    return "The marks could not be saved.";
   }
 }
