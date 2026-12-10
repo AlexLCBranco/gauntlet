@@ -1491,6 +1491,26 @@ Changes to the plan, newest last. Each says what and why.
   * Not covered: a card deleted by Boardkit's own "×" or in /boardkit
     leaves its things on the page (still marked: they follow again if
     the card comes back).
+- 2026-12-10 — GT-32 step 4: "Put back in the whiteboard" (src/library/
+  putBack.ts; e2e/putback.e2e.ts).
+  * The saved board's bar sends the tab to "/?putback=<file>" (its marks
+    written first); the whiteboard (the only place its pages live) reads
+    the copy and its marks from the folder, then drops the address's
+    "putback" (a reload doesn't do it again); a note says the outcome.
+  * The page keeps its own ids (page, shapes, bindings): the library goes
+    on writing the same copy, and the saved board never shows a mark twice
+    (withMarks drops a mark the copy now has). It is made the LAST page of
+    the list (the newest: never among the oldest that step 5 moves out).
+    Records are brought up to today's schema (migrateStoreSnapshot).
+  * Its marks come along as ordinary drawings (the owner's writing on it).
+  * What the browser no longer has comes from the copy: a Boardkit board
+    or Linkkit map deleted since (same id, as saved), a picture missing
+    from tldraw's store (from gauntlet-images), an NBA night the live
+    schedule lacks (the copy's bundle kept in the archive store; that Slate
+    shows the archive badge there, as a GT-10 file's). A board or map still
+    there is left as it is now (live wins).
+  * A page still in the whiteboard: only shown ("already in the
+    whiteboard"), nothing added.
 - 2026-12-10 — GT-32 step 3: "Add changes" on an opened saved board
   (src/library/marks.ts, page/marking.ts; e2e/savedmarks.e2e.ts).
   * Marks = pen, red marker (the pen in red: the "red marks that stay"),

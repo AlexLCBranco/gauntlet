@@ -29,6 +29,8 @@ import { go } from "./nav";
 // Its widgets show the live boards, maps, nights and bets days; an NBA
 // Slate whose day the live schedule no longer has draws from the copy
 // (open.ts). Its pictures are read from the save folder's gauntlet-images.
+// Step 4: "Put back in the whiteboard" goes to the whiteboard, which adds
+// it as a page again (../putBack.ts).
 // Step 3: "Add changes" lets you write and draw on top (marking.ts); the
 // marks are saved beside the copy (marks.ts), never into anything else.
 
@@ -129,16 +131,16 @@ export default function SavedBoard({ file }: { file: string }) {
       });
     }, 500);
   };
-  // For the e2e tests: resolves once every mark made so far is written.
-  useEffect(() => {
-    (window as unknown as { gauntletMarksSaved: () => Promise<void> }).gauntletMarksSaved = async () => {
-      while (pending.current.next) {
-        await new Promise((r) => setTimeout(r, 100));
-        await pending.current.writing;
-      }
+  /** Resolves once every mark made so far is written. */
+  const marksWritten = async () => {
+    while (pending.current.next) {
+      await new Promise((r) => setTimeout(r, 100));
       await pending.current.writing;
-    };
-  }, []);
+    }
+    await pending.current.writing;
+  };
+  // For the e2e tests.
+  (window as unknown as { gauntletMarksSaved: () => Promise<void> }).gauntletMarksSaved = marksWritten;
 
   const toggleAdding = () => {
     const next = !adding;
@@ -183,7 +185,7 @@ export default function SavedBoard({ file }: { file: string }) {
             {copy.page}
           </span>
           <span className="lib-bar-day">{longDay(listedDay(copy))}</span>
-          <span className="lib-bar-look" data-testid="saved-board-look" title="To really change this board, put it back in the whiteboard (coming soon).">
+          <span className="lib-bar-look" data-testid="saved-board-look" title="To really change this board, put it back in the whiteboard.">
             {adding ? "Write and draw on top. The board under your marks stays as it was." : "Look only: point at things and click links."}
           </span>
           {saveText && (
@@ -194,6 +196,11 @@ export default function SavedBoard({ file }: { file: string }) {
           {editor && !marksNote && (
             <button type="button" className={adding ? "lib-bar-add on" : "lib-bar-add"} data-testid="saved-board-add-changes" aria-pressed={adding} onClick={toggleAdding} title={adding ? "Stop adding marks: look only again." : "Write and draw on top of this board. Your marks are saved with it."}>
               {adding ? "Done" : "Add changes"}
+            </button>
+          )}
+          {editor && (
+            <button type="button" className="lib-bar-add" data-testid="saved-board-put-back" onClick={() => void marksWritten().then(() => location.assign(`/?putback=${encodeURIComponent(file)}`))} title="Add this board to the whiteboard again, as its last page, to change it for real.">
+              Put back in the whiteboard
             </button>
           )}
         </>

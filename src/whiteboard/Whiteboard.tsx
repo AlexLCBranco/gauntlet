@@ -336,6 +336,12 @@ function setUp(editor: Editor) {
   void import("../library/library").then(({ keepLibrary }) => {
     if (!libraryGone) stopLibrary = keepLibrary(editor, `TLDRAW_DOCUMENT_v2${PERSISTENCE_KEY}`);
   });
+  // "Put back in the whiteboard" from Saved boards ("/?putback=<file>", GT-32 step 4).
+  if (new URLSearchParams(location.search).has("putback")) {
+    void import("../library/putBack").then(({ openPutBack }) => {
+      if (!libraryGone) openPutBack(editor, `TLDRAW_DOCUMENT_v2${PERSISTENCE_KEY}`);
+    });
+  }
   // Excalidraw pastes and .excalidraw files: our own import (src/import/excalidraw/).
   ourExcalidrawImport(editor);
   // Pasted or inserted pictures arrive inside the window (src/pages/arrive.ts).

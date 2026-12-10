@@ -109,6 +109,8 @@ export const takeWaitingNote = (): string | null => {
   waiting = null;
   return text;
 };
+/** A short note at the top of the whiteboard, gone by itself (DayLinkNote.tsx); GT-32's "put back" says its outcome with it too. */
+export const tellPageNote = (text: string): void => tell(text);
 const tell = (text: string) => {
   waiting = text;
   window.dispatchEvent(new CustomEvent(DAY_LINK_EVENT, { detail: text }));

@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-10
+- "Put back in the whiteboard" on a saved board (fourth step of "Saved boards stay alive")
+  An opened saved board has a "Put back in the whiteboard" button: the board comes back as the whiteboard's last page, working and changeable, with your marks, and with its board and pictures even if they were deleted since; a board still in the whiteboard is just shown.
 - "Add changes" on a saved board: write and draw on top (third step of "Saved boards stay alive")
   An opened saved board has an "Add changes" button: pen, red marker, arrows and text go on top and are kept with that board after a reload, while everything that was on the board stays exactly as it was; "Done" makes it look-only again.
 - GT-38 — Bets widget: change its day, like a Slate
