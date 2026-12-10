@@ -3,6 +3,7 @@ import { useValue, type Editor, type TLShapeId } from "tldraw";
 
 import { CONTROLS } from "../pages/edges";
 import { barPlace } from "./barPlace";
+import { asLastRow, COLUMN_CHOICES, LAST_ROW_CHOICES, setSlateLayout, START_COLS } from "./columns";
 import { InLayer } from "./popLayer";
 import { slateDateLabel } from "./today";
 
@@ -37,6 +38,7 @@ export function DateBar({
   step: stepBy,
   scores,
   notes,
+  columns,
 }: {
   editor: Editor;
   id: TLShapeId;
@@ -48,11 +50,16 @@ export function DateBar({
   scores?: () => void;
   /** GT-7 / GT-24: "Hide notes / Show notes"; without it, no such button. */
   notes?: () => void;
+  /** GT-34: "Columns: 1 · 2 · 3", and "Last row: left · middle · right" while `lastRowOpen` (its last row is not full);
+      without it, neither. */
+  columns?: { lastRowOpen: boolean };
 }) {
-  const propsOf = () => editor.getShape(id)?.props as { date?: string; hideNotes?: boolean; hideScores?: boolean } | undefined;
+  const propsOf = () => editor.getShape(id)?.props as { date?: string; hideNotes?: boolean; hideScores?: boolean; cols?: number; lastRow?: string } | undefined;
   const date = useValue("slate date", () => propsOf()?.date ?? "", [editor, id]);
   const hidden = useValue("slate notes hidden", () => !!propsOf()?.hideNotes, [editor, id]);
   const noScores = useValue("slate scores hidden", () => !!propsOf()?.hideScores, [editor, id]);
+  const cols = useValue("slate columns", () => propsOf()?.cols ?? START_COLS, [editor, id]);
+  const lastRow = useValue("slate last row", () => asLastRow(propsOf()?.lastRow), [editor, id]);
   const stepRef = useRef(stepBy);
   stepRef.current = stepBy;
   const at = useValue(
@@ -135,6 +142,46 @@ export function DateBar({
         >
           {hidden ? "Show notes" : "Hide notes"}
         </button>}
+        {columns && (
+          <span className="gs-slate-choice" role="group" aria-label="Columns" data-testid="slate-cols">
+            Columns:
+            {COLUMN_CHOICES.map((n) => (
+              <button
+                key={n}
+                type="button"
+                aria-pressed={cols === n}
+                title={`The cards in ${n} column${n > 1 ? "s" : ""}`}
+                data-testid={`slate-cols-${n}`}
+                onClick={() => {
+                  setSlateLayout(editor, id, { cols: n });
+                  back();
+                }}
+              >
+                {n}
+              </button>
+            ))}
+          </span>
+        )}
+        {columns?.lastRowOpen && (
+          <span className="gs-slate-choice" role="group" aria-label="Last row" data-testid="slate-last-row">
+            Last row:
+            {LAST_ROW_CHOICES.map((p) => (
+              <button
+                key={p}
+                type="button"
+                aria-pressed={lastRow === p}
+                title={p === "left" ? "The last cards start at the left" : p === "middle" ? "The last cards sit in the middle" : "The last cards sit at the right"}
+                data-testid={`slate-last-${p}`}
+                onClick={() => {
+                  setSlateLayout(editor, id, { lastRow: p });
+                  back();
+                }}
+              >
+                {p}
+              </button>
+            ))}
+          </span>
+        )}
       </div>
     </InLayer>
   );

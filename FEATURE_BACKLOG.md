@@ -15,27 +15,6 @@ checklists, no browser windows left open. tldraw is pinned at 5.5.2: check its o
 ## Ready
 
 
-### GT-34 — Slate widget: pick 1, 2 or 3 columns
-**In short:** A Slate on the whiteboard gets a "Columns: 1 · 2 · 3" switch, so a big night can sit in three columns instead of two.
-**Batch:** D
-From the owner, 2026-12-10, with a screenshot of the NBA Slate of 10/12 (13 games, 2 columns, notes shown): "gotta
-have the option of splitting the gauntlet into like 3 collums here and styles like that somehow".
-Today (GT-7, `SLATE_COLS` in `src/slate/SlateWidget.tsx`, and `src/slate/sport/SportSlateWidget.tsx`): always 2 columns.
-- A "Columns:" switch with 1, 2 and 3 in the Slate's date bar, next to "Hide notes". 2 stays the start value.
-- Saved per Slate, one undo, like "Hide notes". The cards keep their own width and look: only the number of columns
-  changes, and the widget's box follows (wider with 3, narrower with 1). Notes keep their fixed size and own scroll.
-- Works the same on the NBA Slate, the Football Slate, "My Slate" and the NBA + Football Slate (there: per sport block,
-  NBA cards never shrink, owner's rule of 2026-12-08).
-- A Slate with fewer games than columns shows no empty column.
-- **Answered (2026-12-10):** what are the "styles like that"? → "if there are 8 games position 3 collumns and the final 2
-  games are slithly alidned through the middle or through the left or through the right". So: when the last row is not
-  full (8 games in 3 columns leaves 2), a second switch, "Last row: left · middle · right", says where those cards sit:
-  from the left edge, centred under the rows above, or against the right edge. Start value: left. Saved per Slate with
-  the columns, one undo. The switch only shows when the last row is not full. No other styles.
-**Tests:** unit for the column count and the last row's place; e2e: 8 games in 3 columns with the last row left,
-middle and right; switch 2 → 3 → 1 on each Slate kind, reload keeps it, undo brings it back,
-hover and notes still work in each, the existing Slate speed tests still pass.
-
 ### GT-35 — A live stat card on the whiteboard instead of a StatMuse screenshot
 **In short:** You pick a player and a question (say Wembanyama against the Celtics, last 2 games) and a small live table of his numbers sits on the page, instead of a pasted screenshot.
 **Batch:** E

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type RefObject } from "react";
 import { useEditor, useValue, type Editor } from "tldraw";
 
 import { useInExport } from "../whiteboard/exportStyles";
@@ -14,6 +14,7 @@ import { bundleNotesStorage, getBundle } from "../archive/store";
 const NOTES_KEY = "ck:notes:v1";
 import { SLATE_TYPE, type SlateShape } from "./SlateShape";
 import { DateBar } from "./DateBar";
+import { colsFor, lastRowCount, lastRowShift } from "./columns";
 import { ScoreCovers, toggleScores } from "./hideScores";
 import { useNightCold, useSlateHover } from "./hover";
 import { slateSizeOf } from "./slateMemory";
@@ -40,10 +41,8 @@ export const copyCardWidth = (kit: Kit, data: CalendarData, games: ReturnType<Ki
   const cup = kit.slateCopyCup(data, games);
   return hideNotes ? kit.slateCardWidth(cup) : kit.slateCopyCardWidth(slateCardBase(kit), cup);
 };
-/** GT-7 (owner, 2026-11-16): always 2 columns, as the owner's copy-pastes
-    (a one-game night: its one card). */
-export const SLATE_COLS = 2;
-const colsFor = (n: number) => Math.max(1, Math.min(SLATE_COLS, n));
+// GT-7 (owner, 2026-11-16): 2 columns, as the owner's copy-pastes (a one-game night: its one card); GT-34: 1, 2 or 3,
+// chosen in the date bar (./columns.ts).
 
 // The schedule: fetched and parsed once per page (loadCalendarData keeps
 // the one promise), shared by every Slate widget on every page. The font
@@ -260,7 +259,7 @@ function FrozenSlate({ kit, shape, bundle }: { kit: Kit; shape: SlateShape; bund
 function SlateView({ kit, shape, d, s, frozen: frozenKey }: { kit: Kit; shape: SlateShape; d: Data; s: Stores; frozen: boolean }) {
   const editor = useEditor();
   const content = useRef<HTMLDivElement>(null);
-  const { date, w, h, scale, hideNotes, hideScores, shownScores } = shape.props;
+  const { date, w, h, scale, hideNotes, hideScores, shownScores, cols, lastRow } = shape.props;
   // Drawn for an export: the shape is left as it is (exportStyles.tsx).
   const inExport = useInExport();
   const games = useMemo(() => (d.status === "ready" ? kit.slateGames(d.data, date) : null), [kit, d, date]);
@@ -304,7 +303,7 @@ function SlateView({ kit, shape, d, s, frozen: frozenKey }: { kit: Kit; shape: S
           <SlateCopy
             data={ready}
             games={games}
-            cols={colsFor(games.length)}
+            cols={colsFor(cols, games.length)}
             cardWidth={copyCardWidth(kit, ready, games, hideNotes)}
             timeZone={SLATE_TIME_ZONE}
             notes={hideNotes ? undefined : s.notes}
@@ -316,8 +315,12 @@ function SlateView({ kit, shape, d, s, frozen: frozenKey }: { kit: Kit; shape: S
           />
         </TeamLinkContext.Provider>
       ) : null,
-    [kit, s, SlateCopy, TeamLinkContext, ready, games, hideNotes, dayOdds, hover.teamLinks, cold],
+    [kit, s, SlateCopy, TeamLinkContext, ready, games, hideNotes, dayOdds, hover.teamLinks, cold, cols],
   );
+  // GT-34: a last row that is not full sits left, in the middle or right (moved, the grid's cells never change)
+  const n = games?.length ?? 0;
+  const lastN = lastRowCount(n, cols);
+  const shift = ready && games ? lastRowShift(n, cols, lastRow, copyCardWidth(kit, ready, games, hideNotes) - 1) : 0;
   const z = scale || 1;
   const keep = { width: w / z, height: h / z };
   const state = d.status === "ready" ? (games!.length ? "ready" : "empty") : d.status;
@@ -330,9 +333,12 @@ function SlateView({ kit, shape, d, s, frozen: frozenKey }: { kit: Kit; shape: S
       data-state={state}
       data-notes={hideNotes ? "hidden" : "shown"}
       data-scores={hideScores ? "hidden" : "shown"}
+      data-cols={colsFor(cols, n)}
+      data-last-n={lastN || undefined}
+      data-last-row={lastN ? lastRow : undefined}
       data-kit={kit.kitSource}
       data-kit-version={kit.kitVersion}
-      style={{ transform: `scale(${z})`, visibility: scale ? "visible" : "hidden" }}
+      style={{ transform: `scale(${z})`, visibility: scale ? "visible" : "hidden", "--gs-last-shift": `${shift}px` } as CSSProperties}
       {...hover.handlers}
     >
       {state === "ready" ? (
@@ -354,6 +360,7 @@ function SlateView({ kit, shape, d, s, frozen: frozenKey }: { kit: Kit; shape: S
           step={(dir) => stepSlate(editor, shape.id, dir)}
           scores={() => toggleScores(editor, shape.id)}
           notes={() => toggleSlateNotes(editor, shape.id)}
+          columns={{ lastRowOpen: lastN > 0 }}
         />
       )}
     </div>

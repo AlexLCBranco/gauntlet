@@ -12,6 +12,7 @@ import { useNightCold, useSlateHover } from "../hover";
 import { useLinkPress } from "../linkPress";
 import { getKit, KIT_CHECK_MS, kitReady, subscribeKit, type Kit } from "../kit";
 import { DateBar } from "../DateBar";
+import { colsFor, lastRowCount, lastRowShift } from "../columns";
 import { copyCardWidth, retrySlateData, slateRoom, storesOf, useNightOdds, useNoteWheel, useSlateData, watch as watchNbaKit } from "../SlateWidget";
 import { slateSizeOf } from "../slateMemory";
 import { SLATE_TIME_ZONE, slateDateLabel, slateDayOf, stepSlateDate } from "../today";
@@ -54,8 +55,8 @@ import "./sport.css";
 // match's note, the same in footykit), made to behave as the NBA Slate widget's (./footyNotes.ts). Hidden on a new
 // Slate (owner, 2026-12-08: with notes on show a whole day "would be way too big"); the bar's switch shows them.
 
-/** Two columns, as the NBA Slate (a one-match day: its one card). */
-export const SPORT_SLATE_COLS = 2;
+// Two columns at first, as the NBA Slate (a one-match day: its one card); GT-34: 1, 2 or 3, chosen in the date bar
+// (../columns.ts), on an NBA + Football Slate per sport block.
 
 // footykit's data: fetched and indexed once per kit (its loader keeps the
 // one promise), shared by every Football Slate on every page. The font is
@@ -151,7 +152,7 @@ export function stepSportSlate(editor: Editor, id: SportSlateShape["id"], dir: -
 function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape: SportSlateShape }) {
   const editor = useEditor();
   const content = useRef<HTMLDivElement>(null);
-  const { date, w, h, scale, hideScores, shownScores } = shape.props;
+  const { date, w, h, scale, hideScores, shownScores, cols, lastRow } = shape.props;
   // GT-24, GT-29: note boxes on every card (NBA: calendarkit's; football: footykit's)
   const notes = !shape.props.hideNotes;
   const footyNotes = useMemo(() => kit.localNotesStore(), [kit]);
@@ -232,7 +233,9 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
     // GT-29: with its note box a football card keeps its width (the box goes under its rows)
     const footyCard = (id: string) => <SlateMatchCard data={ready} matchId={id} timeZone={SLATE_TIME_ZONE} teamLink={teamLink} live notes={notes ? footyNotes : undefined} width={notes ? kit.SLATE_CARD_WIDTH : undefined} />;
     const zoom = Math.min(1, cellW / kit.SLATE_CARD_WIDTH);
-    const tracks = (n: number) => `repeat(${Math.min(SPORT_SLATE_COLS, n)}, ${cellW - 1}px)`;
+    const tracks = (n: number) => `repeat(${colsFor(cols, n)}, ${cellW - 1}px)`;
+    // GT-34: the cards of a last row that is not full moved left, to the middle or right (the grid's cells never change)
+    const shiftOf = (i: number, n: number) => (i >= n - lastRowCount(n, cols) ? lastRowShift(n, cols, lastRow, cellW - 1) : 0);
     const grid = {
       gridTemplateColumns: nba ? undefined : tracks(matches.length),
       "--fk-slate-pad": "8px",
@@ -246,8 +249,8 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
         {starters && <CountdownButton starters={starters} noun={nba ? "game" : "match"} />}
       </div>
     );
-    const cell = (m: Entry) => (
-          <div key={`${m.sport} ${m.id}`} className="gs-sport-cell" data-testid="sport-slate-cell" data-sport={m.sport} data-id={m.id} data-start={m.start}>
+    const cell = (m: Entry, i: number, list: readonly Entry[]) => (
+          <div key={`${m.sport} ${m.id}`} className="gs-sport-cell" data-testid="sport-slate-cell" data-sport={m.sport} data-id={m.id} data-start={m.start} style={shiftOf(i, list.length) ? { translate: `${shiftOf(i, list.length)}px 0` } : undefined}>
             {m.sport === "football" ? (
               nba ? (
                 <div className="gs-sport-zoom" data-gs-zoom={zoom} style={{ zoom }}>
@@ -300,7 +303,9 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
     );
     // GT-24: the NBA cards hover and click as on the NBA Slate
     return nba && nbaReady ? <NbaHover kit={nba} data={nbaReady} date={date}>{all}</NbaHover> : all;
-  }, [kit, nba, mine, SlateMatchCard, ready, nbaReady, games, matches, starters, date, teamLink, notes, footyNotes]);
+  }, [kit, nba, mine, SlateMatchCard, ready, nbaReady, games, matches, starters, date, teamLink, notes, footyNotes, cols, lastRow]);
+  // GT-34: "Last row:" shows while a last row is not full (on an NBA + Football Slate, either block's)
+  const lastRowOpen = !!matches && (nba ? (["nba", "football"] as const).some((sp) => lastRowCount(matches.filter((m) => m.sport === sp).length, cols) > 0) : lastRowCount(matches.length, cols) > 0);
 
   const z = scale || 1;
   const keep = { width: w / z, height: h / z };
@@ -320,6 +325,8 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
       data-state={state}
       data-notes={notes ? "shown" : "hidden"}
       data-scores={hideScores ? "hidden" : "shown"}
+      data-cols={cols}
+      data-last-row={lastRowOpen ? lastRow : undefined}
       data-kit={kit.kitSource}
       data-kit-version={kit.kitVersion}
       style={{ transform: `scale(${z})`, visibility: scale ? "visible" : "hidden" }}
@@ -343,7 +350,7 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
         <div style={keep} />
       )}
       <ScoreCovers editor={editor} id={shape.id} root={content} hidden={hideScores} shown={shownScores} />
-      {lone && scale > 0 && <DateBar editor={editor} id={shape.id} unit="day" step={(dir) => stepSportSlate(editor, shape.id, dir)} scores={() => toggleScores(editor, shape.id)} notes={() => toggleSportSlateNotes(editor, shape.id)} />}
+      {lone && scale > 0 && <DateBar editor={editor} id={shape.id} unit="day" step={(dir) => stepSportSlate(editor, shape.id, dir)} scores={() => toggleScores(editor, shape.id)} notes={() => toggleSportSlateNotes(editor, shape.id)} columns={{ lastRowOpen }} />}
     </div>
   );
 }

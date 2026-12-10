@@ -37,13 +37,17 @@ declare module "tldraw" {
       /** GT-24: every score hidden, and the games shown again while hidden (../hideScores.tsx). */
       hideScores: boolean;
       shownScores: string[];
+      /** GT-34: the cards in 1, 2 or 3 columns (2, a new Slate's; on an NBA + Football Slate, per sport block: ../columns.ts). */
+      cols: number;
+      /** GT-34: where a last row that is not full sits: "left", "middle" or "right" (left, a new Slate's). */
+      lastRow: string;
     };
   }
 }
 
 export type SportSlateShape = TLShape<typeof SPORT_SLATE_TYPE>;
 
-const versions = createShapePropsMigrationIds(SPORT_SLATE_TYPE, { Notes: 1, Scores: 2 });
+const versions = createShapePropsMigrationIds(SPORT_SLATE_TYPE, { Notes: 1, Scores: 2, Columns: 3 });
 /** GT-24: `hideNotes` comes; sport Slates already on a board keep their notes hidden, as they were drawn. */
 export const sportSlateMigrations = createShapePropsMigrationSequence({
   sequence: [
@@ -66,6 +70,18 @@ export const sportSlateMigrations = createShapePropsMigrationSequence({
       down(props: Record<string, unknown>) {
         delete props.hideScores;
         delete props.shownScores;
+      },
+    },
+    {
+      // GT-34: Slates already on a board keep their 2 columns, the last row from the left
+      id: versions.Columns,
+      up(props: Record<string, unknown>) {
+        props.cols = 2;
+        props.lastRow = "left";
+      },
+      down(props: Record<string, unknown>) {
+        delete props.cols;
+        delete props.lastRow;
       },
     },
   ],
@@ -98,10 +114,12 @@ export class SportSlateShapeUtil extends BaseBoxShapeUtil<SportSlateShape> {
     hideNotes: T.boolean,
     hideScores: T.boolean,
     shownScores: T.arrayOf(T.string),
+    cols: T.number,
+    lastRow: T.string,
   };
 
   override getDefaultProps(): SportSlateShape["props"] {
-    return { date: "", sports: "football", w: 480, h: 140, scale: 0, hideNotes: true, hideScores: false, shownScores: [] };
+    return { date: "", sports: "football", w: 480, h: 140, scale: 0, hideNotes: true, hideScores: false, shownScores: [], cols: 2, lastRow: "left" };
   }
   override canEdit() {
     return false;

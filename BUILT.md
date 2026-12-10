@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-10
+- GT-34 — Slate widget: pick 1, 2 or 3 columns
+  Click a Slate and its bar has "Columns: 1 · 2 · 3" (NBA, Football, My Slate and NBA + Football, there per sport), and when the last row is not full, "Last row: left · middle · right" says where its cards sit; both stay after a reload and undo brings the old one back.
 - GT-32 — Saved boards stay alive: a library to open them, and a way to put them back
   Last step: the whiteboard keeps its newest 30 pages (you can change the number on the Saved boards page), older ones move to Saved boards on their own once their copy there is checked, and a page you keep with "Keep this page in the whiteboard" (menu ☰) never moves.
 - "Put back in the whiteboard" on a saved board (fourth step of "Saved boards stay alive")

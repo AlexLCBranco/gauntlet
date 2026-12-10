@@ -30,13 +30,17 @@ declare module "tldraw" {
       /** GT-31: the box hugs the cards (true, a new Slate's). false: a Slate placed before GT-31, drawn with
           calendarkit's copy margin round its cards; its first sizing moves it by that margin, so its cards stay put. */
       snug: boolean;
+      /** GT-34: the cards in 1, 2 or 3 columns (2, a new Slate's; on an NBA + Football Slate, per sport block: ../columns.ts). */
+      cols: number;
+      /** GT-34: where a last row that is not full sits: "left", "middle" or "right" (left, a new Slate's). */
+      lastRow: string;
     };
   }
 }
 
 export type SlateShape = TLShape<typeof SLATE_TYPE>;
 
-const versions = createShapePropsMigrationIds(SLATE_TYPE, { TwoColumns: 1, Scores: 2, Snug: 3 });
+const versions = createShapePropsMigrationIds(SLATE_TYPE, { TwoColumns: 1, Scores: 2, Snug: 3, Columns: 4 });
 /** GT-7: `cols` (columns chosen once at insert) goes, always 2 columns;
     `hideNotes` comes, notes shown. Saved Slates (and backups) switch to
     the new layout as they load. */
@@ -75,6 +79,18 @@ export const slateMigrations = createShapePropsMigrationSequence({
         delete props.snug;
       },
     },
+    {
+      // GT-34: Slates already on a board keep their 2 columns, the last row from the left
+      id: versions.Columns,
+      up(props: Record<string, unknown>) {
+        props.cols = 2;
+        props.lastRow = "left";
+      },
+      down(props: Record<string, unknown>) {
+        delete props.cols;
+        delete props.lastRow;
+      },
+    },
   ],
 });
 
@@ -107,10 +123,12 @@ export class SlateShapeUtil extends BaseBoxShapeUtil<SlateShape> {
     hideScores: T.boolean,
     shownScores: T.arrayOf(T.string),
     snug: T.boolean,
+    cols: T.number,
+    lastRow: T.string,
   };
 
   override getDefaultProps(): SlateShape["props"] {
-    return { date: "", w: 480, h: 140, scale: 0, hideNotes: false, hideScores: false, shownScores: [], snug: true };
+    return { date: "", w: 480, h: 140, scale: 0, hideNotes: false, hideScores: false, shownScores: [], snug: true, cols: 2, lastRow: "left" };
   }
   override canEdit() {
     return false;

@@ -71,3 +71,28 @@
 .gs-slate-bar button.gs-slate-scores:not(:last-child) {
   border-radius: 0;
 }
+
+/* GT-34: "Columns: 1 · 2 · 3" and "Last row: left · middle · right" (DateBar.tsx); the one chosen lit */
+.gs-slate-bar .gs-slate-choice {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  margin-left: 4px;
+  padding: 0 0 0 8px;
+  border-left: 1px solid var(--ck-border, #2a2f3a);
+  color: var(--ck-muted, #8b93a3);
+  font-size: 12px;
+}
+.gs-slate-bar .gs-slate-choice button {
+  width: auto;
+  min-width: 22px;
+  padding: 0 6px;
+  font-size: 12px;
+}
+.gs-slate-bar .gs-slate-choice button:first-of-type {
+  margin-left: 4px;
+}
+.gs-slate-bar .gs-slate-choice button[aria-pressed="true"] {
+  background: var(--ck-accent, #4ea1ff);
+  color: #0b0d12;
+}

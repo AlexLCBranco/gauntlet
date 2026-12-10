@@ -107,3 +107,10 @@
 .gs-show-score:hover {
   border-color: var(--ck-text, #e6e8ec);
 }
+
+/* GT-34: a last row that is not full ("Last row: left · middle · right"): its cards moved right by --gs-last-shift
+   (SlateWidget.tsx), from the left, to the middle or to the right edge; the grid's cells stay as they are. */
+.gs-slate[data-last-n="1"] .ck-slate-copy > .ck-slate-card:nth-last-child(1),
+.gs-slate[data-last-n="2"] .ck-slate-copy > .ck-slate-card:nth-last-child(-n + 2) {
+  translate: var(--gs-last-shift, 0) 0;
+}
