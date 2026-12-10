@@ -3,6 +3,22 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-10 — Batch C: GT-32 (steps 3, 4 and 5 of 5; GT-32 done)
+
+**Built:** GT-32 is finished: steps 3, 4 and 5 (steps 1 and 2 came earlier today).
+- ✓ Step 3, "Add changes": an opened saved board has an "Add changes" button. Pen, red marker, arrow and text go on top. Your marks stay with that board after a reload. The board's own things can't be picked, moved, typed in, rubbed out or deleted. "Done" makes it look-only again. The marks are kept next to the board's copy, never in your whiteboard.
+- ✓ Step 4, "Put back in the whiteboard": the board comes back as the last page of your whiteboard, working and changeable, with your marks. If its board or a picture was deleted since, it comes back too. A board that is still in the whiteboard is just shown, never added twice.
+- ✓ Step 5: the whiteboard keeps its newest 30 pages. Only when there are more does the oldest move to Saved boards on its own, and only once its copy there is checked. With your 26 pages, nothing moves. A note says which page moved. The page you are on never moves.
+- ✓ The number is on the Saved boards page ("The whiteboard keeps its newest 30 pages"). To keep a page for good: open it, menu ☰ (top left) → "Keep this page in the whiteboard".
+- Good to know: when a page moves out, its widgets leave the whiteboard. So an empty "+ New board" board, or a copied board nobody changed, leaves Boardkit as it always does. The saved copy still has it, and "Put back" brings it back.
+- The old "Save board to file" / "Open board file…" can go now, if you want: say so.
+
+**Tests:** unit 256 ✓, scripts 25 ✓, e2e all ✓ (new: savedmarks, putback, keeppages; run in parts under the 10-minute limit). Known fails, not from this batch: slate.e2e.ts:984 (local calendarkit is newer than the pin), perf.e2e.ts:63 and :429 (this PC's zoom speed, as before). Passed when run again alone: sportslatehover.e2e.ts:81 and :125, realdata.e2e.ts:292 (the part was cut by the 10-minute limit).
+
+**Test by hand:** nothing new. The folder OK you give Saved boards (step 2) already lets it save your marks.
+
+**Still waiting:** Batch D (GT-34), Batch E (GT-35).
+
 ## 2026-12-10 — Batch A: GT-36, GT-37, GT-38
 
 **Built:** GT-36, GT-37, GT-38 (all three of Batch A).

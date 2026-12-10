@@ -129,6 +129,9 @@ test.describe("GT-32 Add changes on a saved board", () => {
     // Text.
     await page.getByTestId("saved-board-pen-text").click();
     await page.mouse.click(...at(0.75, 0.8));
+    // Type only once the new text box is being edited (under load the first letters could land before it is ready).
+    await expect.poll(() => page.evaluate(() => (window as any).editor.getEditingShapeId())).not.toBeNull();
+    await expect(page.locator(".tl-rich-text [contenteditable=true], [contenteditable=true].tl-rich-text").first()).toBeFocused();
     await page.keyboard.type("my note");
     await page.keyboard.press("Escape");
 
