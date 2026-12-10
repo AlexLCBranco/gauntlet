@@ -64,8 +64,13 @@ Today (GT-7, `SLATE_COLS` in `src/slate/SlateWidget.tsx`, and `src/slate/sport/S
 - Works the same on the NBA Slate, the Football Slate, "My Slate" and the NBA + Football Slate (there: per sport block,
   NBA cards never shrink, owner's rule of 2026-12-08).
 - A Slate with fewer games than columns shows no empty column.
-- "and styles like that": the owner named no other style. Build the columns only; do not invent other layouts.
-**Tests:** unit for the column count; e2e: switch 2 → 3 → 1 on each Slate kind, reload keeps it, undo brings it back,
+- **Answered (2026-12-10):** what are the "styles like that"? → "if there are 8 games position 3 collumns and the final 2
+  games are slithly alidned through the middle or through the left or through the right". So: when the last row is not
+  full (8 games in 3 columns leaves 2), a second switch, "Last row: left · middle · right", says where those cards sit:
+  from the left edge, centred under the rows above, or against the right edge. Start value: left. Saved per Slate with
+  the columns, one undo. The switch only shows when the last row is not full. No other styles.
+**Tests:** unit for the column count and the last row's place; e2e: 8 games in 3 columns with the last row left,
+middle and right; switch 2 → 3 → 1 on each Slate kind, reload keeps it, undo brings it back,
 hover and notes still work in each, the existing Slate speed tests still pass.
 
 ## Held (needs the owner's "go"; never built from "build the backlog")
