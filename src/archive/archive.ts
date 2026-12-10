@@ -21,7 +21,7 @@ import { getBundle, newBundleKey, putBundle } from "./store";
 // "Name (archive d/m)") and the Slate bundles (store.ts), then adds the page.
 
 const NOTES_KEY = "ck:notes:v1";
-const SCHEDULE_URL = "/calendar/data/schedule.json";
+export const SCHEDULE_URL = "/calendar/data/schedule.json";
 const ODDS_URL = "/calendar/api/odds";
 
 export const frozenOf = (s: TLShape): Frozen | undefined => frozenMark(s.meta);
@@ -53,7 +53,7 @@ async function inlinePictures(editor: Editor, assets: readonly TLAsset[]): Promi
 
 type RawSchedule = { leagueSchedule?: { gameDates?: { games?: { gameId: string; gameDateEst?: string }[] }[] } };
 /** The game ids of `dates` in a schedule snapshot. */
-function gameIdsOn(schedule: unknown, dates: ReadonlySet<string>): Set<string> {
+export function gameIdsOn(schedule: unknown, dates: ReadonlySet<string>): Set<string> {
   const ids = new Set<string>();
   for (const d of (schedule as RawSchedule)?.leagueSchedule?.gameDates ?? []) for (const g of d.games ?? []) if (dates.has(String(g.gameDateEst).slice(0, 10))) ids.add(g.gameId);
   return ids;

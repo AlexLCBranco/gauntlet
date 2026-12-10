@@ -1491,6 +1491,28 @@ Changes to the plan, newest last. Each says what and why.
   * Not covered: a card deleted by Boardkit's own "×" or in /boardkit
     leaves its things on the page (still marked: they follow again if
     the card comes back).
+- 2026-12-10 — GT-32 step 2: the "Saved boards" page (src/library/page/,
+  list.ts, open.ts, shelf.ts; e2e/savedboards.e2e.ts).
+  * Its own address, /library/ (a third Vite page; vercel.json redirects
+    /library to /library/); the whiteboard's main menu has "Saved boards"
+    (a new tab). "/library/?open=<file>" opens one; Back goes to the list.
+  * The list reads every copy in the save folder's library (reads only);
+    a copy is listed under the day its name says, else the day it was
+    saved (Sao Paulo), newest first; the search matches every word against
+    the name and the day ("2026-12-08", "8/12", "Tuesday 8 December 2026").
+  * An opened copy is the whiteboard itself (whiteboard/shapeUtils.ts, the
+    same list) in a store of that tab only (loadSnapshot, no persistence):
+    nothing is written anywhere. tldraw's read-only mode: hovers and link
+    clicks (linkOpener, LinkBadges) work; nothing moves, is edited or
+    deleted. Pictures are read from gauntlet-images (the copy's pictures).
+  * Widgets show the LIVE boards, maps, nights and Bets days (step 1's
+    decision: the copy's data is for when the live data is gone). An NBA
+    Slate whose day the live schedule lacks (or can't be read) draws from
+    the copy's bundle: the GT-10 frozen mark, its bundle held in memory
+    only (archive/store.ts holdBundle), the archive badge hidden there.
+  * Not covered: a board or map deleted since is drawn as missing (the
+    copy has it, but the kits can only draw a stored board; step 4 "put
+    back" stores it). Sport Slates and Bets: live only.
 - 2026-12-10 — GT-32 step 1: pages save themselves to a library (owner's
   "go" 2026-12-08; src/library/; e2e/library.e2e.ts).
   * Where: the picked save folder, folder "gauntlet-library", one file per

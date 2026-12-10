@@ -42,6 +42,11 @@ export function getBundle<T = SlateBundle>(key: string): Promise<T | undefined> 
   return p;
 }
 
+/** GT-32: a bundle kept for this tab only (a saved board of the library opened look-only), never written to the browser. */
+export function holdBundle<T = SlateBundle>(key: string, bundle: T): void {
+  cache.set(key, Promise.resolve(bundle));
+}
+
 export async function putBundle<T = SlateBundle>(key: string, bundle: T): Promise<void> {
   const db = await openDb();
   try {

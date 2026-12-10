@@ -1,0 +1,77 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+
+import { reconnectFolder } from "../../backup/folder";
+import { longDay, listedDay, matches, newestFirst } from "../list";
+import { readShelf, type Shelf } from "../shelf";
+import { go } from "./nav";
+
+const time = (iso: string) => new Intl.DateTimeFormat("en-GB", { timeZone: "America/Sao_Paulo", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(Date.parse(iso));
+
+/** GT-32 step 2: every saved board, newest day first, with a search. One click opens one. */
+export function SavedList() {
+  const [shelf, setShelf] = useState<Shelf | null>(null);
+  const [search, setSearch] = useState("");
+  const load = useCallback(() => void readShelf().then(setShelf), []);
+  useEffect(load, [load]);
+  const shown = useMemo(() => (shelf?.state === "ready" ? newestFirst(shelf.boards).filter((b) => matches(b, search)) : []), [shelf, search]);
+
+  return (
+    <main className="lib" data-testid="saved-boards">
+      <header className="lib-head">
+        <h1>Saved boards</h1>
+        <a className="lib-back" href="/">
+          ← Back to the whiteboard
+        </a>
+      </header>
+      <p className="lib-lead">Every page of your whiteboard is saved here on its own. Click one to look at it. It still works: point at things, click links.</p>
+      {!shelf && <p className="lib-wait">Reading your save folder…</p>}
+      {shelf?.state === "no-folder" && (
+        <p className="lib-note" data-testid="saved-boards-no-folder">
+          No save folder yet. On the whiteboard, click the save status (bottom right) and pick a folder. Your pages are saved there, and they show up here.
+        </p>
+      )}
+      {shelf?.state === "needs-permission" && (
+        <div className="lib-note" data-testid="saved-boards-permission">
+          <p>The browser needs your OK to read your save folder.</p>
+          <button type="button" onClick={() => void reconnectFolder().then(load)}>
+            Let this page read the folder
+          </button>
+        </div>
+      )}
+      {shelf?.state === "ready" && (
+        <>
+          <input
+            className="lib-search"
+            type="search"
+            placeholder="Search by name or day (like 8/12 or Tuesday)"
+            aria-label="Search saved boards"
+            data-testid="saved-boards-search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            autoFocus
+          />
+          {!shelf.boards.length && <p className="lib-note">Nothing saved yet. A page is saved about 20 seconds after you change it.</p>}
+          {!!shelf.boards.length && !shown.length && <p className="lib-note">No saved board has "{search}" in its name or day.</p>}
+          <ul className="lib-list">
+            {shown.map((b) => (
+              <li key={b.file}>
+                <button type="button" className="lib-item" data-testid="saved-board" data-file={b.file} onClick={() => go(b.file)}>
+                  <span className="lib-day">{longDay(listedDay(b))}</span>
+                  <span className="lib-name">{b.page}</span>
+                  <span className="lib-meta">
+                    {b.things} {b.things === 1 ? "thing" : "things"} · saved {time(b.savedAt)}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          {shelf.unreadable > 0 && (
+            <p className="lib-note">
+              {shelf.unreadable} saved {shelf.unreadable === 1 ? "file can't" : "files can't"} be read (damaged, or made by a newer gauntlet).
+            </p>
+          )}
+        </>
+      )}
+    </main>
+  );
+}

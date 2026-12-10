@@ -150,6 +150,15 @@ export function MainMenu() {
           onSelect={() => pickExcalidrawFile(editor)}
         />
         <TldrawUiMenuItem
+          id="saved-boards"
+          label={"Saved boards" as never}
+          icon="external-link"
+          onSelect={() => {
+            // GT-32: every page saved on its own, to look at (a new tab: the whiteboard stays open).
+            window.open("/library/", "_blank", "noopener");
+          }}
+        />
+        <TldrawUiMenuItem
           id="backup"
           label={"Backups" as never}
           icon="external-link"

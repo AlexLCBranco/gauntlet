@@ -5,7 +5,8 @@
   "redirects": [
     { "source": "/whiteboard", "destination": "/", "permanent": false },
     { "source": "/whiteboard/", "destination": "/", "permanent": false },
-    { "source": "/backup", "destination": "/backup/", "permanent": false }
+    { "source": "/backup", "destination": "/backup/", "permanent": false },
+    { "source": "/library", "destination": "/library/", "permanent": false }
   ],
   "rewrites": [
     { "source": "/boardkit", "destination": "https://boardkit-iota.vercel.app/boardkit/" },

@@ -1,0 +1,77 @@
+/* GT-32 step 2: the "Saved boards" page (dark, as every page of the gauntlet). */
+:root {
+  --lib-bg: #16171d;
+  --lib-panel: #22242c;
+  --lib-text: #e6e7eb;
+  --lib-muted: #9a9daa;
+  --lib-line: #3a3d48;
+  --lib-accent: #6c8cff;
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  background: var(--lib-bg);
+  color: var(--lib-text);
+  font: 16px/1.5 system-ui, sans-serif;
+}
+
+.lib { max-width: 720px; margin: 0 auto; padding: 40px 16px; }
+.lib-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.lib-head h1 { margin: 0 0 8px; font-size: 28px; }
+.lib a, .lib-back { color: var(--lib-accent); }
+.lib-lead, .lib-wait { color: var(--lib-muted); }
+.lib-note { background: var(--lib-panel); border: 1px solid var(--lib-line); border-radius: 8px; padding: 12px 16px; }
+.lib button { font: inherit; }
+.lib-note button { background: var(--lib-accent); color: #fff; border: 0; border-radius: 6px; padding: 6px 14px; cursor: pointer; }
+
+.lib-search {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 8px 0 16px;
+  padding: 10px 12px;
+  font: inherit;
+  color: var(--lib-text);
+  background: var(--lib-panel);
+  border: 1px solid var(--lib-line);
+  border-radius: 8px;
+}
+
+.lib-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.lib-item {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 16px;
+  text-align: left;
+  color: inherit;
+  background: var(--lib-panel);
+  border: 1px solid var(--lib-line);
+  border-radius: 8px;
+  padding: 10px 14px;
+  cursor: pointer;
+}
+.lib-item:hover, .lib-item:focus-visible { border-color: var(--lib-accent); }
+.lib-day { font-weight: 600; }
+.lib-name { grid-column: 1; color: var(--lib-text); }
+.lib-meta { grid-column: 2; grid-row: 1 / span 2; align-self: center; color: var(--lib-muted); font-size: 14px; }
+
+/* One saved board: a bar on top, the whiteboard under it. */
+.lib-board { position: fixed; inset: 0; display: flex; flex-direction: column; }
+.lib-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 12px;
+  background: var(--lib-panel);
+  border-bottom: 1px solid var(--lib-line);
+  font-size: 15px;
+}
+.lib-bar-back { font: inherit; color: var(--lib-accent); background: none; border: 0; cursor: pointer; padding: 4px 0; }
+.lib-bar-name { font-weight: 600; }
+.lib-bar-day, .lib-bar-look { color: var(--lib-muted); }
+.lib-bar-look { margin-left: auto; font-size: 14px; }
+.lib .lib-bar { margin: -40px -16px 24px; }
+.lib-board .lib-canvas { position: relative; inset: auto; flex: 1; }
+/* No archive badge on a saved board (a Slate drawing from the copy uses the archive's mark). */
+.lib-board .ga-frozen { display: none; }

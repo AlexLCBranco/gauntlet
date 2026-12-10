@@ -10,9 +10,8 @@ import {
 import "tldraw/tldraw.css";
 
 import { BoardPicker, boardToolItem } from "../boards/AddBoard";
-import { BoardShapeUtil } from "../boards/BoardShape";
 import { WebEmbedDialog } from "../embed/WebEmbedDialog";
-import { WebEmbedShapeUtil, webEmbeds } from "../embed/WebEmbedShape";
+import { webEmbeds } from "../embed/WebEmbedShape";
 import { ImportNotice } from "../import/excalidraw/ImportNotice";
 import { BoardFileNotice } from "../archive/BoardFileNotice";
 import { ourExcalidrawImport } from "../import/excalidraw/importExcalidraw";
@@ -30,13 +29,9 @@ import { appsTogether } from "../maps/appsTogether";
 import { takeBackEmptyNewMaps } from "../maps/emptyNewMaps";
 import { keepCopiesIndependent } from "../widgets/copies";
 import { MapParts } from "../maps/linkkit";
-import { MapShapeUtil } from "../maps/MapShape";
 import { betsToolItem } from "../bets/AddBets";
-import { BetsShapeUtil } from "../bets/BetsShape";
 import { slateToolItem } from "../slate/AddSlate";
 import { SlateKindPicker, toggleSlateKinds } from "../slate/SlateKinds";
-import { SlateShapeUtil } from "../slate/SlateShape";
-import { SportSlateShapeUtil } from "../slate/sport/SportSlateShape";
 import { LassoTool } from "../lasso/LassoTool";
 import { markup, MARKUP_TOOL, MarkupTool, startMarkup } from "../markup/markup";
 import { MarkupLayer } from "../markup/MarkupLayer";
@@ -59,7 +54,7 @@ import { rememberPage } from "../pages/rememberPage";
 import { followPageTitle } from "../pages/tabTitle";
 import { SHEET } from "../pages/sheet";
 import { SheetBackground } from "../pages/SheetBackground";
-import { shapeUtils as styleShapeUtils } from "../style/shapeUtils";
+import { shapeUtils } from "./shapeUtils";
 import { applyNextMeta, StylePanel } from "../style/StylePanel";
 import { ContextMenu } from "./ContextMenu";
 import { DragOutline } from "./DragOutline";
@@ -71,8 +66,6 @@ import { straightLines } from "./straightLines";
 import { Toolbar } from "./Toolbar";
 import { KEYS, REMOVED } from "./toolbarLayout";
 import { keepPageHistory, pageRedo, pageUndo } from "./pageUndo";
-import { CardShapeUtil } from "../cards/CardShape";
-import { FreeCardShapeUtil } from "../cards/FreeCardShape";
 import { keepFreeCardDrops } from "../cards/freeDrop";
 import { keepCardPointer } from "../cards/cardPointer";
 import { brushPicksCards } from "../cards/brush";
@@ -186,13 +179,8 @@ const overrides: TLUiOverrides = {
   translations: { en: { "tool.lasso": "Lasso select", "tool.widgets": "Add widget", "tool.stamps": "Stamps","tool.board": "Board", "tool.map": "Map", "tool.slate": "Slate", "tool.bets": "Bets", "tool.markup": "Markup", ...LINK_TRANSLATIONS } },
 };
 
-/** tldraw's shapes with our extra styles (`src/style/`), and Boardkit boards,
-    Linkkit maps and calendarkit Slates as whiteboard objects (`src/boards/`,
-    `src/maps/`, `src/slate/`). */
 /** tldraw's selection handles, with grab zones that work at the page's edge. */
 const overlayUtils = [EdgeSelectionForeground];
-
-const shapeUtils = [...styleShapeUtils, BoardShapeUtil, CardShapeUtil, FreeCardShapeUtil, MapShapeUtil, SlateShapeUtil, SportSlateShapeUtil, BetsShapeUtil, WebEmbedShapeUtil];
 
 /** Under the main menu (top left): the style panel, as in Excalidraw. */
 function UnderMenu() {

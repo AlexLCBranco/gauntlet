@@ -77,10 +77,11 @@ export default defineConfig(({ mode }) => ({
   // Watches Boardkit, Linkkit and calendarkit too, for
   // `scripts/sync-boardkit.mjs`, `sync-linkkit.mjs` and `sync-calendarkit.mjs`.
   server: { port: 5180, watch: { ignored: ["!**/node_modules/boardkit/**", "!**/node_modules/linkkit/**", "!**/node_modules/calendarkit/**"] } },
-  // Two pages: the whiteboard at `/`, the backup page at `/backup/`.
+  // Three pages: the whiteboard at `/`, the backup page at `/backup/`, the
+  // "Saved boards" page at `/library/` (GT-32).
   // tldraw alone is ~1.7 MB (515 kB gzipped), loaded only by the whiteboard.
   build: {
-    rolldownOptions: { input: { main: "index.html", backup: "backup/index.html" } },
+    rolldownOptions: { input: { main: "index.html", backup: "backup/index.html", library: "library/index.html" } },
     // The whiteboard chunk is ~2 MB, most of it tldraw (~1.7 MB, 515 kB
     // gzipped), and only the whiteboard loads it. That size is known and
     // accepted (no code splitting for now), so the limit sits well above

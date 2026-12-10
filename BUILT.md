@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-10
+- "Saved boards": a page to look at every saved page (second step of "Saved boards stay alive")
+  In the whiteboard menu, "Saved boards" opens a page listing every saved page, newest day first, with a search; click one and it opens as it was, still working (point at things, open links, a Slate shows its night with today's scores), but nothing on it can be moved or changed.
 - Every page saves itself to a library in your save folder (first step of "Saved boards stay alive")
   About 20 seconds after you change a page, a copy of it (live, nothing frozen, with what each board, map, Slate and Bets widget showed) is written to a "gauntlet-library" folder inside your save folder, then read back to check nothing is missing; there is nothing to see on the whiteboard yet.
 
