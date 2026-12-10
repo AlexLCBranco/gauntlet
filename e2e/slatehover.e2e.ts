@@ -321,7 +321,8 @@ test("Slate links: ↗ opens the game's hoopsjunkie page, a team name its /calen
   const u = new URL(team.url());
   expect(u.pathname).toBe("/calendar/");
   expect(Object.fromEntries(u.searchParams)).toMatchObject({ view: "team", layout: "calendar", team: tri, on: night.date });
-  await expect(team.getByTestId("team-header")).toBeVisible();
+  // The Team Calendar's own header line (calendarkit CK-38, v1.96.0; "team-header" is only in its copied images now).
+  await expect(team.getByTestId("team-month-head")).toBeVisible();
   await team.close();
 
   // A drag from a team name moves the widget (a hand moving it by its cards).

@@ -16,8 +16,8 @@
   "dependencies": {
     "@tldraw/tlschema": "5.5.2",
     "@tldraw/utils": "5.5.2",
-    "boardkit": "https://codeload.github.com/AlexLCBranco/boardkit/tar.gz/a082d4035ff1de3a2fa1a508feabdbc0a0c03c00",
-    "calendarkit": "https://codeload.github.com/AlexLCBranco/calendarkit/tar.gz/600b40dfc9a152e39b98de701952c42034ca48db",
+    "boardkit": "https://codeload.github.com/AlexLCBranco/boardkit/tar.gz/185919504a38e1ebda7d81f89aad5190c8a3c901",
+    "calendarkit": "https://codeload.github.com/AlexLCBranco/calendarkit/tar.gz/b41fe826c06b9efa6d3c41ebf53b9f23c04fbbb8",
     "footykit": "https://codeload.github.com/AlexLCBranco/footykit/tar.gz/60618f1351e64ccb1c90fd952cfd4ffd9564d50c",
     "linkkit": "https://codeload.github.com/AlexLCBranco/linkkit/tar.gz/f41cbe8bf889513a68a708aeb14ee40349d37492",
     "react": "^19.3.1",

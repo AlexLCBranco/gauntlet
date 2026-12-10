@@ -28,6 +28,7 @@ import { WhiteboardBoard, useSelectionStore } from "./boardkit";
 import { fitBoard } from "./fit";
 import { editingHalf, viewOf } from "./views";
 import { ViewSwitch } from "./ViewSwitch";
+import { shownOpacity } from "./shownOpacity";
 import "./boards.css";
 import { WidgetBoundary } from "../widgets/WidgetBoundary";
 import { Frozen } from "../archive/Frozen";
@@ -412,7 +413,7 @@ let pressedControl: PressedControl | null = null;
 export function controlAt(el: HTMLElement, x: number, y: number): HTMLElement | undefined {
   return [...el.querySelectorAll<HTMLElement>("[data-boardkit-board] [data-add], [data-boardkit-board] [data-list-header] [data-control], [data-boardkit-board] article[data-card-id] [data-control]")].find((b) => {
     const style = getComputedStyle(b);
-    if (Number(style.opacity) < 0.05 || style.visibility === "hidden") return false;
+    if (style.visibility === "hidden" || shownOpacity(b, el) < 0.05) return false;
     const r = b.getBoundingClientRect();
     return r.width > 0 && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
   });

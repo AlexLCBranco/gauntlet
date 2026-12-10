@@ -296,7 +296,8 @@ test("a board looks as in Boardkit: number formats and emphasis, highlights, che
     const b = rec.board;
     const [l1, l2] = b.listOrder;
     const [c1, c2, c3] = b.cardOrder[l1];
-    Object.assign(b.lists[l1], { numberFormat: "roman", hasChecks: true });
+    // numbersHidden: Boardkit's new lists hide their numbers since BD-5 (v0.0.115).
+    Object.assign(b.lists[l1], { numberFormat: "roman", numbersHidden: false, hasChecks: true });
     Object.assign(b.lists[l2], { status: "cut" });
     Object.assign(b.cards[c1], { highlight: "red", highlightStyle: "dashed", check: "green", numberEmphasis: "badge" });
     Object.assign(b.cards[c2], { highlight: "blue", check: "red", status: "maybe" });

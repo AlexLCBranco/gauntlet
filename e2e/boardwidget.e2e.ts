@@ -39,7 +39,14 @@ const shapeOnScreen = (page: Page) =>
 const boardEl = (page: Page) => page.locator(".tl-html-container [data-boardkit-board]").first();
 const editingEl = (page: Page) => page.locator('[data-boardkit-board][data-editing="true"]');
 const lists = (page: Page) => boardEl(page).locator("section[data-list-id]");
-const opacity = (l: Locator) => l.evaluate((el) => Number(getComputedStyle(el).opacity));
+// The opacity it shows: its own times its parents' (Boardkit fades a card's
+// buttons as one group since BD-3, v0.0.113).
+const opacity = (l: Locator) =>
+  l.evaluate((el) => {
+    let o = 1;
+    for (let n: Element | null = el; n; n = n.parentElement) o *= Number(getComputedStyle(n).opacity);
+    return o;
+  });
 const visibility = (l: Locator) => l.evaluate((el) => getComputedStyle(el).visibility);
 
 async function openWhiteboard(page: Page) {
@@ -76,7 +83,7 @@ async function setUp(page: Page, context: Parameters<typeof seedBoard>[0]) {
   return id;
 }
 
-test("15: Boardkit's add buttons carry fixed markers, and standalone /boardkit looks as before (full buttons, × in the header, no slim +, no ⋯)", async ({ page, context }) => {
+test("15: Boardkit's add buttons carry fixed markers, and standalone /boardkit keeps its full buttons (no slim +); its header has the \"⋯\" menu, no × (Boardkit BD-6)", async ({ page, context }) => {
   const id = await setUp(page, context);
   // On the whiteboard: one list marker, one card marker per list with cards.
   await expect(boardEl(page).locator('[data-add="list"]')).toHaveCount(1);
@@ -88,8 +95,9 @@ test("15: Boardkit's add buttons carry fixed markers, and standalone /boardkit l
   await expect(bk.locator('[data-add="list"]')).toHaveText("+ Add a list");
   await expect(bk.locator('[data-add="card"]').first()).toHaveText("+ Add a card");
   await expect(bk.locator("[data-slim]")).toHaveCount(0);
-  await expect(bk.getByRole("button", { name: "List actions", exact: true })).toHaveCount(0);
-  await expect(bk.getByRole("button", { name: "Delete list", exact: true }).first()).toBeVisible();
+  // Since Boardkit BD-6 (v0.0.116) its own list headers have the whiteboard's "⋯" menu, not a ×.
+  await expect(bk.getByRole("button", { name: "List actions", exact: true }).first()).toBeAttached();
+  await expect(bk.getByRole("button", { name: "Delete list", exact: true })).toHaveCount(0);
   await expect(bk.getByRole("button", { name: "Customise list", exact: true }).first()).toBeVisible();
   await bk.close();
 });

@@ -14,6 +14,7 @@ No version numbers here: gauntlet's package.json stays 0.1.0, so entries go unde
 - GT-33 — "My Slate" on the whiteboard: your picked football matches, notes on show
   The Slate button has a 4th kind, "My Slate (starred football)": only the matches you starred (☆) in footykit for that day, with their notes on show from the start; star or unstar a match in footykit and the card comes or goes, and a day with no star says how to star one.
 ### Internal
+- Boardkit's pinned copy moved to v0.0.118 (BD-3 to BD-8) and calendarkit's to v1.107.1; a press on a card's hidden buttons no longer counts as a press on them (Boardkit now fades them as one group); board and Slate tests follow both apps.
 - footykit's pinned Slate copy moved to v0.119.0 (its hover windows can be closed at once and drawn in the whiteboard's layer).
 - footykit's pinned Slate copy moved to v0.112.0 (it knows the stars).
 

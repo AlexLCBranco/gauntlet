@@ -180,7 +180,8 @@ test("the whiteboard board has every control Boardkit's board has (lists, cards,
   const asOnWhiteboard = (n: string) =>
     n === "Delete list" ? ["List actions"] : n === "+ Add a list" ? ["Add a list"] : n === "+ Add a card" ? ["Add a card", n] : [n.replace(/‹▤⧉×$/, "‹▤⧉⋯")];
   expect(wbControls).toEqual([...new Set(bkControls.flatMap(asOnWhiteboard))].sort());
-  expect(wbHeaderMenu.filter((n) => n !== "Delete list…")).toEqual(bkHeaderMenu);
+  // Since Boardkit BD-6 (v0.0.116) Boardkit's own header menu ends with "Delete list…" too.
+  expect(wbHeaderMenu).toEqual(bkHeaderMenu);
   expect(wbHeaderMenu).toContain("Delete list…");
   expect(wbListPanel).toEqual(bkListPanel);
   expect(wbCardPanel).toEqual(bkCardPanel);
@@ -358,6 +359,13 @@ test("C9, C1, C2: customise a card (colour, highlight + style, type, number emph
   const { id, rec, withCards } = await setUp(page, context);
   const list = withCards[0];
   const [c1, c2] = rec.board.cardOrder[list];
+
+  // Boardkit's new lists hide their numbers (BD-5, v0.0.115), and a card's
+  // number emphasis is offered only while they show: "1 2 3" brings them back.
+  await (await headerButton(page, list, "Customise list")).click();
+  await page.getByRole("group", { name: "Numbers" }).getByRole("button", { name: "1 2 3", exact: true }).click();
+  await page.keyboard.press("Escape");
+  await saved(page, id, (r) => !r.board.lists[list].numbersHidden, "numbers shown");
 
   await cardEl(page, c1).hover();
   await cardEl(page, c1).getByRole("button", { name: "Customise card", exact: true }).click();
