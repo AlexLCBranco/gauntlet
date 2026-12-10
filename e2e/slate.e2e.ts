@@ -849,7 +849,8 @@ test("Slate: a Slate saved before GT-7 (columns chosen at insert, no notes switc
     await expect(widgetOf(fresh, s.id).locator(".ck-slate-card")).toHaveCount(night.ids.length);
     const t = (await slates(fresh))[0]! as Slate & { cols?: number };
     expect(t).toMatchObject({ date: night.date, scale: 0.5, x: 120, y: 80, hideNotes: false });
-    expect(t.cols).toBeUndefined();
+    // GT-7 dropped the insert-time columns; GT-34 brings `cols` back as the bar's choice: 2, the last row left
+    expect(t).toMatchObject({ cols: 2, lastRow: "left" });
     expect(await gridCols(fresh, s.id)).toBe(2);
     await expect(widgetOf(fresh, s.id).locator(".ck-gnote")).toHaveCount(night.ids.length);
   } finally {

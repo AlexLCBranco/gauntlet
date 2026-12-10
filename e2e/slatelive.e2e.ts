@@ -49,7 +49,7 @@ const scores = (page: Page, gameId: string) => card(page, gameId).locator(".ck-s
 const tabBack = (page: Page) => page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
 /** What the shape stores: never games, only its date and size. */
 const stored = (page: Page) => page.evaluate(() => Object.keys((window as any).editor.getShape("shape:live").props).sort());
-const PROPS = ["date", "h", "hideNotes", "hideScores", "scale", "shownScores", "snug", "w"];
+const PROPS = ["cols", "date", "h", "hideNotes", "hideScores", "lastRow", "scale", "shownScores", "snug", "w"];
 
 test("GT-5: the Slate draws with calendarkit's current kit from /calendar, with its stylesheet first; with no usable kit, the pinned copy", async ({ page }) => {
   const manifest = (await (await page.request.get("/calendar/slatekit/manifest.json")).json()) as { api: number; version: string; js: string; css: string };
