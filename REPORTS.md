@@ -3,6 +3,18 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-10 — Batch A: GT-36, GT-37, GT-38
+
+**Built:** GT-36, GT-37, GT-38 (all three of Batch A).
+- GT-36, why it crashed: the whiteboard was updated at 01:54 that night. The Bets widget's code file got a new name, and the live site keeps only the newest. Your tab was open from before, asked for the old file, got "not found", and the widget crashed. "Try again" reused that same failed load, so it crashed again. At 02:38 the page was fresh, so it worked. Nothing to fix in bettracker.
+- ✓ Now such a page says "The whiteboard was updated. Reload the page to see this bets widget." with a "Reload the page" button (every widget kind, Slates too).
+- ✓ "Try again" really starts over: the widget's code, bettracker's kit and the day are loaded again.
+- ✓ Bets the page cannot draw say "The bets of 07/12 could not be drawn." with "Try again", never the crash screen. Tested against the real local bettracker: no bets, solo, a dutch with its label and notes, a rollover, a ladder, a cashed-out bet, not logged in.
+- ✓ GT-37: every bet of the day shows, real, bonus and hypothetical. Each card shows its money on the stake: R$ (plain), B$ (amber), H$ (violet), so a hypothetical card is easy to tell apart. Not checked: your own 09/12 bets (that needs your bettracker password). If 09/12 still says "No bets", the next thing to check is the game date on those bets.
+- ✓ GT-38: click a Bets widget and the Slate's bar shows above it, "‹ Tue, Dec 8, 2026 ›". The arrows or ← / → change the day, one undo brings it back, a reload keeps it, and an empty day keeps both arrows. Different from a Slate: no "Hide scores" / "Hide notes" (bets have none), no season limit, and a frozen Bets widget (from an old board file) has no bar, because its file keeps one day only.
+
+**Tests:** unit 247 ✓, scripts 25 ✓, e2e 461 ✓ and speed tests 7 ✓ (new: betscrash, betsmoney, betsday). Fails not from this batch: slate.e2e.ts:984 (the local calendarkit is 1.109.0, the pin is 1.107.1), and perf.e2e.ts:63 and :429 (this PC's known speed fails). whiteboard.e2e.ts:333 and betswidget.e2e.ts:85 (known flaky) passed when run again on their own.
+
 ## 2026-12-10 — Batch C: GT-32 (step 2 of 5)
 
 **Built:** GT-32 step 2: the "Saved boards" page.
