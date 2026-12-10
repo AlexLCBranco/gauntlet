@@ -25,7 +25,10 @@ What is known (Claude chat, same night, from the code and one request):
   is not one of the widget's own states (no bets, log in, bettracker not answering): those have their own words.
 - bettracker's kit list answered fine at that time (`/bets/betkit/manifest.json`: api 1, version 0.123.0).
 - Not known: what threw. The browser console has it, on a line starting "[gauntlet] The bets widget failed:". The
-  owner was asked for that line in chat; if it is here below, start from it.
+  owner was asked for that line in chat; it was not given.
+- At 02:38 the same night the owner put a widget on again and it did not crash (it drew "No bets on 09/12", see
+  GT-37). Nobody knows why it stopped, so the crash is not explained: still find what can throw.
+- A lead, not a finding: the only code that went live that night was GT-32 step 1 (every page saves itself, 00:03).
 What to do:
 - Reproduce locally with the kit bettracker serves today (0.123.0) and days of every kind: no bets, solo bets, a dutch
   with its own label and notes (BT-73), a rollover, a ladder, a cashed-out bet, not logged in. Find what throws; fix it
@@ -35,6 +38,24 @@ What to do:
 - "Try again" on the crash screen must really start over (load the kit and the day again), not draw the same crash.
 **Tests:** an e2e that puts a Bets widget on a page for each kind of day above against the real kit build, and a unit
 test feeding the widget a broken answer: none may show the crash screen.
+
+### GT-37 — Bets widget: show every bet of the day, hypothetical and bonus too
+**In short:** The Bets widget shows all of a day's bets, whatever money they were made with, instead of saying "No bets" on a day that has hypothetical bets.
+**Batch:** A
+From the owner, 2026-12-10 02:38, with a screenshot of a widget titled "Bets · 09/12/2026" saying "No bets on 09/12":
+"there were bets this day", then "include hypotheticals and everything".
+Why (read in the code, Claude chat): `src/bets/betsData.ts` asks `kit.dayCardsUrl(date)` with nothing else, and
+bettracker's address then answers real money only (real and bonus; `byMoney` in bettracker's `src/lib/scope.ts`), so a
+day of hypothetical bets comes back empty. bettracker already has an "All" choice (`money=both`, the kit's
+`dayCardsUrl(date, unitsView, money)`): nothing is needed from bettracker.
+- The widget asks for every kind of money (`both`), always. No switch on the widget.
+- Each card must say which money it is, as bettracker's own cards do (R$, B$, H$ on the stake): check that this shows
+  on the whiteboard, and say so in the report if a hypothetical card cannot be told from a real one at a glance.
+- "No bets on dd/mm" only when the day has no bet of any kind.
+- Not confirmed by the owner: that his 09/12 bets were hypothetical. If the day still comes back empty after this, the
+  next thing to check is the day itself (bettracker matches the bet's game date), and it goes in the report.
+**Tests:** unit: the address asked for carries `money=both`; e2e with the real kit build: a day with one real, one
+bonus and one hypothetical bet shows three cards, each with its money; a day with none says "No bets".
 
 ### GT-32 — Saved boards stay alive: a library to open them, and a way to put them back
 **In short:** A saved board opens with every widget working as on the day you made it, nothing frozen, from a list of all your saved boards.
