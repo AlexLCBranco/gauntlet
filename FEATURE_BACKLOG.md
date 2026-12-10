@@ -52,7 +52,41 @@ writes a file; opening it adds frozen copies with an archive badge. Claude's pro
   pages the oldest leaves only after its copy is checked, and a pinned page stays. Speed: the main whiteboard's
   existing speed tests still pass.
 
+### GT-34 — Slate widget: pick 1, 2 or 3 columns
+**In short:** A Slate on the whiteboard gets a "Columns: 1 · 2 · 3" switch, so a big night can sit in three columns instead of two.
+**Batch:** D
+From the owner, 2026-12-10, with a screenshot of the NBA Slate of 10/12 (13 games, 2 columns, notes shown): "gotta
+have the option of splitting the gauntlet into like 3 collums here and styles like that somehow".
+Today (GT-7, `SLATE_COLS` in `src/slate/SlateWidget.tsx`, and `src/slate/sport/SportSlateWidget.tsx`): always 2 columns.
+- A "Columns:" switch with 1, 2 and 3 in the Slate's date bar, next to "Hide notes". 2 stays the start value.
+- Saved per Slate, one undo, like "Hide notes". The cards keep their own width and look: only the number of columns
+  changes, and the widget's box follows (wider with 3, narrower with 1). Notes keep their fixed size and own scroll.
+- Works the same on the NBA Slate, the Football Slate, "My Slate" and the NBA + Football Slate (there: per sport block,
+  NBA cards never shrink, owner's rule of 2026-12-08).
+- A Slate with fewer games than columns shows no empty column.
+- "and styles like that": the owner named no other style. Build the columns only; do not invent other layouts.
+**Tests:** unit for the column count; e2e: switch 2 → 3 → 1 on each Slate kind, reload keeps it, undo brings it back,
+hover and notes still work in each, the existing Slate speed tests still pass.
+
 ## Held (needs the owner's "go"; never built from "build the backlog")
+
+### GT-35 — A live stat card on the whiteboard instead of a StatMuse screenshot
+**In short:** You pick a player and a question (say Wembanyama against the Celtics, last 2 games) and a small live table of his numbers sits on the page, instead of a pasted screenshot.
+From the owner, 2026-12-10: "can we make statmuse stats look smoother in the gauntlet like lets say i want wemby stats
+against the celtcis and i want to display the stats of his last 2 games can we get a better way of putting the stats
+into the gauntlet without necessarily getting a dead screenshot pasted into the thing".
+Held: Claude's proposal from the chat, not yet a "go" from the owner, and one thing is not checked.
+- Not checked (do this first, report, build nothing else): where the numbers come from for free. StatMuse itself gives
+  no data feed that Claude knows of, and whether its pages may be shown inside another page was not tested. The likely
+  free source is a player's game log (statmuse-builder already knows each player's ESPN id, `src/domain/data/bios.ts`).
+- Proposal: a "Stats" widget. It takes what statmuse-builder builds (player, opponent, last N games, the stats
+  wanted), shows one row per game (date, opponent, minutes, points, rebounds, assists and the stats asked for) and a
+  totals or average row, in the whiteboard's own look; it scales by its corners like a Slate; a click on its title
+  opens the same question on StatMuse.
+- The quick way in: a "Put on whiteboard" button in statmuse-builder that copies the question, and a paste on the
+  whiteboard makes the widget (needs a statmuse-builder item when this gets its "go").
+- The widget keeps the numbers of the day it was made, and a small ⟳ gets them again.
+**Open question (asked in chat 2026-12-10):** game by game rows, or only the averages line StatMuse shows on top, or both?
 
 ### GT-18 — Arrows attach to one card
 **In short:** An arrow's end can snap to a single card and stays on it wherever the card goes.
