@@ -102,9 +102,16 @@ From the owner, 2026-12-10: "can we make statmuse stats look smoother in the gau
 against the celtcis and i want to display the stats of his last 2 games can we get a better way of putting the stats
 into the gauntlet without necessarily getting a dead screenshot pasted into the thing".
 Held: Claude's proposal from the chat, not yet a "go" from the owner, and one thing is not checked.
-- Not checked (do this first, report, build nothing else): where the numbers come from for free. StatMuse itself gives
-  no data feed that Claude knows of, and whether its pages may be shown inside another page was not tested. The likely
-  free source is a player's game log (statmuse-builder already knows each player's ESPN id, `src/domain/data/bios.ts`).
+- Where the numbers come from (checked in chat, 2026-12-10): ESPN's free, unofficial game log, one request per player:
+  `site.web.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/<espn id>/gamelog`. It answered for
+  Wembanyama (id 5104157) with this season's games, each with date, opponent, result and score, and the columns MIN, FG,
+  FG%, 3PT, 3P%, FT, FT%, REB, AST, BLK, STL, PF, TO, PTS. statmuse-builder already holds every player's ESPN id
+  (`src/domain/data/bios.ts`), and calendarkit and footykit already read ESPN's addresses.
+  Still not checked (do this first, report, build nothing else): the per-game numbers themselves were past the part of
+  the answer Claude could read; whether past seasons can be asked for (a "vs Celtics, last 2 games" may reach back a
+  season); and that it has no quarter numbers, so quarter questions stay a StatMuse link. It is unofficial: ESPN can
+  change or close it without notice, so the widget must keep its last numbers and say so when ESPN does not answer.
+  StatMuse itself gives no data feed that Claude knows of.
 - Proposal: a "Stats" widget. It takes what statmuse-builder builds (player, opponent, last N games, the stats
   wanted), shows one row per game (date, opponent, minutes, points, rebounds, assists and the stats asked for) and a
   totals or average row, in the whiteboard's own look; it scales by its corners like a Slate; a click on its title
