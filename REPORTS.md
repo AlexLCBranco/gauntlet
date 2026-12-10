@@ -3,6 +3,21 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-10 — Batch D: GT-34
+
+**Built:** GT-34 (Batch D's only item).
+- ✓ Click a Slate: its bar has "Columns: 1 · 2 · 3". 2 is the start. The cards keep their size; the Slate gets wider or narrower.
+- ✓ When the last row is not full (8 games in 3 columns leaves 2), a second switch shows: "Last row: left · middle · right". Left is the start.
+- ✓ Both stay after a reload. Each press is one undo.
+- ✓ Works on the NBA Slate, Football Slate, My Slate and NBA + Football Slate (there each sport's block gets its own columns; NBA cards never shrink).
+- ✓ Fewer games than columns: no empty column, and no "Last row:" switch.
+
+**Tests:** unit 260 ✓, scripts ✓, e2e all ✓ (new: slatecolumns, 5 tests). Known fails, not from this batch: slate.e2e.ts:984 (local calendarkit 1.109.0 is newer than the pin 1.107.1), perf.e2e.ts:63 and :429 (this PC's zoom speed). Passed when run again alone: perf.e2e.ts:266, sportslatehover.e2e.ts:81, realdata.e2e.ts (cut by the 10-minute limit in its part).
+
+**Test by hand:** only how it feels: try 3 columns on a big night and pick the last row's place you like.
+
+**Still waiting:** Batch E (GT-35).
+
 ## 2026-12-10 — Batch C: GT-32 (steps 3, 4 and 5 of 5; GT-32 done)
 
 **Built:** GT-32 is finished: steps 3, 4 and 5 (steps 1 and 2 came earlier today).
