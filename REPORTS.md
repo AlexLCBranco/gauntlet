@@ -16,6 +16,8 @@ ideas"), so the owner's Claude chat can read it without a paste.
 
 **Tests:** unit 279 ✓ (new: 19), Stats e2e 7 ✓, toolbar 28 ✓, rest of e2e ✓ except known ones: perf.e2e.ts:63 and :429 (this PC's speed), slate.e2e.ts:985 (calendarkit pin), sportslatehover.e2e.ts:81 (two football Slates got different live form marks: failed twice, no Stats code involved), betswidget.e2e.ts:85 passed alone. realdata.e2e.ts cut by the 10-minute limit again.
 
+**Deploy:** the first push failed on Vercel: the new unit test read its saved ESPN answers from e2e/, which Vercel's build leaves out. Fixed (the answers sit in src/stats/fixtures/; scripts/vercelignore.test.mjs fails if it happens again) and pushed again.
+
 **Test by hand:** only how it feels: make Wemby vs Celtics, last 2, and see if the table reads well.
 
 **Still waiting:** Batch F (GT-39, GT-40), Batch G (GT-41, blocked).

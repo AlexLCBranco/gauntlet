@@ -1,5 +1,5 @@
 // GT-35: the Stats widget's numbers, from ESPN's free (unofficial) NBA game log. Pure: no fetch, no tldraw; tested in
-// espn.test.ts with saved ESPN answers (e2e/fixtures/espn/).
+// espn.test.ts with saved ESPN answers (fixtures/).
 //
 // One request per player and season:
 //   https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/<espn id>/gamelog[?season=2026]

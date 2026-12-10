@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import { averageRow, olderSeason, pickGames, readGameLog, readSearch, readStatsPaste, statmuseQuestion, statmuseUrl, teamAbbr, type StatGame } from "./espn";
 import { getGames } from "./getGames";
-import LAST from "../../e2e/fixtures/espn/gamelog-2026.json";
-import NOW from "../../e2e/fixtures/espn/gamelog-2027.json";
-import SEARCH from "../../e2e/fixtures/espn/search-wemb.json";
+import LAST from "./fixtures/gamelog-2026.json";
+import NOW from "./fixtures/gamelog-2027.json";
+import SEARCH from "./fixtures/search-wemb.json";
 
 // Saved ESPN answers (trimmed), Victor Wembanyama (5104157), asked 2026-12-10: this season (2026-27) and 2025-26.
 

@@ -7,13 +7,13 @@ import { expect, test, type Page } from "./test";
 
 /**
  * GT-35: the Stats widget (src/stats/): a player's last games from ESPN's game log as a small table. ESPN is a
- * stand-in here, answering with saved answers (e2e/fixtures/espn/: Victor Wembanyama, asked 2026-12-10); a real
+ * stand-in here, answering with saved answers (src/stats/fixtures/: Victor Wembanyama, asked 2026-12-10); a real
  * ESPN is never asked in tests (e2e/test.ts turns it away). StatMuse's and ESPN's own pages are stand-ins too.
  */
 
 test.use({ viewport: { width: 1600, height: 1000 } });
 
-const FIXTURES = path.resolve("e2e/fixtures/espn");
+const FIXTURES = path.resolve("src/stats/fixtures");
 const GAMELOG = /^https:\/\/site\.web\.api\.espn\.com\/apis\/common\/v3\/sports\/basketball\/nba\/athletes\/(\d+)\/gamelog/;
 
 interface Espn {
