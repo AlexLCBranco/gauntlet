@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { Component, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useEditor, type Editor } from "tldraw";
 
 import { frozenMark } from "../archive/format";
@@ -66,7 +66,7 @@ function LiveBets({ shape, kit, kitFailed, retryKit }: Shared) {
   else if (!kit) view = kitFailed ? "failed" : "loading";
   else if (d.answer) view = d.status === "failed" ? "old" : d.answer.cards.length ? "ready" : "empty";
   else view = d.status === "failed" ? "failed" : "loading";
-  const retry = retryKit ?? (kit ? () => refreshDay(kit, date) : undefined);
+  const retry = retryKit ?? (kit ? () => refreshNow(kit, date) : undefined);
   const refresh = kit ? () => refreshNow(kit, date) : undefined;
   return <Bets shape={shape} kit={kit} view={view} answer={view === "login" ? null : d.answer} retry={retry} refresh={refresh} waiting={!!d.waiting} />;
 }
@@ -187,7 +187,11 @@ function Bets({
           </span>
         )}
       </div>
-      {cards}
+      {cards && (
+        <CardsBoundary key={`${kit?.kitKey} ${answer?.stamp}`} date={date} retry={retry} waiting={waiting} own={own}>
+          {cards}
+        </CardsBoundary>
+      )}
       {view === "loading" && (
         <div className="gb-msg" data-testid="bets-message">
           Getting the bets…
@@ -214,6 +218,47 @@ function Bets({
       )}
     </div>
   );
+}
+
+/**
+ * GT-36: whatever bettracker's answer or kit holds, the widget never crashes: when the kit cannot draw the day's
+ * cards, the widget says so with the day, keeps its title (and ⟳), and "Try again" asks bettracker again and
+ * draws again. A new answer or a new kit (the key) draws again by itself.
+ */
+class CardsBoundary extends Component<{ date: string; retry?: () => void; waiting?: boolean; own: (e: { stopPropagation: () => void }) => void; children: ReactNode }, { failed: boolean }> {
+  override state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  override componentDidCatch(error: unknown) {
+    console.error(`[gauntlet] The bets widget could not draw the bets of ${this.props.date}:`, error);
+  }
+  override render() {
+    if (!this.state.failed) return this.props.children;
+    const { date, retry, waiting, own } = this.props;
+    return (
+      <div className="gb-msg" data-testid="bets-message" data-broken="">
+        The bets of {dayMonthOf(date)} could not be drawn.
+        <span>bettracker sent something this page cannot show.</span>
+        {retry && (
+          <button
+            type="button"
+            className="gb-retry"
+            data-testid="bets-retry"
+            disabled={waiting}
+            onPointerDown={own}
+            onPointerUp={own}
+            onClick={() => {
+              retry();
+              this.setState({ failed: false });
+            }}
+          >
+            {waiting ? "Trying again in a few seconds…" : "Try again"}
+          </button>
+        )}
+      </div>
+    );
+  }
 }
 
 function fit(editor: Editor, id: BetsShape["id"], el: HTMLElement) {

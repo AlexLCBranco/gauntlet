@@ -15,30 +15,6 @@ checklists, no browser windows left open. tldraw is pinned at 5.5.2: check its o
 ## Ready
 
 
-### GT-36 — Bug: the Bets widget crashes ("This bets widget failed")
-**In short:** A Bets widget put on the page shows "This bets widget failed" and a "Try again" button instead of the day's bets; it should show the bets.
-**Batch:** A
-From the owner, 2026-12-10 02:26, with a screenshot, on his first live test of the widget: a Bets widget on the
-whiteboard shows only "This bets widget failed" and "Try again".
-What is known (Claude chat, same night, from the code and one request):
-- The text is the crash screen of `src/widgets/WidgetBoundary.tsx`: something threw while the widget was drawing. It
-  is not one of the widget's own states (no bets, log in, bettracker not answering): those have their own words.
-- bettracker's kit list answered fine at that time (`/bets/betkit/manifest.json`: api 1, version 0.123.0).
-- Not known: what threw. The browser console has it, on a line starting "[gauntlet] The bets widget failed:". The
-  owner was asked for that line in chat; it was not given.
-- At 02:38 the same night the owner put a widget on again and it did not crash (it drew "No bets on 09/12", see
-  GT-37). Nobody knows why it stopped, so the crash is not explained: still find what can throw.
-- A lead, not a finding: the only code that went live that night was GT-32 step 1 (every page saves itself, 00:03).
-What to do:
-- Reproduce locally with the kit bettracker serves today (0.123.0) and days of every kind: no bets, solo bets, a dutch
-  with its own label and notes (BT-73), a rollover, a ladder, a cashed-out bet, not logged in. Find what throws; fix it
-  here, or say in the report that the fix belongs in bettracker and what it is (do not edit bettracker from here).
-- Whatever the kit or the day's answer holds, the widget must never crash: an answer it cannot draw shows a plain
-  sentence saying so, with the day, and "Try again".
-- "Try again" on the crash screen must really start over (load the kit and the day again), not draw the same crash.
-**Tests:** an e2e that puts a Bets widget on a page for each kind of day above against the real kit build, and a unit
-test feeding the widget a broken answer: none may show the crash screen.
-
 ### GT-37 — Bets widget: show every bet of the day, hypothetical and bonus too
 **In short:** The Bets widget shows all of a day's bets, whatever money they were made with, instead of saying "No bets" on a day that has hypothetical bets.
 **Batch:** A

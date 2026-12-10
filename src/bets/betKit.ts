@@ -198,6 +198,13 @@ export async function checkBetKit(now: number = Date.now()): Promise<void> {
   if (m) await use(m);
 }
 
+/** GT-36: a crash screen's "Try again": the kit loaded again when it failed, else a newer one looked for now. */
+export function startBetKitAgain(): Promise<void> {
+  if (state.status !== "ready") return loadBetKit();
+  checkedAt = 0;
+  return checkBetKit();
+}
+
 let loading: Promise<void> | null = null;
 /**
  * Starts loading the kit (once; again after a failure): at once from the manifest kept in this browser, then the

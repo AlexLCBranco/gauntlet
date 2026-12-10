@@ -1,6 +1,7 @@
 import { Component, type ReactNode, type SyntheticEvent } from "react";
 import { HTMLContainer } from "tldraw";
 
+import { isOldCode } from "./lazyWidget";
 import "./widgets.css";
 
 // GT-1: one broken widget never breaks the page. tldraw 5.5.2 already puts
@@ -27,7 +28,20 @@ function FailForTest({ kind }: { kind: WidgetKind }) {
 /** Presses on the box's button are its own (not a selection on the canvas). */
 const own = (e: SyntheticEvent) => e.stopPropagation();
 
-export function ShapeFailed({ kind, onRetry }: { kind?: WidgetKind; error?: unknown; onRetry?: () => void }) {
+export function ShapeFailed({ kind, error, onRetry }: { kind?: WidgetKind; error?: unknown; onRetry?: () => void }) {
+  // GT-36: this page's code is older than the site's (a deploy since it was opened): only a reload helps.
+  if (kind && isOldCode(error))
+    return (
+      <HTMLContainer className="gw-failed" style={{ pointerEvents: "none" }} data-testid="widget-failed" data-kind={kind} data-old-code="">
+        <div className="gw-failed__box">
+          <span className="gw-failed__text">The whiteboard was updated.</span>
+          <span className="gw-failed__text">Reload the page to see this {NAMES[kind].toLowerCase()} widget.</span>
+          <button type="button" className="gw-failed__retry" data-testid="widget-reload" onPointerDown={own} onPointerUp={own} onClick={(e) => { own(e); location.reload(); }}>
+            Reload the page
+          </button>
+        </div>
+      </HTMLContainer>
+    );
   return (
     <HTMLContainer className="gw-failed" style={{ pointerEvents: "none" }} data-testid="widget-failed" data-kind={kind ?? "shape"}>
       <div className="gw-failed__box">
@@ -42,7 +56,12 @@ export function ShapeFailed({ kind, onRetry }: { kind?: WidgetKind; error?: unkn
   );
 }
 
-type Props = { kind: WidgetKind; children: ReactNode };
+type Props = {
+  kind: WidgetKind;
+  children: ReactNode;
+  /** GT-36: called by "Try again" before the widget is drawn again (its code loaded again, its data asked again). */
+  onRetry?: () => void;
+};
 
 export class WidgetBoundary extends Component<Props, { error: unknown; attempt: number }> {
   override state = { error: null as unknown, attempt: 0 };
@@ -55,7 +74,10 @@ export class WidgetBoundary extends Component<Props, { error: unknown; attempt: 
     console.error(`[gauntlet] The ${this.props.kind} widget failed:`, error);
   }
 
-  retry = () => this.setState((s) => ({ error: null, attempt: s.attempt + 1 }));
+  retry = () => {
+    this.props.onRetry?.();
+    this.setState((s) => ({ error: null, attempt: s.attempt + 1 }));
+  };
 
   override render() {
     if (this.state.error !== null) return <ShapeFailed kind={this.props.kind} error={this.state.error} onRetry={this.retry} />;

@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-10
+- GT-36 — Bug: the Bets widget crashes ("This bets widget failed")
+  The crash came from a page opened before an update of the whiteboard: now such a page says "The whiteboard was updated. Reload the page" with a button, "Try again" really starts again, and bets the page cannot draw say so with the day instead of crashing.
 - "Saved boards": a page to look at every saved page (second step of "Saved boards stay alive")
   In the whiteboard menu, "Saved boards" opens a page listing every saved page, newest day first, with a search; click one and it opens as it was, still working (point at things, open links, a Slate shows its night with today's scores), but nothing on it can be moved or changed.
 - Every page saves itself to a library in your save folder (first step of "Saved boards stay alive")

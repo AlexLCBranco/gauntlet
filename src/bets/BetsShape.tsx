@@ -1,8 +1,9 @@
-import { lazy, Suspense } from "react";
+import { Suspense } from "react";
 import { BaseBoxShapeUtil, HTMLContainer, T, resizeBox, type RecordProps, type TLResizeInfo, type TLShape } from "tldraw";
 
 import { Frozen } from "../archive/Frozen";
 import { ExportStyles } from "../whiteboard/exportStyles";
+import { retryableLazy } from "../widgets/lazyWidget";
 import { WidgetBoundary } from "../widgets/WidgetBoundary";
 
 export const BETS_TYPE = "bets-day";
@@ -23,8 +24,16 @@ declare module "tldraw" {
 
 export type BetsShape = TLShape<typeof BETS_TYPE>;
 
-/** The widget's code (and with it bettracker's betkit and the day's bets): loaded with the first Bets widget a page shows. */
-const BetsWidget = lazy(() => import("./BetsWidget"));
+/** The widget's code (and with it bettracker's betkit and the day's bets): loaded with the first Bets widget a page
+    shows; loaded again by "Try again" when that failed (GT-36). */
+const betsWidget = retryableLazy(() => import("./BetsWidget"));
+
+/** GT-36: the crash screen's "Try again" starts over: the widget's code (when it did not load), bettracker's kit,
+    then (the widget drawn again) the day. */
+function startOver() {
+  betsWidget.retry();
+  void import("./betKit").then((m) => m.startBetKitAgain(), () => {});
+}
 
 /**
  * GT-27: one day's bets from bettracker as its own cards, a widget on the whiteboard next to the Slates. It sits on
@@ -55,8 +64,9 @@ export class BetsShapeUtil extends BaseBoxShapeUtil<BetsShape> {
     return { ...next, props: { ...next.props, scale: (from.scale || 1) * (next.props.w / from.w) } };
   }
   override component(shape: BetsShape) {
+    const BetsWidget = betsWidget.get();
     return (
-      <WidgetBoundary kind="bets">
+      <WidgetBoundary kind="bets" onRetry={startOver}>
         <HTMLContainer id={shape.id} style={{ pointerEvents: "none", overflow: "visible" }}>
           <ExportStyles shapeId={shape.id} />
           <Frozen shape={shape} />
