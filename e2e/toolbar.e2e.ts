@@ -297,6 +297,7 @@ test("every key hint shown works: it picks its tool (Board and Map make one), an
     ["map", "M"],
     ["slate", "S"],
     ["bets", "G"],
+    ["stats", "N"],
     ["stamps", "Y"],
   ]);
   await expect(page.getByTestId("tools.rectangle")).toHaveAttribute("title", "Rectangle — R or 2");
@@ -327,6 +328,11 @@ test("every key hint shown works: it picks its tool (Board and Map make one), an
   await expect.poll(() => shapeTypes(page)).toEqual(["boardkit-board", "linkkit-map", "calendarkit-slate", "bets-day"]);
   await expect(page.getByTestId("tools.bets")).toHaveAttribute("title", "Bets — G");
   await page.keyboard.press("Escape");
+  // GT-35: N asks which player's stats
+  await page.keyboard.press("n");
+  await expect(page.getByTestId("stats-picker")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByTestId("stats-picker")).toHaveCount(0);
   // The ⋮ menu's keys.
   for (const [key, id] of [
     ["w", "lasso"],
@@ -457,7 +463,7 @@ test("unpin: a bar tool dropped into the open menu goes there; dropped on ⋮ wh
   await page.waitForFunction(() => "editor" in window);
   expect(await barOrder(page)).toEqual(["select", "rectangle", "arrow", "|", "widgets", "board", "slate", "bets", "stats", "stamps", "more"]);
   // With Add widget, Board and Slate gone too, the separator would be last: it isn't shown.
-  for (const id of ["widgets", "stamps", "bets"]) {
+  for (const id of ["widgets", "stamps", "bets", "stats"]) {
     await dragTo(page, `[data-testid="tools.${id}"]`, await centre(page, '[data-testid="tools.more-button"]'));
     await page.keyboard.press("Escape");
   }
@@ -544,7 +550,8 @@ for (const scale of [1, 1.25, 1.5]) {
   test.describe(`display scaling ${scale * 100}%`, () => {
     test.use({ deviceScaleFactor: scale });
     for (const size of [
-      { width: 640, height: 480 },
+      // 680, not 640, since the Stats button (GT-35): at 640 the default bar is full, so it has no room for a drop.
+      { width: 680, height: 480 },
       { width: 1920, height: 1080 },
     ]) {
       test(`at ${size.width} x ${size.height}, the dragged icon stays under the pointer, from the ⋮ menu and from the bar`, async ({ page }) => {
@@ -660,7 +667,7 @@ test("a full bar refuses another pin, with a short message; the layout doesn't c
   expect(await barOrder(page)).toEqual([...allButLasso.bar, "more"]);
   expect(await menuOrder(page)).toEqual(["lasso"]);
   expect(JSON.parse((await stored(page))!)).toEqual(allButLasso);
-  await barIsWhole(page, 740);
+  await barIsWhole(page, 820);
   // The message goes away by itself.
   await expect(page.getByTestId("toolbar-full")).toHaveCount(0, { timeout: 5000 });
 });

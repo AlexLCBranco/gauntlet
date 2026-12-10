@@ -3,6 +3,23 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-10 — Batch E: GT-35
+
+**ESPN check first (as the item asked):** every game has its 14 numbers (MIN to PTS), its date, home or away, the other team, won or lost and the score. Past seasons can be asked for (`?season=2026` is 2025-26; ESPN lists 2023-24 to 2026-27 for Wembanyama). No quarter numbers, so quarter questions stay a StatMuse link. ESPN answers any site, so the page asks it straight: nothing goes through Vercel.
+
+**Built:** GT-35 (Batch E's only item).
+- ✓ New "Stats" button (key N), next to Bets: pick a player (ESPN's search), a team (or any team), how many games, and which numbers (MIN, PTS, REB, AST at the start).
+- ✓ A small table: one row per game (day, Home or Away, the other team, Won or Lost and the score, then the numbers) and an "Average of N games" row. Example: Wembanyama vs Celtics, last 2 = Nov 29, 2026 (40 pts) and Mar 10, 2026 (39 pts): it reaches back a season when this one has too few.
+- ✓ A line under it explains each short name (MIN = minutes …) and says the day the numbers are from. ⟳ gets them again. When ESPN does not answer, the last numbers stay and it says so.
+- ✓ Title and "StatMuse ↗" open the same question on StatMuse; a click on a game opens its box score on ESPN. It scales by its corners like a Slate.
+- **For statmuse-builder SM-12:** a paste of this one line of text makes the widget: `{"gauntlet":"stats","v":1,"espn":"5104157","player":"Victor Wembanyama","opp":"BOS","last":2,"stats":["PTS","REB","AST"],"statmuse":"https://www.statmuse.com/nba/ask/…"}` (opp, stats and statmuse are optional; opp takes BOS or Celtics).
+
+**Tests:** unit 279 ✓ (new: 19), Stats e2e 7 ✓, toolbar 28 ✓, rest of e2e ✓ except known ones: perf.e2e.ts:63 and :429 (this PC's speed), slate.e2e.ts:985 (calendarkit pin), sportslatehover.e2e.ts:81 (two football Slates got different live form marks: failed twice, no Stats code involved), betswidget.e2e.ts:85 passed alone. realdata.e2e.ts cut by the 10-minute limit again.
+
+**Test by hand:** only how it feels: make Wemby vs Celtics, last 2, and see if the table reads well.
+
+**Still waiting:** Batch F (GT-39, GT-40), Batch G (GT-41, blocked).
+
 ## 2026-12-10 — Batch D: GT-34
 
 **Built:** GT-34 (Batch D's only item).
