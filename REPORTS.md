@@ -3,6 +3,23 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-10 — Batch C: GT-32 (step 2 of 5)
+
+**Built:** GT-32 step 2: the "Saved boards" page.
+- ✓ Whiteboard menu → "Saved boards" opens it in a new tab (its own address: /library/).
+- ✓ Every saved page is listed, newest day first, with a search (by name, or a day like "8/12" or "Tuesday").
+- ✓ Click one: it opens as it was saved, still alive. Pointing at a Slate opens its windows, links open, a Slate shows its night with today's scores. No archive badge.
+- ✓ It is look-only: nothing can be moved, changed or deleted, and your whiteboard is never touched.
+- ✓ A Slate whose night is no longer in the live schedule draws from what the copy kept.
+- Not covered yet: a board or map deleted since it was saved shows as missing there (the copy has it; step 4, "Put back in the whiteboard", will bring it back).
+- The old "Save board to file" / "Open board file…" (frozen copies) can go now, if you want: say so.
+
+**Left in GT-32:** step 3 ("Add changes"), 4 ("Put back in the whiteboard"), 5 (pages past the newest 30 leave).
+
+**Tests:** unit 241 ✓, scripts 25 ✓, e2e all ✓ (new: e2e/savedboards.e2e.ts, 6 tests). The run was cut by the 10-minute limit per part; realdata, slate and sportslatehover were run again: 28 ✓ (sportslatehover:125 was 114 ms > 100 once under load). Speed tests: perf.e2e.ts:63, :266, :366 ✗, the zoom/speed fails seen last night on this PC (nothing on the whiteboard changed in this step).
+
+**Test by hand:** open "Saved boards" once on the live site: the browser may ask to let the page read your save folder (a browser prompt, can't be automated).
+
 ## 2026-12-10 — Batch C: GT-32 (step 1 of 5)
 
 **Built:** GT-32 step 1: every page saves itself to the library.
