@@ -51,6 +51,56 @@ row per game (date, home or away, opponent, W or L, then the numbers) and an Ave
 saved answer (never ESPN live in tests): make the widget, scale it, ⟳, ESPN not answering keeps the last numbers and
 says so, the title link and a game row's link open the right pages.
 
+### GT-39 — Hover popups grow and shrink with their widget
+**In short:** A popup that opens when you hover something in a widget is as big as the widget is drawn, not always full size.
+**Batch:** F
+From the owner, 2026-12-10, with a screenshot of a football Slate scaled small on the whiteboard and its streak popup
+("MON · 3 wins in a row") drawn much larger than the cards around it: "popups have to be dynamic with widget sizes".
+- Every hover popup of every widget (NBA Slate, Football Slate, My Slate, NBA + Football Slate, Bets, Stats when it
+  exists, boards) is drawn at the same scale as its widget: the widget's own scale times the page zoom. A Slate drawn at
+  half size shows popups at half size.
+- A floor keeps them readable: the popup's text is never drawn smaller than 11 px on screen; below that the popup stops
+  shrinking.
+- The popup still stays inside the window (flips side or moves up when it would be cut) and still sits next to what
+  was hovered.
+- If the popups are drawn by the Slate code that comes from calendarkit / footykit and cannot be scaled from here, do
+  not patch around it: stop, and say in the report what those repos must expose.
+**Tests:** e2e: a Slate at 50 %, 100 % and 150 % → the popup's width divided by a card's width is the same in all three
+(within 5 %); at 20 % the popup's text is 11 px; a popup near the window's edge is fully visible; the Slate speed tests
+still pass.
+
+### GT-40 — Colour or style only the part of a text you selected
+**In short:** Select a few words inside a text with the cursor and change just those words' colour, bold and so on.
+**Batch:** F
+From the owner, 2026-12-10, with a screenshot of Slate notes on the whiteboard: "i should get the option of changing
+the color and other forms of changing the text inside the slate inside the gauntlet and on the whiteboard in general and
+not just the full text but like a portion of the text that i select with the cursor".
+This item is the whiteboard's own text (text boxes, card text, list titles). Slate notes are calendarkit CK-56 and
+footykit FK-114, and arrive here with GT-41.
+- While editing a text, selecting part of it shows a small bar above the selection: colour (the whiteboard's own
+  colours, the dark ones and the custom colour included), bold, italic, underline, strikethrough, highlight. It
+  changes only the selected part. With nothing selected the style panel changes the whole text as today.
+- First check what tldraw 5.5.2's text editor already allows per selection (read its source, as CLAUDE.md asks) and
+  report it in one line before building; use its own way where it has one.
+- Saved with the page, kept by copy / paste and duplicate, kept by the saved boards (GT-32) and drawn right in the PNG
+  export. One undo step per change.
+- Old texts open unchanged.
+**Tests:** e2e: colour two words of a text box, reload → still coloured, the rest untouched; the same inside a board
+card; copy / paste keeps it; export shows it; undo; a text made before this item still opens.
+
+### GT-41 — Slate widgets: game marks and styled notes arrive on the whiteboard
+**In short:** The eyes, stay-away and other game marks, and coloured words in notes, work in the Slates on the whiteboard exactly as on the sites.
+**Batch:** G
+From the owner, 2026-12-10 (same messages as calendarkit CK-55, CK-56 and footykit FK-113, FK-114).
+Blocked: waits for calendarkit CK-55, calendarkit CK-56, footykit FK-113, footykit FK-114
+- Bring the new Slate code in (the pinned packages, as every Slate update before).
+- Marks set on the whiteboard show on the sites and the other way round (same storage as notes). The mark buttons sit
+  where they sit on the site, scale with the widget, and each change is one undo step.
+- Notes' styled words (CK-56 / FK-114) show and can be edited in the widget; the note keeps its fixed size and own scroll.
+- NBA + Football Slate and My Slate included.
+**Tests:** e2e: set each mark on a whiteboard Slate → reload keeps it, the site shows it; a note with a coloured word
+shows coloured; the Slate speed tests still pass.
+
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 ### GT-18 — Arrows attach to one card
