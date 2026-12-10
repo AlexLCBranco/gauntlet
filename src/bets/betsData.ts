@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 import { checkBetKit, getBetKit, type BetKit } from "./betKit";
-import { keepDay, keptDay, usableDay, type DayCards } from "./betsDay";
+import { dayCardsAddress, keepDay, keptDay, usableDay, type DayCards } from "./betsDay";
 
 // GT-27: the days' bets the Bets widgets on screen draw. One entry per day, shared by every widget of that day:
 // it starts from the answer kept in this browser (betsDay.ts), so a widget draws at once, and bettracker is asked
@@ -136,7 +136,7 @@ function askDay(kit: BetKit, date: string): Promise<void> {
   const p = (async () => {
     let next: DayState;
     try {
-      const r = await fetch(kit.dayCardsUrl(date), { cache: "no-cache", credentials: "same-origin" });
+      const r = await fetch(dayCardsAddress(kit.dayCardsUrl, date), { cache: "no-cache", credentials: "same-origin" });
       const was = get(date).answer;
       if (r.status === 401) next = { answer: was, status: "login" };
       else if (!r.ok) next = { answer: was, status: "failed" };

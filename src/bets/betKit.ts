@@ -32,8 +32,8 @@ export interface BetKitModule {
   readonly DAY_CARDS_API: number;
   /** A day's cards side by side, as bettracker's "Copy cards" draws them. */
   readonly BetCards: ComponentType<{ day: DayCards }>;
-  /** Where a day's cards are read: "/bets/api/cards?date=2026-12-07". */
-  readonly dayCardsUrl: (date: string) => string;
+  /** Where a day's cards are read: "/bets/api/cards?date=2026-12-07"; with money "both" (GT-37), every bet of the day. */
+  readonly dayCardsUrl: (date: string, unitsView?: boolean, money?: "real" | "bonus" | "hypothetical" | "both") => string;
 }
 export interface BetKit extends BetKitModule {
   /** The kit's bettracker version ("0.122.0"). */

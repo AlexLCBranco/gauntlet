@@ -30,6 +30,20 @@ export function usableDay(v: unknown, date: string, api: number): DayCards | nul
   return { ...(d as unknown as DayCards), labelTones: tones as Record<string, unknown> };
 }
 
+/**
+ * GT-37: where the widget reads a day: every bet of it, whatever money it was made with (bettracker's "All",
+ * money=both). Asked through the kit (its address is bettracker's to choose); a kit that leaves the money out of
+ * the address gets it added, since bettracker then answers real money only.
+ */
+export function dayCardsAddress(dayCardsUrl: (date: string, unitsView?: boolean, money?: "both") => string, date: string): string {
+  const url = dayCardsUrl(date, false, "both");
+  const q = url.indexOf("?");
+  const params = new URLSearchParams(q < 0 ? "" : url.slice(q + 1));
+  if (params.get("money") === "both") return url;
+  params.set("money", "both");
+  return `${q < 0 ? url : url.slice(0, q)}?${params}`;
+}
+
 const PREFIX = "gauntlet:bets-day:";
 /** How many days' answers are kept: the oldest kept go first. */
 export const KEPT_DAYS = 60;

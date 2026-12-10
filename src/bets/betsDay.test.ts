@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { dayMonthOf, dayTitleOf, keepDay, KEPT_DAYS, keptDay, usableDay, type DayCards } from "./betsDay";
+import { dayCardsAddress, dayMonthOf, dayTitleOf, keepDay, KEPT_DAYS, keptDay, usableDay, type DayCards } from "./betsDay";
 
 const answer = (date = "2026-12-07", over: Record<string, unknown> = {}): DayCards => ({ api: 1, date, cards: [{ key: "a" }], labelTones: {}, stamp: "s1", ...over }) as DayCards;
 
@@ -71,5 +71,18 @@ describe("how a day is written (GT-27)", () => {
     expect(dayMonthOf("2026-12-07")).toBe("07/12");
     expect(dayTitleOf("2026-12-07")).toBe("07/12/2026");
     expect(dayMonthOf("soon")).toBe("soon");
+  });
+});
+
+describe("GT-37: the widget asks for every bet of the day, whatever money it was made with", () => {
+  // bettracker's own kit (src/betkit/kit.tsx): money "real" leaves the money out, and bettracker then answers real only
+  const kitUrl = (date: string, unitsView = false, money: string = "real") =>
+    `/bets/api/cards?date=${encodeURIComponent(date)}${unitsView ? "&units=1" : ""}${money === "real" ? "" : `&money=${money}`}`;
+  it("asks the kit for money=both", () => {
+    expect(dayCardsAddress(kitUrl, "2026-12-09")).toBe("/bets/api/cards?date=2026-12-09&money=both");
+  });
+  it("adds money=both when an older kit leaves the money out", () => {
+    expect(dayCardsAddress((d) => `/bets/api/cards?date=${d}`, "2026-12-09")).toBe("/bets/api/cards?date=2026-12-09&money=both");
+    expect(dayCardsAddress(() => "/bets/api/cards?date=2026-12-09&money=real", "2026-12-09")).toBe("/bets/api/cards?date=2026-12-09&money=both");
   });
 });

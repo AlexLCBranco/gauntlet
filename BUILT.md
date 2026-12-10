@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-10
+- GT-37 — Bets widget: show every bet of the day, hypothetical and bonus too
+  The Bets widget now shows all of a day's bets, real, bonus (B$, amber) and hypothetical (H$, violet), and says "No bets" only when the day has none at all.
 - GT-36 — Bug: the Bets widget crashes ("This bets widget failed")
   The crash came from a page opened before an update of the whiteboard: now such a page says "The whiteboard was updated. Reload the page" with a button, "Try again" really starts again, and bets the page cannot draw say so with the day instead of crashing.
 - "Saved boards": a page to look at every saved page (second step of "Saved boards stay alive")
