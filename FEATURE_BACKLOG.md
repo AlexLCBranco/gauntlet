@@ -15,43 +15,6 @@ checklists, no browser windows left open. tldraw is pinned at 5.5.2: check its o
 ## Ready
 
 
-### GT-32 — Saved boards stay alive: a library to open them, and a way to put them back
-**In short:** A saved board opens with every widget working as on the day you made it, nothing frozen, from a list of all your saved boards.
-**Batch:** C
-From the owner, 2026-12-08: "the saves needs improvement in general it should never freeze anything it should save a
-live copy of the thing that i can access through a secondary vieweing app and or a put it back in the gauntlet im
-open to suggestions cause revisiting boards is very important". Today (GT-10, `src/archive/`): "Save board to file"
-writes a file; opening it adds frozen copies with an archive badge. Claude's proposal, with the owner's answers below; his "go": 2026-12-08.
-- A "Saved boards" page inside gauntlet (its own address, a second app for looking): every saved board listed by its
-  day and name, newest first, with a search. One click opens it.
-- An opened board is the whiteboard itself, alive: hovers, clicks, notes, links all work; nothing is frozen and there
-  is no archive badge. A Slate shows the day it was saved for, with what is known now (final scores), and falls
-  back to what the file holds when the source no longer has that day.
-- "Put back in the whiteboard" adds the board as a page of the main whiteboard, alive.
-- Saving is not a button to remember: each page is saved to the library on its own (the backup folder already
-  exists). The main whiteboard can then hold only recent pages and stay fast.
-- **Answered (2026-12-08):** should old boards be editable or look-only by default? → "look only at first but
-  hoverable and slightly editable through an add changes button but subtle changes like writing stuff on top like on
-  excaildraw slideshow so to make real changes i would have to open that board in the gauntlet". So: an opened saved
-  board is look-only and fully hoverable and clickable. An "Add changes" button turns on marking only: write and draw
-  on top (text, pen, arrows, the red laser marks that stay), saved with that board. Nothing under the marks can be
-  moved, edited or deleted there. Real changes need "Put back in the whiteboard".
-  Only the marks are saved into the board's file, never anything into today's whiteboard.
-- **Answered (2026-12-08):** how many pages stay in the main whiteboard? → "i have 26 pages currently so put 30
-  right now so it doesnt glitch" (screenshot: page 25 / 26). So: the newest 30 pages stay. Only when there are more
-  than 30 do the oldest leave the main whiteboard on their own, each one only after its copy in the library has been
-  checked. Nothing leaves at the moment this ships (26 pages today). The number is a setting he can change, and a
-  page he pins stays (the setting and the pin are Claude's additions, 2026-12-08).
-- Build order inside this item, one step at a time, each with its report: (1) pages save themselves to the library,
-  with the check that a copy is whole; (2) the "Saved boards" page and the look-only, alive view; (3) "Add changes";
-  (4) "Put back in the whiteboard"; (5) pages past the newest 30 leave the main whiteboard.
-- The old "Save board to file" / "Open board file…" and its frozen copies (GT-10) keep working until step 2 is
-  live; say in the report when they can go, do not remove them unasked.
-- Tests: e2e for each step: a page appears in the library after an edit; an opened board hovers and clicks and
-  cannot be edited; marks from "Add changes" survive a reload and move nothing; put back gives a live page; with 31
-  pages the oldest leaves only after its copy is checked, and a pinned page stays. Speed: the main whiteboard's
-  existing speed tests still pass.
-
 ### GT-34 — Slate widget: pick 1, 2 or 3 columns
 **In short:** A Slate on the whiteboard gets a "Columns: 1 · 2 · 3" switch, so a big night can sit in three columns instead of two.
 **Batch:** D

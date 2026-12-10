@@ -1491,6 +1491,27 @@ Changes to the plan, newest last. Each says what and why.
   * Not covered: a card deleted by Boardkit's own "×" or in /boardkit
     leaves its things on the page (still marked: they follow again if
     the card comes back).
+- 2026-12-10 — GT-32 step 5: pages past the newest 30 leave the
+  whiteboard (src/library/keep.ts, library.ts moveOldPages, MainMenu.tsx
+  KeepPageItem, SavedList.tsx KeepSetting; e2e/keeppages.e2e.ts).
+  * "Oldest" = the page list's order (first = oldest; a put-back page is
+    made the last). Looked at after every library pass (8 s after opening,
+    20 s after a change, and 2 s after the number changes, any tab).
+  * A page leaves only when its copy is checked AND up to date (the note's
+    print = the page's print now); one that isn't waits, and no newer page
+    leaves in its place. The page shown now never leaves. Not an undo step
+    (it is in Saved boards; "Put back" brings it back). A note says which.
+  * The number: localStorage "gauntlet:library:keep" (this browser; 30 when
+    unset), set on the Saved boards page. Keeping a page: main menu "Keep
+    this page in the whiteboard" / "Let this page move to Saved boards",
+    page meta `keep: true` (saved and backed up with the page; one undo).
+  * Known: a page leaving takes its widgets off the whiteboard, so the
+    whiteboard's usual rules apply to their data: an empty "+ New board"
+    board, and a copied board or map still exactly as copied, leave
+    Boardkit/Linkkit (speed session Part 6). The copy holds them: "Put
+    back" writes them again, same ids.
+  * GT-10's "Save board to file" / "Open board file…" still there: the
+    owner says if they go.
 - 2026-12-10 — GT-32 step 4: "Put back in the whiteboard" (src/library/
   putBack.ts; e2e/putback.e2e.ts).
   * The saved board's bar sends the tab to "/?putback=<file>" (its marks

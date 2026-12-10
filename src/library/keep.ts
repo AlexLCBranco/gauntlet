@@ -1,0 +1,62 @@
+// Pure but for localStorage; tested in keep.test.ts.
+//
+// GT-32 step 5 (owner, 2026-12-08: "i have 26 pages currently so put 30
+// right now so it doesnt glitch"): the whiteboard keeps its newest 30 pages.
+// Only when there are more do the oldest leave it, on their own, each one
+// only once its copy in the library is checked and up to date (step 1). The
+// number is a setting (the "Saved boards" page), and a page kept with "Keep
+// this page in the whiteboard" (its meta `keep`) never leaves. "Oldest" is
+// the page list's order: the first pages are the oldest; a page put back
+// (step 4) becomes the last.
+
+/** localStorage: how many pages the whiteboard keeps (this browser). */
+export const KEEP_KEY = "gauntlet:library:keep";
+export const DEFAULT_KEEP = 30;
+/** Sent on this page when the number changes (other tabs get a storage event). */
+export const KEEP_CHANGED = "gauntlet:library-keep-changed";
+
+export function readKeep(): number {
+  try {
+    const n = Number(localStorage.getItem(KEEP_KEY));
+    return Number.isInteger(n) && n >= 1 ? n : DEFAULT_KEEP;
+  } catch {
+    return DEFAULT_KEEP;
+  }
+}
+
+export function writeKeep(n: number): void {
+  if (!Number.isInteger(n) || n < 1) return;
+  try {
+    localStorage.setItem(KEEP_KEY, String(n));
+  } catch {
+    // Storage full: the number stays as it was.
+  }
+  window.dispatchEvent(new Event(KEEP_CHANGED));
+}
+
+export interface PageForKeep {
+  readonly id: string;
+  /** Kept with "Keep this page in the whiteboard". */
+  readonly pinned: boolean;
+}
+
+/**
+ * Which pages leave the whiteboard now, and which should but wait for a
+ * checked copy. With more pages than `keep`, the oldest pages past the
+ * number (list order; a kept page and the page shown now don't count as
+ * leaving: they are skipped) leave, each only when `copyReady` says its copy
+ * is checked and up to date. A page that waits is never replaced by a newer
+ * one.
+ */
+export function pagesToLeave(pages: readonly PageForKeep[], keep: number, shownNow: string, copyReady: (id: string) => boolean): { leave: string[]; waiting: string[] } {
+  let over = pages.length - keep;
+  const leave: string[] = [];
+  const waiting: string[] = [];
+  for (const p of pages) {
+    if (over <= 0) break;
+    if (p.pinned || p.id === shownNow) continue;
+    over -= 1;
+    (copyReady(p.id) ? leave : waiting).push(p.id);
+  }
+  return { leave, waiting };
+}

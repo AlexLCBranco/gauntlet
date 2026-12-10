@@ -14,6 +14,7 @@ import {
   TldrawUiMenuItem,
   useDialogs,
   useEditor,
+  useValue,
   ViewSubmenu,
   type Editor,
 } from "tldraw";
@@ -149,6 +150,7 @@ export function MainMenu() {
           icon="file"
           onSelect={() => pickExcalidrawFile(editor)}
         />
+        <KeepPageItem />
         <TldrawUiMenuItem
           id="saved-boards"
           label={"Saved boards" as never}
@@ -177,5 +179,27 @@ export function MainMenu() {
       </TldrawUiMenuGroup>
       <PreferencesGroup />
     </DefaultMainMenu>
+  );
+}
+
+/**
+ * GT-32 step 5: the whiteboard keeps its newest pages (30, a setting on the
+ * Saved boards page); older ones move to Saved boards on their own. A page
+ * kept with this item never moves (its meta `keep`, saved with the page).
+ */
+function KeepPageItem() {
+  const editor = useEditor();
+  const page = useValue("page shown", () => editor.getCurrentPage(), [editor]);
+  const kept = page.meta?.keep === true;
+  return (
+    <TldrawUiMenuItem
+      id="keep-page"
+      label={(kept ? "Let this page move to Saved boards" : "Keep this page in the whiteboard") as never}
+      icon={kept ? "unlock" : "lock"}
+      onSelect={() => {
+        editor.markHistoryStoppingPoint("keep page");
+        editor.updatePage({ id: page.id, meta: { ...page.meta, keep: kept ? null : true } });
+      }}
+    />
   );
 }

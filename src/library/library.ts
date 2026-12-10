@@ -15,6 +15,8 @@ import { linkedMaps, readWhiteboardMap } from "../maps/linkkit";
 import { MAP_TYPE } from "../maps/MapShape";
 import { dayInName, isoDay } from "../pages/dayLink";
 import { SLATE_TYPE } from "../slate/SlateShape";
+import { tellPageNote } from "../pages/dayLink";
+import { KEEP_CHANGED, KEEP_KEY, pagesToLeave, readKeep } from "./keep";
 import { copyProblem, LIBRARY_DIR, LIBRARY_FORMAT, LIBRARY_NOTE, LIBRARY_VERSION, libraryFileName, printText, type LibraryEntry, type LibraryFile, type LibraryNote } from "./format";
 
 // GT-32 step 1: every page saves itself to the library (format.ts says what
@@ -323,7 +325,27 @@ export function keepLibrary(editor: Editor, docDb: string): () => void {
     }
     // A page that failed is tried again on the next pass.
     for (const p of Object.keys(failed)) changed.add(p as TLPageId);
+    if (!stopped) moveOldPages(folder.name);
     return { written, failed };
+  }
+
+  /** Step 5: pages past the newest N leave the whiteboard, each only with a checked, up-to-date copy (keep.ts). */
+  function moveOldPages(folderName: string) {
+    const note = readNote();
+    const ready = (id: string) => {
+      const entry = note?.folder === folderName ? note.pages[id] : undefined;
+      return !!entry?.checked && entry.print === gather(editor, id as TLPageId)?.print;
+    };
+    const pages = editor.getPages().map((p) => ({ id: p.id, pinned: p.meta?.keep === true, name: p.name }));
+    const keep = readKeep();
+    const { leave } = pagesToLeave(pages, keep, editor.getCurrentPageId(), ready);
+    if (!leave.length) return;
+    // Not an undo step: the page is in Saved boards, and "Put back in the whiteboard" brings it back.
+    editor.run(() => {
+      for (const id of leave) editor.deletePage(id as TLPageId);
+    }, { history: "ignore", ignoreShapeLock: true });
+    const names = pages.filter((p) => leave.includes(p.id)).map((p) => `"${p.name}"`);
+    tellPageNote(`${names.join(", ")} moved to Saved boards. The whiteboard keeps its newest ${keep} pages.`);
   }
 
   async function pass(): Promise<PassResult> {
@@ -345,6 +367,12 @@ export function keepLibrary(editor: Editor, docDb: string): () => void {
     if (waitingForFolder) schedule(2_000);
   };
   window.addEventListener(FOLDER_CHANGED, folderChanged);
+  // The number of pages kept changed (here or in another tab): looked at soon.
+  const keepChanged = (e: Event) => {
+    if (e.type === KEEP_CHANGED || (e as StorageEvent).key === KEEP_KEY) schedule(2_000);
+  };
+  window.addEventListener(KEEP_CHANGED, keepChanged);
+  window.addEventListener("storage", keepChanged);
   schedule(FIRST_MS);
   (window as unknown as { gauntletLibrary?: unknown }).gauntletLibrary = { saveNow: pass, note: readNote };
   return () => {
@@ -353,5 +381,7 @@ export function keepLibrary(editor: Editor, docDb: string): () => void {
     stopListen();
     stopSite();
     window.removeEventListener(FOLDER_CHANGED, folderChanged);
+    window.removeEventListener(KEEP_CHANGED, keepChanged);
+    window.removeEventListener("storage", keepChanged);
   };
 }

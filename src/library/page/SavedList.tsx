@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { reconnectFolder } from "../../backup/folder";
+import { readKeep, writeKeep } from "../keep";
 import { longDay, listedDay, matches, newestFirst } from "../list";
 import { readShelf, type Shelf } from "../shelf";
 import { go } from "./nav";
@@ -24,6 +25,7 @@ export function SavedList() {
         </a>
       </header>
       <p className="lib-lead">Every page of your whiteboard is saved here on its own. Click one to look at it. It still works: point at things, click links.</p>
+      <KeepSetting />
       {!shelf && <p className="lib-wait">Reading your save folder…</p>}
       {shelf?.state === "no-folder" && (
         <p className="lib-note" data-testid="saved-boards-no-folder">
@@ -73,5 +75,42 @@ export function SavedList() {
         </>
       )}
     </main>
+  );
+}
+
+/**
+ * GT-32 step 5: how many pages the whiteboard keeps. Older pages move here
+ * on their own (only once their copy here is checked).
+ */
+function KeepSetting() {
+  const [keep, setKeep] = useState(readKeep);
+  const [text, setText] = useState(String(keep));
+  const n = Number(text);
+  const ok = Number.isInteger(n) && n >= 1;
+  return (
+    <form
+      className="lib-keep"
+      data-testid="saved-boards-keep"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!ok) return;
+        writeKeep(n);
+        setKeep(n);
+      }}
+    >
+      <label>
+        The whiteboard keeps its newest{" "}
+        <input type="number" min={1} step={1} value={text} onChange={(e) => setText(e.target.value)} aria-label="How many pages the whiteboard keeps" data-testid="saved-boards-keep-number" />{" "}
+        pages.
+      </label>{" "}
+      {ok && n !== keep && (
+        <button type="submit" data-testid="saved-boards-keep-save">
+          Save
+        </button>
+      )}
+      <span className="lib-keep-help">
+        Older pages move here on their own, so the whiteboard stays fast. To keep a page there, open it and pick "Keep this page in the whiteboard" in the menu (☰, top left).
+      </span>
+    </form>
   );
 }

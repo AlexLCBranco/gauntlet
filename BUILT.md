@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-10
+- GT-32 — Saved boards stay alive: a library to open them, and a way to put them back
+  Last step: the whiteboard keeps its newest 30 pages (you can change the number on the Saved boards page), older ones move to Saved boards on their own once their copy there is checked, and a page you keep with "Keep this page in the whiteboard" (menu ☰) never moves.
 - "Put back in the whiteboard" on a saved board (fourth step of "Saved boards stay alive")
   An opened saved board has a "Put back in the whiteboard" button: the board comes back as the whiteboard's last page, working and changeable, with your marks, and with its board and pictures even if they were deleted since; a board still in the whiteboard is just shown.
 - "Add changes" on a saved board: write and draw on top (third step of "Saved boards stay alive")
