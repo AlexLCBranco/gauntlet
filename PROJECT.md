@@ -1491,6 +1491,36 @@ Changes to the plan, newest last. Each says what and why.
   * Not covered: a card deleted by Boardkit's own "×" or in /boardkit
     leaves its things on the page (still marked: they follow again if
     the card comes back).
+- 2026-12-10 — GT-32 step 1: pages save themselves to a library (owner's
+  "go" 2026-12-08; src/library/; e2e/library.e2e.ts).
+  * Where: the picked save folder, folder "gauntlet-library", one file per
+    page named after its page id (the same page always the same file).
+    No folder picked, or no permission: nothing written, pages wait; the
+    folder being picked or reconnected writes them.
+  * What (library/format.ts, "gauntlet-library" v1): the page's tldraw
+    records AS THEY ARE (live, nothing frozen: unlike GT-10's archive),
+    and beside them each widget's data at save time for when the live
+    data is gone: boards (+ linked maps), maps, the NBA Slates' bundle
+    (archive.ts liveBundle: schedule, odds and finals, notes), Bets days.
+    Pictures are NOT inside: each is a file in "gauntlet-images", named as
+    the whole-site save names it (snapshot.ts pictureName), listed in the
+    copy's `images`; the folder's picture tidy now also counts library
+    copies (a copy it can't read: nothing deleted).
+  * When: 20 s after the last change on that page (any tab), or of a
+    board, map or Bets day (then every page showing one is looked at);
+    a page whose print (records + widget data, not Slate data) matches
+    its last checked copy is skipped; first look 8 s after opening (every
+    page without a checked copy is written then). The Slate bundle is
+    fetched at most every 30 min per set of nights (Vercel budget).
+  * Check: right after writing, the file is read back from the folder;
+    whole = a library file of that page and that save, every shape, every
+    picture file there at its size (format.ts copyProblem). The outcome is
+    kept in localStorage "gauntlet:library" (not in backups, like the
+    folder's own note); step 5 moves only pages with a checked copy.
+  * Not covered: notes typed on a Slate alone don't rewrite the copy
+    (the page's print doesn't change); sport Slates keep only their day
+    (no bundle, as in GT-10); a GT-10 frozen Slate keeps its bundle key
+    only.
 
 IDEAS
 

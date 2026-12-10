@@ -60,7 +60,7 @@ function gameIdsOn(schedule: unknown, dates: ReadonlySet<string>): Set<string> {
 }
 
 /** The live Slates' bundle: the schedule served now, each shown night's odds (with ESPN's finals) and notes. */
-async function liveBundle(dates: ReadonlySet<string>): Promise<SlateBundle> {
+export async function liveBundle(dates: ReadonlySet<string>): Promise<SlateBundle> {
   const schedule = (await (await fetch(SCHEDULE_URL)).json()) as unknown;
   const odds: Record<string, unknown> = {};
   await Promise.all(

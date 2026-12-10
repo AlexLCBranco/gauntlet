@@ -6,6 +6,10 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
+## 2026-12-10
+- Every page saves itself to a library in your save folder (first step of "Saved boards stay alive")
+  About 20 seconds after you change a page, a copy of it (live, nothing frozen, with what each board, map, Slate and Bets widget showed) is written to a "gauntlet-library" folder inside your save folder, then read back to check nothing is missing; there is nothing to see on the whiteboard yet.
+
 ## 2026-12-09
 - GT-30 — Football Slate: hover without glitches
   On a Football Slate and an NBA + Football Slate, a football card's window (streak, season series, competition, game links) now closes at once when you pan or zoom, only one window is ever open (football or NBA), and every window is drawn above anything laid over the Slate.

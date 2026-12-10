@@ -46,7 +46,9 @@ export const FOLDER_NOTE = "gauntlet:folder-backup";
 export const PICTURE_CACHE_DB = "gauntlet-picture-cache";
 
 /** Kept as they are here: never in a backup, never replaced by a restore. */
-const LOCAL_ONLY_KEYS = [AUTO_NOTE, FOLDER_NOTE];
+/** GT-32: the library's note of each page's copy (src/library/format.ts LIBRARY_NOTE): about the folder, like FOLDER_NOTE. */
+export const LIBRARY_NOTE_KEY = "gauntlet:library";
+const LOCAL_ONLY_KEYS = [AUTO_NOTE, FOLDER_NOTE, LIBRARY_NOTE_KEY];
 export const LOCAL_ONLY_DBS = [AUTO_DB, FOLDER_DB, PICTURE_CACHE_DB];
 
 export const OTHER_TABS = "Another tab of this site is open. Close every other gauntlet, Boardkit and Linkkit tab, then try again.";

@@ -342,6 +342,12 @@ function setUp(editor: Editor) {
   const stopTakeBackMaps = takeBackEmptyNewMaps(editor);
   const stopCopies = keepCopiesIndependent(editor);
   const stopApps = appsTogether();
+  // Every page saves itself to the library in the save folder (GT-32; a lazy chunk: nothing of it slows the start).
+  let stopLibrary: (() => void) | null = null;
+  let libraryGone = false;
+  void import("../library/library").then(({ keepLibrary }) => {
+    if (!libraryGone) stopLibrary = keepLibrary(editor, `TLDRAW_DOCUMENT_v2${PERSISTENCE_KEY}`);
+  });
   // Excalidraw pastes and .excalidraw files: our own import (src/import/excalidraw/).
   ourExcalidrawImport(editor);
   // Pasted or inserted pictures arrive inside the window (src/pages/arrive.ts).
@@ -351,6 +357,8 @@ function setUp(editor: Editor) {
     stopCardCopies();
     stopStick();
     stopApps();
+    libraryGone = true;
+    stopLibrary?.();
     stopTakeBackMaps();
     stopCopies();
     stopTakeBack();

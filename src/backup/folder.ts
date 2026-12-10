@@ -26,6 +26,7 @@ import { folderDrops, folderFileName, folderFileTime } from "./folderNames";
 import { fileName, IMAGE_NAME, IMAGES_DIR } from "./format";
 import type { Snapshot } from "./snapshot";
 import { FOLDER_DB, FOLDER_NOTE } from "./storage";
+import { LIBRARY_DIR } from "../library/format";
 
 // The File System Access API's parts that TypeScript's DOM types lack.
 type Permission = "granted" | "denied" | "prompt";
@@ -33,7 +34,7 @@ interface PermissionHandle {
   queryPermission(options: { mode: "readwrite" }): Promise<Permission>;
   requestPermission(options: { mode: "readwrite" }): Promise<Permission>;
 }
-type Folder = FileSystemDirectoryHandle & Partial<PermissionHandle> & { values(): AsyncIterable<FileSystemHandle> };
+export type Folder = FileSystemDirectoryHandle & Partial<PermissionHandle> & { values(): AsyncIterable<FileSystemHandle> };
 declare global {
   interface Window {
     showDirectoryPicker?: (options?: { id?: string; mode?: "readwrite"; startIn?: string }) => Promise<FileSystemDirectoryHandle>;
@@ -113,7 +114,7 @@ export async function backupFolder(): Promise<Folder | null> {
   }
 }
 
-async function permission(folder: Folder): Promise<Permission> {
+export async function permission(folder: Folder): Promise<Permission> {
   try {
     return folder.queryPermission ? await folder.queryPermission({ mode: "readwrite" }) : "granted";
   } catch {
@@ -195,10 +196,10 @@ export const FULL_PREFIX = "gauntlet-full-backup";
 
 /** One writer at a time, across this site's tabs: a save and the tidying
     after it never run into another tab's. */
-const locked = <T>(fn: () => Promise<T>): Promise<T> =>
+export const locked = <T>(fn: () => Promise<T>): Promise<T> =>
   typeof navigator !== "undefined" && navigator.locks ? (navigator.locks.request("gauntlet-backup-folder", fn) as Promise<T>) : fn();
 
-async function writeFile(dir: FileSystemDirectoryHandle, name: string, data: string | Blob): Promise<void> {
+export async function writeFile(dir: FileSystemDirectoryHandle, name: string, data: string | Blob): Promise<void> {
   const handle = await dir.getFileHandle(name, { create: true });
   const writable = await handle.createWritable();
   await writable.write(data);
@@ -212,7 +213,7 @@ async function fileNames(dir: Folder): Promise<string[]> {
 }
 
 /** The folder's pictures folder (null: none yet, unless `create`). */
-async function picturesDir(folder: Folder, create: boolean): Promise<Folder | null> {
+export async function picturesDir(folder: Folder, create: boolean): Promise<Folder | null> {
   try {
     return (await folder.getDirectoryHandle(IMAGES_DIR, { create })) as Folder;
   } catch (error) {
@@ -278,6 +279,25 @@ async function tidyPictures(folder: Folder, snap: Snapshot): Promise<void> {
     const names = usedBy.get(key) ?? (await picturesUsedBy(file));
     seen.set(key, names);
     for (const n of names) used.add(n);
+  }
+  // GT-32: the library's copies of pages (src/library/) use pictures too.
+  let library: Folder | null = null;
+  try {
+    library = (await folder.getDirectoryHandle(LIBRARY_DIR)) as Folder;
+  } catch (error) {
+    if (!(error instanceof DOMException && error.name === "NotFoundError")) throw error;
+  }
+  if (library) {
+    for await (const entry of library.values()) {
+      if (entry.kind !== "file" || !entry.name.toLowerCase().endsWith(".json")) continue;
+      const file = await (entry as FileSystemFileHandle).getFile();
+      const key = `${LIBRARY_DIR}/${entry.name}\0${file.size}\0${file.lastModified}`;
+      // A copy that can't be read throws (JSON.parse): then nothing is deleted.
+      const names = usedBy.get(key) ?? (JSON.parse(await file.text()) as { images?: unknown }).images;
+      if (!Array.isArray(names)) throw new Error(`${LIBRARY_DIR}/${entry.name} doesn't list its pictures`);
+      seen.set(key, names as string[]);
+      for (const n of names as string[]) used.add(n);
+    }
   }
   usedBy = seen;
   for (const name of await fileNames(dir)) {

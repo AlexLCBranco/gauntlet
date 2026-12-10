@@ -82,8 +82,16 @@ async function refresh(): Promise<void> {
 let okAt: number | undefined;
 const lastOkAt = () => okAt ?? (lastFolderNote()?.ok ? lastFolderNote()!.at : undefined);
 
+const changeSubs = new Set<() => void>();
+/** Called on every change the save hears of (GT-32: the library listens). Returns a stop function. */
+export const onSiteChange = (fn: () => void) => {
+  changeSubs.add(fn);
+  return () => void changeSubs.delete(fn);
+};
+
 /** Something changed: the folder is written SAVE_DELAY_MS after the last change. */
 export function markChanged(): void {
+  changeSubs.forEach((f) => f());
   dirty = true;
   changedAt = performance.now();
   if (state.phase !== "saving" && state.phase !== "failed") void refresh();
@@ -136,7 +144,7 @@ let toFolderUntil = 0;
 export const showsSavedToFolder = () => performance.now() < toFolderUntil;
 
 /** Notes that aren't the site's data: written by the save itself. */
-const OWN_KEYS = /^gauntlet:(auto-backup|folder-backup)$/;
+const OWN_KEYS = /^gauntlet:(auto-backup|folder-backup|library)$/;
 
 /**
  * Starts watching for changes on this page: localStorage writes here
