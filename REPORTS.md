@@ -3,6 +3,20 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-10 — Batch C: GT-32 (step 1 of 5)
+
+**Built:** GT-32 step 1: every page saves itself to the library.
+- ✓ About 20 s after you change a page, its copy is written to "gauntlet-library" in your save folder: live (nothing frozen), with what each board, map, NBA Slate and Bets widget showed.
+- ✓ Each copy is read back right away and checked: every thing and every picture is there.
+- ✓ Pictures are shared with your normal saves (written once), and the folder never deletes a picture a library copy needs.
+- ✓ No save folder: nothing is written; the pages wait and are written as soon as a folder is picked.
+
+**Left in GT-32:** step 2 (the "Saved boards" page), 3 ("Add changes"), 4 ("Put back in the whiteboard"), 5 (pages past the newest 30 leave). Next session: "build the backlog" continues with step 2.
+
+**Tests:** unit 233 ✓, scripts 25 ✓, e2e 454 ✓, 2 ✗ (perf.e2e.ts:63 and :429, zoom speed). Those speed tests fail the same way with the library switched off (same numbers): this PC's speed tonight, not this change.
+
+**Test by hand:** nothing yet (nothing on screen changes).
+
 ## 2026-12-09 — Batch B: GT-30
 
 **Unblocked (2026-12-09):** footykit FK-108 shipped (v0.119.0), so GT-30 was built in this run.
