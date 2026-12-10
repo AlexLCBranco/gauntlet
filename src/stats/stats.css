@@ -1,0 +1,230 @@
+/* GT-35: the Stats widget (StatsWidget.tsx): a player's last games as a small table in the whiteboard's own dark
+   look. Scaled as a whole, like a picture. */
+.gst {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: max-content;
+  min-width: 360px;
+  box-sizing: border-box;
+  transform-origin: 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px 12px;
+  border: 1px solid #2a2f3a;
+  border-radius: 12px;
+  background: #151821;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: #e6e8ec;
+  text-align: left;
+  line-height: 1.4;
+}
+.gst-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+}
+.gst-gap {
+  flex: 1;
+}
+.gst-link {
+  pointer-events: auto;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.gst-title {
+  font-weight: 700;
+}
+.gst-title:hover,
+.gst-statmuse:hover {
+  text-decoration: underline;
+}
+.gst-vs {
+  color: #9aa3b2;
+  font-weight: 600;
+}
+.gst-chip {
+  padding: 1px 9px;
+  border: 1px solid #2f4a6e;
+  border-radius: 999px;
+  background: #18243a;
+  color: #8cc2ff;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.gst-statmuse {
+  color: #9aa3b2;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.gst-refresh {
+  pointer-events: auto;
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: #9aa3b2;
+  font: inherit;
+  font-size: 15px;
+  line-height: 22px;
+  cursor: pointer;
+}
+.gst-refresh:hover {
+  border-color: #2a2f3a;
+  color: #e6e8ec;
+}
+.gst-refresh:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.gst-table {
+  display: grid;
+  column-gap: 14px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.gst-row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+  padding: 5px 6px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.gst-labels {
+  color: #9aa3b2;
+  font-size: 12px;
+  font-weight: 600;
+}
+.gst-game:hover {
+  background: #1f2533;
+}
+.gst-avg {
+  margin-top: 2px;
+  border-top: 1px solid #2a2f3a;
+  border-radius: 0;
+  font-weight: 700;
+}
+.gst-num {
+  text-align: right;
+}
+.gst-won {
+  color: #5ed39a;
+}
+.gst-lost {
+  color: #ff8a80;
+}
+.gst-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: #7c8596;
+  font-size: 11px;
+}
+.gst-asof {
+  color: #7c8596;
+  font-size: 11px;
+}
+.gst-old {
+  color: #f0c95a;
+}
+.gst-msg {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 0;
+  font-size: 14px;
+}
+.gst-retry {
+  pointer-events: auto;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid #2a2f3a;
+  border-radius: 7px;
+  background: #1d212c;
+  color: #e6e8ec;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.gst-retry:hover {
+  border-color: #4ea1ff;
+}
+.gst-retry:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* The picker (AddStats.tsx) */
+.gst-pick {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 360px;
+  max-width: 420px;
+}
+.gst-pick label,
+.gst-pick .gst-pick-label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+}
+.gst-pick input,
+.gst-pick select {
+  box-sizing: border-box;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--tl-color-muted-2, #2a2f3a);
+  border-radius: 6px;
+  background: var(--tl-color-panel, #1d212c);
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+}
+.gst-pick-results {
+  display: flex;
+  flex-direction: column;
+  max-height: 180px;
+  overflow: auto;
+}
+.gst-pick-results button,
+.gst-pick-stats button {
+  padding: 5px 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.gst-pick-results button:hover {
+  background: var(--tl-color-muted-2, #2a2f3a);
+}
+.gst-pick-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.gst-pick-stats button {
+  border-color: var(--tl-color-muted-2, #2a2f3a);
+}
+.gst-pick-stats button[aria-pressed="true"] {
+  border-color: #4ea1ff;
+  background: #18243a;
+  color: #8cc2ff;
+}
+.gst-pick-hint {
+  color: var(--tl-color-text-3, #9aa3b2);
+  font-size: 12px;
+}

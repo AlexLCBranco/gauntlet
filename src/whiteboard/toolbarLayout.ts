@@ -5,7 +5,7 @@
     the right holds the rest. Always exactly these on the bar, at every
     window size: there is no overflow. */
 export const SEPARATOR = "|";
-export const BAR: readonly string[] = ["select", "rectangle", "arrow", "line", SEPARATOR, "widgets", "board", "map", "slate", "bets", "stamps"];
+export const BAR: readonly string[] = ["select", "rectangle", "arrow", "line", SEPARATOR, "widgets", "board", "map", "slate", "bets", "stats", "stamps"];
 export const MORE: readonly string[] = ["asset", "embed", "lasso", "markup", "text", "draw"];
 
 /** Each tool's name on the toolbar and in the ⋮ menu, as the owner named
@@ -20,6 +20,7 @@ export const LABELS: Readonly<Record<string, string>> = {
   map: "Map",
   slate: "Slate",
   bets: "Bets",
+  stats: "Stats",
   stamps: "Stamps",
   asset: "Insert image",
   embed: "Web embed",
@@ -50,6 +51,8 @@ export const KEYS: Readonly<Record<string, { kbd: string; hint: string }>> = {
   slate: { kbd: "s", hint: "S" },
   // G: no tldraw or Excalidraw key (B is Board's).
   bets: { kbd: "g", hint: "G" },
+  // N: tldraw's note key; the note tool is gone here (REMOVED). N for numbers.
+  stats: { kbd: "n", hint: "N" },
   // Y: no tldraw or Excalidraw key.
   stamps: { kbd: "y", hint: "Y" },
   asset: { kbd: "cmd+u,ctrl+u,9", hint: "9" },

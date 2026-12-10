@@ -14,7 +14,7 @@ import { CORNER_PX, EDGE_PX, HANDLE_CURSOR, edgeHit, type ResizeHandle } from ".
 
 /** Items whose box is what you see: shapes and widgets. Lines, arrows and
     freehand strokes are resized from their selection only. */
-const RESIZED_BY_EDGE = new Set(["geo", "text", "image", "video", "boardkit-board", "linkkit-map", "calendarkit-slate", "sport-slate", "bets-day", "note", "frame", "embed", "bookmark", "group"]);
+const RESIZED_BY_EDGE = new Set(["geo", "text", "image", "video", "boardkit-board", "linkkit-map", "calendarkit-slate", "sport-slate", "bets-day", "player-stats", "note", "frame", "embed", "bookmark", "group"]);
 
 /** A press on these (a widget's own buttons and fields) is the control's,
     never a resize. */

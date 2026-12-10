@@ -7,7 +7,7 @@ import { followTo, KEY, NEAR, stuckAt, stuckOn, type CardFrame, type StuckOn } f
 import "./cards.css";
 
 /** The whiteboard's big widgets and its arrows never stick to a card. */
-const NEVER = new Set(["boardkit-board", "boardkit-card", "boardkit-free-card", "linkkit-map", "calendarkit-slate", "sport-slate", "bets-day", "web-embed", "arrow", "frame"]);
+const NEVER = new Set(["boardkit-board", "boardkit-card", "boardkit-free-card", "linkkit-map", "calendarkit-slate", "sport-slate", "bets-day", "player-stats", "web-embed", "arrow", "frame"]);
 /** What can stick to a card: text, shapes, pictures, drawings, notes...
     that sit on the page itself (not inside a group or a frame). */
 export const canStick = (shape: TLShape | undefined | null): shape is TLShape => !!shape && !NEVER.has(shape.type) && isPageId(shape.parentId);

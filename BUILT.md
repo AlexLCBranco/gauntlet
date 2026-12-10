@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-10
+- GT-35 — A live stat card on the whiteboard instead of a StatMuse screenshot
+  The new Stats button (N) asks for a player, a team (or any team) and how many games, and puts a small table on the page: one row per game (day, home or away, the other team, won or lost, then the numbers) and an Average row, with the day the numbers are from; ⟳ gets them again, the title opens the question on StatMuse and a game's row its box score on ESPN.
 - GT-34 — Slate widget: pick 1, 2 or 3 columns
   Click a Slate and its bar has "Columns: 1 · 2 · 3" (NBA, Football, My Slate and NBA + Football, there per sport), and when the last row is not full, "Last row: left · middle · right" says where its cards sit; both stay after a reload and undo brings the old one back.
 - GT-32 — Saved boards stay alive: a library to open them, and a way to put them back

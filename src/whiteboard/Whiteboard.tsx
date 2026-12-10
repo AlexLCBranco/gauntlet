@@ -30,6 +30,7 @@ import { takeBackEmptyNewMaps } from "../maps/emptyNewMaps";
 import { keepCopiesIndependent } from "../widgets/copies";
 import { MapParts } from "../maps/linkkit";
 import { betsToolItem } from "../bets/AddBets";
+import { pasteStats, StatsDialog, statsToolItem } from "../stats/AddStats";
 import { slateToolItem } from "../slate/AddSlate";
 import { SlateKindPicker, toggleSlateKinds } from "../slate/SlateKinds";
 import { LassoTool } from "../lasso/LassoTool";
@@ -147,6 +148,8 @@ const overrides: TLUiOverrides = {
     tools.slate = { ...slateToolItem(editor), onSelect: () => toggleSlateKinds(editor) };
     // GT-27: the Bets button, next to Slate: a day's bets from bettracker (src/bets/).
     tools.bets = betsToolItem(editor);
+    // GT-35: the Stats button, next to Bets: a player's last games from ESPN as a small table (src/stats/).
+    tools.stats = statsToolItem(() => helpers.addDialog({ component: StatsDialog }));
     for (const [id, { kbd }] of Object.entries(KEYS)) if (tools[id]) tools[id] = { ...tools[id], kbd };
     return tools;
   },
@@ -176,7 +179,7 @@ const overrides: TLUiOverrides = {
     if (actions["edit-link"]) actions["edit-link"] = { ...actions["edit-link"], kbd: "cmd+k,ctrl+k", onSelect: () => editSelectedLink(editor) };
     return actions;
   },
-  translations: { en: { "tool.lasso": "Lasso select", "tool.widgets": "Add widget", "tool.stamps": "Stamps","tool.board": "Board", "tool.map": "Map", "tool.slate": "Slate", "tool.bets": "Bets", "tool.markup": "Markup", ...LINK_TRANSLATIONS } },
+  translations: { en: { "tool.lasso": "Lasso select", "tool.widgets": "Add widget", "tool.stamps": "Stamps","tool.board": "Board", "tool.map": "Map", "tool.slate": "Slate", "tool.bets": "Bets", "tool.stats": "Stats", "tool.markup": "Markup", ...LINK_TRANSLATIONS } },
 };
 
 /** tldraw's selection handles, with grab zones that work at the page's edge. */
@@ -289,6 +292,8 @@ function setUp(editor: Editor) {
   // map copied in its app pastes as that live widget (src/widgets/).
   const stopOverPage = trackPointerOverPage(editor);
   const stopPasteWidgets = pasteWidgets(editor);
+  // GT-35: statmuse-builder's "Put on whiteboard" text pastes as a Stats widget (src/stats/AddStats.tsx).
+  const stopPasteStats = pasteStats(editor);
   const stopPasteMiddle = pasteMiddleOffPage(editor);
   // The save status (src/backup/save.ts): the whiteboard's own edits, and
   // Boardkit's save health (a board write failing is "Not saved").
@@ -371,6 +376,7 @@ function setUp(editor: Editor) {
     stopBrush();
     stopOverPage();
     stopPasteWidgets();
+    stopPasteStats();
     stopPasteMiddle();
     stopEdits();
     stopHealth();

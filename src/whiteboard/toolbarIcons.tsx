@@ -157,6 +157,15 @@ const bets = icon(
   modifiedTabler,
 );
 
+/** Stats (GT-35): a small table, a header line over three rows of numbers. */
+const stats = icon(
+  <g strokeWidth="1.25">
+    <rect x="2.5" y="3.333" width="15" height="13.333" rx="1.5" />
+    <path d="M2.5 7.083h15M7.5 7.083v9.584M5 10h0M10 10h5M10 12.5h5M10 15h3.333" />
+  </g>,
+  modifiedTabler,
+);
+
 const markup = icon(
   <g strokeWidth="1.25">
     <path d="m11.667 4.167 4.166 4.166-6.666 6.667H5v-4.167l6.667-6.666Z" />
@@ -175,6 +184,7 @@ export const TOOL_ICONS: Readonly<Record<string, ReactElement>> = {
   map,
   slate,
   bets,
+  stats,
   asset: image,
   embed,
   lasso,
