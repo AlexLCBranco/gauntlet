@@ -52,6 +52,18 @@ footykit FK-114, and arrive here with GT-41.
 **Tests:** e2e: colour two words of a text box, reload → still coloured, the rest untouched; the same inside a board
 card; copy / paste keeps it; export shows it; undo; a text made before this item still opens.
 
+### GT-42 — Kit apps are written with a capital K
+**In short:** Wherever the whiteboard names one of your apps, it reads "BoardKit", "LinkKit", "CalendarKit", "FootyKit" and so on.
+**Batch:** F
+From the owner, 2026-12-10 and 2026-12-11: "should be written like BacklogKit low caps feels stupid", "that should be a
+standard for all apps", and "anything with kit should have the K of kit in caps".
+- Every text the owner reads on the whiteboard and its menus (toolbar, widget pickers, messages, errors, help) writes
+  the apps' names with the capital K: BoardKit, LinkKit, CalendarKit, FootyKit, BacklogKit, RotationKit, VennKit.
+  Words that are not an app's name are left alone.
+- Nothing in addresses (`/boardkit`, `/linkkit`), file names, package names or storage keys changes.
+**Tests:** e2e: a search of the visible text of the whiteboard, its menus and each widget picker finds none of the
+old spellings.
+
 ### GT-41 — Slate widgets: game marks and styled notes arrive on the whiteboard
 **In short:** The eyes, stay-away and other game marks, and coloured words in notes, work in the Slates on the whiteboard exactly as on the sites.
 **Batch:** G
