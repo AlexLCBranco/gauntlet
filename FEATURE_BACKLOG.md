@@ -77,6 +77,101 @@ Blocked: waits for calendarkit CK-55, calendarkit CK-56, footykit FK-113, footyk
 **Tests:** e2e: set each mark on a whiteboard Slate → reload keeps it, the site shows it; a note with a coloured word
 shows coloured; the Slate speed tests still pass.
 
+### GT-43 — Every board knows its real day
+**In short:** Each board shows the day it is about, not the day it was saved.
+**Batch:** H
+From the owner, 2026-12-11 (Saved boards redesign, planned in Claude chat; was idea I-10). His picks: the Slate's day decides.
+- A page's day is picked in this order: the day set by hand; else the day of its Slate or Bets widget (if they differ, the day most of them have; tie = the earliest); else the day the page was made; else the day in its name; else the day it was saved.
+- New pages remember the day they were made, from now on.
+- The day is kept on the page and written into its library copy (`day` is no longer only "the day the name says").
+- The whiteboard shows the page's day near the page name. Click it, pick a day, done. A day set by hand always wins.
+- The day link `/?date=2026-11-24` (GT-23) finds the page by this day, not only by its name.
+- Words on screen: "Day", "Change day". Nothing else.
+**Tests:** unit tests for the picking order (hand > Slate/Bets > made > name > saved, the tie rule, a page made past midnight with a Slate of the day before); e2e: a page named "Page 5" with a Slate of 14 Nov is saved with day 2026-11-14; changing the day by hand rewrites the copy and survives a reload; `/?date=` opens a page whose name has no day.
+
+### GT-44 — A small picture of every saved board
+**In short:** Each saved board gets a small picture, so you can spot a day at a glance.
+**Batch:** H
+From the owner, 2026-12-11 (Saved boards redesign).
+- When a page's copy is saved, a small picture of the page (about 320 px wide) is saved beside it in the save folder. Only when the page really changed, and never slowing down or blocking the save.
+- Copies that have no picture yet get one the first time Saved boards shows them; until then they show a plain dark tile with the day.
+- Pictures live only in the save folder. Nothing is added to the site and no request goes to Vercel for them.
+- Deleting a copy deletes its picture.
+**Tests:** e2e (disk config): saving a page writes its picture; an unchanged page does not rewrite it; a copy without a picture gets one when shown; the save-time budget of the speed tests still passes; the network log shows zero requests for pictures.
+
+### GT-45 — "Fix days": set the day of the old boards in one go
+**In short:** One screen shows your old boards with a guessed day each; you say yes or change it.
+**Batch:** H
+From the owner, 2026-12-11: pages are named "Page 1" to "Page 28", so all show 11 December; the oldest only have the day written by hand on the board ("14/11"). His pick: the app guesses, he confirms.
+- Saved boards shows a "Fix days" button while any board's day is only a guess from when it was saved.
+- The screen lists those boards, oldest page first: the small picture (GT-44), the guessed day, a "Yes" button and a "Change day" button. "Yes to all" at the top.
+- The guess, in order: the board's Slate or Bets day; else a day typed on the board ("14/11", "14/11/2026", "14 Nov"; no year = the closest one not in the future); else a day between its neighbours, by page order.
+- Guesses from typed text or from neighbours are marked "Not sure", so he looks at those first. A day drawn with the pen can't be read: that board is "Not sure".
+- Saying yes sets the day by hand (GT-43), so it sticks. The button goes away when nothing is left to fix.
+**Tests:** unit tests for the guess order and the typed-day reader (with and without year, wrong dates like 31/02 ignored); e2e: 3 copies all saved on one day (one with a Slate, one with "14/11" typed, one empty) show three different guesses, two marked "Not sure"; "Yes to all" writes the days and the button disappears.
+
+### GT-46 — Saved boards opens on a board and flips day by day
+**In short:** Saved boards opens straight on your newest board, full screen, and ← → flips to the next day.
+**Batch:** I
+From the owner, 2026-12-11: "You can't flip from one board to the next. That's the whole point." Like Excalidraw's slideshow, but good. His layout pick: board fills the screen + strip of days (GT-47) + calendar (GT-48).
+- `/library/` no longer shows the list of cards. It opens the newest board, filling the screen. The old list page is removed.
+- Big arrows on the left and right edges, and the ← → keys: left = older, right = newer. Flipping feels instant: the board before and the board after are read from the folder ahead of time (those two only).
+- The day (GT-43) is written at the top, big: "Sat 14 Nov 2026". Two pages on one day: "Sat 14 Nov · 1 of 2", and → goes to the day's second page before the next day.
+- The board stays as today: look-only but alive (hovers, links, Slates), with "Add changes". While he is typing a text in "Add changes", ← → move the cursor and don't flip.
+- At the oldest or newest board the arrow on that side is gone.
+- Folder permission is asked once, as today. Dark theme. Everything on screen easy for a 5-year-old: short words, no "library", "archive" or "snapshot".
+**Tests:** e2e: opens on the newest board; → and ← and both arrow buttons flip in day order; two pages on one day flip 1 of 2 then 2 of 2; hover on a Slate still works after a flip; keys don't flip while typing; network log: flipping 5 boards makes no request to the site beyond what one open board makes today.
+
+### GT-47 — A strip of days along the bottom
+**In short:** Small pictures of your days sit along the bottom; click one to jump there.
+**Batch:** I
+From the owner, 2026-12-11 (Saved boards redesign).
+- A row of the small pictures (GT-44), one per board, the day under each ("14 Nov"), the open one outlined and kept in the middle.
+- Click a picture = jump to that board. Mouse wheel or drag scrolls the row.
+- "Hide days" button and the ↓ key hide the row so the board has the whole screen; ↑ or "Show days" brings it back. The choice is remembered.
+- Only the pictures near the visible part of the row are loaded.
+**Tests:** e2e: clicking a picture opens that board and outlines it; flipping with → moves the outline; hide and show work by button and by key and survive a reload; with 60 copies, only the pictures near the view are read.
+
+### GT-48 — Calendar and search to jump to any day
+**In short:** Click the day at the top and a calendar opens; days with a board are lit, and you can search by word.
+**Batch:** I
+From the owner, 2026-12-11. His pick: keep the search, inside the calendar.
+- Clicking the day at the top opens a month calendar. Days with a board are lit, the others are dim. Click a day = jump. Arrows change month. Esc or a click outside closes it.
+- A search box sits in the calendar: type a team or a word and only the days whose boards have it stay lit, with a short list under the calendar ("14 Nov · Page 12"). It searches what today's search does (page name and day) plus the words on the board: texts, list and card names, the teams in its Slates.
+- The search reads the copies in the folder; nothing is sent to the site.
+**Tests:** unit tests for the word index (text, card name, Slate team, day written three ways); e2e: the calendar lights exactly the days with boards; clicking a day opens it; a search for a team keeps only its days lit and the list jumps to the board; Esc closes.
+
+### GT-49 — A link for each day
+**In short:** A link like /library/?date=2026-11-14 opens that day's board straight away.
+**Batch:** I
+From the owner, 2026-12-11 (Saved boards redesign).
+- `/library/?date=2026-11-14` opens that day. The address changes as he flips, so the browser's back button and bookmarks work.
+- No board on that day: the closest day opens with a small note, "No board on 14 Nov. Showing 13 Nov."
+- The whiteboard's own day link (`/?date=`, GT-23, used by bettracker): if that day's page has left the whiteboard, it opens that day in Saved boards instead of doing nothing.
+- No new page or file on the site: it is the same `/library/` page (shared Vercel request budget).
+**Tests:** e2e: `?date=` opens the right board; flipping updates the address; back returns to the board before; a day with no board shows the note and the closest day; `/?date=` for a day no longer in the whiteboard lands on `/library/?date=` of that day.
+
+### GT-50 — "Send to whiteboard": the Saved boards tab stays Saved boards
+**In short:** Sending a board to the whiteboard no longer turns your Saved boards tab into a whiteboard.
+**Batch:** J
+From the owner, 2026-12-11: "I want the whiteboard tab to always stay the whiteboard." His pick: send it, stay here.
+- "Put back in the whiteboard" becomes "Send to whiteboard". The Saved boards tab never leaves `/library/` (today it goes to `/?putback=`).
+- If a whiteboard tab is open, the page shows up there by itself, as the last page, with everything GT-32 step 4 already does (same ids, marks as drawings, missing boards, maps and pictures restored).
+- If no whiteboard tab is open, the page waits and is added the next time the whiteboard opens.
+- Saved boards says "It's in the whiteboard now" with "Undo" and "Go to whiteboard". Undo takes it out of the whiteboard again; the saved copy is never touched either way.
+- A board that is already in the whiteboard shows "In the whiteboard" instead of the button.
+**Tests:** e2e with two tabs: sending adds the page in the whiteboard tab while the Saved boards tab keeps its address and board; with no whiteboard tab, the page is there on the next open; Undo removes it and the copy is byte-for-byte the same; sending twice never adds the page twice.
+
+### GT-51 — The whiteboard keeps 7 pages
+**In short:** The whiteboard holds today and the last few days; everything older lives in Saved boards.
+**Batch:** J
+From the owner, 2026-12-11. His pick: 7 (was 30, GT-32 step 5).
+- The whiteboard keeps its newest 7 pages. The number saved in his browser is set to 7 once; he can still change it.
+- The "how many pages to keep" setting moves out of the removed list page (GT-46) into a small settings button in Saved boards.
+- A page still leaves only when its copy is checked and up to date (GT-32 rule, unchanged), and "Keep this page in the whiteboard" still holds a page forever. The first run moves about 21 pages: one by one, never blocking drawing, with one quiet line, "21 pages moved to Saved boards".
+- Each page in the whiteboard gets "Move to Saved boards": it leaves right away, with "Undo". If its copy isn't checked yet, it saves and checks first, then leaves.
+**Tests:** unit tests for the new default and the one-time change from 30; e2e: with 10 pages, the 3 oldest leave and all 3 copies are checked first; a kept page stays; a page whose copy fails the check does not leave; "Move to Saved boards" then "Undo" gives back the same page; drawing stays smooth while pages move (speed test budget).
+
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 ### GT-18 — Arrows attach to one card
