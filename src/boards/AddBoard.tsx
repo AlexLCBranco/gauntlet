@@ -108,7 +108,7 @@ export function BoardPicker() {
         + New board
       </button>
       {failed && <div className="gb-picker-empty">The board could not be saved: this browser's storage is full.</div>}
-      <div className="gb-picker-title">Boardkit boards</div>
+      <div className="gb-picker-title">BoardKit boards</div>
       {boards.length === 0 && <div className="gb-picker-empty">No boards yet.</div>}
       {boards.map((b) => (
         <button key={b.id} role="menuitem" data-board={b.id} onClick={() => place(editor, b.id, "add board")}>

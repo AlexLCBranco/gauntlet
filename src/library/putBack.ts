@@ -66,14 +66,14 @@ function putWidgetData(copy: LibraryFile): void {
   let boards = 0;
   for (const [id, { name, board }] of Object.entries(copy.boards)) {
     if (readWhiteboardBoard(id as never)) continue;
-    if (!writeWhiteboardBoard(name, board as never, id as never)) throw new Error("Boardkit couldn't store this board's boards (the browser's storage may be full).");
+    if (!writeWhiteboardBoard(name, board as never, id as never)) throw new Error("BoardKit couldn't store this board's boards (the browser's storage may be full).");
     boards += 1;
   }
   if (boards) registryChanged();
   let maps = 0;
   for (const [id, map] of Object.entries(copy.maps)) {
     if (readWhiteboardMap(id)) continue;
-    if (!writeWhiteboardMap(map as never)) throw new Error("Linkkit couldn't store this board's maps (the browser's storage may be full).");
+    if (!writeWhiteboardMap(map as never)) throw new Error("LinkKit couldn't store this board's maps (the browser's storage may be full).");
     maps += 1;
   }
   if (maps) mapListChanged();

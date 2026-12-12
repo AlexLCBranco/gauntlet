@@ -194,8 +194,8 @@ export function BackupPage() {
     <main className="backup">
       <h1>Backup</h1>
       <p className="lead">
-        One file with everything this site keeps in this browser: your Boardkit boards (with their background pictures and trash),
-        your Linkkit maps and the whiteboard, pictures included. With many pictures it is big and takes a while to make.
+        One file with everything this site keeps in this browser: your BoardKit boards (with their background pictures and trash),
+        your LinkKit maps and the whiteboard, pictures included. With many pictures it is big and takes a while to make.
       </p>
       <p className="here" data-testid="here">
         In this browser now: {here ?? "…"}
@@ -234,7 +234,7 @@ export function BackupPage() {
               What was here before is in “{status.safety}” in your Downloads folder, in case you want it back.
             </p>
             <p className="links">
-              Open <a href="/boardkit/">Boardkit</a>, <a href="/linkkit/">Linkkit</a>{" "}
+              Open <a href="/boardkit/">BoardKit</a>, <a href="/linkkit/">LinkKit</a>{" "}
               or <a href="/">the whiteboard</a>.
             </p>
           </>
@@ -313,7 +313,7 @@ export function BackupPage() {
               Backup of {when(status.file.createdAt)}: {describe(summarize(status.file))}.
             </p>
             <p>Everything in this browser now ({here ?? "…"}) is replaced by it.</p>
-            <p className="warn">First close every other tab of this site (Boardkit, Linkkit, the whiteboard).</p>
+            <p className="warn">First close every other tab of this site (BoardKit, LinkKit, the whiteboard).</p>
             <p>A copy of what's here now is downloaded first, so this can be undone.</p>
             <div className="actions">
               <button type="button" onClick={() => setStatus({ kind: "idle" })}>

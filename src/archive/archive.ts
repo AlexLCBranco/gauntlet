@@ -198,7 +198,7 @@ export async function openBoardFile(editor: Editor, text: string): Promise<strin
   const boardIds: Record<string, string> = {};
   for (const [id, { name, board }] of Object.entries(a.boards)) {
     const copy = writeWhiteboardBoard(archiveName(name, a.savedAt), board as never);
-    if (!copy) throw new Error("Boardkit couldn't store this file's boards (the browser's storage may be full).");
+    if (!copy) throw new Error("BoardKit couldn't store this file's boards (the browser's storage may be full).");
     boardIds[id] = copy;
   }
   if (Object.keys(boardIds).length) registryChanged();
@@ -211,7 +211,7 @@ export async function openBoardFile(editor: Editor, text: string): Promise<strin
     const root = m.linkedBoard && m.nodes[m.linkedBoard] ? m.linkedBoard : undefined;
     const nodes = linked && boardName && root ? { ...m.nodes, [root]: { ...m.nodes[root], name: archiveName(boardName, a.savedAt) } } : m.nodes;
     const copy = { ...m, id: newMapId(), name: linked && boardName ? archiveName(boardName, a.savedAt) : archiveName(m.name, a.savedAt), nodes, linkedBoard: linked };
-    if (!writeWhiteboardMap(copy as never)) throw new Error("Linkkit couldn't store this file's maps (the browser's storage may be full).");
+    if (!writeWhiteboardMap(copy as never)) throw new Error("LinkKit couldn't store this file's maps (the browser's storage may be full).");
     mapIds[id] = copy.id;
   }
   if (Object.keys(mapIds).length) mapListChanged();

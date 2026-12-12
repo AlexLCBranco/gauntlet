@@ -86,7 +86,7 @@ group("summary", () => {
   it("counts boards, pictures, maps and whiteboard pages", () => {
     const summary = summarize(backup());
     expect(summary).toEqual({ boards: 2, maps: 1, pictures: 1, whiteboardPages: 1 });
-    expect(describe(summary)).toBe("2 Boardkit boards, 1 background picture, 1 Linkkit map, 1 whiteboard page");
+    expect(describe(summary)).toBe("2 BoardKit boards, 1 background picture, 1 LinkKit map, 1 whiteboard page");
   });
 
   it("is zero for an empty browser", () => {

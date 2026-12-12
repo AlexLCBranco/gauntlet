@@ -94,7 +94,7 @@ test("opening the home page keeps a backup by itself; after the board is lost, '
   await page.evaluate((id) => localStorage.removeItem(`boardkit:board:${id}`), id);
   await page.goto("/backup/");
   const list = page.getByRole("list", { name: "Automatic backups" });
-  await list.getByRole("listitem").filter({ hasText: "1 Boardkit board" }).first().getByRole("button", { name: "Restore this" }).click();
+  await list.getByRole("listitem").filter({ hasText: "1 BoardKit board" }).first().getByRole("button", { name: "Restore this" }).click();
   const dialog = page.getByRole("dialog");
   const [safety] = await Promise.all([page.waitForEvent("download"), dialog.getByRole("button", { name: "Replace with this backup" }).click()]);
   expect(safety.suggestedFilename()).toMatch(/^gauntlet-before-restore-/);

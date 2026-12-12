@@ -124,7 +124,7 @@ test("GT-33: a day with no starred match says so in plain words, and how to star
   await place(page, "4", { x: 300, y: 200 });
   await expect(mine(page)).toHaveAttribute("data-state", "empty", { timeout: 30_000 });
   await expect(mine(page).getByTestId("sport-slate-message")).toContainText("No starred matches on this day");
-  await expect(mine(page).getByTestId("sport-slate-message-more")).toHaveText("To star one: open the Football Slate in footykit and click the ☆ next to the time of a match. It shows up here.");
+  await expect(mine(page).getByTestId("sport-slate-message-more")).toHaveText("To star one: open the Football Slate in FootyKit and click the ☆ next to the time of a match. It shows up here.");
   expect(await picksOf(page)).toEqual([]);
   // the star, given by footykit's own store on this page (as a click on its ☆ does)
   await page.evaluate((id) => {

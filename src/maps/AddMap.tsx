@@ -106,7 +106,7 @@ export function MapPicker() {
         + New map
       </button>
       {failed && <div className="gb-picker-empty">The map could not be saved: this browser's storage is full.</div>}
-      <div className="gb-picker-title">Linkkit maps</div>
+      <div className="gb-picker-title">LinkKit maps</div>
       {maps.length === 0 && <div className="gb-picker-empty">No maps yet.</div>}
       {maps.map((m) => (
         <button key={m.id} role="menuitem" data-map={m.id} onClick={() => place(editor, m.id, "add map")}>

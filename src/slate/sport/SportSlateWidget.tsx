@@ -340,7 +340,7 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
         cards
       ) : state === "empty" ? (
         mine ? (
-          <Message date={date} text="No starred matches on this day" more="To star one: open the Football Slate in footykit and click the ☆ next to the time of a match. It shows up here." />
+          <Message date={date} text="No starred matches on this day" more="To star one: open the Football Slate in FootyKit and click the ☆ next to the time of a match. It shows up here." />
         ) : (
           <Message date={date} text={nba ? "No games on this day" : "No football matches on this day"} />
         )

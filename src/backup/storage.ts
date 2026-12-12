@@ -51,7 +51,7 @@ export const LIBRARY_NOTE_KEY = "gauntlet:library";
 const LOCAL_ONLY_KEYS = [AUTO_NOTE, FOLDER_NOTE, LIBRARY_NOTE_KEY];
 export const LOCAL_ONLY_DBS = [AUTO_DB, FOLDER_DB, PICTURE_CACHE_DB];
 
-export const OTHER_TABS = "Another tab of this site is open. Close every other gauntlet, Boardkit and Linkkit tab, then try again.";
+export const OTHER_TABS = "Another tab of this site is open. Close every other gauntlet, BoardKit and LinkKit tab, then try again.";
 
 /** The page's localStorage, without the backups' own notes: the part of a
     backup only the page can read (a worker has no localStorage). */

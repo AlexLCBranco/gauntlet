@@ -313,9 +313,9 @@ const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
 
 export function describe(summary: Summary): string {
   return [
-    plural(summary.boards, "Boardkit board"),
+    plural(summary.boards, "BoardKit board"),
     plural(summary.pictures, "background picture"),
-    plural(summary.maps, "Linkkit map"),
+    plural(summary.maps, "LinkKit map"),
     plural(summary.whiteboardPages, "whiteboard page"),
   ].join(", ");
 }

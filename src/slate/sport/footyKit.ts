@@ -98,7 +98,7 @@ function useStyle(href: string): Promise<void> {
 async function loadLive(m: Manifest): Promise<FootyKit> {
   globalThis.__footykitHost = { react: React, reactDom: ReactDOM, jsxRuntime };
   const mod = (await import(/* @vite-ignore */ m.js)) as FootyKitModule;
-  if (mod.SLATEKIT_API !== SLATEKIT_API || typeof mod.SlateMatchCard !== "function" || typeof mod.slateMatches !== "function") throw new Error("footykit's slatekit: not the expected kit");
+  if (mod.SLATEKIT_API !== SLATEKIT_API || typeof mod.SlateMatchCard !== "function" || typeof mod.slateMatches !== "function") throw new Error("FootyKit's slatekit: not the expected kit");
   if (m.css) await useStyle(m.css);
   return { ...mod, kitSource: "live", kitVersion: m.version, kitKey: manifestKey(m) };
 }
@@ -115,10 +115,10 @@ export function footyKitReady(): Promise<FootyKit> {
     const m = await readManifest();
     let k: FootyKit;
     try {
-      if (!m) throw new Error("footykit's slatekit: no usable manifest");
+      if (!m) throw new Error("FootyKit's slatekit: no usable manifest");
       k = await loadLive(m);
     } catch (error) {
-      if (m) console.warn("Gauntlet: footykit's Slate kit didn't load; using the pinned copy", error);
+      if (m) console.warn("Gauntlet: FootyKit's Slate kit didn't load; using the pinned copy", error);
       k = await loadPinned();
     }
     set(k);

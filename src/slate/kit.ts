@@ -130,7 +130,7 @@ export function kitReady(): Promise<Kit> {
       if (!m) throw new Error("slatekit: no usable manifest");
       k = await loadLive(m);
     } catch (error) {
-      if (m) console.warn("Gauntlet: calendarkit's Slate kit didn't load; using the pinned copy", error);
+      if (m) console.warn("Gauntlet: CalendarKit's Slate kit didn't load; using the pinned copy", error);
       k = await loadPinned();
     }
     set(k);
