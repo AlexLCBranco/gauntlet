@@ -8,7 +8,7 @@ import { expect, test, type Page } from "./test";
 test.use({ viewport: { width: 1600, height: 1000 } });
 
 const ed = <T, A = undefined>(page: Page, fn: (editor: any, arg: A) => T, arg?: A) =>
-  page.evaluate(([src, a]) => new Function("e", "a", `return (${src})(e, a)`)((window as any).editor, a), [fn.toString(), arg] as const) as Promise<T>;
+  page.evaluate(([src, a]) => new Function("e", "a", `const r = (${src})(e, a); return r === e ? undefined : r`)((window as any).editor, a), [fn.toString(), arg] as const) as Promise<T>;
 
 async function open(page: Page) {
   await page.goto("/");

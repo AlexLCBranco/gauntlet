@@ -154,7 +154,7 @@ test('GT-24 "⋯": on the NBA + Football Slate every NBA card has the same butto
   const nbaCell = (id: string) => w.locator(`[data-testid="sport-slate-cell"][data-sport="nba"][data-id="${id}"]`);
   for (const notes of ["hidden", "shown"] as const) {
     if (notes === "shown") {
-      await page.evaluate(() => (window as any).editor.updateShape({ id: "shape:mix", type: "sport-slate", props: { hideNotes: false } }));
+      await page.evaluate(() => void (window as any).editor.updateShape({ id: "shape:mix", type: "sport-slate", props: { hideNotes: false } }));
       await expect(w).toHaveAttribute("data-notes", "shown");
       await expect(w.locator(".ck-gnote").first()).toBeVisible();
     }
@@ -200,7 +200,7 @@ test('GT-24 "⋯": a very cold game\'s button is "❄" on both Slates, and its w
     await expect(page.locator(POPUP)).toHaveCount(0);
   }
   // with notes on show the NBA + Football Slate's cards keep the mark
-  await page.evaluate(() => (window as any).editor.updateShape({ id: "shape:mix", type: "sport-slate", props: { hideNotes: false } }));
+  await page.evaluate(() => void (window as any).editor.updateShape({ id: "shape:mix", type: "sport-slate", props: { hideNotes: false } }));
   await expect(mix(page).locator(".ck-gnote").first()).toBeVisible();
   await expect(mix(page).locator('[data-testid="game-menu"][data-cold="-20"]')).toHaveCount(ids.length);
   // one request for the night, however many cards and Slates show it

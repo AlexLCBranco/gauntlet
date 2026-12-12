@@ -48,7 +48,7 @@ test("GT-22: the season-series popup's past-season squares in the Slate widget a
   const w = page.locator('[id="shape:series"] [data-testid="slate-widget"]');
   await expect(w).toHaveAttribute("data-state", "ready", { timeout: 30_000 });
   await expect.poll(() => page.evaluate(() => (window as any).editor.getShape("shape:series").props.scale as number)).toBeGreaterThan(0);
-  await page.evaluate(() => (window as any).editor.selectNone());
+  await page.evaluate(() => void (window as any).editor.selectNone());
   await page.evaluate(() => document.fonts.ready);
   const before = await state(page);
   expect(before.selected).toEqual([]);

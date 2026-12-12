@@ -223,7 +223,7 @@ test("the title and StatMuse ↗ open the question on StatMuse; a game's row ope
   const id = await place(page);
   const w = widget(page, id);
   await expect(w).toHaveAttribute("data-state", "ready");
-  await page.evaluate(() => (window as any).editor.selectNone());
+  await page.evaluate(() => void (window as any).editor.selectNone());
   const before = await shapeOf(page, id);
   for (const [target, url] of [
     [w.getByTestId("stats-title"), "https://www.statmuse.com/nba/ask/victor-wembanyama-stats-last-2-games-vs-celtics"],

@@ -53,7 +53,7 @@ async function place(page: Page, id: string, type: string, props: Record<string,
   await select(page, id);
 }
 async function select(page: Page, id: string) {
-  await page.evaluate((id) => (window as any).editor.select(id), id);
+  await page.evaluate((id) => void (window as any).editor.select(id), id);
   await expect(page.getByTestId("slate-date-bar")).toBeVisible();
 }
 const props = (page: Page, id: string) => page.evaluate((id) => (window as any).editor.getShape(id).props, id) as Promise<{ cols: number; lastRow: string; w: number; h: number; scale: number; hideNotes: boolean }>;
@@ -147,7 +147,7 @@ test("GT-34: NBA Slate: 8 games in 3 columns, the last 2 left, in the middle or 
   await lastRowPlaces(page, id, cells, 2);
 
   // hover still opens calendarkit's popup on a card of the moved last row
-  await page.evaluate(() => (window as any).editor.selectNone());
+  await page.evaluate(() => void (window as any).editor.selectNone());
   const chip = cells.last().getByTestId("series-chip");
   const b = (await chip.boundingBox())!;
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 4 });
@@ -192,19 +192,19 @@ test("GT-34: Football Slate: 2 → 3 → 1, undo, reload keeps it; a last row th
   const cells = widgetOf(page, id, SPORT).getByTestId("sport-slate-cell");
   let n = 0;
   for (const date of order.slice(0, 15)) {
-    await page.evaluate(({ id, date }) => (window as any).editor.updateShape({ id, type: "sport-slate", props: { date } }), { id, date });
+    await page.evaluate(({ id, date }) => void (window as any).editor.updateShape({ id, type: "sport-slate", props: { date } }), { id, date });
     await expect(widgetOf(page, id, SPORT)).toHaveAttribute("data-date", date);
     await expect(widgetOf(page, id, SPORT)).toHaveAttribute("data-state", /ready|empty/, { timeout: 30_000 });
     n = await cells.count();
     if (n > 3 && n % 3 !== 0) break;
   }
   expect(n > 3 && n % 3 !== 0, "a football day whose cards leave a last row in 3 columns").toBe(true);
-  await page.evaluate(() => (window as any).editor.clearHistory());
+  await page.evaluate(() => void (window as any).editor.clearHistory());
   await select(page, id);
   await switchColumns(page, id, cells, n);
   await lastRowPlaces(page, id, cells, n % 3);
 
-  await page.evaluate(() => (window as any).editor.selectNone());
+  await page.evaluate(() => void (window as any).editor.selectNone());
   const chip = cells.last().locator('[data-testid="series-chip"]');
   if (await chip.count()) {
     const b = (await chip.first().boundingBox())!;

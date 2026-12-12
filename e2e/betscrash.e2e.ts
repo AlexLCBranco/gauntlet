@@ -113,7 +113,7 @@ test("Try again on the crash screen really starts over: the code drawn again, be
 
   // a bug while drawing (the test hook of e2e/widgetfail.e2e.ts): the crash screen
   await page.evaluate(() => ((window as any).__gkFailWidgets = ["bets"]));
-  await page.evaluate(() => (window as any).editor.updateShape({ id: "shape:bets", type: "bets-day", meta: { poke: 1 } }));
+  await page.evaluate(() => void (window as any).editor.updateShape({ id: "shape:bets", type: "bets-day", meta: { poke: 1 } }));
   const failed = page.locator('[data-testid="widget-failed"][data-kind="bets"]');
   await expect(failed).toBeVisible();
   await expect(failed).toContainText("This bets widget failed");

@@ -55,7 +55,7 @@ async function open(page: Page, date: string, withNba = false) {
   await expect(mix(page)).toHaveAttribute("data-state", "ready", { timeout: 30_000 });
   if (withNba) await expect(single(page)).toHaveAttribute("data-state", "ready", { timeout: 30_000 });
   await expect.poll(() => page.evaluate(() => (window as any).editor.getCurrentPageShapes().every((s: any) => s.props.scale > 0))).toBe(true);
-  await page.evaluate(() => (window as any).editor.selectNone());
+  await page.evaluate(() => void (window as any).editor.selectNone());
 }
 
 const TARGETS = [

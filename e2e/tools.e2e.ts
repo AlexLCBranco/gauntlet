@@ -17,7 +17,7 @@ async function open(page: Page) {
 }
 
 const ed = <T, A = undefined>(page: Page, fn: (editor: any, arg: A) => T, arg?: A) =>
-  page.evaluate(([src, a]) => new Function("e", "a", `return (${src})(e, a)`)((window as any).editor, a), [fn.toString(), arg] as const) as Promise<T>;
+  page.evaluate(([src, a]) => new Function("e", "a", `const r = (${src})(e, a); return r === e ? undefined : r`)((window as any).editor, a), [fn.toString(), arg] as const) as Promise<T>;
 
 /** A drag in window coordinates, in small steps, optionally holding Shift. */
 async function drag(page: Page, from: Pt, to: Pt, shift = false) {

@@ -17,7 +17,7 @@ type B = { x: number; y: number; w: number; h: number };
 type Item = { id: string; type: string };
 
 const ed = <T, A = undefined>(page: Page, fn: (editor: any, arg: A) => T, arg?: A) =>
-  page.evaluate(({ src, arg }) => { const e = (window as any).editor; const r = new Function("e", "a", `return (${src})(e, a)`)(e, arg); return r === e ? undefined : r; }, { src: fn.toString(), arg }) as Promise<T>;
+  page.evaluate(({ src, arg }) => { const e = (window as any).editor; const r = new Function("e", "a", `const r = (${src})(e, a); return r === e ? undefined : r`)(e, arg); return r === e ? undefined : r; }, { src: fn.toString(), arg }) as Promise<T>;
 
 const PNG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
 

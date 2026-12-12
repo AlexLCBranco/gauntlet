@@ -40,7 +40,7 @@ async function open(page: Page) {
 const widget = (page: Page) => page.locator('[data-testid="slate-widget"]');
 /** A Slate on `date`, shown with its cards. */
 async function placeSlate(page: Page, date: string) {
-  await page.evaluate((date) => (window as any).editor.createShape({ id: "shape:live", type: "calendarkit-slate", x: 200, y: 150, props: { date } }), date);
+  await page.evaluate((date) => void (window as any).editor.createShape({ id: "shape:live", type: "calendarkit-slate", x: 200, y: 150, props: { date } }), date);
   await expect(widget(page)).toHaveAttribute("data-state", "ready", { timeout: 20_000 });
 }
 const card = (page: Page, gameId: string) => page.locator(`[data-testid="slate-widget"] [data-game-id="${gameId}"]`);

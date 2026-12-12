@@ -29,7 +29,7 @@ async function open(page: Page) {
   await page.waitForFunction(() => "editor" in window);
   await expect(page.getByTestId("sheet")).toBeVisible();
 }
-const ed = <T, A = undefined>(page: Page, fn: (editor: any, arg: A) => T, arg?: A) => page.evaluate(({ src, arg }) => { const e = (window as any).editor; const r = new Function("e", "a", `return (${src})(e, a)`)(e, arg); return r === e ? undefined : r; }, { src: fn.toString(), arg }) as Promise<T>;
+const ed = <T, A = undefined>(page: Page, fn: (editor: any, arg: A) => T, arg?: A) => page.evaluate(({ src, arg }) => { const e = (window as any).editor; const r = new Function("e", "a", `const r = (${src})(e, a); return r === e ? undefined : r`)(e, arg); return r === e ? undefined : r; }, { src: fn.toString(), arg }) as Promise<T>;
 
 /** The item's box on screen. */
 const screenBox = (page: Page, id: string) =>

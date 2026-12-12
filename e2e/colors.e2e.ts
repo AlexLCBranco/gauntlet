@@ -15,7 +15,7 @@ test.use({ viewport: { width: 1920, height: 1080 } });
 type Pt = { x: number; y: number };
 
 const ed = <T, A = undefined>(page: Page, fn: (editor: any, arg: A) => T, arg?: A) =>
-  page.evaluate(([src, a]) => new Function("e", "a", `return (${src})(e, a)`)((window as any).editor, a), [fn.toString(), arg] as const) as Promise<T>;
+  page.evaluate(([src, a]) => new Function("e", "a", `const r = (${src})(e, a); return r === e ? undefined : r`)((window as any).editor, a), [fn.toString(), arg] as const) as Promise<T>;
 
 async function open(page: Page) {
   await page.goto("/");

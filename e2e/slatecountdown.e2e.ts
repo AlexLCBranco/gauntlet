@@ -47,7 +47,7 @@ async function place(page: Page, type: "calendarkit-slate" | "sport-slate", prop
   const w = page.locator(`[id="shape:cd"] [data-testid="${type === "sport-slate" ? "sport-slate-widget" : "slate-widget"}"]`);
   await expect(w).toHaveAttribute("data-state", "ready", { timeout: 30_000 });
   await expect.poll(async () => (await at(page)).scale).toBeGreaterThan(0);
-  await page.evaluate(() => (window as any).editor.selectNone());
+  await page.evaluate(() => void (window as any).editor.selectNone());
   return w;
 }
 const at = (page: Page) => page.evaluate(() => (({ x, y, props }) => ({ x, y, scale: props.scale as number }))((window as any).editor.getShape("shape:cd")));
@@ -70,7 +70,7 @@ async function clickThenDrag(page: Page, context: BrowserContext, button: Locato
   expect(page.url()).not.toContain("halftime-timer");
   expect(await at(page)).toEqual(before);
 
-  await page.evaluate(() => (window as any).editor.selectNone());
+  await page.evaluate(() => void (window as any).editor.selectNone());
   const b = await box(button);
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
   await page.mouse.down();

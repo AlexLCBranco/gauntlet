@@ -290,7 +290,7 @@ test("GT-13: a fatigue chip's popup on the whiteboard is /calendar's, word for w
 
   await openWhiteboard(page, n.date);
   const s = await insertSlate(page);
-  await page.evaluate(() => (window as any).editor.selectNone());
+  await page.evaluate(() => void (window as any).editor.selectNone());
   await page.mouse.move(1900, 1060, { steps: 2 });
   await hoverChip(page, widgetOf(page, s.id));
   const got = await facts(page.getByTestId("tooltip"));
@@ -303,7 +303,7 @@ test("Slate links: ↗ opens the game's hoopsjunkie page, a team name its /calen
   await context.route("https://hoopsjunkie.io/**", (r) => r.fulfill({ contentType: "text/html", body: "<title>hj</title>" }));
   await openWhiteboard(page, night.date);
   const s = await insertSlate(page);
-  await page.evaluate(() => (window as any).editor.selectNone());
+  await page.evaluate(() => void (window as any).editor.selectNone());
   const w = widgetOf(page, s.id);
   await expect(w.getByTestId("game-link")).toHaveCount(night.ids.length);
 
@@ -326,7 +326,7 @@ test("Slate links: ↗ opens the game's hoopsjunkie page, a team name its /calen
   await team.close();
 
   // A drag from a team name moves the widget (a hand moving it by its cards).
-  await page.evaluate(() => (window as any).editor.selectNone());
+  await page.evaluate(() => void (window as any).editor.selectNone());
   const before = (await slates(page)).find((t) => t.id === s.id)!;
   const pages = context.pages().length;
   const b = await box(name);

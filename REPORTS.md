@@ -3,6 +3,20 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-12 — Batch F: GT-40, GT-42
+
+**Built:** GT-40 (text boxes and labels), GT-42.
+- ✓ GT-40: tldraw already styles picked words (bold, italic, highlight, code, link, list) and has underline and strikethrough with no button. It had no colour. Pick words while typing in a text box, or in a shape's or arrow's label: the bar over them adds underline, strikethrough and "A" for colour (the whiteboard's colours, the dark ones, your own). Only those words change. They stay after a reload, in copies, in saved boards and in the PNG. Each change is one undo.
+- ✓ GT-42: BoardKit, LinkKit, CalendarKit and FootyKit in the pickers, the backup page, My Slate's help and the messages.
+
+**Blocked:** GT-39: CalendarKit's and FootyKit's popups place themselves from their full size, so they can't be shrunk from here. As you said, CalendarKit CK-66 and FootyKit FK-116 are written (popups read a size from the Slate); GT-39 waits for them. Board cards and list titles (your answer) are GT-52, waiting for BoardKit BD-10.
+
+**Tests:** unit 283 ✓ + 26 ✓, GT-40 e2e 4 ✓ (12 of 12 in 3 runs side by side), GT-42 e2e 2 ✓, rest of e2e ✓ except: Slate notes tests (slate.e2e.ts 435, 492, 538, 1045, 1080, sportslatenotes 134, stylepanel 180), because the local CalendarKit already has CK-56, so notes are no longer plain text boxes (GT-41 brings that in); slate.e2e.ts:985 (CalendarKit pin); slatecountdown.e2e.ts:180 (today an NBA game and a football match are both at 14:30); keeppages.e2e.ts:63 once (passes alone); perf 63, 266, 429 (this PC's speed, as before). realdata.e2e.ts cut by the 10-minute limit again.
+
+**Test by hand:** only how it feels: pick two words in a text, colour them, and see if the bar reads well.
+
+**Still waiting:** Batch G (GT-41, blocked), Batch H (GT-43 to GT-45), Batch I (GT-46 to GT-49), Batch J (GT-50, GT-51), GT-52 (blocked).
+
 ## 2026-12-10 — Batch E: GT-35
 
 **ESPN check first (as the item asked):** every game has its 14 numbers (MIN to PTS), its date, home or away, the other team, won or lost and the score. Past seasons can be asked for (`?season=2026` is 2025-26; ESPN lists 2023-24 to 2026-27 for Wembanyama). No quarter numbers, so quarter questions stay a StatMuse link. ESPN answers any site, so the page asks it straight: nothing goes through Vercel.
