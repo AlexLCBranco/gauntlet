@@ -17,6 +17,7 @@ import { DateBar } from "./DateBar";
 import { colsFor, lastRowCount, lastRowShift } from "./columns";
 import { ScoreCovers, toggleScores } from "./hideScores";
 import { useNightCold, useSlateHover } from "./hover";
+import { noteField } from "./noteField";
 import { slateSizeOf } from "./slateMemory";
 import { usePopScale } from "./popScale";
 import { SLATE_TIME_ZONE, slateDateLabel, stepSlateDate } from "./today";
@@ -182,10 +183,11 @@ export function useNoteWheel(content: RefObject<HTMLElement | null>) {
     const el = content.current;
     if (!el) return;
     const wheel = (e: WheelEvent) => {
-      const t = e.target instanceof Element ? e.target.closest("textarea") : null;
-      // GT-29: footykit's field never scrolls itself: the box round it does
-      const box = t?.closest<HTMLElement>(".fk-gnote-grow") ?? t;
-      if (t && box && document.activeElement === t && box.scrollHeight > box.clientHeight) e.stopPropagation();
+      const t = e.target instanceof Element ? noteField(e.target.closest('textarea, [data-testid="note-text"]')) : null;
+      if (!t || document.activeElement !== t) return;
+      // GT-29: footykit's field never scrolls itself: the box round it does (GT-41: either kit's, whichever overflows)
+      const box = t.closest<HTMLElement>(".fk-gnote-grow, .ck-gnote-grow");
+      if (t.scrollHeight > t.clientHeight || (box && box.scrollHeight > box.clientHeight)) e.stopPropagation();
     };
     el.addEventListener("wheel", wheel);
     return () => el.removeEventListener("wheel", wheel);

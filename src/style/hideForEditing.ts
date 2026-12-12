@@ -1,4 +1,5 @@
 import { atom, react, type Editor, type TLShapeId } from "tldraw";
+import { noteField } from "../slate/noteField";
 
 // GT-12 (owner, 2026-11-18): the style panel (Opacity / Layers / Actions,
 // StylePanel.tsx) hides while a widget under it is being edited, and comes
@@ -14,8 +15,11 @@ const PANEL = ".gk-style-panel";
 
 /** The widget whose Slate note is being typed in, or null. */
 const typingIn = atom<TLShapeId | null>("slate note typed in", null);
-const shapeOf = (t: EventTarget | null) =>
-  t instanceof HTMLTextAreaElement && t.closest(".gs-slate") ? ((t.closest(".tl-shape") as HTMLElement | null)?.dataset.shapeId as TLShapeId | undefined) ?? null : null;
+// (GT-41: the note's field is the kit's styled-text box since calendarkit CK-56; a textarea before)
+const shapeOf = (t: EventTarget | null) => {
+  const f = noteField(t);
+  return f?.closest(".gs-slate") ? ((f.closest(".tl-shape") as HTMLElement | null)?.dataset.shapeId as TLShapeId | undefined) ?? null : null;
+};
 
 /** Starts the watch; returns its stop. */
 export function hideStylePanelForEditing(editor: Editor): () => void {

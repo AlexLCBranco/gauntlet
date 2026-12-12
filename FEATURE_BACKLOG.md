@@ -22,7 +22,8 @@ From the owner, 2026-12-10 (same messages as calendarkit CK-55, CK-56 and footyk
 **Unblocked (2026-12-12):** calendarkit CK-55 shipped (v1.110.0), calendarkit CK-56 shipped (v1.111.0), footykit FK-113 shipped (v0.125.0), footykit FK-114 shipped (v0.126.0)
 **Answered (2026-12-12):** The NBA cards on the whiteboard show marks as icons only (CalendarKit's live copy has no eyes button or menu): how do the buttons arrive? → CalendarKit first (calendarkit CK-67). FootyKit's menu is placed by window coordinates, wrong inside the scaled widget: footykit FK-117.
 **Answered (2026-12-12):** Is each mark change a whiteboard undo step? → No: like notes, Ctrl+Z on the whiteboard leaves marks alone; a mark is cleared in its menu.
-Blocked: waits for calendarkit CK-67, footykit FK-117
+**Unblocked (2026-12-12):** calendarkit CK-67 shipped (v1.121.0), footykit FK-117 shipped (v0.128.0)
+Blocked: On the whiteboard, the bar that styles a note's selected words opens far from them (about 160 px away on NBA cards and 630 px on football cards, partly off the screen), because the kits place it by window coordinates, like the marks menu before calendarkit CK-67 / footykit FK-117. Fix it in CalendarKit and FootyKit first? (The rest of GT-41 is on main since 2026-12-12: new pins, marks, notes, e2e/slatemarks.e2e.ts; the bar test there is marked as expected to fail.)
 - Bring the new Slate code in (the pinned packages, as every Slate update before).
 - Marks set on the whiteboard show on the sites and the other way round (same storage as notes). The mark buttons sit
   where they sit on the site, scale with the widget, and each change is one undo step.

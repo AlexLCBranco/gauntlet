@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from "./test";
 
-import { box } from "./helpers";
+import { box, expectNote, NOTE_FIELD } from "./helpers";
 
 /**
  * GT-29: the football cards of a Football Slate and of an NBA + Football Slate have footykit's note box, and it
@@ -77,7 +77,7 @@ for (const sports of KINDS) {
     await sw.click();
     await expect(widget(page)).toHaveAttribute("data-notes", "shown");
     await expect(sw).toHaveText("Hide notes");
-    await expect(footballCells(page).locator(".fk-card .fk-gnote textarea")).toHaveCount(n);
+    await expect(footballCells(page).locator(`.fk-card .fk-gnote ${NOTE_FIELD}`)).toHaveCount(n);
     await expect(footballCells(page).getByTestId("note-switch")).toHaveCount(n);
     await expect(footballCells(page).getByTestId("note-slot").first()).toHaveText("PRE");
     await settled(page);
@@ -116,13 +116,13 @@ for (const sports of KINDS) {
     await page.keyboard.press("Backspace");
     await page.keyboard.press("Enter");
     await page.keyboard.type("dvx e");
-    await expect(n.field).toHaveValue("Press high\ndvx e");
+    await expectNote(n.field, "Press high\ndvx e");
     expect(await page.evaluate(() => (window as any).editor.getCurrentToolId())).toBe("select");
     // ⇄ while typing: the LIVE space, the field still open
     await n.sw.click();
     await expect(n.slot).toHaveText("LIVE");
     await expect(n.field).toBeFocused();
-    await expect(n.field).toHaveValue("");
+    await expectNote(n.field, "");
     await page.keyboard.type("Low block");
     // a click on the empty page: saved at once, closed
     await page.mouse.click(EMPTY.x, EMPTY.y);
@@ -177,7 +177,7 @@ test("GT-29: a note saved in footykit's tab shows on the Football Slate at once,
   await other.evaluate((id) => localStorage.setItem("fk:notes:v1", JSON.stringify({ [id]: { pre: "", live: "From footykit", post: "", shown: "live" } })), id);
   await other.close();
   await expect(cell.getByTestId("note-slot")).toHaveText("LIVE");
-  await expect(cell.getByTestId("note-text")).toHaveValue("From footykit");
+  await expectNote(cell.getByTestId("note-text"), "From footykit");
   await page.evaluate(() => void (window as any).editor.select("shape:s"));
   await page.getByTestId("slate-notes").click();
   await expect(widget(page)).toHaveAttribute("data-notes", "hidden");

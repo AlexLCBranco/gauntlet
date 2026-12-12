@@ -138,3 +138,11 @@ export async function copyKey(page: Page, key: "Control+c" | "Control+x") {
     }, marker);
   await expect.poll(now, { message: `${key} wrote the clipboard` }).toBe("written");
 }
+
+/** GT-41: a Slate note's text. Since calendarkit CK-56 / footykit FK-114 the note is an editable box (line breaks are <br>), not a textarea. */
+export async function expectNote(field: Locator, text: string) {
+  await expect.poll(() => field.innerText().then((t) => t.replace(/\n$/, ""))).toBe(text);
+}
+
+/** A Slate note's text field (an editable box since calendarkit CK-56 / footykit FK-114). */
+export const NOTE_FIELD = '[data-testid="note-text"][contenteditable="true"]';

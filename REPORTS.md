@@ -3,6 +3,16 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-12 — Batch G: none built (GT-41 blocked on one question)
+
+**Unblocked (2026-12-12):** CalendarKit CK-67 shipped (v1.121.0), FootyKit FK-117 shipped (v0.128.0).
+**Built:** the whole of GT-41 except one piece, so GT-41 stays in the backlog. Done: new CalendarKit and FootyKit pins; on every Slate (NBA, NBA + Football, Football, My Slate) the eyes under a note open the marks menu next to them at the Slate's size; marks are the game's (the sites show them, and the other way round), stay after a reload, and Ctrl+Z leaves them alone; coloured words in notes show coloured, and styled words are saved.
+**Fixed on the way (shipped):** since the kits' styled notes, a click on a football note on the whiteboard did nothing, and the style panel no longer stepped aside for a note under it. Both work again.
+**Blocked, question for you:** the bar that styles selected words in a note opens far from them on the whiteboard (about 160 px away on NBA cards, 630 px on football cards, partly off screen). The kits place it by window coordinates, like the marks menu before CK-67 / FK-117. Fix it in CalendarKit and FootyKit first?
+**Tests:** unit 286 ✓ + 26 ✓, GT-41 e2e 4 ✓ (the bar test is marked expected to fail), full local e2e 489 ✓. Already failing before this run: slatecountdown 180 (it says "Next match", the test expects "Next game") and perf 63 / 429 (board zoom, the same without this change).
+**Test by hand:** nothing.
+**Batches waiting:** G (GT-41, after your answer), H (GT-43, GT-44, GT-45), I (GT-46 to GT-49), J (GT-50, GT-51).
+
 ## 2026-12-12 — Batch G: none built (GT-41 blocked again)
 
 **Built:** nothing. GT-41 unblocked itself (CK-55, CK-56, FK-113, FK-114 shipped), then two gaps showed: the NBA whiteboard Slate draws CalendarKit's live-copy note, which shows marks as icons only (no eyes button, no menu); both kits' marks menus are `position: fixed` by window coordinates, wrong inside the scaled widget.

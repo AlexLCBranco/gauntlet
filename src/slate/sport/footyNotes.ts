@@ -1,4 +1,5 @@
 import { useEffect, useRef, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { noteField } from "../noteField";
 
 // GT-29: a football card's note box on the whiteboard behaves as the NBA
 // Slate widget's (GT-4, GT-11; ../hover.tsx). The box is footykit's own (its
@@ -11,31 +12,46 @@ import { useEffect, useRef, type MouseEvent as ReactMouseEvent, type PointerEven
 //   are the note's own, never the whiteboard's, and ⇄ keeps the field open;
 // - a press anywhere else saves the note and closes it (footykit saves on
 //   the field's blur, and as typed).
+// GT-41: the field is footykit's styled-text box since FK-114 (a textarea
+// before); presses on the marks spot (the eyes), its menu and the bar that
+// styles the selected words are the note's own too, like ⇄.
 
 /** How far a press may move and still be a click. */
 const CLICK_SLOP = 4;
 const BOX = ".fk-gnote";
-const SWITCH = ".fk-gnote-switch";
+const SWITCH = '.fk-gnote-switch, [data-testid="marks-spot"], [data-testid="marks-menu"], [data-testid="style-bar"]';
 const CARD = ".fk-card";
 
 const el = (t: EventTarget | null) => (t instanceof Element ? t : null);
-const fieldOf = (t: EventTarget | null) => el(t)?.closest(BOX)?.querySelector<HTMLTextAreaElement>("textarea") ?? null;
+const fieldOf = (t: EventTarget | null) => noteField(el(t)?.closest(BOX)?.querySelector('[data-testid="note-text"][contenteditable="true"], textarea') ?? null);
 /** The note field being typed in, if it is a football card's on a Slate widget. */
 const openField = () => {
-  const a = document.activeElement;
-  return a instanceof HTMLTextAreaElement && a.closest(`.gs-sport-slate ${BOX}`) ? a : null;
+  const a = noteField(document.activeElement);
+  return a?.closest(`.gs-sport-slate ${BOX}`) ? a : null;
 };
 
 /** The football cards' notes. Spread the result on the widget (with the other handlers of the same names). */
 export function useFootyNotes() {
-  const press = useRef<{ x: number; y: number; field: HTMLTextAreaElement }>(undefined);
+  const press = useRef<{ x: number; y: number; field: HTMLElement }>(undefined);
   useEffect(() => {
     const up = (e: PointerEvent) => {
       const p = press.current;
       press.current = undefined;
       if (!p || Math.hypot(e.clientX - p.x, e.clientY - p.y) > CLICK_SLOP) return;
       // after the whiteboard's own handling of the release (it takes the focus back to its canvas)
-      setTimeout(() => p.field.isConnected && p.field.focus({ preventScroll: true }));
+      setTimeout(() => {
+        const f = p.field;
+        if (!f.isConnected) return;
+        f.focus({ preventScroll: true });
+        // GT-41: a styled-text box takes the caret at its start; put it at the end, as the NBA notes do
+        if (f.isContentEditable) {
+          const r = document.createRange();
+          r.selectNodeContents(f);
+          r.collapse(false);
+          document.getSelection()?.removeAllRanges();
+          document.getSelection()?.addRange(r);
+        }
+      });
     };
     // a press anywhere but in the open note, or on its card's ⇄, saves and closes it
     const down = (e: PointerEvent) => {

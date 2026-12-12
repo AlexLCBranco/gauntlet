@@ -2,7 +2,7 @@ import { readFile, writeFile } from "node:fs/promises";
 
 import { expect, test, type APIRequestContext, type Browser, type BrowserContext, type Page } from "./test";
 
-import { box, showCalendarNotes, whiteboardSaved } from "./helpers";
+import { box, showCalendarNotes, whiteboardSaved, expectNote, NOTE_FIELD } from "./helpers";
 
 /**
  * calendarkit's Slate as a whiteboard widget (Slate widget step 2, static;
@@ -296,11 +296,13 @@ test(`Slate: at 100% the widget is calendarkit's copy of that night, notes ${hid
   // card (speed session Part 4); hidden for the comparison (copies have none).
   // Since calendarkit v1.88.1 (CK-11) each note box has its ⇄ switch at all
   // times in the widget (never in a copy: hidden for the comparison too).
-  await expect(w.locator("textarea")).toHaveCount(0);
+  await expect(w.locator(`textarea, ${NOTE_FIELD}`)).toHaveCount(0);
   await expect(w.getByTestId("note-switch")).toHaveCount(hide ? 0 : night.ids.length);
   // GT-24: each card has calendarkit's game button ("⋯", CK-47) too; never in a copy: hidden for the comparison.
   await expect(w.getByTestId("game-menu")).toHaveCount(night.ids.length);
-  await expect(w.locator('button:not([data-testid="note-switch"]):not([data-testid="game-menu"])')).toHaveCount(0);
+  // GT-41: each note has calendarkit's marks spot (the faint eyes, CK-67) under its ⇄; a copy has only set marks: hidden too.
+  await expect(w.getByTestId("marks-spot")).toHaveCount(hide ? 0 : night.ids.length);
+  await expect(w.locator('button:not([data-testid="note-switch"]):not([data-testid="game-menu"]):not([data-testid="marks-spot"])')).toHaveCount(0);
   await expect(w.getByTestId("game-link")).toHaveCount(night.ids.length);
   // Slot labels as saved; none with the notes hidden.
   const slots = await w.locator('[data-testid="note-slot"]').allTextContents();
@@ -309,7 +311,7 @@ test(`Slate: at 100% the widget is calendarkit's copy of that night, notes ${hid
   // Nothing drawn behind the cards: no background on the widget or its grid.
   for (const sel of [".gs-slate", ".ck-slate-copy"])
     expect(await page.locator(`[id="${s.id}"] ${sel}`).evaluate((e) => getComputedStyle(e).backgroundColor)).toBe("rgba(0, 0, 0, 0)");
-  await page.addStyleTag({ content: ".tlui-layout, .tl-user-indicator-bounds, [data-testid='backup-banner'], [data-testid='game-link'], [data-testid='note-switch'], [data-testid='game-menu'] { visibility: hidden !important; }" });
+  await page.addStyleTag({ content: ".tlui-layout, .tl-user-indicator-bounds, [data-testid='backup-banner'], [data-testid='game-link'], [data-testid='note-switch'], [data-testid='game-menu'], [data-testid='marks-spot'] { visibility: hidden !important; }" });
 
   const { w: pw, h: ph } = await sizeOf(page, copy.png);
   const shot = (await page.screenshot({ clip: { x: 0, y: 0, width: pw / copy.ratio, height: ph / copy.ratio }, animations: "disabled", caret: "hide" })).toString("base64");
@@ -428,7 +430,7 @@ const comparePng = (page: Page, mask: string, ref: string, shot: string, rects: 
 /** The note of game `gameId` in widget `id`: its box, its text, its label. */
 const noteOf = (page: Page, id: string, gameId: string) => {
   const card = widgetOf(page, id).locator(`[data-game-id="${gameId}"]`);
-  return { card, box: card.getByTestId("note"), text: card.getByTestId("note-text"), slot: card.getByTestId("note-slot"), field: card.locator("textarea") };
+  return { card, box: card.getByTestId("note"), text: card.getByTestId("note-text"), slot: card.getByTestId("note-slot"), field: card.locator(NOTE_FIELD) };
 };
 const notesMap = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem("ck:notes:v1") ?? "{}"));
 
@@ -455,7 +457,7 @@ test("Slate notes (GT-4): a click on a note opens calendarkit's field; typed (En
   await page.keyboard.type("dvx er");
   await page.keyboard.press("ArrowLeft");
   await page.keyboard.press("Delete");
-  await expect(n.field).toHaveValue("Rotate the bigs\ndvx e");
+  await expectNote(n.field, "Rotate the bigs\ndvx e");
   expect(await page.evaluate(() => (window as any).editor.getCurrentToolId())).toBe("select");
   expect(await slates(page)).toHaveLength(1);
   expect((await slates(page))[0]).toMatchObject({ x: at.x, y: at.y, date: night.date });
@@ -479,7 +481,7 @@ test("Slate notes (GT-4): a click on a note opens calendarkit's field; typed (En
   await showCalendarNotes(ck);
   const inCk = ck.locator(`[data-testid="slate"] [data-game-id="${night.ids[0]}"]`);
   await expect(inCk.getByTestId("note-slot")).toHaveText("LIVE");
-  await expect(inCk.getByTestId("note-text")).toHaveValue("Zone in the 4th");
+  await expectNote(inCk.getByTestId("note-text"), "Zone in the 4th");
   await ck.close();
 
   // A reload keeps it.
@@ -527,7 +529,7 @@ test("Slate notes (GT-4): typed in /calendar shows in the widget at once; a drag
   await page.keyboard.type(" and more");
   await page.evaluate((id) => void (window as any).editor.select(id), s.id);
   await page.getByTestId("slate-notes").click();
-  await expect(widgetOf(page, s.id).locator('[data-testid="note"], textarea')).toHaveCount(0);
+  await expect(widgetOf(page, s.id).locator(`[data-testid="note"], textarea, ${NOTE_FIELD}`)).toHaveCount(0);
   await expect.poll(async () => (await notesMap(page))[night.ids[1]!]?.pre).toBe("Typed in calendarkit and more");
   const kept = JSON.stringify(await notesMap(page));
   await page.getByTestId("slate-notes").click();
@@ -566,7 +568,7 @@ test("Slate notes (GT-4): notes typed on the whiteboard are in the backup and co
     await ck.addInitScript((d) => ((window as unknown as { __ckOpenDate?: string }).__ckOpenDate = d), night.date);
     await ck.goto("/calendar/?view=league&layout=slate");
     await showCalendarNotes(ck);
-    await expect(ck.locator(`[data-testid="slate"] [data-game-id="${night.ids[2]}"]`).getByTestId("note-text")).toHaveValue("Backed up note");
+    await expectNote(ck.locator(`[data-testid="slate"] [data-game-id="${night.ids[2]}"]`).getByTestId("note-text"), "Backed up note");
   } finally {
     await ctx.close();
   }
@@ -1065,7 +1067,7 @@ test("Slate: notes stored before the pin move (ck:notes:v1) show in the widget a
   await ck.addInitScript((d) => ((window as unknown as { __ckOpenDate?: string }).__ckOpenDate = d), night.date);
   await ck.goto("/calendar/?view=league&layout=slate");
   await showCalendarNotes(ck);
-  await expect(ck.locator(`[data-testid="slate"] [data-game-id="${night.ids[0]}"] [data-testid="note-text"]`)).toHaveValue(before[night.ids[0]!]!.pre);
+  await expectNote(ck.locator(`[data-testid="slate"] [data-game-id="${night.ids[0]}"] [data-testid="note-text"]`), before[night.ids[0]!]!.pre);
   // Opening calendarkit rewrote nothing.
   expect(await ck.evaluate(() => localStorage.getItem("ck:notes:v1"))).toBe(raw);
   const box4 = ck.locator(`[data-testid="slate"] [data-game-id="${night.ids[3]}"]`);

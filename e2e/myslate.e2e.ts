@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "./test";
+import { expectNote, NOTE_FIELD } from "./helpers";
 
 /**
  * GT-33: "My Slate" on the whiteboard (the Slate button's 4th kind): only the football matches starred in footykit
@@ -61,7 +62,7 @@ test("GT-33: My Slate shows only the starred matches of its day, with its notes 
   await expect(mine(page).getByTestId("sport-slate-header-label")).toContainText("My Slate");
   // notes on show from the start: every card has its note box
   await expect(mine(page)).toHaveAttribute("data-notes", "shown");
-  await expect(mine(page).locator(".fk-card .fk-gnote textarea")).toHaveCount(2);
+  await expect(mine(page).locator(`.fk-card .fk-gnote ${NOTE_FIELD}`)).toHaveCount(2);
   expect(await page.evaluate(() => ((window as any).editor.getCurrentPageShapes() as any[]).find((s) => s.props.sports === "my-football").props.hideNotes)).toBe(false);
   // the bar's switch hides them, as on the NBA Slate
   await expect(page.getByTestId("slate-notes")).toHaveText("Hide notes");
@@ -74,7 +75,7 @@ test("GT-33: My Slate shows only the starred matches of its day, with its notes 
     localStorage.setItem(k, JSON.stringify([...JSON.parse(localStorage.getItem(k)!), id]));
   }, day[1]!);
   await expect.poll(() => ids(page)).toEqual([day[0]!, day[1]!, day[2]!].sort());
-  await expect(mine(page).locator(".fk-card .fk-gnote textarea")).toHaveCount(3);
+  await expect(mine(page).locator(`.fk-card .fk-gnote ${NOTE_FIELD}`)).toHaveCount(3);
   await footy.evaluate((id) => {
     const k = "fk:picks:v1";
     localStorage.setItem(k, JSON.stringify((JSON.parse(localStorage.getItem(k)!) as string[]).filter((x) => x !== id)));
@@ -115,7 +116,7 @@ test("GT-33: a note typed on My Slate is the match's note on footykit's own Slat
   await expect(card).toBeVisible({ timeout: 30_000 });
   const show = footy.getByRole("button", { name: /^Show notes$/ });
   if (!(await card.getByTestId("note-text").count()) && (await show.count())) await show.first().click();
-  await expect(card.getByTestId("note-text")).toHaveValue("Typed on the whiteboard");
+  await expectNote(card.getByTestId("note-text"), "Typed on the whiteboard");
   await footy.close();
 });
 

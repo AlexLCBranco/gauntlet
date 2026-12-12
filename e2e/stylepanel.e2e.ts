@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "./test";
 
-import { seedBoard } from "./helpers";
+import { NOTE_FIELD, seedBoard } from "./helpers";
 
 /**
  * The style panel: collapse and left/right (owner, Edges round item 5;
@@ -204,10 +204,10 @@ test.describe("GT-12: the style panel gives way to an edited widget under it", (
       }
     }
     await target.click();
-    await expect(w.locator("textarea")).toBeFocused();
+    await expect(w.locator(NOTE_FIELD)).toBeFocused();
     await expect(panel(page)).toHaveAttribute("data-hidden-for-editing", "");
     await page.keyboard.press("Escape");
-    await expect(w.locator("textarea")).toHaveCount(0);
+    await expect(w.locator(`textarea, ${NOTE_FIELD}`)).toHaveCount(0);
     // the Slate selected again: the panel is there
     await page.evaluate(() => void (window as any).editor.select("shape:gs"));
     await expect(panel(page)).toBeVisible();

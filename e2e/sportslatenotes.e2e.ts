@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from "./test";
 
-import { box } from "./helpers";
+import { box, expectNote, NOTE_FIELD } from "./helpers";
 
 /**
  * GT-24, notes: on a Combined Slate (NBA + Football) an NBA card has the NBA
@@ -64,7 +64,7 @@ async function open(page: Page, date: string, { props = {}, withNba = false }: {
 const notesMap = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem("ck:notes:v1") ?? "{}"));
 const noteOf = (w: Locator, gameId: string) => {
   const card = w.locator(`.ck-slate-card[data-game-id="${gameId}"]`);
-  return { card, box: card.getByTestId("note"), text: card.getByTestId("note-text"), slot: card.getByTestId("note-slot"), field: card.locator("textarea") };
+  return { card, box: card.getByTestId("note"), text: card.getByTestId("note-text"), slot: card.getByTestId("note-slot"), field: card.locator(NOTE_FIELD) };
 };
 const sizeOf = (l: Locator) => l.evaluate((el) => [(el as HTMLElement).offsetWidth, (el as HTMLElement).offsetHeight]);
 const shapeAt = (page: Page, id: string) => page.evaluate((id) => { const s = (window as any).editor.getShape(id); return { x: s.x as number, y: s.y as number }; }, id);
@@ -149,7 +149,7 @@ test("GT-24 notes: on a Combined Slate a click on an NBA card's note opens it; t
   await page.keyboard.type("s");
   await page.keyboard.press("Enter");
   await page.keyboard.type("dvx e");
-  await expect(n.field).toHaveValue("Rotate the bigs\ndvx e");
+  await expectNote(n.field, "Rotate the bigs\ndvx e");
   expect(await page.evaluate(() => (window as any).editor.getCurrentToolId())).toBe("select");
   // ⇄ while typing: the LIVE space, the field still open
   await n.card.getByTestId("note-switch").click();

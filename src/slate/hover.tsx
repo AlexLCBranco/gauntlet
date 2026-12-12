@@ -3,6 +3,7 @@ import { react, type Editor } from "tldraw";
 
 import type { CalendarData, NightCold, TeamLinks } from "./calendarkit";
 import type { Kit } from "./kit";
+import { noteField } from "./noteField";
 import { InLayer, popLayer } from "./popLayer";
 
 export { InLayer, popLayer };
@@ -45,8 +46,9 @@ export function useNightCold(kit: Kit, date: string, games: Parameters<ReturnTyp
   return night;
 }
 
-/** What of an open note takes presses itself (GT-4): its field and ⇄. */
-const OWN_NOTE = 'textarea, [data-testid="note-switch"]';
+/** What of a card's note takes presses itself (GT-4): its field and ⇄; GT-41: the marks spot (the eyes) and its menu,
+    and the bar that styles the selected words (calendarkit CK-55, CK-56, CK-67). */
+export const OWN_NOTE = '[data-testid="note-text"][contenteditable="true"], textarea, [data-testid="note-switch"], [data-testid="marks-spot"], [data-testid="marks-menu"], [data-testid="style-bar"]';
 
 /** How far a press may move and still be a click on a link. */
 const CLICK_SLOP = 4;
@@ -91,9 +93,9 @@ export function useSlateHover(kit: Kit, editor: Editor, data: CalendarData | und
       if (!(e.target instanceof Node && popLayer().contains(e.target))) closePopupsNow(kit);
       // GT-4: a press anywhere but in the open note saves it and closes it
       // (owner's click-away rule; tldraw may keep the focus where it was)
-      const open = document.activeElement;
+      const open = noteField(document.activeElement);
       // (calendarkit's notes only: a football card's are footykit's, sport/footyNotes.ts)
-      if (open instanceof HTMLTextAreaElement && open.closest(".gs-slate .ck-slate-card") && !(e.target instanceof Element && (open.contains(e.target) || open.closest(".ck-slate-card")?.contains(e.target.closest(OWN_NOTE)))))
+      if (open && open.closest(".gs-slate .ck-slate-card") && !(e.target instanceof Element && (open.contains(e.target) || open.closest(".ck-slate-card")?.contains(e.target.closest(OWN_NOTE)))))
         open.blur();
     };
     window.addEventListener("pointerdown", down, true);
