@@ -20,6 +20,11 @@ checklists, no browser windows left open. tldraw is pinned at 5.5.2: check its o
 **Batch:** F
 From the owner, 2026-12-10, with a screenshot of a football Slate scaled small on the whiteboard and its streak popup
 ("MON · 3 wins in a row") drawn much larger than the cards around it: "popups have to be dynamic with widget sizes".
+Blocked: waits for calendarkit CK-66, footykit FK-116
+Found 2026-12-12 (Batch F): both kits' popups work out their place from their full size (offsetWidth / offsetHeight
+and the window's edges) and take no size, so they cannot be scaled from here. Owner, 2026-12-12: "Yes, write both
+items". Once they ship, this item sets `--slate-pop-scale` (widget scale × page zoom, with the 11 px floor) on each
+Slate widget.
 - Every hover popup of every widget (NBA Slate, Football Slate, My Slate, NBA + Football Slate, Bets, Stats when it
   exists, boards) is drawn at the same scale as its widget: the widget's own scale times the page zoom. A Slate drawn at
   half size shows popups at half size.
@@ -41,6 +46,7 @@ the color and other forms of changing the text inside the slate inside the gaunt
 not just the full text but like a portion of the text that i select with the cursor".
 This item is the whiteboard's own text (text boxes, card text, list titles). Slate notes are calendarkit CK-56 and
 footykit FK-114, and arrive here with GT-41.
+**Answered (2026-12-12):** Card text and list titles are BoardKit's plain text, so they cannot hold coloured words without a BoardKit change: build the whiteboard's text boxes now and cards later? → Text boxes (and shape and arrow labels) now; card text and list titles are GT-52, which waits for boardkit BD-10.
 - While editing a text, selecting part of it shows a small bar above the selection: colour (the whiteboard's own
   colours, the dark ones and the custom colour included), bold, italic, underline, strikethrough, highlight. It
   changes only the selected part. With nothing selected the style panel changes the whole text as today.
@@ -171,6 +177,18 @@ From the owner, 2026-12-11. His pick: 7 (was 30, GT-32 step 5).
 - A page still leaves only when its copy is checked and up to date (GT-32 rule, unchanged), and "Keep this page in the whiteboard" still holds a page forever. The first run moves about 21 pages: one by one, never blocking drawing, with one quiet line, "21 pages moved to Saved boards".
 - Each page in the whiteboard gets "Move to Saved boards": it leaves right away, with "Undo". If its copy isn't checked yet, it saves and checks first, then leaves.
 **Tests:** unit tests for the new default and the one-time change from 30; e2e: with 10 pages, the 3 oldest leave and all 3 copies are checked first; a kept page stays; a page whose copy fails the check does not leave; "Move to Saved boards" then "Undo" gives back the same page; drawing stays smooth while pages move (speed test budget).
+
+### GT-52 — Board cards and list titles: colour only the words you selected
+**In short:** Select a few words in a board's card or list title on the whiteboard and make just those red, bold and so on.
+From the owner, 2026-12-12 (split from GT-40: "Text boxes now, cards later").
+Blocked: waits for boardkit BD-10
+- Bring BoardKit's new card text in (the pinned package). Inside a board on the whiteboard, and in a card free on the
+  page, selecting words shows the same bar as GT-40 (the whiteboard's colours, bold, italic, underline,
+  strikethrough, highlight) and changes only those words.
+- Saved with the page, kept by copy / paste and duplicate, by the saved boards (GT-32) and in the PNG export. One undo
+  step per change. Old boards open unchanged.
+**Tests:** e2e: colour two words of a board card, reload → still coloured; the same in a list title and a free card;
+copy / paste keeps it; export shows it; undo; a board made before this item still opens.
 
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
