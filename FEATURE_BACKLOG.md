@@ -19,7 +19,10 @@ checklists, no browser windows left open. tldraw is pinned at 5.5.2: check its o
 **In short:** The eyes, stay-away and other game marks, and coloured words in notes, work in the Slates on the whiteboard exactly as on the sites.
 **Batch:** G
 From the owner, 2026-12-10 (same messages as calendarkit CK-55, CK-56 and footykit FK-113, FK-114).
-Blocked: waits for calendarkit CK-55, calendarkit CK-56, footykit FK-113, footykit FK-114
+**Unblocked (2026-12-12):** calendarkit CK-55 shipped (v1.110.0), calendarkit CK-56 shipped (v1.111.0), footykit FK-113 shipped (v0.125.0), footykit FK-114 shipped (v0.126.0)
+**Answered (2026-12-12):** The NBA cards on the whiteboard show marks as icons only (CalendarKit's live copy has no eyes button or menu): how do the buttons arrive? → CalendarKit first (calendarkit CK-67). FootyKit's menu is placed by window coordinates, wrong inside the scaled widget: footykit FK-117.
+**Answered (2026-12-12):** Is each mark change a whiteboard undo step? → No: like notes, Ctrl+Z on the whiteboard leaves marks alone; a mark is cleared in its menu.
+Blocked: waits for calendarkit CK-67, footykit FK-117
 - Bring the new Slate code in (the pinned packages, as every Slate update before).
 - Marks set on the whiteboard show on the sites and the other way round (same storage as notes). The mark buttons sit
   where they sit on the site, scale with the widget, and each change is one undo step.

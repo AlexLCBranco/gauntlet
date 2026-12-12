@@ -3,6 +3,13 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-12 — Batch G: none built (GT-41 blocked again)
+
+**Built:** nothing. GT-41 unblocked itself (CK-55, CK-56, FK-113, FK-114 shipped), then two gaps showed: the NBA whiteboard Slate draws CalendarKit's live-copy note, which shows marks as icons only (no eyes button, no menu); both kits' marks menus are `position: fixed` by window coordinates, wrong inside the scaled widget.
+**Answers (owner):** CalendarKit first; marks are not whiteboard undo steps (like notes).
+**Written:** calendarkit CK-67 (whiteboard note gets the eyes + menu, menu right in a scaled host), footykit FK-117 (menu right in a scaled host). GT-41 now waits for both.
+**Batches waiting:** H (GT-43, GT-44, GT-45), I (GT-46 to GT-49), J (GT-50, GT-51); G after CK-67 and FK-117.
+
 ## 2026-12-12 — Batch F: GT-39
 
 **Unblocked (2026-12-12):** CalendarKit CK-66 shipped (v1.120.0), FootyKit FK-116 shipped (v0.127.0).
