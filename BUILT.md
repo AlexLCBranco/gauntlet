@@ -16,6 +16,7 @@ No version numbers here: gauntlet's package.json stays 0.1.0, so entries go unde
 - GT-40 — Colour or style only the part of a text you selected
   While typing in a text box (or a shape's or arrow's label), pick a few words and a small bar shows over them: bold, italic, underline, strikethrough, highlight, a link and "A" for a colour (the whiteboard's colours, the dark ones and your own); only those words change, they stay after a reload, in copies, in saved boards and in the PNG, and each change is one undo (board cards and list titles come with GT-52).
 ### Internal
+- Pins: CalendarKit to 34d6b73 (v1.122.0, CK-68), FootyKit to 9bd7931 (v0.129.0, FK-118); the style bar test grows the selection letter by letter, so FootyKit FK-119's bug fails it every run
 - Pins: CalendarKit to 4eefb29 (v1.121.0), FootyKit to f824dc6 (v0.128.0); e2e reads Slate notes as editable boxes; e2e/slatemarks.e2e.ts (GT-41's marks and styled notes)
 - e2e: the Combined Slate test waits until both Slates' football badges have settled before comparing their cards (FootyKit's short-name badges come late).
 - e2e: tests no longer send the whole whiteboard back from the page (it got too big to send once texts gained colours), which had broken the Bets crash test.

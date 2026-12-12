@@ -3,6 +3,15 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-12 — Batch G: none built (GT-41 blocked on footykit FK-119)
+
+**Unblocked (2026-12-12):** calendarkit CK-68 shipped (v1.122.0), footykit FK-118 shipped (v0.129.0).
+**Built:** nothing new for you to see. The new CalendarKit and FootyKit pins are in: on NBA cards the style bar now sits right over the selected words.
+**Blocked:** on football cards the bar is right for one letter, then jumps to the Slate’s corner (about 43 px off) as soon as you select more. FootyKit measures the bar where it last stood. CalendarKit does it right. Written: footykit FK-119 (same fix as CalendarKit). GT-41 waits for it.
+**Tests:** unit 286 ✓ + 26 ✓; full local e2e 487 ✓ + perf 7 ✓ (the third of 5 parts hit the 10-minute limit in the real-data test; that case passed alone). Not passing: the bar test (marked expected to fail, it now catches FK-119 every run), slatecountdown 180 and perf 63 / 429 (already failing before), betswidget 85 once (timing; 3 of 3 alone).
+**Test by hand:** nothing.
+**Batches waiting:** G (GT-41, after footykit FK-119), H (GT-43, GT-44, GT-45), I (GT-46 to GT-49), J (GT-50, GT-51).
+
 ## 2026-12-12 — Batch G: none built (GT-41 blocked on one question)
 
 **Unblocked (2026-12-12):** CalendarKit CK-67 shipped (v1.121.0), FootyKit FK-117 shipped (v0.128.0).

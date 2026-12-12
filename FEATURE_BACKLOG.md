@@ -24,7 +24,8 @@ From the owner, 2026-12-10 (same messages as calendarkit CK-55, CK-56 and footyk
 **Answered (2026-12-12):** Is each mark change a whiteboard undo step? → No: like notes, Ctrl+Z on the whiteboard leaves marks alone; a mark is cleared in its menu.
 **Unblocked (2026-12-12):** calendarkit CK-67 shipped (v1.121.0), footykit FK-117 shipped (v0.128.0)
 **Answered (2026-12-12):** The note style bar opens far from the selected words on the whiteboard (kits place it by window coordinates): fix it in CalendarKit and FootyKit first? → Yes, kits first (calendarkit CK-68, footykit FK-118). The rest of GT-41 is on main since 2026-12-12 (new pins, marks, notes, e2e/slatemarks.e2e.ts); the bar test there is marked as expected to fail.
-Blocked: waits for calendarkit CK-68, footykit FK-118
+**Unblocked (2026-12-12):** calendarkit CK-68 shipped (v1.122.0), footykit FK-118 shipped (v0.129.0)
+Blocked: waits for footykit FK-119 (2026-12-12: with the new pins the bar sits right on NBA cards, but on football cards it jumps to the Slate’s corner, about 43 px from the words, as soon as the selection grows past one letter: FootyKit measures the bar where the last selection put it)
 - Bring the new Slate code in (the pinned packages, as every Slate update before).
 - Marks set on the whiteboard show on the sites and the other way round (same storage as notes). The mark buttons sit
   where they sit on the site, scale with the widget, and each change is one undo step.

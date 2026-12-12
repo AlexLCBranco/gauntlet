@@ -263,11 +263,12 @@ test("GT-41: a note's coloured words show coloured on the whiteboard; words styl
   await ck.page().close();
 });
 
-// Expected to fail until the kits place the style bar in a scaled host, as CK-67 / FK-117 do for the marks menu
-// (GT-41's Blocked question, 2026-12-12). Measured: the bar opens ~160 px (CalendarKit) and ~630 px (FootyKit) from
-// the selected words, the football one partly outside the window. When this passes, drop test.fail.
+// Before calendarkit CK-68 / footykit FK-118 the bar opened ~160 px (CalendarKit) and ~630 px (FootyKit) from the
+// selected words. With them it is right on NBA cards, but FootyKit places it from where the last selection put it, so
+// on a football card it is 5-40 px off after the selection grows (footykit FK-119). The selection grows one letter at
+// a time and the bar is checked after each, so that bug fails this every run. When FK-119 is pinned, drop test.fail.
 test("GT-41: the bar that styles a note's selected words opens right over (or under) them on the whiteboard", async ({ page }) => {
-  test.fail(true, "the kits place the style bar by window coordinates: wrong inside the scaled widget (GT-41 Blocked)");
+  test.fail(true, "FootyKit places the style bar from its last place, not its box's corner (footykit FK-119, GT-41 Blocked)");
   const day = await bothDay(page);
   const [g0] = day.ids as [string];
   const [m0] = day.matches as [string];
@@ -281,18 +282,27 @@ test("GT-41: the bar that styles a note's selected words opens right over (or un
     ],
     { ck: note, fk: { [m0]: note[g0] } },
   );
+  const bar = page.getByTestId("style-bar");
+  /** how far the bar is from the selection */
+  const gap = async () => {
+    const b = (await bar.boundingBox())!;
+    const sel = await page.evaluate(() => { const r = document.getSelection()!.getRangeAt(0).getBoundingClientRect(); return { x: r.x, y: r.y, h: r.height }; });
+    return { right: b.x + b.width, x: Math.abs(b.x - sel.x), y: Math.min(Math.abs(b.y + b.height - sel.y), Math.abs(b.y - (sel.y + sel.h))) };
+  };
   for (const card of [nbaCard(nba(page), g0), footCell(foot(page), m0)]) {
     await card.getByTestId("note").click();
     await expect(card.locator(NOTE_FIELD)).toBeFocused();
     await page.keyboard.press("End");
-    for (let i = 0; i < "words".length; i++) await page.keyboard.press("Shift+ArrowLeft");
-    const bar = page.getByTestId("style-bar");
-    await expect(bar).toBeVisible();
-    const b = (await bar.boundingBox())!;
-    const sel = await page.evaluate(() => { const r = document.getSelection()!.getRangeAt(0).getBoundingClientRect(); return { x: r.x, y: r.y, h: r.height }; });
-    expect(b.x + b.width).toBeLessThanOrEqual(1920);
-    expect(Math.abs(b.x - sel.x)).toBeLessThan(20);
-    expect(Math.min(Math.abs(b.y + b.height - sel.y), Math.abs(b.y - (sel.y + sel.h)))).toBeLessThan(20);
+    for (let i = 1; i <= "words".length; i++) {
+      await page.keyboard.press("Shift+ArrowLeft");
+      await expect(bar).toBeVisible();
+      await expect.poll(() => page.evaluate(() => document.getSelection()!.toString().length)).toBe(i);
+      await page.waitForTimeout(150); // the kits move the bar on selectionchange, a moment after the key press
+      const g = await gap();
+      expect(g.x, `${i} letters: bar beside the words`).toBeLessThan(20);
+      expect(g.y, `${i} letters: bar over or under the words`).toBeLessThan(20);
+      expect(g.right).toBeLessThanOrEqual(1920);
+    }
     await page.mouse.click(EMPTY.x, EMPTY.y);
   }
 });
