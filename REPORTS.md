@@ -3,6 +3,22 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-12 — Batch F: GT-39
+
+**Unblocked (2026-12-12):** CalendarKit CK-66 shipped (v1.120.0), FootyKit FK-116 shipped (v0.127.0).
+
+**Built:** GT-39.
+- ✓ A Slate's hover popups (record, streak, season series, game links, football windows) are drawn as big as the Slate is drawn, zoom included. A Slate at half size shows popups at half size; at 150 % they are 150 %.
+- ✓ Your answer: they follow the Slate down to half size, then stop shrinking (the "11 px text" rule could not hold together with "half size at half size": the text is 12–13 px).
+- ✓ They still fit inside the window, next to what you hovered. NBA, Football, My Slate and NBA + Football.
+- Bets, Stats and boards have no Slate popups: nothing to change there.
+
+**Tests:** unit 286 ✓, GT-39 e2e 3 ✓, hover tests ✓ (old "reading size" checks now expect the Slate's size). The Combined Slate test that kept failing (football badges still loading) now waits for them: 3 of 3 ✓. Known failures, not GT-39: Slate and football notes tests (slate.e2e.ts 435, 492, 538, 1045, 1080, footynotes 64, 100, 168, myslate 53, 95, sportslatenotes 134, stylepanel 180): CalendarKit's and FootyKit's notes are no longer plain text boxes, GT-41 brings that in; slate.e2e.ts:985 (CalendarKit pin); slatecountdown 94 and 180 (94 passes alone); perf-save cut by the time limit; realdata.e2e.ts not run (too long for the limit).
+
+**Test by hand:** only how it feels: zoom out on a Slate and hover a streak.
+
+**Still waiting:** Batch G (GT-41: everything it waits for has shipped, so it unblocks itself next run), Batch H (GT-43 to GT-45), Batch I (GT-46 to GT-49), Batch J (GT-50, GT-51), GT-52 (blocked).
+
 ## 2026-12-12 — Batch F: GT-40, GT-42
 
 **Built:** GT-40 (text boxes and labels), GT-42.
