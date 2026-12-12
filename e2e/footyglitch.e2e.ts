@@ -144,7 +144,7 @@ for (const sports of KINDS) {
     expect(f.at(-1)!.f + f.at(-1)!.n, "left behind").toBe(0);
   });
 
-  test(`GT-30 (${sports}): at zoom 0.5, 1 and 2, and near the window's edges, a football window opens at reading size inside the window`, async ({ page }) => {
+  test(`GT-30 (${sports}): at zoom 0.5, 1 and 2, and near the window's edges, a football window opens at the Slate's size (GT-39) inside the window`, async ({ page }) => {
     await open(page, sports);
     for (const z of [0.5, 1, 2]) {
       for (const corner of ["mid", "edge"]) {
@@ -173,7 +173,8 @@ for (const sports of KINDS) {
           const pop = page.locator(FOOTY).first();
           await expect(pop, `${chip} z${z} ${corner}`).toBeVisible();
           const r = await pop.evaluate((p) => { const b = p.getBoundingClientRect(); return { s: (p as HTMLElement).offsetWidth ? b.width / (p as HTMLElement).offsetWidth : 1, w: b.width, in: b.left >= -1 && b.top >= -1 && b.right <= innerWidth + 1 && b.bottom <= innerHeight + 1 }; });
-          expect(r.s, `${chip} z${z} ${corner}: reading size`).toBeCloseTo(1, 2);
+          // GT-39: drawn as big as the Slate (0.6 times the zoom), never under half size
+          expect(r.s, `${chip} z${z} ${corner}: the Slate's size`).toBeCloseTo(Math.max(0.5, 0.6 * z), 2);
           expect(r.in, `${chip} z${z} ${corner}: inside the window`).toBe(true);
         }
         expect(tried, `z${z} ${corner}: chips pointed at`).toBeGreaterThan(0);

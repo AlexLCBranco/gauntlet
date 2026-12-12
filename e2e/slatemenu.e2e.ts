@@ -89,12 +89,13 @@ async function buttonWorks(page: Page, context: BrowserContext, card: Locator) {
   const links = pop.locator("a.ck-game-link");
   await expect(links).toHaveCount(4);
   expect(await links.allInnerTexts()).toEqual([expect.stringMatching(/^Player props ↗$/), expect.stringMatching(/^[A-Z]{3} injuries ↗$/), expect.stringMatching(/^[A-Z]{3} injuries ↗$/), expect.stringMatching(/^Official NBA injury report ↗$/)]);
-  // the window is whole inside the browser window, at reading size (the Slate is drawn at 0.4)
+  // the window is whole inside the browser window; the Slate is drawn at 0.4, so the window at half size, the
+  // smallest it goes (GT-39)
   const box = (await pop.boundingBox())!;
   expect(box.x).toBeGreaterThanOrEqual(0);
   expect(box.x + box.width).toBeLessThanOrEqual(1920);
   expect(box.y + box.height).toBeLessThanOrEqual(1080);
-  expect(await links.first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(11);
+  expect(await pop.evaluate((el) => el.getBoundingClientRect().width / (el as HTMLElement).offsetWidth)).toBeCloseTo(0.5, 2);
   const to = await centerOf(links.nth(1));
   await page.mouse.move(to.x, to.y, { steps: 6 });
   await page.waitForTimeout(300);

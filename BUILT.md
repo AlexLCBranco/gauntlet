@@ -7,11 +7,14 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-12
+- GT-39 — Hover popups grow and shrink with their widget
+  A Slate's hover popups (record, streak, season series, game links, football windows) are now drawn as big as the Slate is drawn on the whiteboard, zoom included, down to half their full size, and still fit inside the window next to what you hovered.
 - GT-42 — Kit apps are written with a capital K
   The whiteboard now writes your apps as BoardKit, LinkKit, CalendarKit and FootyKit: the Add existing board / map lists, the backup page, My Slate's help and the error messages.
 - GT-40 — Colour or style only the part of a text you selected
   While typing in a text box (or a shape's or arrow's label), pick a few words and a small bar shows over them: bold, italic, underline, strikethrough, highlight, a link and "A" for a colour (the whiteboard's colours, the dark ones and your own); only those words change, they stay after a reload, in copies, in saved boards and in the PNG, and each change is one undo (board cards and list titles come with GT-52).
 ### Internal
+- e2e: the Combined Slate test waits until both Slates' football badges have settled before comparing their cards (FootyKit's short-name badges come late).
 - e2e: tests no longer send the whole whiteboard back from the page (it got too big to send once texts gained colours), which had broken the Bets crash test.
 
 ## 2026-12-10

@@ -5,7 +5,7 @@ import { box } from "./helpers";
 /**
  * GT-24: the football cards of a Football Slate and of a Combined Slate (NBA + Football) hover and click as on
  * footykit's own Slate: the streak, the season series and the competition's hover windows open without selecting the
- * widget, at reading size, inside the window, on top of the whiteboard; a team name and ↗ open their page
+ * widget, at the Slate's size (GT-39), inside the window, on top of the whiteboard; a team name and ↗ open their page
  * in a new tab; a press that moves still moves the widget; the windows close on leaving, on a pan and on a zoom.
  * Before GT-24 the cards took nothing from the pointer.
  */
@@ -70,7 +70,7 @@ async function away(page: Page) {
 const target = (page: Page, sel: string) => widget(page).locator(`.fk-card ${sel}`).first();
 
 for (const sports of KINDS) {
-  test(`GT-24 (${sports}): a football card's streak, season-series and competition windows open on hover, at reading size, by what they point at, on top, nothing selected`, async ({ page }) => {
+  test(`GT-24 (${sports}): a football card's streak, season-series and competition windows open on hover, at the Slate's size (GT-39), by what they point at, on top, nothing selected`, async ({ page }) => {
     const date = await busiest(page);
     await open(page, date, sports);
     for (const t of TARGETS) {
@@ -87,14 +87,14 @@ for (const sports of KINDS) {
         const mid = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
         return {
           left: b.left, top: b.top, right: b.right, bottom: b.bottom,
-          // reading size: drawn as wide as it is laid out, whatever the widget's scale
+          // GT-39: drawn at the widget's scale (0.6 here, the whiteboard at 100 %)
           scale: b.width / (p as HTMLElement).offsetWidth,
           // on top of the whiteboard (the competition window lets the pointer through: it is asked by its styles)
           top0: p.contains(mid) || getComputedStyle(p).pointerEvents === "none",
           in: b.left >= 0 && b.top >= 0 && b.right <= innerWidth && b.bottom <= innerHeight,
         };
       });
-      expect(r.scale, `${t.name}: reading size`).toBeCloseTo(1, 2);
+      expect(r.scale, `${t.name}: the Slate's size`).toBeCloseTo(0.6, 2);
       expect(r.in, `${t.name}: inside the window`).toBe(true);
       expect(r.top0, `${t.name}: on top`).toBe(true);
       // right under what it points at (there is room under the first rows), and over it sideways

@@ -95,7 +95,7 @@ test("GT-24: on a Combined Slate an NBA card's record, streak and season-series 
     await hover(page, onMix.locator(t.sel).first());
     await expect(page.getByTestId(t.popup), `Combined Slate: ${t.name}`).toBeVisible();
     expect(await page.getByTestId(t.popup).innerText(), t.name).toBe(want);
-    // at reading size, inside the window, in the page's one popup layer
+    // inside the window, in the page's one popup layer
     const r = await page.getByTestId(t.popup).evaluate((el) => {
       const b = el.getBoundingClientRect();
       return { in: b.left >= 0 && b.top >= 0 && b.right <= innerWidth && b.bottom <= innerHeight, layer: !!el.closest('[data-testid="slate-popups"]') };
@@ -119,7 +119,14 @@ test("GT-24: on a Combined Slate an NBA card's record, streak and season-series 
   const foot = page.locator('[id="shape:foot"] [data-testid="sport-slate-widget"]');
   await expect(foot).toHaveAttribute("data-state", "ready", { timeout: 30_000 });
   const facts = (w: Locator) => w.locator('[data-testid="slate-card"]').evaluateAll((els) => els.map((el) => `${el.getAttribute("data-match-id")} ${getComputedStyle(el).pointerEvents} ${(el as HTMLElement).innerText}`));
-  expect(await facts(mix(page))).toEqual(await facts(foot));
+  // once both have settled: a badge with no picture anywhere turns into its short name ("NAV") only after its image
+  // tries fail (footykit FK-109), later on the Slate made last
+  await expect
+    .poll(async () => {
+      const [a, b] = [(await facts(mix(page))).join("\n"), (await facts(foot)).join("\n")];
+      return a === b ? "same" : `${a}\n≠\n${b}`;
+    }, { timeout: 15_000 })
+    .toBe("same");
 });
 
 test("GT-24: a Combined Slate's popups close as the NBA Slate's (GT-9): within 100 ms of leaving, one at a time, at once on a pan or a zoom", async ({ page }) => {

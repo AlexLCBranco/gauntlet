@@ -15,6 +15,7 @@ import { DateBar } from "../DateBar";
 import { colsFor, lastRowCount, lastRowShift } from "../columns";
 import { copyCardWidth, retrySlateData, slateRoom, storesOf, useNightOdds, useNoteWheel, useSlateData, watch as watchNbaKit } from "../SlateWidget";
 import { slateSizeOf } from "../slateMemory";
+import { usePopScale } from "../popScale";
 import { SLATE_TIME_ZONE, slateDateLabel, slateDayOf, stepSlateDate } from "../today";
 import { countdownOf, countdownTip, startTime, type Starter } from "./countdown";
 import { FOOTY_POPUPS, useFootyPopups, useFootyPress } from "./footyHover";
@@ -153,6 +154,8 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
   const editor = useEditor();
   const content = useRef<HTMLDivElement>(null);
   const { date, w, h, scale, hideScores, shownScores, cols, lastRow } = shape.props;
+  // GT-39: the popups (football and NBA cards) are drawn as big as the widget is drawn
+  usePopScale(content, editor, scale);
   // GT-24, GT-29: note boxes on every card (NBA: calendarkit's; football: footykit's)
   const notes = !shape.props.hideNotes;
   const footyNotes = useMemo(() => kit.localNotesStore(), [kit]);

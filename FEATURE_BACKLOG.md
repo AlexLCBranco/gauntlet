@@ -15,29 +15,6 @@ checklists, no browser windows left open. tldraw is pinned at 5.5.2: check its o
 ## Ready
 
 
-### GT-39 — Hover popups grow and shrink with their widget
-**In short:** A popup that opens when you hover something in a widget is as big as the widget is drawn, not always full size.
-**Batch:** F
-From the owner, 2026-12-10, with a screenshot of a football Slate scaled small on the whiteboard and its streak popup
-("MON · 3 wins in a row") drawn much larger than the cards around it: "popups have to be dynamic with widget sizes".
-Blocked: waits for calendarkit CK-66, footykit FK-116
-Found 2026-12-12 (Batch F): both kits' popups work out their place from their full size (offsetWidth / offsetHeight
-and the window's edges) and take no size, so they cannot be scaled from here. Owner, 2026-12-12: "Yes, write both
-items". Once they ship, this item sets `--slate-pop-scale` (widget scale × page zoom, with the 11 px floor) on each
-Slate widget.
-- Every hover popup of every widget (NBA Slate, Football Slate, My Slate, NBA + Football Slate, Bets, Stats when it
-  exists, boards) is drawn at the same scale as its widget: the widget's own scale times the page zoom. A Slate drawn at
-  half size shows popups at half size.
-- A floor keeps them readable: the popup's text is never drawn smaller than 11 px on screen; below that the popup stops
-  shrinking.
-- The popup still stays inside the window (flips side or moves up when it would be cut) and still sits next to what
-  was hovered.
-- If the popups are drawn by the Slate code that comes from calendarkit / footykit and cannot be scaled from here, do
-  not patch around it: stop, and say in the report what those repos must expose.
-**Tests:** e2e: a Slate at 50 %, 100 % and 150 % → the popup's width divided by a card's width is the same in all three
-(within 5 %); at 20 % the popup's text is 11 px; a popup near the window's edge is fully visible; the Slate speed tests
-still pass.
-
 ### GT-41 — Slate widgets: game marks and styled notes arrive on the whiteboard
 **In short:** The eyes, stay-away and other game marks, and coloured words in notes, work in the Slates on the whiteboard exactly as on the sites.
 **Batch:** G

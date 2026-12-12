@@ -18,6 +18,7 @@ import { colsFor, lastRowCount, lastRowShift } from "./columns";
 import { ScoreCovers, toggleScores } from "./hideScores";
 import { useNightCold, useSlateHover } from "./hover";
 import { slateSizeOf } from "./slateMemory";
+import { usePopScale } from "./popScale";
 import { SLATE_TIME_ZONE, slateDateLabel, stepSlateDate } from "./today";
 
 
@@ -289,6 +290,8 @@ function SlateView({ kit, shape, d, s, frozen: frozenKey }: { kit: Kit; shape: S
   }, [editor, shape.id, games, hideNotes, inExport]);
 
   useNoteWheel(content);
+  // GT-39: the popups are drawn as big as the widget is drawn
+  usePopScale(content, editor, scale);
 
   // The cards, made again only when what they show changes: a popup
   // opening or closing (hover state, kept in this component) never redraws

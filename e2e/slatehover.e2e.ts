@@ -6,7 +6,7 @@ import { box } from "./helpers";
  * Slate widget step 3 (speed session Part 4, owner 2026-11-12): hovering a
  * Slate on the whiteboard feels like hovering it in /calendar — the same
  * popups, without selecting the widget first, never clipped by its box or
- * covered by other items, at reading size however small the widget is —
+ * covered by other items, drawn as big as the widget (GT-39, never under half size) —
  * plus the ↗ and team links and ← / → changing its night (src/slate/
  * hover.tsx, SlateWidget.tsx DateBar). The schedule is whatever /calendar
  * serves; the nights used are read from it. `window.editor` sets up what a
@@ -117,7 +117,7 @@ const popupFacts = (l: Locator) =>
     return { text: (el as HTMLElement).innerText, w: Math.round(r.width), h: Math.round(r.height), font: getComputedStyle(el).fontSize, inWindow: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, corners };
   });
 
-test("Slate hover: the same popups as /calendar (record tooltip, streak, season series), without selecting; at reading size on a widget scaled to 0.3; never clipped or covered by an item on top", async ({ page, context, request }) => {
+test("Slate hover: the same popups as /calendar (record tooltip, streak, season series), without selecting; at half size (the smallest, GT-39) on a widget scaled to 0.3; never clipped or covered by an item on top", async ({ page, context, request }) => {
   test.setTimeout(120_000);
   const { night } = await midSeasonNight(request);
 
@@ -169,6 +169,8 @@ test("Slate hover: the same popups as /calendar (record tooltip, streak, season 
     editor.selectNone();
   }, { x: cb.x, y: cb.y + cb.height });
   const widgetBottom = cb.y + cb.height;
+  // GT-39: at half size not every popup reaches past its card; those that do are on top of the rectangle
+  let over = 0;
 
   for (const t of TARGETS) {
     await page.mouse.move(1900, 1060, { steps: 2 });
@@ -178,15 +180,17 @@ test("Slate hover: the same popups as /calendar (record tooltip, streak, season 
     await expect(pop, t.name).toBeVisible();
     const got = await popupFacts(pop);
     expect(got.text, `${t.name}: the same content as /calendar`).toBe(want[t.name]!.text);
-    expect(got.font, `${t.name}: reading size`).toBe(want[t.name]!.font);
-    expect(Math.abs(got.w - want[t.name]!.w), `${t.name}: width as in /calendar`).toBeLessThanOrEqual(1);
-    expect(Math.abs(got.h - want[t.name]!.h), `${t.name}: height as in /calendar`).toBeLessThanOrEqual(1);
+    // GT-39: drawn as big as the Slate (0.3 here), but never under half size: /calendar's popup at half size
+    expect(got.font, `${t.name}: laid out as in /calendar`).toBe(want[t.name]!.font);
+    expect(Math.abs(got.w - want[t.name]!.w / 2), `${t.name}: half /calendar's width`).toBeLessThanOrEqual(1.5);
+    expect(Math.abs(got.h - want[t.name]!.h / 2), `${t.name}: half /calendar's height`).toBeLessThanOrEqual(1.5);
     expect(got.inWindow, `${t.name}: inside the window`).toBe(true);
     expect(got.corners, `${t.name}: nothing covers or cuts it`).toEqual([true, true, true, true]);
-    // A popup reaches out of the widget's box, over the rectangle.
-    if (t.popup !== "tooltip") expect((await box(pop)).y + got.h, `${t.name}: past its card, over the rectangle`).toBeGreaterThan(widgetBottom + 20);
+    // A popup reaches out of the widget's box, over the rectangle (its corners above: nothing covers it).
+    if ((await box(pop)).y + got.h > widgetBottom + 20) over++;
     expect(await selected(page), "hovering selects nothing").toEqual([]);
   }
+  expect(over, "a popup past its card, over the rectangle").toBeGreaterThan(0);
 
   // The series popup stays open while the pointer goes into it; a popup
   // never stays behind when the page moves.
@@ -545,6 +549,10 @@ test("GT-9: element → its popup → click its link: the link opens (the grace 
     const l = pop.locator(link).first();
     await expect(l).toBeVisible();
     const to = await centerOf(l);
+    // GT-39: into the popup first where it covers nothing with its own popup (a straight line to a link of a popup
+    // drawn at the Slate's size can cross the card's TV badge, whose tooltip takes over), then to the link
+    const pb = await box(pop);
+    await page.mouse.move(pb.x + pb.width * 0.75, pb.y + 4, { steps: 6 });
     await page.mouse.move(to.x, to.y, { steps: 6 });
     await page.waitForTimeout(300);
     await expect(pop).toBeVisible();

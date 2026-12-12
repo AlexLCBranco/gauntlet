@@ -13,8 +13,8 @@ export { InLayer, popLayer };
 // season-series popup hooks, the ones /calendar's CalendarView uses), drawn
 // outside the whiteboard's canvas, in one layer on the page itself
 // (`popLayer`): fixed to the window, so a widget's box never clips them,
-// no item covers them and they keep their reading size however small the
-// widget is scaled. The links on the cards (↗, a final score, a team) open
+// no item covers them and they are drawn as big as the widget (GT-39,
+// src/slate/popScale.ts; never under half size). The links on the cards (↗, a final score, a team) open
 // in a new tab on a click; a press that moves still moves the widget.
 
 /** Closes the open popup now, whichever Slate widget's it is: calendarkit's
