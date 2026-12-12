@@ -6,6 +6,10 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
+## 2026-12-12
+- GT-40 — Colour or style only the part of a text you selected
+  While typing in a text box (or a shape's or arrow's label), pick a few words and a small bar shows over them: bold, italic, underline, strikethrough, highlight, a link and "A" for a colour (the whiteboard's colours, the dark ones and your own); only those words change, they stay after a reload, in copies, in saved boards and in the PNG, and each change is one undo (board cards and list titles come with GT-52).
+
 ## 2026-12-10
 - GT-35 — A live stat card on the whiteboard instead of a StatMuse screenshot
   The new Stats button (N) asks for a player, a team (or any team) and how many games, and puts a small table on the page: one row per game (day, home or away, the other team, won or lost, then the numbers) and an Average row, with the day the numbers are from; ⟳ gets them again, the title opens the question on StatMuse and a game's row its box score on ESPN.

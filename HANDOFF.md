@@ -1,3 +1,5 @@
+BATCH F (2026-12-12): GT-40 BUILT: src/text/ (textColor.ts: TipTap mark `textColor`, color = tldraw name drawn as var(--gk-tc-<name>) set by colorVars.ts from the theme, or #hex; added to tldraw's extensions via options.text in Whiteboard and SavedBoard). TextBar.tsx replaces tldraw's RichTextToolbar (rebuilt from its exported parts: its buttons + underline, strike, colour; own link field, as tldraw's LinkEditor is not exported); a style press marks a history stopping point (one undo per change). e2e/textcolor.e2e.ts. GT-39 blocked on calendarkit CK-66 / footykit FK-116 (popups read `--slate-pop-scale`); GT-52 (board cards) on boardkit BD-10.
+
 # HANDOFF
 
 BATCH E (GT-35) BUILT (2026-12-10): Stats widget, shape `player-stats` (src/stats/): props espn, player, opp (ESPN short name, "" any), last, stats (ESPN labels), statmuse, games (kept, newest first), asOf, w/h/scale. ESPN's game log asked straight from the page (CORS *), this season then older ones until enough (MAX_SEASONS 5; getGames.ts), only on make and ⟳ (history ignore). Toolbar "Stats" (key N) opens StatsDialog (ESPN player search). Paste format for statmuse-builder SM-12: espn.ts readStatsPaste (`{"gauntlet":"stats","v":1,...}`). e2e/stats.e2e.ts with saved answers (src/stats/fixtures/: inside src, as Vercel's build leaves e2e/ out and type-checks src tests; scripts/vercelignore.test.mjs guards it); e2e/test.ts turns away site.web.api.espn.com.
@@ -8,9 +10,8 @@ BATCH A (GT-36, GT-37, GT-38) CLOSED (2026-12-10): GT-36 cause found: the 01:54 
 
 BATCH C (GT-32) CLOSED (2026-12-10): GT-32 all 5 steps DONE. Step 5: pages past the newest N (30; localStorage "gauntlet:library:keep", set on /library/) leave the whiteboard after a library pass, only with a checked up-to-date copy; page meta keep (main menu "Keep this page in the whiteboard") and the page shown stay (src/library/keep.ts, library.ts moveOldPages; e2e/keeppages.e2e.ts). Step 4: "Put back in the whiteboard" (/?putback=<file>, src/library/putBack.ts; same ids, last page; boards, maps, pictures restored when gone; e2e/putback.e2e.ts). Step 3: "Add changes" (marks beside the copy in gauntlet-library/marks/, src/library/marks.ts, page/marking.ts; copy's things locked + guarded while marking; e2e/savedmarks.e2e.ts). Steps 1-2: library + /library/ page (DECISIONS 2026-12-10). Iterate e2e with `npm run e2e -- e2e/x.e2e.ts --project e2e --no-deps` (else the perf teardown runs too). GT-10's "Save board to file"/"Open board file…" stay until the owner says they can go.
 
-Read PROJECT.md first (the plan + DECISIONS), then this file. Update this
-file after every step. Hard limit: 100 lines (PROJECT.md section 7).
-Finished work goes to docs/HISTORY.md.
+Read PROJECT.md first (the plan + DECISIONS), then this file. Update this file after every step.
+Hard limit: 100 lines (PROJECT.md section 7). Finished work goes to docs/HISTORY.md.
 
 ## Current state (2026-12-07)
 
@@ -95,6 +96,4 @@ Finished work goes to docs/HISTORY.md.
 - Vercel Authentication is off for previews; turn back on with
   `vercel project protection enable gauntlet-home --sso`.
 
-## Next step
-
-- The plan is FEATURE_BACKLOG.md on origin/main: Batch D (GT-34), then Batch E (GT-35).
+## Next step: the plan is FEATURE_BACKLOG.md on origin/main.

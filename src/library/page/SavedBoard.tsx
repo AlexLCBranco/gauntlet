@@ -9,6 +9,9 @@ import { LinkBadges } from "../../links/LinkBadges";
 import { linkOpener } from "../../links/opener";
 import { MapParts } from "../../maps/linkkit";
 import { SLATE_TYPE } from "../../slate/SlateShape";
+import { TextBar } from "../../text/TextBar";
+import { watchTextColorVars } from "../../text/colorVars";
+import { textOptions } from "../../text/textColor";
 import { shapeUtils } from "../../whiteboard/shapeUtils";
 import "../../whiteboard/whiteboard.css";
 import { ShapeFailed } from "../../widgets/WidgetBoundary";
@@ -75,7 +78,10 @@ const components: TLComponents = {
   SharePanel: null,
   InFrontOfTheCanvas: LinkBadges,
   ShapeErrorFallback: ShapeFailed,
+  // GT-40: coloured words, and the bar over picked words in "Add changes" texts (src/text/).
+  RichTextToolbar: TextBar,
 };
+const options = { text: textOptions };
 
 /** What "Add changes" can draw with (step 3). */
 type Pen = "select" | "pen" | "red" | "arrow" | "text" | "eraser";
@@ -244,8 +250,10 @@ export default function SavedBoard({ file }: { file: string }) {
     // For the e2e tests (and the console).
     (window as unknown as { editor: Editor }).editor = ed;
     const stopLinks = linkOpener(ed);
+    const stopTextColors = watchTextColorVars(ed);
     return () => {
       stopLinks?.();
+      stopTextColors();
       marking.current?.stop();
       marking.current = null;
     };
@@ -272,7 +280,7 @@ export default function SavedBoard({ file }: { file: string }) {
         </div>
       )}
       <div className="lib-canvas gauntlet-whiteboard">
-        <Tldraw shapeUtils={shapeUtils} assets={assets} components={components} licenseKey={import.meta.env.VITE_TLDRAW_LICENSE_KEY || undefined} onMount={mount}>
+        <Tldraw shapeUtils={shapeUtils} assets={assets} components={components} options={options} licenseKey={import.meta.env.VITE_TLDRAW_LICENSE_KEY || undefined} onMount={mount}>
           <BoardkitParts />
           <MapParts />
         </Tldraw>

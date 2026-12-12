@@ -1,0 +1,50 @@
+/* GT-40: the bar over picked words (TextBar.tsx). */
+.gk-text-bar-colour {
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1;
+  border-bottom: 3px solid currentColor;
+  padding: 0 2px;
+}
+.gk-text-bar-pick {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px;
+  max-width: 260px;
+}
+.gk-text-bar-pick-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+}
+.gk-text-bar-plain,
+.gk-text-bar-link input {
+  font: inherit;
+  font-size: 12px;
+  color: var(--tl-color-text-1);
+  background: var(--tl-color-muted-2);
+  border: 1px solid var(--tl-color-divider);
+  border-radius: 4px;
+  padding: 3px 6px;
+  cursor: pointer;
+}
+.gk-text-bar-link {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px;
+}
+.gk-text-bar-link input {
+  width: 220px;
+  cursor: text;
+}
+.gk-text-bar-error {
+  font-size: 12px;
+  color: var(--tl-color-warn, #f08c00);
+}
+.gk-text-bar-row {
+  display: contents;
+}

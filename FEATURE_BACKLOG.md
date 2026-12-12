@@ -38,26 +38,6 @@ Slate widget.
 (within 5 %); at 20 % the popup's text is 11 px; a popup near the window's edge is fully visible; the Slate speed tests
 still pass.
 
-### GT-40 — Colour or style only the part of a text you selected
-**In short:** Select a few words inside a text with the cursor and change just those words' colour, bold and so on.
-**Batch:** F
-From the owner, 2026-12-10, with a screenshot of Slate notes on the whiteboard: "i should get the option of changing
-the color and other forms of changing the text inside the slate inside the gauntlet and on the whiteboard in general and
-not just the full text but like a portion of the text that i select with the cursor".
-This item is the whiteboard's own text (text boxes, card text, list titles). Slate notes are calendarkit CK-56 and
-footykit FK-114, and arrive here with GT-41.
-**Answered (2026-12-12):** Card text and list titles are BoardKit's plain text, so they cannot hold coloured words without a BoardKit change: build the whiteboard's text boxes now and cards later? → Text boxes (and shape and arrow labels) now; card text and list titles are GT-52, which waits for boardkit BD-10.
-- While editing a text, selecting part of it shows a small bar above the selection: colour (the whiteboard's own
-  colours, the dark ones and the custom colour included), bold, italic, underline, strikethrough, highlight. It
-  changes only the selected part. With nothing selected the style panel changes the whole text as today.
-- First check what tldraw 5.5.2's text editor already allows per selection (read its source, as CLAUDE.md asks) and
-  report it in one line before building; use its own way where it has one.
-- Saved with the page, kept by copy / paste and duplicate, kept by the saved boards (GT-32) and drawn right in the PNG
-  export. One undo step per change.
-- Old texts open unchanged.
-**Tests:** e2e: colour two words of a text box, reload → still coloured, the rest untouched; the same inside a board
-card; copy / paste keeps it; export shows it; undo; a text made before this item still opens.
-
 ### GT-42 — Kit apps are written with a capital K
 **In short:** Wherever the whiteboard names one of your apps, it reads "BoardKit", "LinkKit", "CalendarKit", "FootyKit" and so on.
 **Batch:** F

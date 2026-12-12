@@ -22,6 +22,9 @@ import { LassoOverlay } from "../lasso/LassoOverlay";
 import { LinkBadges } from "../links/LinkBadges";
 import { LINK_TRANSLATIONS } from "../links/LinkMenuItems";
 import { LinkPrompt } from "../links/LinkPrompt";
+import { TextBar } from "../text/TextBar";
+import { watchTextColorVars } from "../text/colorVars";
+import { textOptions } from "../text/textColor";
 import { linkOpener } from "../links/opener";
 import { editSelectedLink } from "../links/targets";
 import { MapPicker, mapToolItem } from "../maps/AddMap";
@@ -238,7 +241,13 @@ const components: TLComponents = {
   // A shape that fails outside a widget's own boundary (GT-1): a box that
   // says so, not tldraw's bare "Error".
   ShapeErrorFallback: ShapeFailed,
+  // GT-40: the bar over picked words, with underline, strikethrough and colour (src/text/).
+  RichTextToolbar: TextBar,
 };
+
+// tldraw's own "1–9 press the nth toolbar button" would override the
+// Excalidraw number keys; `text`: the words' colour (GT-40, src/text/).
+const options = { enableToolbarKeyboardShortcuts: false, text: textOptions };
 
 function setUp(editor: Editor) {
   try {
@@ -306,6 +315,8 @@ function setUp(editor: Editor) {
   const stopHideForEditing = hideStylePanelForEditing(editor);
   // Lines and arrows drawn nearly level or upright come out straight.
   const stopStraight = straightLines(editor);
+  // GT-40: coloured words follow dark / light mode (src/text/colorVars.ts).
+  const stopTextColors = watchTextColorVars(editor);
   // Pasting a web address makes a web embed (src/embed/).
   const stopEmbeds = webEmbeds(editor);
   // Links in boards and maps only shown, not edited, open on a click (src/links/).
@@ -384,6 +395,7 @@ function setUp(editor: Editor) {
     stopYield();
     stopHideForEditing();
     stopStraight();
+    stopTextColors();
     stopEmbeds();
     stopLinks();
     stopMarkup();
@@ -412,9 +424,7 @@ export function Whiteboard() {
         overrides={overrides}
         components={components}
         cameraOptions={camera}
-        // tldraw's own "1–9 press the nth toolbar button" would override
-        // the Excalidraw number keys above.
-        options={{ enableToolbarKeyboardShortcuts: false }}
+        options={options}
         onMount={(e) => {
           return setUp(e);
         }}
