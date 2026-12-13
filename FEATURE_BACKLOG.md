@@ -15,15 +15,6 @@ checklists, no browser windows left open. tldraw is pinned at 5.5.2: check its o
 ## Ready
 
 
-### GT-48 — Calendar and search to jump to any day
-**In short:** Click the day at the top and a calendar opens; days with a board are lit, and you can search by word.
-**Batch:** I
-From the owner, 2026-12-11. His pick: keep the search, inside the calendar.
-- Clicking the day at the top opens a month calendar. Days with a board are lit, the others are dim. Click a day = jump. Arrows change month. Esc or a click outside closes it.
-- A search box sits in the calendar: type a team or a word and only the days whose boards have it stay lit, with a short list under the calendar ("14 Nov · Page 12"). It searches what today's search does (page name and day) plus the words on the board: texts, list and card names, the teams in its Slates.
-- The search reads the copies in the folder; nothing is sent to the site.
-**Tests:** unit tests for the word index (text, card name, Slate team, day written three ways); e2e: the calendar lights exactly the days with boards; clicking a day opens it; a search for a team keeps only its days lit and the list jumps to the board; Esc closes.
-
 ### GT-49 — A link for each day
 **In short:** A link like /library/?date=2026-11-14 opens that day's board straight away.
 **Batch:** I

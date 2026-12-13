@@ -22,6 +22,7 @@ import { withMarks, type MarksFile } from "../marks";
 import { withSlateFallback } from "../open";
 import { readCopy, readMarks, readPicture, writeMarks } from "../shelf";
 import { startMarking, type Marking } from "./marking";
+import { Calendar } from "./Calendar";
 import { DayStrip, readStripHidden, writeStripHidden } from "./DayStrip";
 import { Settings } from "./Settings";
 
@@ -265,6 +266,9 @@ export default function SavedBoards({ boards, file, go, reload, unreadable }: { 
 
   // GT-47: the strip of days; "Hide days" (or ↓) gives the board the whole screen, ↑ brings it back. Remembered.
   const [stripHidden, setStripHidden] = useState(readStripHidden);
+  // GT-48: the calendar, opened from the day at the top.
+  const [calendar, setCalendar] = useState(false);
+  const closeCalendar = useCallback(() => setCalendar(false), []);
   const hideStrip = useCallback((hidden: boolean) => {
     setStripHidden(hidden);
     writeStripHidden(hidden);
@@ -320,9 +324,10 @@ export default function SavedBoards({ boards, file, go, reload, unreadable }: { 
           ← Whiteboard
         </a>
         <span className="lib-bar-title">
-          <span className="lib-bar-day" data-testid="saved-board-day">
+          <button type="button" className="lib-bar-day" data-testid="saved-board-day" aria-expanded={calendar} title="Pick a day, or find a team or a word" onClick={() => setCalendar(!calendar)}>
             {title}
-          </span>
+          </button>
+          {calendar && <Calendar boards={boards} file={file} go={go} onClose={closeCalendar} />}
           {copy && (
             <span className="lib-bar-name" data-testid="saved-board-name">
               {copy.page}

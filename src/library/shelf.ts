@@ -3,6 +3,7 @@ import { LIBRARY_DIR, libraryProblem, type LibraryFile } from "./format";
 import type { ListedBoard } from "./list";
 import { MARKS_DIR, marksProblem, type MarksFile } from "./marks";
 import { drawThumb, plainText, thumbName, thumbOf } from "./thumb";
+import { boardWords } from "./words";
 import { widgetDays } from "../pages/pageDay";
 import { DAY_WISHES } from "../pages/pageDayLive";
 
@@ -59,6 +60,7 @@ export async function readShelf(): Promise<Shelf> {
           picture: names.has(thumbName(entry.name)),
           pageId: v.pageId,
           order: String((v.content.pageRecord as { index?: unknown }).index ?? ""),
+          words: boardWords(v),
           ...(onlySaved(v) ? { fix: fixClues(v) } : {}),
         });
       } catch {

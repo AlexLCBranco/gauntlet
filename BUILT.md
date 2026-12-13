@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-13
+- GT-48 — Calendar and search to jump to any day
+  Click the day at the top of Saved boards and a month calendar opens with the days that have a board lit; click one to go there, and type a team or a word in its search box to keep only the days whose boards have it (page name, day, texts, card and list names, the teams in NBA Slates), with a short list to jump from.
 - GT-47 — A strip of days along the bottom
   Small pictures of your boards sit in a row along the bottom of Saved boards, the day under each and the open one outlined; click one to jump there, scroll the row with the wheel or by dragging, and "Hide days" (or ↓, ↑ to bring it back) gives the board the whole screen, remembered.
 - GT-46 — Saved boards opens on a board and flips day by day

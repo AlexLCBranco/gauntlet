@@ -27,8 +27,8 @@ export async function useTestFolder(page: Page, dir = DIR) {
   }, dir);
 }
 
-/** Whiteboard pages named by `days` (a day per page, in page order), each with a text "board <name>", saved to the library. */
-export async function savedDays(page: Page, days: readonly { name: string; day: string }[], dir = DIR) {
+/** Whiteboard pages named by `days` (a day per page, in page order), each with a text "board <name> <text>", saved to the library. */
+export async function savedDays(page: Page, days: readonly { name: string; day: string; text?: string }[], dir = DIR) {
   await page.goto("/");
   await page.waitForFunction(() => "editor" in window && "gauntletLibrary" in window);
   await expect(page.getByTestId("sheet")).toBeVisible();
@@ -37,14 +37,14 @@ export async function savedDays(page: Page, days: readonly { name: string; day: 
     const editor = (window as any).editor;
     const text = (t: string, parentId: string) => editor.createShape({ type: "text", x: 200, y: 200, parentId, props: { richText: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: t }] }] } } });
     const first = editor.getCurrentPage();
-    days.forEach(({ name, day }, i) => {
+    days.forEach(({ name, day, text: words }, i) => {
       if (i === 0) {
         editor.updatePage({ id: first.id, name, meta: { ...first.meta, day } });
-        text(`board ${name}`, first.id);
+        text(`board ${name}${words ? ` ${words}` : ""}`, first.id);
         return;
       }
       editor.createPage({ name, meta: { day } });
-      text(`board ${name}`, editor.getPages().at(-1).id);
+      text(`board ${name}${words ? ` ${words}` : ""}`, editor.getPages().at(-1).id);
     });
     editor.selectNone();
   }, days);

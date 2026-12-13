@@ -39,6 +39,25 @@ test.describe("GT-47 a strip of days along the bottom", () => {
     await expect(outlined(page)).toHaveText("12 Nov");
   });
 
+  test("a picture that can't be drawn (damaged, or read half written) shows the plain tile with the day", async ({ page }) => {
+    test.setTimeout(90_000);
+    await savedDays(page, DAYS, "test-strip-bad");
+    // The whiteboard writes the pictures after its save: then one is spoilt.
+    await page.evaluate(() => (window as any).gauntletLibrary.picturesDone());
+    await page.evaluate(async () => {
+      const root = await navigator.storage.getDirectory();
+      const lib = await (await root.getDirectoryHandle("test-strip-bad")).getDirectoryHandle("gauntlet-library");
+      const id = (window as any).editor.getPages()[0].id.replace(/^page:/, "");
+      const w = await (await lib.getFileHandle(`${id}.webp`, { create: true })).createWritable();
+      await w.write(new Uint8Array([1, 2, 3, 4]));
+      await w.close();
+    });
+    await page.goto("/library/");
+    await expect(item(page, 0).getByTestId("saved-board-picture")).toHaveAttribute("data-state", "tile");
+    await expect(item(page, 0).getByTestId("saved-board-picture")).toHaveText("10 Nov");
+    await expect(item(page, 1).getByTestId("saved-board-picture")).toHaveAttribute("data-state", "picture", { timeout: 15_000 });
+  });
+
   test("Hide days and Show days, by button and by key, survive a reload", async ({ page }) => {
     test.setTimeout(90_000);
     await savedDays(page, DAYS);

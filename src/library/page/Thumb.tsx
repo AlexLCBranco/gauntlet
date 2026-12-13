@@ -13,7 +13,8 @@ const oneAtATime = <T,>(job: () => Promise<T>): Promise<T> => {
 /**
  * GT-44: a saved board's small picture, read from the save folder. A copy
  * with no picture yet gets one now (made here, written beside it); until
- * then, a plain dark tile with the day.
+ * then, a plain dark tile with the day. A picture that can't be drawn (read
+ * while the whiteboard was still writing it) shows the tile too.
  */
 export function Thumb({ file, has, day }: { file: string; has: boolean; day: string }) {
   const [url, setUrl] = useState<string | null>(null);
@@ -31,7 +32,7 @@ export function Thumb({ file, has, day }: { file: string; has: boolean; day: str
     };
   }, [file, has]);
   return url ? (
-    <img className="lib-thumb" src={url} alt="" data-testid="saved-board-picture" data-state="picture" />
+    <img className="lib-thumb" src={url} alt="" data-testid="saved-board-picture" data-state="picture" onError={() => setUrl(null)} />
   ) : (
     <span className="lib-thumb lib-thumb--tile" data-testid="saved-board-picture" data-state="tile">
       {day}
