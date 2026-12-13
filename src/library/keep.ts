@@ -1,7 +1,9 @@
 // Pure but for localStorage; tested in keep.test.ts.
 //
 // GT-32 step 5 (owner, 2026-12-08: "i have 26 pages currently so put 30
-// right now so it doesnt glitch"): the whiteboard keeps its newest 30 pages.
+// right now so it doesnt glitch"): the whiteboard keeps its newest pages.
+// GT-51 (owner, 2026-12-11): 7, not 30: today and the last few days; the
+// number this browser saved is set to 7 once, then it is his to change.
 // Only when there are more do the oldest leave it, on their own, each one
 // only once its copy in the library is checked and up to date (step 1). The
 // number is a setting (the "Saved boards" page), and a page kept with "Keep
@@ -11,13 +13,27 @@
 
 /** localStorage: how many pages the whiteboard keeps (this browser). */
 export const KEEP_KEY = "gauntlet:library:keep";
-export const DEFAULT_KEEP = 30;
+export const DEFAULT_KEEP = 7;
+/** localStorage: set once the saved number was moved to 7 (GT-51). */
+export const KEEP_SEVEN = "gauntlet:library:keep-7";
+/** GT-51: "Move to Saved boards" in the whiteboard's menu asks the library for it (detail: the page id). */
+export const MOVE_PAGE_EVENT = "gauntlet:move-page";
+
+type Store = Pick<Storage, "getItem" | "setItem">;
+
+/** GT-51: once per browser, the number saved (30 until then) becomes 7. After that, the owner's own choice stays. */
+export function keepOnceTo7(storage: Store): void {
+  if (storage.getItem(KEEP_SEVEN)) return;
+  storage.setItem(KEEP_KEY, String(DEFAULT_KEEP));
+  storage.setItem(KEEP_SEVEN, "1");
+}
 /** Sent on this page when the number changes (other tabs get a storage event). */
 export const KEEP_CHANGED = "gauntlet:library-keep-changed";
 
-export function readKeep(): number {
+export function readKeep(storage: Store = localStorage): number {
   try {
-    const n = Number(localStorage.getItem(KEEP_KEY));
+    keepOnceTo7(storage);
+    const n = Number(storage.getItem(KEEP_KEY));
     return Number.isInteger(n) && n >= 1 ? n : DEFAULT_KEEP;
   } catch {
     return DEFAULT_KEEP;

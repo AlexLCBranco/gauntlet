@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { pagesToLeave } from "./keep";
+import { DEFAULT_KEEP, KEEP_KEY, pagesToLeave, readKeep } from "./keep";
+
+/** A browser's localStorage, as a plain map. */
+const storage = (start: Record<string, string> = {}) => {
+  const m = new Map(Object.entries(start));
+  return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), m };
+};
 
 const pages = (n: number, pinned: number[] = []) => Array.from({ length: n }, (_, i) => ({ id: `page:${i + 1}`, pinned: pinned.includes(i + 1) }));
 const all = () => true;
@@ -24,5 +30,30 @@ describe("GT-32 step 5: pages past the newest N leave the whiteboard", () => {
 
   it("the number is a setting: 28 kept of 31 moves three", () => {
     expect(pagesToLeave(pages(31), 28, "page:31", all).leave).toEqual(["page:1", "page:2", "page:3"]);
+  });
+});
+
+describe("GT-51: the whiteboard keeps 7 pages", () => {
+  it("the default is 7", () => {
+    expect(DEFAULT_KEEP).toBe(7);
+    expect(readKeep(storage())).toBe(7);
+  });
+
+  it("the 30 saved in his browser becomes 7 once", () => {
+    const s = storage({ [KEEP_KEY]: "30" });
+    expect(readKeep(s)).toBe(7);
+    expect(s.m.get(KEEP_KEY)).toBe("7");
+  });
+
+  it("after that, his own choice stays", () => {
+    const s = storage({ [KEEP_KEY]: "30" });
+    readKeep(s);
+    s.setItem(KEEP_KEY, "12");
+    expect(readKeep(s)).toBe(12);
+    expect(readKeep(s)).toBe(12);
+  });
+
+  it("10 pages with 7 kept: the 3 oldest leave", () => {
+    expect(pagesToLeave(pages(10), 7, "page:10", all).leave).toEqual(["page:1", "page:2", "page:3"]);
   });
 });

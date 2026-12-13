@@ -19,3 +19,5 @@
   color: #b8b8c2;
 }
 .gk-import-notice__list li + li { margin-top: 2px; }
+/* GT-51: "Undo" on the whiteboard's short note (src/pages/DayLinkNote.tsx). */
+.gk-import-notice__head button.gk-note-action { width: auto; height: 24px; padding: 0 10px; font-size: 13px; border: 1px solid currentColor; border-radius: 6px; background: none; color: inherit; cursor: pointer; }

@@ -15,16 +15,6 @@ checklists, no browser windows left open. tldraw is pinned at 5.5.2: check its o
 ## Ready
 
 
-### GT-51 — The whiteboard keeps 7 pages
-**In short:** The whiteboard holds today and the last few days; everything older lives in Saved boards.
-**Batch:** J
-From the owner, 2026-12-11. His pick: 7 (was 30, GT-32 step 5).
-- The whiteboard keeps its newest 7 pages. The number saved in his browser is set to 7 once; he can still change it.
-- The "how many pages to keep" setting moves out of the removed list page (GT-46) into a small settings button in Saved boards.
-- A page still leaves only when its copy is checked and up to date (GT-32 rule, unchanged), and "Keep this page in the whiteboard" still holds a page forever. The first run moves about 21 pages: one by one, never blocking drawing, with one quiet line, "21 pages moved to Saved boards".
-- Each page in the whiteboard gets "Move to Saved boards": it leaves right away, with "Undo". If its copy isn't checked yet, it saves and checks first, then leaves.
-**Tests:** unit tests for the new default and the one-time change from 30; e2e: with 10 pages, the 3 oldest leave and all 3 copies are checked first; a kept page stays; a page whose copy fails the check does not leave; "Move to Saved boards" then "Undo" gives back the same page; drawing stays smooth while pages move (speed test budget).
-
 ### GT-52 — Board cards and list titles: colour only the words you selected
 **In short:** Select a few words in a board's card or list title on the whiteboard and make just those red, bold and so on.
 From the owner, 2026-12-12 (split from GT-40: "Text boxes now, cards later").

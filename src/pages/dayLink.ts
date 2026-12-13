@@ -114,17 +114,26 @@ export function dayInName(name: string, today: string): Day | null {
 }
 
 export const DAY_LINK_EVENT = "gauntlet:day-link";
+/** A button on the note (GT-51: "Undo"); pressing it closes the note. */
+export interface NoteAction {
+  readonly label: string;
+  readonly run: () => void;
+}
+export interface PageNote {
+  readonly text: string;
+  readonly action?: NoteAction;
+}
 /** A miss told before the note was on screen: it picks it up when it arrives. */
-let waiting: string | null = null;
-export const takeWaitingNote = (): string | null => {
+let waiting: PageNote | null = null;
+export const takeWaitingNote = (): PageNote | null => {
   const text = waiting;
   waiting = null;
   return text;
 };
 /** A short note at the top of the whiteboard, gone by itself (DayLinkNote.tsx); GT-32's "put back" says its outcome with it too. */
-export const tellPageNote = (text: string): void => tell(text);
-const tell = (text: string) => {
-  waiting = text;
+export const tellPageNote = (text: string, action?: NoteAction): void => tell(text, action);
+const tell = (text: string, action?: NoteAction) => {
+  waiting = { text, action };
   window.dispatchEvent(new CustomEvent(DAY_LINK_EVENT, { detail: text }));
 };
 

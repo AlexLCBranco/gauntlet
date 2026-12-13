@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-13
+- GT-51 — The whiteboard keeps 7 pages
+  The whiteboard now keeps its newest 7 pages (your saved 30 became 7 once; change it with ⚙ in Saved boards): older ones move to Saved boards one by one, only once their copy is checked, with one line like "21 pages moved to Saved boards", and the menu's "Move to Saved boards" moves the page you are on right away, with Undo.
 - GT-50 — "Send to whiteboard": the Saved boards tab stays Saved boards
   "Put back in the whiteboard" is now "Send to whiteboard": the board shows up as the last page of your open whiteboard tab (or the next time the whiteboard opens) while you stay in Saved boards, which says "It's in the whiteboard now" with Undo and "Go to whiteboard"; a board already there says "In the whiteboard".
 - GT-49 — A link for each day
@@ -24,6 +26,7 @@ No version numbers here: gauntlet's package.json stays 0.1.0, so entries go unde
 - GT-43 — Every board knows its real day
   Each page now shows its day next to the page arrows ("Day: Sat 14 Nov 2026"): the day you set with "Change day", else its Slates' or Bets' day, else the day the page was made, else the day in its name; saved boards keep that day, and a day link (/?date=) finds a page by it even when its name has no day.
 ### Internal
+- e2e: Saved boards' send test uses two tabs; the keep-pages reload waits for tldraw's save (it failed on the old code too)
 - Saved boards: the tab icon is part of the page, so flipping asks the site for nothing
 - e2e: the bottom-right test allows the page's day beside ‹ N / M › (GT-43); pictures, days and Fix days have their own tests (pageday, thumbs, fixdays)
 

@@ -18,7 +18,7 @@ import { tellPageNote } from "../pages/dayLink";
 import { localDay, type DayFrom } from "../pages/pageDay";
 import { pageDayOf } from "../pages/pageDayLive";
 import { drawThumb, thumbName } from "./thumb";
-import { KEEP_CHANGED, KEEP_KEY, pagesToLeave, readKeep } from "./keep";
+import { KEEP_CHANGED, KEEP_KEY, MOVE_PAGE_EVENT, pagesToLeave, readKeep } from "./keep";
 import { listedDay } from "./list";
 import { copyProblem, copyUpToDate, LIBRARY_DIR, LIBRARY_FORMAT, LIBRARY_NOTE, LIBRARY_VERSION, libraryFileName, printText, type LibraryEntry, type LibraryFile, type LibraryNote } from "./format";
 
@@ -57,6 +57,13 @@ export function keepEntry(folder: string, pageId: string, entry: LibraryEntry): 
   }
   window.dispatchEvent(new Event(LIBRARY_CHANGED));
 }
+
+/** Waits until the browser is free (between two pages moving: drawing goes first). */
+const idle = () =>
+  new Promise<void>((resolve) => {
+    if (typeof requestIdleCallback === "function") requestIdleCallback(() => resolve(), { timeout: 500 });
+    else setTimeout(resolve, 16);
+  });
 
 /** Sent on this page when a copy was written (or failed). */
 export const LIBRARY_CHANGED = "gauntlet:library-changed";
@@ -345,29 +352,77 @@ export function keepLibrary(editor: Editor, docDb: string): () => void {
     }
     // A page that failed is tried again on the next pass.
     for (const p of Object.keys(failed)) changed.add(p as TLPageId);
-    if (!stopped) moveOldPages(folder.name);
+    if (!stopped) await moveOldPages(folder.name);
     if (pictureQueue.size) void makePictures(folder);
     return { written, failed };
   }
 
-  /** Step 5: pages past the newest N leave the whiteboard, each only with a checked, up-to-date copy (keep.ts). */
-  function moveOldPages(folderName: string) {
+  const readyIn = (folderName: string, id: string) => {
     const note = readNote();
-    const ready = (id: string) => {
-      const entry = note?.folder === folderName ? note.pages[id] : undefined;
-      return copyUpToDate(entry, gather(editor, id as TLPageId)?.print);
-    };
-    const pages = editor.getPages().map((p) => ({ id: p.id, pinned: p.meta?.keep === true, name: p.name }));
-    const keep = readKeep();
-    const { leave } = pagesToLeave(pages, keep, editor.getCurrentPageId(), ready);
-    if (!leave.length) return;
-    // Not an undo step: the page is in Saved boards, and "Send to whiteboard" brings it back.
-    editor.run(() => {
-      for (const id of leave) editor.deletePage(id as TLPageId);
-    }, { history: "ignore", ignoreShapeLock: true });
-    const names = pages.filter((p) => leave.includes(p.id)).map((p) => `"${p.name}"`);
-    tellPageNote(`${names.join(", ")} moved to Saved boards. The whiteboard keeps its newest ${keep} pages.`);
+    const entry = note?.folder === folderName ? note.pages[id] : undefined;
+    return copyUpToDate(entry, gather(editor, id as TLPageId)?.print);
+  };
+  /** Takes one page out (not an undo step: the page is in Saved boards, and "Send to whiteboard" brings it back). */
+  const takeOut = (id: TLPageId) => editor.run(() => editor.deletePage(id), { history: "ignore", ignoreShapeLock: true });
+
+  /**
+   * Step 5, GT-51: pages past the newest N (7) leave the whiteboard, each only with a checked, up-to-date copy
+   * (keep.ts). One page at a time, the whiteboard free between two (drawing never waits); one line at the end.
+   */
+  async function moveOldPages(folderName: string) {
+    const pages = editor.getPages().map((p) => ({ id: p.id, pinned: p.meta?.keep === true }));
+    const { leave } = pagesToLeave(pages, readKeep(), editor.getCurrentPageId(), (id) => readyIn(folderName, id));
+    const names: string[] = [];
+    for (const id of leave as TLPageId[]) {
+      if (stopped) break;
+      const page = editor.getPage(id);
+      // Changed, kept or shown since: it stays (looked at again on the next pass).
+      if (!page || page.meta?.keep === true || id === editor.getCurrentPageId() || !readyIn(folderName, id)) continue;
+      takeOut(id);
+      names.push(page.name);
+      await idle();
+    }
+    if (names.length) tellPageNote(names.length === 1 ? `"${names[0]}" moved to Saved boards.` : `${names.length} pages moved to Saved boards.`);
   }
+
+  /**
+   * GT-51: "Move to Saved boards" (the menu): the page leaves now, with Undo. A page whose copy is not checked and up
+   * to date is saved and checked first; if that fails, it stays.
+   */
+  async function moveNow(pageId: TLPageId): Promise<void> {
+    const page = editor.getPage(pageId);
+    if (!page) return;
+    if (editor.getPages().length === 1) return tellPageNote("This is the only page, so it stays. Make another page first.");
+    const folder = await backupFolder();
+    if (!folder) return tellPageNote("Pick a save folder first: click the save status, bottom right. Then try again.");
+    if ((await permission(folder)) !== "granted") return tellPageNote("The browser needs your OK to use your save folder: click the save status, bottom right. Then try again.");
+    if (!readyIn(folder.name, pageId)) {
+      tellPageNote(`Saving "${page.name}" first…`);
+      changed.add(pageId);
+      await pass();
+      if (!editor.getPage(pageId)) return;
+      if (!readyIn(folder.name, pageId)) {
+        const problem = readNote()?.pages[pageId]?.problem;
+        return tellPageNote(`"${page.name}" could not be saved, so it stays in the whiteboard.${problem ? ` ${problem}` : ""}`);
+      }
+    }
+    const g = gather(editor, pageId);
+    if (!g) return;
+    const pageRecord = g.pageRecord as typeof page;
+    // As it was: its own meta (never "made today" when it comes back, pageDayLive.ts keepMadeDays).
+    const records = [{ ...pageRecord, meta: { made: null, ...pageRecord.meta } }, ...g.shapes, ...g.bindings] as TLRecord[];
+    takeOut(pageId);
+    tellPageNote(`"${page.name}" moved to Saved boards.`, {
+      label: "Undo",
+      run: () => {
+        if (editor.getPage(pageId)) return;
+        editor.run(() => editor.store.put(records), { history: "ignore", ignoreShapeLock: true });
+        editor.setCurrentPage(pageId);
+      },
+    });
+  }
+  const onMove = (e: Event) => void moveNow((e as CustomEvent<string>).detail as TLPageId);
+  window.addEventListener(MOVE_PAGE_EVENT, onMove);
 
   /** GT-44: pictures waiting to be made: one page at a time, after the save, never in its way. */
   const pictureQueue = new Map<string, { folder: string; shapes: readonly unknown[]; pics: Map<string, Blob>; shot: string }>();
@@ -423,7 +478,7 @@ export function keepLibrary(editor: Editor, docDb: string): () => void {
   window.addEventListener(KEEP_CHANGED, keepChanged);
   window.addEventListener("storage", keepChanged);
   schedule(FIRST_MS);
-  (window as unknown as { gauntletLibrary?: unknown }).gauntletLibrary = { saveNow: pass, note: readNote, picturesDone: () => picturing ?? Promise.resolve() };
+  (window as unknown as { gauntletLibrary?: unknown }).gauntletLibrary = { saveNow: pass, moveNow, note: readNote, picturesDone: () => picturing ?? Promise.resolve() };
   return () => {
     stopped = true;
     clearTimeout(timer);
@@ -431,6 +486,7 @@ export function keepLibrary(editor: Editor, docDb: string): () => void {
     stopSite();
     window.removeEventListener(FOLDER_CHANGED, folderChanged);
     window.removeEventListener(KEEP_CHANGED, keepChanged);
+    window.removeEventListener(MOVE_PAGE_EVENT, onMove);
     window.removeEventListener("storage", keepChanged);
   };
 }

@@ -26,6 +26,7 @@ import { IMPORT_EVENT, importExcalidrawFile } from "../import/excalidraw/importE
 const archive = () => import("../archive/archive");
 
 import { tellBoardFile } from "../archive/BoardFileNotice";
+import { MOVE_PAGE_EVENT } from "../library/keep";
 
 /** GT-10: asks for a board file saved by "Save board to file" and opens it as a new page. */
 function pickBoardFile(editor: Editor) {
@@ -151,6 +152,7 @@ export function MainMenu() {
           onSelect={() => pickExcalidrawFile(editor)}
         />
         <KeepPageItem />
+        <MovePageItem />
         <TldrawUiMenuItem
           id="saved-boards"
           label={"Saved boards" as never}
@@ -183,7 +185,7 @@ export function MainMenu() {
 }
 
 /**
- * GT-32 step 5: the whiteboard keeps its newest pages (30, a setting on the
+ * GT-32 step 5: the whiteboard keeps its newest pages (7 since GT-51, a setting on the
  * Saved boards page); older ones move to Saved boards on their own. A page
  * kept with this item never moves (its meta `keep`, saved with the page).
  */
@@ -200,6 +202,22 @@ function KeepPageItem() {
         editor.markHistoryStoppingPoint("keep page");
         editor.updatePage({ id: page.id, meta: { ...page.meta, keep: kept ? null : true } });
       }}
+    />
+  );
+}
+
+/**
+ * GT-51: "Move to Saved boards": the page shown leaves the whiteboard now
+ * (saved and checked first when it needs it), with Undo (src/library/library.ts).
+ */
+function MovePageItem() {
+  const editor = useEditor();
+  return (
+    <TldrawUiMenuItem
+      id="move-page"
+      label={"Move to Saved boards" as never}
+      icon="external-link"
+      onSelect={() => void window.dispatchEvent(new CustomEvent(MOVE_PAGE_EVENT, { detail: editor.getCurrentPageId() }))}
     />
   );
 }
