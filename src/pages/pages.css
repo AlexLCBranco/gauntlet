@@ -66,3 +66,30 @@
   bottom: var(--gauntlet-pages-bottom, 56px) !important;
 }
 .tlui-popover__content:has(.tlui-page-menu__wrapper) { --radix-popover-content-available-height: calc(100vh - var(--gauntlet-pages-bottom, 56px) - 80px) !important; }
+
+/* GT-43: the page's day, left of the arrows; "Change day" opens above it. */
+.gauntlet-pages__day-box { position: relative; }
+.gauntlet-pages__day {
+  height: 30px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.gauntlet-pages__day:hover { background: #33333b; color: #fff; }
+.gauntlet-pages__day-pick {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #232329;
+  box-shadow: 0 2px 12px rgb(0 0 0 / 0.45);
+  white-space: nowrap;
+}
+.gauntlet-pages__day-pick label { display: flex; flex-direction: column; gap: 6px; }
+.gauntlet-pages__day-pick input { color-scheme: dark; padding: 4px 6px; border: 1px solid #44444c; border-radius: 6px; background: #1b1b20; color: #e3e3e8; font: inherit; }

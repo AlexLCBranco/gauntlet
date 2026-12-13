@@ -15,18 +15,6 @@ checklists, no browser windows left open. tldraw is pinned at 5.5.2: check its o
 ## Ready
 
 
-### GT-43 — Every board knows its real day
-**In short:** Each board shows the day it is about, not the day it was saved.
-**Batch:** H
-From the owner, 2026-12-11 (Saved boards redesign, planned in Claude chat; was idea I-10). His picks: the Slate's day decides.
-- A page's day is picked in this order: the day set by hand; else the day of its Slate or Bets widget (if they differ, the day most of them have; tie = the earliest); else the day the page was made; else the day in its name; else the day it was saved.
-- New pages remember the day they were made, from now on.
-- The day is kept on the page and written into its library copy (`day` is no longer only "the day the name says").
-- The whiteboard shows the page's day near the page name. Click it, pick a day, done. A day set by hand always wins.
-- The day link `/?date=2026-11-24` (GT-23) finds the page by this day, not only by its name.
-- Words on screen: "Day", "Change day". Nothing else.
-**Tests:** unit tests for the picking order (hand > Slate/Bets > made > name > saved, the tie rule, a page made past midnight with a Slate of the day before); e2e: a page named "Page 5" with a Slate of 14 Nov is saved with day 2026-11-14; changing the day by hand rewrites the copy and survives a reload; `/?date=` opens a page whose name has no day.
-
 ### GT-44 — A small picture of every saved board
 **In short:** Each saved board gets a small picture, so you can spot a day at a glance.
 **Batch:** H

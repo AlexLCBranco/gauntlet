@@ -54,6 +54,7 @@ import { keepInsideSheet } from "../pages/keepInside";
 import { PageArrows } from "../pages/PageArrows";
 import { DayLinkNote } from "../pages/DayLinkNote";
 import { openDayLink } from "../pages/dayLink";
+import { keepDayWishes, keepMadeDays, pageDayOf } from "../pages/pageDayLive";
 import { rememberPage } from "../pages/rememberPage";
 import { followPageTitle } from "../pages/tabTitle";
 import { SHEET } from "../pages/sheet";
@@ -283,7 +284,14 @@ function setUp(editor: Editor) {
   // The page this tab was on before a reload.
   const stopPage = rememberPage(editor);
   // A day in the address ("/?date=2026-11-24") wins over it (GT-23).
-  openDayLink(editor);
+  // GT-43: found by each page's day (a guess from when it was saved does not count). New pages remember the day
+  // they were made; days set in Saved boards ("Fix days", GT-45) come in.
+  const stopMade = keepMadeDays(editor);
+  const stopWishes = keepDayWishes(editor);
+  openDayLink(editor, (id) => {
+    const d = pageDayOf(editor, id);
+    return d && d.from !== "saved" ? d.day : null;
+  });
   // The tab title names the page shown (GT-15).
   const stopTitle = followPageTitle(editor);
   // Size the page to the window (and what's on it); open it at 100%, top
@@ -380,6 +388,8 @@ function setUp(editor: Editor) {
     stopUndo();
     stopJournal();
     stopPage();
+    stopMade();
+    stopWishes();
     stopTitle();
     stopInside();
     stopWall();

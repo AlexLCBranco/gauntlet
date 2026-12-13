@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-12
+- GT-43 — Every board knows its real day
+  Each page now shows its day next to the page arrows ("Day: Sat 14 Nov 2026"): the day you set with "Change day", else its Slates' or Bets' day, else the day the page was made, else the day in its name; saved boards keep that day, and a day link (/?date=) finds a page by it even when its name has no day.
 - GT-41 — Slate widgets: game marks and styled notes arrive on the whiteboard
   On every Slate on the whiteboard (NBA, Football, NBA + Football, My Slate) the eyes under a note open the marks menu next to them, marks are the game's and show on the sites too, coloured words in notes show and can be styled, and the style bar stays right over the words you select.
 - Slate notes on the whiteboard open for typing again

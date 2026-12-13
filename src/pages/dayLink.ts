@@ -64,6 +64,18 @@ export function findDayPage<T extends { readonly name: string }>(pages: readonly
   return found;
 }
 
+/**
+ * GT-43: that day's page, found by each page's own day (pageDay.ts: set by hand, its Slates, made, name, saved)
+ * first; among those, one whose name says the day wins, else the one furthest down. No page has that day: by name
+ * only, as before.
+ */
+export function findPageForDay<T extends { readonly name: string; readonly day: string | null }>(pages: readonly T[], d: Day): T | null {
+  const iso = isoDay(d);
+  const same = pages.filter((p) => p.day === iso);
+  if (same.length) return findDayPage(same, d) ?? same[same.length - 1];
+  return findDayPage(pages, d);
+}
+
 /** "2026-11-24", as an address or a widget keeps a day. */
 export const isoDay = (d: Day): string => `${d.year}-${String(d.month).padStart(2, "0")}-${String(d.day).padStart(2, "0")}`;
 
@@ -122,7 +134,7 @@ const tell = (text: string) => {
  * nothing else. Not found: a short note, and the page stays. Either way
  * "date" leaves the address without a reload, so a later reload is as ever.
  */
-export function openDayLink(editor: Editor): void {
+export function openDayLink(editor: Editor, dayOf: (id: TLPageId) => string | null = () => null): void {
   let url: URL;
   try {
     url = new URL(location.href);
@@ -138,7 +150,7 @@ export function openDayLink(editor: Editor): void {
     // The address stays; the jump still happens.
   }
   const day = parseDay(text);
-  const page = day && findDayPage(editor.getPages(), day);
+  const page = day && findPageForDay(editor.getPages().map((p) => ({ id: p.id, name: p.name, day: dayOf(p.id) })), day);
   if (page) {
     if (page.id !== editor.getCurrentPageId()) editor.setCurrentPage(page.id as TLPageId);
     return;

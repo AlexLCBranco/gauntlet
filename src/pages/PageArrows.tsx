@@ -3,6 +3,7 @@ import { SaveStatus } from "../backup/SaveStatus";
 import { DefaultPageMenu, PageRecordType, useEditor, useValue, type Editor, type TLPageId } from "tldraw";
 
 import { showPageStart } from "./keepFilled";
+import { DayButton } from "./DayButton";
 import { nextPage, previousPage } from "./sheet";
 import "./pages.css";
 
@@ -136,6 +137,8 @@ export function PageArrows() {
       {/* The one save status (src/backup/SaveStatus.tsx): here, so it covers
           nothing more of the page's edge. */}
       <SaveStatus />
+      {/* GT-43: the page's day; a click changes it. */}
+      <DayButton />
       <button
         type="button"
         aria-label="Previous page"

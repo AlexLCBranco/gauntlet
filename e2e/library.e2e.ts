@@ -139,7 +139,9 @@ test.describe("GT-32 library: pages save themselves", () => {
 
     const copy = await copyOf(page, two);
     expect(copy.page).toBe("Library 08/12");
-    expect(copy.day).toMatch(/^\d{4}-12-08$/);
+    // GT-43: a page made today is about today; the day in its name comes after the day it was made.
+    expect(copy.dayFrom).toBe("made");
+    expect(copy.day).toBe(await page.evaluate(() => (window as any).editor.getPage((window as any).editor.getCurrentPageId()).meta.made));
     expect(copy.images).toHaveLength(2);
     expect(Object.keys(copy.pictures)).toHaveLength(2);
     const { pictures } = await library(page);

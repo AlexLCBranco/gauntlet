@@ -13,9 +13,10 @@ import { onSiteChange } from "../backup/save";
 import { pictureName } from "../backup/snapshot";
 import { linkedMaps, readWhiteboardMap } from "../maps/linkkit";
 import { MAP_TYPE } from "../maps/MapShape";
-import { dayInName, isoDay } from "../pages/dayLink";
 import { SLATE_TYPE } from "../slate/SlateShape";
 import { tellPageNote } from "../pages/dayLink";
+import { localDay, type DayFrom } from "../pages/pageDay";
+import { pageDayOf } from "../pages/pageDayLive";
 import { KEEP_CHANGED, KEEP_KEY, pagesToLeave, readKeep } from "./keep";
 import { copyProblem, LIBRARY_DIR, LIBRARY_FORMAT, LIBRARY_NOTE, LIBRARY_VERSION, libraryFileName, printText, type LibraryEntry, type LibraryFile, type LibraryNote } from "./format";
 
@@ -84,6 +85,8 @@ interface Gathered {
   readonly maps: Record<string, unknown>;
   readonly bets: Record<string, unknown>;
   readonly slateDates: string[];
+  /** The page's day (GT-43); "saved": the day it is saved on. */
+  readonly day: { readonly day: string; readonly from: DayFrom };
 }
 
 /** A page's records and its widgets' data as they are now (no fetch, no picture read). */
@@ -121,8 +124,9 @@ export function gather(editor: Editor, pageId: TLPageId): Gathered | null {
       if (answer && typeof answer === "object") bets[date] = answer;
     }
   }
-  const print = fingerprint(printText({ page: pageRecord.name, shapes, bindings, assets, boards, maps, bets }));
-  return { print, page: pageRecord.name, pageRecord, shapes, bindings, assets, boards, maps, bets, slateDates: [...slateDates].sort() };
+  const day = pageDayOf(editor, pageId) ?? { day: localDay(new Date()), from: "saved" as const };
+  const print = fingerprint(printText({ page: pageRecord.name, shapes, bindings, assets, boards, maps, bets, day: day.from === "saved" ? null : `${day.from}:${day.day}` }));
+  return { print, page: pageRecord.name, pageRecord, shapes, bindings, assets, boards, maps, bets, slateDates: [...slateDates].sort(), day };
 }
 
 const bundles = new Map<string, { at: number; bundle: Promise<SlateBundle | null> }>();
@@ -180,7 +184,6 @@ export async function buildCopy(g: Gathered, pageId: string, docDb: string, now:
     pictures[assetId] = name;
     blobs.set(name, blob);
   }
-  const day = dayInName(g.page, now.toISOString().slice(0, 10));
   const file: LibraryFile = {
     format: LIBRARY_FORMAT,
     version: LIBRARY_VERSION,
@@ -188,7 +191,8 @@ export async function buildCopy(g: Gathered, pageId: string, docDb: string, now:
     site: location.origin,
     pageId,
     page: g.page,
-    day: day ? isoDay(day) : null,
+    day: g.day.from === "saved" ? localDay(now) : g.day.day,
+    dayFrom: g.day.from,
     print: g.print,
     content: { pageRecord: g.pageRecord, shapes: g.shapes, bindings: g.bindings, assets: g.assets, schema: editorSchema },
     pictures,

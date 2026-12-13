@@ -25,6 +25,7 @@
 // ever moves a page whose copy is checked.
 
 import type { SlateBundle } from "../archive/format";
+import type { DayFrom } from "../pages/pageDay";
 
 export const LIBRARY_FORMAT = "gauntlet-library";
 export const LIBRARY_VERSION = 1;
@@ -42,8 +43,13 @@ export interface LibraryFile {
   readonly pageId: string;
   /** The page's name when saved. */
   readonly page: string;
-  /** The day the page's name says ("2026-12-08"), or null. */
+  /**
+   * The day the page is about ("2026-12-08"; GT-43, src/pages/pageDay.ts): set by hand, its Slates and Bets, the
+   * day it was made, its name, else the day it was saved. Copies made before GT-43: the day its name says, or null.
+   */
   readonly day: string | null;
+  /** Where `day` came from (GT-43); missing in copies made before. "saved" is only a guess (GT-45 "Fix days"). */
+  readonly dayFrom?: DayFrom;
   /** Tells a changed page from the same one (`fingerprint` of `printText`). */
   readonly print: string;
   /** The page's tldraw records as they are: the page itself, every shape on it, its bindings and its pictures' records. */
@@ -130,9 +136,11 @@ export function printText(parts: {
   readonly boards: unknown;
   readonly maps: unknown;
   readonly bets: unknown;
+  /** The page's day and where it came from (GT-43), or null when it is only the day it was saved (that changes daily). */
+  readonly day?: string | null;
 }): string {
   const byId = <T extends { readonly id: string }>(xs: readonly T[]) => [...xs].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-  return JSON.stringify([parts.page, byId(parts.shapes), byId(parts.bindings), byId(parts.assets), parts.boards, parts.maps, parts.bets]);
+  return JSON.stringify([parts.page, byId(parts.shapes), byId(parts.bindings), byId(parts.assets), parts.boards, parts.maps, parts.bets, ...(parts.day ? [parts.day] : [])]);
 }
 
 /** What this browser remembers of each page's copy (localStorage `LIBRARY_NOTE`). */
