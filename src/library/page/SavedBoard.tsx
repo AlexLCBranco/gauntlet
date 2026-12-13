@@ -12,6 +12,7 @@ import { SLATE_TYPE } from "../../slate/SlateShape";
 import { TextBar } from "../../text/TextBar";
 import { watchTextColorVars } from "../../text/colorVars";
 import { textOptions } from "../../text/textColor";
+import { PAGE_CAMERA, keepFilled, showPageStart } from "../../pages/keepFilled";
 import { shapeUtils } from "../../whiteboard/shapeUtils";
 import "../../whiteboard/whiteboard.css";
 import { ShapeFailed } from "../../widgets/WidgetBoundary";
@@ -252,7 +253,8 @@ export default function SavedBoards({ boards, file, go, reload, unreadable, note
     editor.clearHistory();
     editor.setCurrentTool("select");
     editor.updateInstanceState({ isReadonly: true });
-    editor.zoomToFit({ animation: { duration: 0 } });
+    // As the whiteboard opens a page: 100%, its top-left corner in the corner, the view kept on the page.
+    showPageStart(editor);
     const copyIds = new Set([...shown.shapes, ...c.bindings].map((r) => (r as TLRecord).id as string));
     marking.current = startMarking(editor, pageId, copyIds, (m) => queueMarks(boardFile, m));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -307,9 +309,12 @@ export default function SavedBoards({ boards, file, go, reload, unreadable, note
     (window as unknown as { editor: Editor }).editor = ed;
     const stopLinks = linkOpener(ed);
     const stopTextColors = watchTextColorVars(ed);
+    // The page follows the canvas size (window, Hide days) as on the whiteboard.
+    const stopFilled = keepFilled(ed);
     return () => {
       stopLinks?.();
       stopTextColors();
+      stopFilled();
     };
   };
 
@@ -389,7 +394,7 @@ export default function SavedBoards({ boards, file, go, reload, unreadable, note
       )}
       <div className="lib-stage">
         <div className="lib-canvas gauntlet-whiteboard">
-          <Tldraw shapeUtils={shapeUtils} assets={assets} components={components} options={options} licenseKey={import.meta.env.VITE_TLDRAW_LICENSE_KEY || undefined} onMount={mount}>
+          <Tldraw shapeUtils={shapeUtils} assets={assets} components={components} options={options} licenseKey={import.meta.env.VITE_TLDRAW_LICENSE_KEY || undefined} cameraOptions={PAGE_CAMERA} onMount={mount}>
             <BoardkitParts />
             <MapParts />
           </Tldraw>

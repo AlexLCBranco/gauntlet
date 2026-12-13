@@ -3,7 +3,6 @@ import {
   Tldraw,
   type Editor,
   type TLAssetStore,
-  type TLCameraOptions,
   type TLComponents,
   type TLUiOverrides,
 } from "tldraw";
@@ -48,8 +47,7 @@ import { trackPointerOverPage, WidgetPicker, widgetsToolItem } from "../widgets/
 import { useSaveHealth } from "../boards/boardkit";
 import { brushPastEdges, controlsYield, EdgeSelectionForeground, trackBoxKey } from "../pages/edges";
 import { edgeWall } from "../pages/edgeWall";
-import { zoomSteps } from "../pages/camera";
-import { keepFilled, showPageStart, zoomTo100 } from "../pages/keepFilled";
+import { PAGE_CAMERA, keepFilled, showPageStart, zoomTo100 } from "../pages/keepFilled";
 import { keepInsideSheet } from "../pages/keepInside";
 import { PageArrows } from "../pages/PageArrows";
 import { DayLinkNote } from "../pages/DayLinkNote";
@@ -57,7 +55,6 @@ import { openDayLink } from "../pages/dayLink";
 import { keepDayWishes, keepMadeDays, pageDayOf } from "../pages/pageDayLive";
 import { rememberPage } from "../pages/rememberPage";
 import { followPageTitle } from "../pages/tabTitle";
-import { SHEET } from "../pages/sheet";
 import { SheetBackground } from "../pages/SheetBackground";
 import { shapeUtils } from "./shapeUtils";
 import { applyNextMeta, StylePanel } from "../style/StylePanel";
@@ -96,22 +93,6 @@ const DEFAULTS_KEY = "gauntlet:whiteboard:defaults";
 /** Set once "Paste at cursor" was turned on (2026-11-05). */
 const PASTE_AT_CURSOR_KEY = "gauntlet:paste-at-cursor";
 
-const camera: Partial<TLCameraOptions> = {
-  // As in Excalidraw: 100% is one page unit per screen pixel. The page is
-  // at least the window's size and as big as what's on it (pageForWindow;
-  // its bounds and the zoom steps are set by sizePage, SHEET is only the
-  // start). You pan only within the page, and zoom out only while it still
-  // covers the window, so there are never bars.
-  zoomSteps: zoomSteps(1),
-  constraints: {
-    bounds: SHEET,
-    padding: { x: 0, y: 0 },
-    origin: { x: 0.5, y: 0.5 },
-    initialZoom: "default",
-    baseZoom: "default",
-    behavior: "contain",
-  },
-};
 
 const lassoIcon = (
   <div>
@@ -439,7 +420,7 @@ export function Whiteboard() {
         tools={[LassoTool, MarkupTool]}
         overrides={overrides}
         components={components}
-        cameraOptions={camera}
+        cameraOptions={PAGE_CAMERA}
         options={options}
         onMount={(e) => {
           return setUp(e);

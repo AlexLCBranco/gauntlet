@@ -1,7 +1,25 @@
-import { atom, type Editor } from "tldraw";
+import { atom, type Editor, type TLCameraOptions } from "tldraw";
 
 import { coverZoom, pageForWindow, zoomSteps } from "./camera";
-import type { Box } from "./sheet";
+import { SHEET, type Box } from "./sheet";
+
+/** The camera of the whiteboard and of Saved boards: as in Excalidraw, 100%
+    is one page unit per screen pixel. The page is at least the window's
+    size and as big as what's on it (pageForWindow; its bounds and the zoom
+    steps are set by sizePage, SHEET is only the start). You pan only within
+    the page, and zoom out only while it still covers the window, so there
+    are never bars. */
+export const PAGE_CAMERA: Partial<TLCameraOptions> = {
+  zoomSteps: zoomSteps(1),
+  constraints: {
+    bounds: SHEET,
+    padding: { x: 0, y: 0 },
+    origin: { x: 0.5, y: 0.5 },
+    initialZoom: "default",
+    baseZoom: "default",
+    behavior: "contain",
+  },
+};
 
 /** The current page, in page units: at least the window's size at 100%,
     and as big as what's on it (see pageForWindow). null until the
