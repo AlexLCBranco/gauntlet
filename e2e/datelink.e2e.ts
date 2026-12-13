@@ -34,7 +34,8 @@ test.describe("GT-49 a link for each day", () => {
     await page.getByTestId("flip-newer").click();
     await expect(name(page)).toHaveText("P13b");
     expect(await search(page)).toBe("?date=2026-11-13&page=2");
-    await page.getByTestId("strip-day").last().click();
+    await page.getByTestId("day-picker-toggle").click();
+    await page.getByTestId("pick-day").first().click();
     await expect(name(page)).toHaveText("P16");
     expect(await search(page)).toBe("?date=2026-11-16");
 

@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-13
+- Saved boards: a Pages list beside the board, in place of the strip along the bottom
+  Nothing covers the board any more: it fills everything under the top bar, and "Pages ›" opens the small pictures of your saved boards, newest first, down the left side, where the board makes room for them; a click opens one and the list stays until you close it (the button, its ✕ or Escape).
 - Saved boards: the board stays put, as on the whiteboard
   A saved board now opens at 100% with its top-left corner in the corner, like a page on the whiteboard, and the wheel only moves it as far as what is on it: no more scrolling off into empty space.
 - GT-51 — The whiteboard keeps 7 pages

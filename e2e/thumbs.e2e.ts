@@ -171,14 +171,16 @@ test.describe("GT-44 a small picture of every saved board", () => {
 
     const net = watchRequests(page);
     await page.goto("/library/");
-    // GT-47: the pictures are in the strip of days.
-    const item = page.locator(`[data-testid="strip-day"][data-file="${fileOf(one)}.json"]`);
+    // The pictures are in the Pages panel.
+    await page.getByTestId("day-picker-toggle").click();
+    const item = page.locator(`[data-testid="pick-day"][data-file="${fileOf(one)}.json"]`);
     await expect(item.getByTestId("saved-board-picture")).toHaveAttribute("data-state", "picture", { timeout: 15_000 });
     await expect.poll(async () => (await files(page))[`${fileOf(one)}.webp`]?.width ?? 0).toBe(320);
     await expect.poll(async () => Object.keys(await files(page))).not.toContain(`${fileOf(two)}.webp`);
     // Shown again: read from the folder, not made again.
     const made = (await files(page))[`${fileOf(one)}.webp`].modified;
     await page.reload();
+    await page.getByTestId("day-picker-toggle").click();
     await expect(item.getByTestId("saved-board-picture")).toHaveAttribute("data-state", "picture");
     expect((await files(page))[`${fileOf(one)}.webp`].modified).toBe(made);
     net.stop();
