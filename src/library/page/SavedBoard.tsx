@@ -24,6 +24,7 @@ import { readCopy, readMarks, readPicture, writeMarks } from "../shelf";
 import { startMarking, type Marking } from "./marking";
 import { Calendar } from "./Calendar";
 import { DayStrip, readStripHidden, writeStripHidden } from "./DayStrip";
+import { SendToWhiteboard } from "./Send";
 import { Settings } from "./Settings";
 
 // GT-46 (owner, 2026-12-11): Saved boards is one board at a time, filling
@@ -39,8 +40,8 @@ import { Settings } from "./Settings";
 // Its widgets show the live boards, maps, nights and bets days; an NBA
 // Slate whose day the live schedule no longer has draws from the copy
 // (open.ts). Its pictures are read from the save folder's gauntlet-images.
-// Step 4: "Put back in the whiteboard" goes to the whiteboard, which adds
-// it as a page again (../putBack.ts).
+// Step 4, GT-50: "Send to whiteboard" asks the whiteboard (its tab, or the
+// next time it opens) to add it as a page again; this tab stays here (Send.tsx).
 // Step 3: "Add changes" lets you write and draw on top (marking.ts); the
 // marks are saved beside the copy (marks.ts), never into anything else.
 
@@ -336,7 +337,7 @@ export default function SavedBoards({ boards, file, go, reload, unreadable, note
         </span>
         {copy && (
           <>
-            <span className="lib-bar-look" data-testid="saved-board-look" title="To really change this board, put it back in the whiteboard.">
+            <span className="lib-bar-look" data-testid="saved-board-look" title="To really change this board, send it to the whiteboard.">
               {adding ? "Write and draw on top. The board under your marks stays as it was." : "Look only: point at things and click links."}
             </span>
             {saveText && (
@@ -349,11 +350,7 @@ export default function SavedBoards({ boards, file, go, reload, unreadable, note
                 {adding ? "Done" : "Add changes"}
               </button>
             )}
-            {editor && (
-              <button type="button" className="lib-bar-add" data-testid="saved-board-put-back" onClick={() => void marksWritten().then(() => location.assign(`/?putback=${encodeURIComponent(got!.file)}`))} title="Add this board to the whiteboard again, as its last page, to change it for real.">
-                Put back in the whiteboard
-              </button>
-            )}
+            {editor && got && <SendToWhiteboard file={got.file} pageId={copy.pageId} before={marksWritten} />}
           </>
         )}
         <Settings boards={boards} reload={reload} unreadable={unreadable} />

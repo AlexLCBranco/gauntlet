@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-13
+- GT-50 — "Send to whiteboard": the Saved boards tab stays Saved boards
+  "Put back in the whiteboard" is now "Send to whiteboard": the board shows up as the last page of your open whiteboard tab (or the next time the whiteboard opens) while you stay in Saved boards, which says "It's in the whiteboard now" with Undo and "Go to whiteboard"; a board already there says "In the whiteboard".
 - GT-49 — A link for each day
   /library/?date=2026-11-14 opens that day in Saved boards and the address follows as you flip, so Back and bookmarks work; a day with no board shows the closest one with a note ("No board on 14 Nov. Showing 13 Nov."), and the whiteboard's own /?date= link now opens Saved boards when that day's page has left the whiteboard.
 - GT-48 — Calendar and search to jump to any day

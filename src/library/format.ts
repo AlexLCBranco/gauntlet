@@ -157,7 +157,15 @@ export interface LibraryEntry {
   readonly shot?: string;
   /** GT-49: the day it is listed under in Saved boards ("2026-11-14"), so the whiteboard's "/?date=" can tell a day that left it. Missing in entries written before. */
   readonly day?: string;
+  /**
+   * GT-50: the page's print right after it arrived from Saved boards. While the page still has it, the copy it came
+   * from is its copy (marks and all): it is not written again, so sending (and Undo) never touch the copy.
+   */
+  readonly arrived?: string;
 }
+
+/** The copy is checked and holds the page as it is now (written from it, or the copy it arrived from, GT-50). */
+export const copyUpToDate = (entry: LibraryEntry | undefined, print: string | undefined): boolean => !!entry?.checked && print !== undefined && (entry.print === print || entry.arrived === print);
 
 export interface LibraryNote {
   /** The folder the copies are in (its name). */

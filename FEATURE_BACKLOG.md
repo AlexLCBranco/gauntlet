@@ -15,17 +15,6 @@ checklists, no browser windows left open. tldraw is pinned at 5.5.2: check its o
 ## Ready
 
 
-### GT-50 — "Send to whiteboard": the Saved boards tab stays Saved boards
-**In short:** Sending a board to the whiteboard no longer turns your Saved boards tab into a whiteboard.
-**Batch:** J
-From the owner, 2026-12-11: "I want the whiteboard tab to always stay the whiteboard." His pick: send it, stay here.
-- "Put back in the whiteboard" becomes "Send to whiteboard". The Saved boards tab never leaves `/library/` (today it goes to `/?putback=`).
-- If a whiteboard tab is open, the page shows up there by itself, as the last page, with everything GT-32 step 4 already does (same ids, marks as drawings, missing boards, maps and pictures restored).
-- If no whiteboard tab is open, the page waits and is added the next time the whiteboard opens.
-- Saved boards says "It's in the whiteboard now" with "Undo" and "Go to whiteboard". Undo takes it out of the whiteboard again; the saved copy is never touched either way.
-- A board that is already in the whiteboard shows "In the whiteboard" instead of the button.
-**Tests:** e2e with two tabs: sending adds the page in the whiteboard tab while the Saved boards tab keeps its address and board; with no whiteboard tab, the page is there on the next open; Undo removes it and the copy is byte-for-byte the same; sending twice never adds the page twice.
-
 ### GT-51 — The whiteboard keeps 7 pages
 **In short:** The whiteboard holds today and the last few days; everything older lives in Saved boards.
 **Batch:** J

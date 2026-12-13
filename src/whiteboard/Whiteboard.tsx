@@ -366,12 +366,11 @@ function setUp(editor: Editor) {
   void import("../library/library").then(({ keepLibrary }) => {
     if (!libraryGone) stopLibrary = keepLibrary(editor, `TLDRAW_DOCUMENT_v2${PERSISTENCE_KEY}`);
   });
-  // "Put back in the whiteboard" from Saved boards ("/?putback=<file>", GT-32 step 4).
-  if (new URLSearchParams(location.search).has("putback")) {
-    void import("../library/putBack").then(({ openPutBack }) => {
-      if (!libraryGone) openPutBack(editor, `TLDRAW_DOCUMENT_v2${PERSISTENCE_KEY}`);
-    });
-  }
+  // "Send to whiteboard" from Saved boards, in another tab or before this one opened (GT-50, src/library/sends.ts).
+  let stopSends: (() => void) | null = null;
+  void import("../library/sendsLive").then(({ keepSends }) => {
+    if (!libraryGone) stopSends = keepSends(editor, `TLDRAW_DOCUMENT_v2${PERSISTENCE_KEY}`);
+  });
   // Excalidraw pastes and .excalidraw files: our own import (src/import/excalidraw/).
   ourExcalidrawImport(editor);
   // Pasted or inserted pictures arrive inside the window (src/pages/arrive.ts).
@@ -383,6 +382,7 @@ function setUp(editor: Editor) {
     stopApps();
     libraryGone = true;
     stopLibrary?.();
+    stopSends?.();
     stopTakeBackMaps();
     stopCopies();
     stopTakeBack();

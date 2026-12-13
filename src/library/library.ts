@@ -20,7 +20,7 @@ import { pageDayOf } from "../pages/pageDayLive";
 import { drawThumb, thumbName } from "./thumb";
 import { KEEP_CHANGED, KEEP_KEY, pagesToLeave, readKeep } from "./keep";
 import { listedDay } from "./list";
-import { copyProblem, LIBRARY_DIR, LIBRARY_FORMAT, LIBRARY_NOTE, LIBRARY_VERSION, libraryFileName, printText, type LibraryEntry, type LibraryFile, type LibraryNote } from "./format";
+import { copyProblem, copyUpToDate, LIBRARY_DIR, LIBRARY_FORMAT, LIBRARY_NOTE, LIBRARY_VERSION, libraryFileName, printText, type LibraryEntry, type LibraryFile, type LibraryNote } from "./format";
 
 // GT-32 step 1: every page saves itself to the library (format.ts says what
 // a copy holds and why). A page is written again when it changed: its own
@@ -47,7 +47,7 @@ export function readNote(): LibraryNote | null {
   }
 }
 
-function keepEntry(folder: string, pageId: string, entry: LibraryEntry): void {
+export function keepEntry(folder: string, pageId: string, entry: LibraryEntry): void {
   const before = readNote();
   const pages = before?.folder === folder ? before.pages : {};
   try {
@@ -319,7 +319,7 @@ export function keepLibrary(editor: Editor, docDb: string): () => void {
       if (!g) continue;
       const had = readNote();
       const entry = had?.folder === folder.name ? had.pages[pageId] : undefined;
-      if (entry?.checked && entry.print === g.print) continue;
+      if (copyUpToDate(entry, g.print)) continue;
       try {
         const { file, blobs } = await buildCopy(g, pageId, docDb, new Date(), editor.store.schema.serialize());
         const problem = await writeAndCheck(folder, file, blobs);
@@ -355,13 +355,13 @@ export function keepLibrary(editor: Editor, docDb: string): () => void {
     const note = readNote();
     const ready = (id: string) => {
       const entry = note?.folder === folderName ? note.pages[id] : undefined;
-      return !!entry?.checked && entry.print === gather(editor, id as TLPageId)?.print;
+      return copyUpToDate(entry, gather(editor, id as TLPageId)?.print);
     };
     const pages = editor.getPages().map((p) => ({ id: p.id, pinned: p.meta?.keep === true, name: p.name }));
     const keep = readKeep();
     const { leave } = pagesToLeave(pages, keep, editor.getCurrentPageId(), ready);
     if (!leave.length) return;
-    // Not an undo step: the page is in Saved boards, and "Put back in the whiteboard" brings it back.
+    // Not an undo step: the page is in Saved boards, and "Send to whiteboard" brings it back.
     editor.run(() => {
       for (const id of leave) editor.deletePage(id as TLPageId);
     }, { history: "ignore", ignoreShapeLock: true });

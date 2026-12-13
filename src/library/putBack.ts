@@ -6,25 +6,22 @@ import { readWhiteboardBoard, writeWhiteboardBoard } from "../boards/boardkit";
 import { registryChanged } from "../boards/registry";
 import { readWhiteboardMap, writeWhiteboardMap } from "../maps/linkkit";
 import { mapListChanged } from "../maps/mapList";
-import { tellPageNote } from "../pages/dayLink";
 import { SLATE_TYPE } from "../slate/SlateShape";
 import { placingLive } from "../widgets/copies";
 import type { LibraryFile } from "./format";
 import { withMarks, type MarksFile } from "./marks";
 import { withSlateFallback } from "./open";
-import { readCopy, readMarks, readPicture } from "./shelf";
+import { readPicture } from "./shelf";
 
-// GT-32 step 4: "Put back in the whiteboard". The "Saved boards" page sends
-// the whiteboard to "/?putback=<file>"; the whiteboard (this tab, the only
-// place its pages live) adds the saved board as a page again, alive: the
+// GT-32 step 4, GT-50: "Send to whiteboard". Saved boards leaves a request
+// (sends.ts) and stays where it is; the whiteboard (the only place its pages
+// live) takes it in (sendsLive.ts) and adds the saved board as a page again, alive: the
 // last page of the list, with the copy's own ids (so the library goes on
 // writing the same copy), its marks as ordinary drawings, and what its
 // widgets need that the browser no longer has: a board or map deleted since
 // (the copy's own, same id), a picture (from gauntlet-images), an NBA
 // night the live schedule no longer has (drawn from the copy). A page still
 // in the whiteboard is only shown: nothing is added twice.
-
-export const PUT_BACK_PARAM = "putback";
 
 const done = <T>(r: IDBRequest<T>): Promise<T> =>
   new Promise((resolve, reject) => {
@@ -95,12 +92,15 @@ async function slatesFromCopy(copy: LibraryFile, shapes: readonly { type: string
   return out;
 }
 
-/** Adds the saved board to the whiteboard as its last page and shows it. Returns what to tell the owner. */
-export async function putBack(editor: Editor, docDb: string, copy: LibraryFile, marks: MarksFile | null): Promise<string> {
+/**
+ * Adds the saved board to the whiteboard as its last page (shown when `show`). Returns what to tell the owner, and
+ * whether it was added (false: it was there already).
+ */
+export async function putBack(editor: Editor, docDb: string, copy: LibraryFile, marks: MarksFile | null, show = true): Promise<{ text: string; added: boolean }> {
   const pageId = copy.pageId as TLPageId;
   if (editor.getPage(pageId)) {
-    editor.setCurrentPage(pageId);
-    return `"${copy.page}" is already in the whiteboard: here it is.`;
+    if (show) editor.setCurrentPage(pageId);
+    return { text: `"${copy.page}" is already in the whiteboard.`, added: false };
   }
   putWidgetData(copy);
   const missing = await putPictures(docDb, copy.pictures);
@@ -121,41 +121,11 @@ export async function putBack(editor: Editor, docDb: string, copy: LibraryFile, 
     editor.createPage({ id: pageId, name: pageRecord.name, meta: { made: null, ...pageRecord.meta } });
     placingLive(() => editor.store.put(all.filter((r) => r.typeName !== "page")));
   });
-  editor.setCurrentPage(pageId);
-  editor.zoomToFit({ animation: { duration: 0 } });
-  return missing ? `"${copy.page}" is back in the whiteboard, but ${missing} of its pictures ${missing === 1 ? "is" : "are"} missing from the save folder.` : `"${copy.page}" is back in the whiteboard.`;
+  if (show) {
+    editor.setCurrentPage(pageId);
+    editor.zoomToFit({ animation: { duration: 0 } });
+  }
+  const text = missing ? `"${copy.page}" is back in the whiteboard, but ${missing} of its pictures ${missing === 1 ? "is" : "are"} missing from the save folder.` : `"${copy.page}" is back in the whiteboard.`;
+  return { text, added: true };
 }
 
-/**
- * Read once when the whiteboard has loaded: "/?putback=<file>" puts that
- * saved board back (the address loses it at once, so a reload doesn't do it
- * again). The outcome is a short note at the top.
- */
-export function openPutBack(editor: Editor, docDb: string): void {
-  let url: URL;
-  try {
-    url = new URL(location.href);
-  } catch {
-    return;
-  }
-  const file = url.searchParams.get(PUT_BACK_PARAM);
-  if (file === null) return;
-  url.searchParams.delete(PUT_BACK_PARAM);
-  try {
-    history.replaceState(history.state, "", url.pathname + url.search + url.hash);
-  } catch {
-    // The address stays; the put back still happens.
-  }
-  void (async () => {
-    try {
-      const copy = await readCopy(file);
-      if (copy === "needs-permission") throw new Error("The browser needs your OK to read your save folder: open Saved boards and click \"Let this page read the folder\", then try again.");
-      if (typeof copy === "string") throw new Error(copy);
-      const marks = await readMarks(file, copy.pageId);
-      tellPageNote(await putBack(editor, docDb, copy, typeof marks === "string" ? null : marks));
-    } catch (error) {
-      tellPageNote(`The board could not be put back. ${error instanceof Error ? error.message : ""}`.trim());
-    }
-    (window as unknown as { gauntletPutBackDone?: boolean }).gauntletPutBackDone = true;
-  })();
-}

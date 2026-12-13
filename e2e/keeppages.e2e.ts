@@ -76,7 +76,8 @@ test.describe("GT-32 the whiteboard keeps its newest pages", () => {
     expect(names).toHaveLength(30);
     expect(names[0]).toBe("Page 2");
     await expect(page.getByTestId("day-link-note")).toContainText('"Page 1" moved to Saved boards. The whiteboard keeps its newest 30 pages.');
-    // A reload keeps 30.
+    // A reload keeps 30 (once tldraw has saved: it writes 350 ms after a change).
+    await page.waitForTimeout(1_000);
     await page.reload();
     await page.waitForFunction(() => "editor" in window);
     expect(await pageNames(page)).toHaveLength(30);
@@ -84,9 +85,10 @@ test.describe("GT-32 the whiteboard keeps its newest pages", () => {
     // It is in Saved boards; put back, it is the last page, and the oldest now ("Page 2") leaves instead.
     await page.goto(`/library/?open=${ids[0]!.replace(/^page:/, "")}.json`);
     await expect(page.getByTestId("saved-board-name")).toHaveText("Page 1");
-    await page.getByTestId("saved-board-put-back").click();
-    await page.waitForFunction(() => (window as any).gauntletPutBackDone === true && "gauntletLibrary" in window);
-    expect((await pageNames(page)).at(-1)).toBe("Page 1");
+    await page.getByTestId("saved-board-send").click();
+    await expect(page.getByTestId("saved-board-sent")).toBeVisible();
+    await openWhiteboard(page);
+    await expect.poll(async () => (await pageNames(page)).at(-1), { timeout: 20_000 }).toBe("Page 1");
     await saveNow(page);
     const after = await pageNames(page);
     expect(after).toHaveLength(30);

@@ -265,3 +265,6 @@ body {
 .lib-cal-hits ul { list-style: none; margin: 0; padding: 0; }
 .lib-cal-hits button { width: 100%; text-align: left; font: inherit; color: var(--lib-text); background: none; border: 0; border-radius: 6px; padding: 3px 6px; cursor: pointer; }
 .lib-cal-hits button:hover { background: var(--lib-line); }
+/* GT-50: "It's in the whiteboard now", with Undo and "Go to whiteboard". */
+.lib-sent { font-size: 14px; color: var(--lib-text); display: inline-flex; align-items: center; gap: 8px; }
+.lib-sent-failed { color: #f0c890; }
