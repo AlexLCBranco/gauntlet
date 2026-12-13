@@ -264,11 +264,10 @@ test("GT-41: a note's coloured words show coloured on the whiteboard; words styl
 });
 
 // Before calendarkit CK-68 / footykit FK-118 the bar opened ~160 px (CalendarKit) and ~630 px (FootyKit) from the
-// selected words. With them it is right on NBA cards, but FootyKit places it from where the last selection put it, so
-// on a football card it is 5-40 px off after the selection grows (footykit FK-119). The selection grows one letter at
-// a time and the bar is checked after each, so that bug fails this every run. When FK-119 is pinned, drop test.fail.
+// selected words. Before footykit FK-119 a football card's bar was 5-40 px off once the selection grew (FootyKit
+// placed it from where the last selection put it). The selection grows one letter at a time and the bar is checked
+// after each, so either bug fails this every run.
 test("GT-41: the bar that styles a note's selected words opens right over (or under) them on the whiteboard", async ({ page }) => {
-  test.fail(true, "FootyKit places the style bar from its last place, not its box's corner (footykit FK-119, GT-41 Blocked)");
   const day = await bothDay(page);
   const [g0] = day.ids as [string];
   const [m0] = day.matches as [string];

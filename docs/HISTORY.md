@@ -1366,3 +1366,5 @@ Part 6, copies are independent (DECISIONS 2026-11-14). Before: a board or
 map widget copied on the whiteboard showed the same board or map (an edit
 on one showed on both). After: its own board or map ("X (copy)"), a linked
 pair copied as a pair; one Ctrl+Z takes it away. e2e/copies.e2e.ts (5).
+
+BATCH G (2026-12-12, 3rd run): GT-41 still not shipped: CK-68 and FK-118 shipped and are pinned (calendarkit 34d6b73 v1.122.0, footykit 9bd7931 v0.129.0), but FootyKit’s StyleBar measures the bar with getBoundingClientRect() while it still sits at its last place and scale, so from the 2nd selection change it gets left = new − old (seen: -7.6px, 0px) and sits at the Slate’s corner. CalendarKit’s bar is exact at every step. Written footykit FK-119; GT-41 waits for it. e2e/slatemarks.e2e.ts bar test now grows the selection letter by letter (fails every run on FK-118, at 2 letters) and is test.fail: drop that once FK-119 is pinned. Everything else of GT-41 is on main (see the 2nd-run line below).

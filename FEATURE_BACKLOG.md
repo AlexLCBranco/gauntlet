@@ -15,25 +15,6 @@ checklists, no browser windows left open. tldraw is pinned at 5.5.2: check its o
 ## Ready
 
 
-### GT-41 — Slate widgets: game marks and styled notes arrive on the whiteboard
-**In short:** The eyes, stay-away and other game marks, and coloured words in notes, work in the Slates on the whiteboard exactly as on the sites.
-**Batch:** G
-From the owner, 2026-12-10 (same messages as calendarkit CK-55, CK-56 and footykit FK-113, FK-114).
-**Unblocked (2026-12-12):** calendarkit CK-55 shipped (v1.110.0), calendarkit CK-56 shipped (v1.111.0), footykit FK-113 shipped (v0.125.0), footykit FK-114 shipped (v0.126.0)
-**Answered (2026-12-12):** The NBA cards on the whiteboard show marks as icons only (CalendarKit's live copy has no eyes button or menu): how do the buttons arrive? → CalendarKit first (calendarkit CK-67). FootyKit's menu is placed by window coordinates, wrong inside the scaled widget: footykit FK-117.
-**Answered (2026-12-12):** Is each mark change a whiteboard undo step? → No: like notes, Ctrl+Z on the whiteboard leaves marks alone; a mark is cleared in its menu.
-**Unblocked (2026-12-12):** calendarkit CK-67 shipped (v1.121.0), footykit FK-117 shipped (v0.128.0)
-**Answered (2026-12-12):** The note style bar opens far from the selected words on the whiteboard (kits place it by window coordinates): fix it in CalendarKit and FootyKit first? → Yes, kits first (calendarkit CK-68, footykit FK-118). The rest of GT-41 is on main since 2026-12-12 (new pins, marks, notes, e2e/slatemarks.e2e.ts); the bar test there is marked as expected to fail.
-**Unblocked (2026-12-12):** calendarkit CK-68 shipped (v1.122.0), footykit FK-118 shipped (v0.129.0)
-Blocked: waits for footykit FK-119 (2026-12-12: with the new pins the bar sits right on NBA cards, but on football cards it jumps to the Slate’s corner, about 43 px from the words, as soon as the selection grows past one letter: FootyKit measures the bar where the last selection put it)
-- Bring the new Slate code in (the pinned packages, as every Slate update before).
-- Marks set on the whiteboard show on the sites and the other way round (same storage as notes). The mark buttons sit
-  where they sit on the site, scale with the widget, and each change is one undo step.
-- Notes' styled words (CK-56 / FK-114) show and can be edited in the widget; the note keeps its fixed size and own scroll.
-- NBA + Football Slate and My Slate included.
-**Tests:** e2e: set each mark on a whiteboard Slate → reload keeps it, the site shows it; a note with a coloured word
-shows coloured; the Slate speed tests still pass.
-
 ### GT-43 — Every board knows its real day
 **In short:** Each board shows the day it is about, not the day it was saved.
 **Batch:** H

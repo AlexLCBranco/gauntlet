@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-12
+- GT-41 — Slate widgets: game marks and styled notes arrive on the whiteboard
+  On every Slate on the whiteboard (NBA, Football, NBA + Football, My Slate) the eyes under a note open the marks menu next to them, marks are the game's and show on the sites too, coloured words in notes show and can be styled, and the style bar stays right over the words you select.
 - Slate notes on the whiteboard open for typing again
   Since CalendarKit and FootyKit can colour words in notes, a click on a football card's note on the whiteboard did nothing and the style panel no longer stepped aside for a note under it; both work again, and a press on a note's eyes or its marks menu no longer moves the Slate.
 - GT-39 — Hover popups grow and shrink with their widget
@@ -16,6 +18,7 @@ No version numbers here: gauntlet's package.json stays 0.1.0, so entries go unde
 - GT-40 — Colour or style only the part of a text you selected
   While typing in a text box (or a shape's or arrow's label), pick a few words and a small bar shows over them: bold, italic, underline, strikethrough, highlight, a link and "A" for a colour (the whiteboard's colours, the dark ones and your own); only those words change, they stay after a reload, in copies, in saved boards and in the PNG, and each change is one undo (board cards and list titles come with GT-52).
 ### Internal
+- Pin: FootyKit to ebf9575 (v0.129.1, FK-119); the style bar test is no longer marked expected to fail
 - Pins: CalendarKit to 34d6b73 (v1.122.0, CK-68), FootyKit to 9bd7931 (v0.129.0, FK-118); the style bar test grows the selection letter by letter, so FootyKit FK-119's bug fails it every run
 - Pins: CalendarKit to 4eefb29 (v1.121.0), FootyKit to f824dc6 (v0.128.0); e2e reads Slate notes as editable boxes; e2e/slatemarks.e2e.ts (GT-41's marks and styled notes)
 - e2e: the Combined Slate test waits until both Slates' football badges have settled before comparing their cards (FootyKit's short-name badges come late).
