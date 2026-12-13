@@ -27,6 +27,39 @@ Blocked: waits for boardkit BD-10
 **Tests:** e2e: colour two words of a board card, reload → still coloured; the same in a list title and a free card;
 copy / paste keeps it; export shows it; undo; a board made before this item still opens.
 
+### GT-55 — Double-clicking a widget never makes a text box
+**In short:** A text box is only made by double-clicking empty space on the whiteboard, never on top of a widget.
+**Batch:** K
+From the owner, 2026-12-13 (picture: an empty text box sitting on a widget): "i shouldnt be able to create a writing box over a widget those should only be created by clicking on open space in the whiteboard".
+- A double-click whose point is inside any widget (Slate, football Slate, combined, Bets, board, map, cup table, stats card) makes no text box, also on the widget's empty parts and its edge. The widget's own double-click actions (edit a card, a note) keep working.
+- Double-click on empty page space still makes one. Text typed by the text tool chosen on purpose from the toolbar may still be placed anywhere.
+**Tests:** e2e: double-click on each widget kind's empty area → no new text shape; on empty space → one.
+
+### GT-56 — The NBA Cup table counts for the page's day
+**In short:** A page that holds an NBA Cup table knows its day from that table, so a second page for the same day gets the right day.
+**Batch:** K
+From the owner, 2026-12-13 (picture: page 15 / 30, "NBA Cup · Group play, Through Wed, Nov 25", shown as "Day: Thu 10 Dec 2026"): "the date of this board is wrong this was a complimentary board/ second page of the board for the final cup group game day".
+- Why it happened: a page's day comes from its Slates and Bets widgets (GT-43, `DAY_WIDGET_TYPES`); the Cup table is not in that list, so the page fell back to another guess. Add the Cup table (the day it was put in / is set to) to the widgets that give a page its day. Slates and Bets still win when both are there.
+- A page with no day widget at all, made right after a page that has a day by hand or by widget, starts with that neighbour's day instead of the day it was made (it is usually a second page for the same day). "Change day" still overrides everything.
+- Saved boards (GT-32) and "Fix days" (GT-45) use the same rule. First find out what the Cup table stores as its day and say in the report what page 15 gets.
+**Tests:** unit: `pageDay` with only a Cup table; with a Cup table and a Slate; a new empty page after a dated page. e2e: a page with only the Cup table shows the table's day.
+
+### GT-53 — Bets widget: stack the cards top to bottom, and show the day's plus / minus
+**In short:** The Bets widget can show its cards in one column instead of a row, and its title shows how much the day won or lost.
+**Batch:** L
+From the owner, 2026-12-13 (picture: "Bets · 11/12/2026", four cards in a row): "option of displaying it vertically and the daily +-".
+- A switch on the widget (shown on hover / when selected): Row | Column. Column = one card per line, same card size. Saved with the widget, kept by copy and by saved boards.
+- Next to the title: the day's result over every settled bet shown, green with "+" or red with "−", in the same money format as the cards. Each kind of money (real, bonus, hypothetical; GT-37) gets its own number, never added together. Pending bets are not counted; a small "2 pending" follows when there are any.
+**Tests:** e2e: switch to Column, reload → still Column; a day with one win and three losses shows the right total; pending bets left out.
+
+### GT-54 — "Which Slate": NBA + my football Slate
+**In short:** The Slate picker offers one more choice: NBA together with only the football games you picked ("My Slate").
+**Batch:** L
+From the owner, 2026-12-13: "add nba + my slate for football as one of the options on the gauntlet which slate section".
+- In the widget picker's Slate part, next to NBA, football and NBA + football: "NBA + My Slate". It is the combined Slate (GT-24 rules: NBA cards keep their size, NBA first) with the football side being footykit's My Slate (FK-97) for that day. Notes on the football side follow GT-33.
+- A day with nothing picked in My Slate shows the NBA part and one line "No football games picked for this day".
+**Tests:** e2e: insert it on a day with 2 picked games → NBA cards + those 2 only; hover works on both sides; a day with none picked.
+
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 ### GT-18 — Arrows attach to one card
