@@ -15,16 +15,6 @@ checklists, no browser windows left open. tldraw is pinned at 5.5.2: check its o
 ## Ready
 
 
-### GT-44 — A small picture of every saved board
-**In short:** Each saved board gets a small picture, so you can spot a day at a glance.
-**Batch:** H
-From the owner, 2026-12-11 (Saved boards redesign).
-- When a page's copy is saved, a small picture of the page (about 320 px wide) is saved beside it in the save folder. Only when the page really changed, and never slowing down or blocking the save.
-- Copies that have no picture yet get one the first time Saved boards shows them; until then they show a plain dark tile with the day.
-- Pictures live only in the save folder. Nothing is added to the site and no request goes to Vercel for them.
-- Deleting a copy deletes its picture.
-**Tests:** e2e (disk config): saving a page writes its picture; an unchanged page does not rewrite it; a copy without a picture gets one when shown; the save-time budget of the speed tests still passes; the network log shows zero requests for pictures.
-
 ### GT-45 — "Fix days": set the day of the old boards in one go
 **In short:** One screen shows your old boards with a guessed day each; you say yes or change it.
 **Batch:** H

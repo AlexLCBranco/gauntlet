@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-12
+- GT-44 — A small picture of every saved board
+  Each saved board now has a small picture beside its copy in your save folder (made when the page changes, never slowing the save); Saved boards shows it next to the day, makes one for old copies the first time it shows them, and a plain dark tile with the day until then.
 - GT-43 — Every board knows its real day
   Each page now shows its day next to the page arrows ("Day: Sat 14 Nov 2026"): the day you set with "Change day", else its Slates' or Bets' day, else the day the page was made, else the day in its name; saved boards keep that day, and a day link (/?date=) finds a page by it even when its name has no day.
 - GT-41 — Slate widgets: game marks and styled notes arrive on the whiteboard

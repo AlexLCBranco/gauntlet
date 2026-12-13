@@ -153,6 +153,8 @@ export interface LibraryEntry {
   readonly checked: boolean;
   /** Why not (checked false). */
   readonly problem?: string;
+  /** GT-44: what the page looked like when its picture was last made (`fingerprint`); none: no picture yet. */
+  readonly shot?: string;
 }
 
 export interface LibraryNote {

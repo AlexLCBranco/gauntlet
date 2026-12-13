@@ -2,6 +2,7 @@ import { backupFolder, locked, permission, picturesDir, writeFile, type Folder }
 import { LIBRARY_DIR, libraryProblem, type LibraryFile } from "./format";
 import type { ListedBoard } from "./list";
 import { MARKS_DIR, marksProblem, type MarksFile } from "./marks";
+import { drawThumb, thumbName, thumbOf } from "./thumb";
 
 // GT-32 step 2: reads the library (step 1 writes it, library.ts) from the
 // picked save folder, for the "Saved boards" page. Reads only, but for a
@@ -35,12 +36,19 @@ export async function readShelf(): Promise<Shelf> {
   const boards: ListedBoard[] = [];
   let unreadable = 0;
   if (dir) {
+    const names = new Set<string>();
+    for await (const entry of dir.values()) if (entry.kind === "file") names.add(entry.name);
+    // GT-44: a copy deleted (by hand, in the folder) takes its picture with it.
+    for (const n of names) {
+      const copy = thumbOf(n);
+      if (copy && !names.has(copy)) await dir.removeEntry(n).catch(() => {});
+    }
     for await (const entry of dir.values()) {
       if (entry.kind !== "file" || !entry.name.endsWith(".json")) continue;
       try {
         const v = JSON.parse(await (await (entry as FileSystemFileHandle).getFile()).text()) as LibraryFile;
         if (libraryProblem(v)) throw new Error(libraryProblem(v)!);
-        boards.push({ file: entry.name, page: v.page, day: v.day, savedAt: v.savedAt, things: v.content.shapes.length });
+        boards.push({ file: entry.name, page: v.page, day: v.day, savedAt: v.savedAt, things: v.content.shapes.length, picture: names.has(thumbName(entry.name)) });
       } catch {
         unreadable += 1;
       }
@@ -62,6 +70,40 @@ export async function readCopy(file: string): Promise<LibraryFile | string> {
   } catch {
     return "This saved board is not in the library (it may have been moved or deleted).";
   }
+}
+
+/** GT-44: a saved board's picture, or null when it has none yet. */
+export async function readThumb(file: string): Promise<Blob | null> {
+  const folder = await readyFolder();
+  if (typeof folder === "string") return null;
+  const dir = await libraryDir(folder);
+  try {
+    return dir ? await (await dir.getFileHandle(thumbName(file))).getFile() : null;
+  } catch {
+    return null;
+  }
+}
+
+/** GT-44: makes the picture of a copy that has none (from the copy and its pictures in the folder), writes it beside the copy, and gives it. */
+export async function makeThumb(file: string): Promise<Blob | null> {
+  const copy = await readCopy(file);
+  if (typeof copy === "string") return null;
+  const pics = new Map<string, Blob>();
+  for (const [assetId, name] of Object.entries(copy.pictures)) {
+    const blob = await readPicture(name);
+    if (blob) pics.set(assetId, blob);
+  }
+  const blob = await drawThumb(copy.content.shapes, pics);
+  const folder = await readyFolder();
+  if (typeof folder === "string") return blob;
+  const dir = await libraryDir(folder);
+  if (!dir) return blob;
+  try {
+    await locked(() => writeFile(dir, thumbName(file), blob));
+  } catch {
+    // Shown all the same; made again next time.
+  }
+  return blob;
 }
 
 /** A picture file of `gauntlet-images` as a blob, or null. */

@@ -41,7 +41,8 @@ body {
 .lib-item {
   width: 100%;
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: 160px 1fr auto;
+  align-items: center;
   gap: 2px 16px;
   text-align: left;
   color: inherit;
@@ -52,9 +53,12 @@ body {
   cursor: pointer;
 }
 .lib-item:hover, .lib-item:focus-visible { border-color: var(--lib-accent); }
-.lib-day { font-weight: 600; }
-.lib-name { grid-column: 1; color: var(--lib-text); }
-.lib-meta { grid-column: 2; grid-row: 1 / span 2; align-self: center; color: var(--lib-muted); font-size: 14px; }
+.lib-day { grid-column: 2; font-weight: 600; }
+.lib-name { grid-column: 2; color: var(--lib-text); }
+.lib-meta { grid-column: 3; grid-row: 1 / span 2; align-self: center; color: var(--lib-muted); font-size: 14px; }
+/* GT-44: the board's small picture; a plain dark tile with the day until it has one. */
+.lib-thumb { grid-column: 1; grid-row: 1 / span 2; width: 160px; height: 100px; border-radius: 6px; object-fit: cover; background: #101011; }
+.lib-thumb--tile { display: flex; align-items: center; justify-content: center; color: var(--lib-muted); font-size: 13px; text-align: center; padding: 6px; box-sizing: border-box; }
 
 /* One saved board: a bar on top, the whiteboard under it. */
 .lib-board { position: fixed; inset: 0; display: flex; flex-direction: column; }

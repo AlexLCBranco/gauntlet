@@ -5,6 +5,7 @@ import { readKeep, writeKeep } from "../keep";
 import { longDay, listedDay, matches, newestFirst } from "../list";
 import { readShelf, type Shelf } from "../shelf";
 import { go } from "./nav";
+import { Thumb } from "./Thumb";
 
 const time = (iso: string) => new Intl.DateTimeFormat("en-GB", { timeZone: "America/Sao_Paulo", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(Date.parse(iso));
 
@@ -58,6 +59,7 @@ export function SavedList() {
             {shown.map((b) => (
               <li key={b.file}>
                 <button type="button" className="lib-item" data-testid="saved-board" data-file={b.file} onClick={() => go(b.file)}>
+                  <Thumb file={b.file} has={!!b.picture} day={longDay(listedDay(b))} />
                   <span className="lib-day">{longDay(listedDay(b))}</span>
                   <span className="lib-name">{b.page}</span>
                   <span className="lib-meta">

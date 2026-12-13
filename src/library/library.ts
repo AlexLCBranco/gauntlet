@@ -17,6 +17,7 @@ import { SLATE_TYPE } from "../slate/SlateShape";
 import { tellPageNote } from "../pages/dayLink";
 import { localDay, type DayFrom } from "../pages/pageDay";
 import { pageDayOf } from "../pages/pageDayLive";
+import { drawThumb, thumbName } from "./thumb";
 import { KEEP_CHANGED, KEEP_KEY, pagesToLeave, readKeep } from "./keep";
 import { copyProblem, LIBRARY_DIR, LIBRARY_FORMAT, LIBRARY_NOTE, LIBRARY_VERSION, libraryFileName, printText, type LibraryEntry, type LibraryFile, type LibraryNote } from "./format";
 
@@ -127,6 +128,11 @@ export function gather(editor: Editor, pageId: TLPageId): Gathered | null {
   const day = pageDayOf(editor, pageId) ?? { day: localDay(new Date()), from: "saved" as const };
   const print = fingerprint(printText({ page: pageRecord.name, shapes, bindings, assets, boards, maps, bets, day: day.from === "saved" ? null : `${day.from}:${day.day}` }));
   return { print, page: pageRecord.name, pageRecord, shapes, bindings, assets, boards, maps, bets, slateDates: [...slateDates].sort(), day };
+}
+
+/** GT-44: what a page looks like (its shapes and pictures), to tell when its picture must be made again. */
+function shotPrint(g: Gathered): string {
+  return fingerprint(printText({ page: "", shapes: g.shapes, bindings: [], assets: g.assets, boards: null, maps: null, bets: null }));
 }
 
 const bundles = new Map<string, { at: number; bundle: Promise<SlateBundle | null> }>();
@@ -316,9 +322,18 @@ export function keepLibrary(editor: Editor, docDb: string): () => void {
       try {
         const { file, blobs } = await buildCopy(g, pageId, docDb, new Date(), editor.store.schema.serialize());
         const problem = await writeAndCheck(folder, file, blobs);
-        keepEntry(folder.name, pageId, { file: libraryFileName(pageId), savedAt: file.savedAt, print: file.print, checked: !problem, ...(problem ? { problem } : {}) });
+        keepEntry(folder.name, pageId, { file: libraryFileName(pageId), savedAt: file.savedAt, print: file.print, checked: !problem, ...(problem ? { problem } : {}), ...(entry?.shot ? { shot: entry.shot } : {}) });
         if (problem) failed[pageId] = problem;
-        else written.push(pageId);
+        else {
+          written.push(pageId);
+          // GT-44: its picture, after the pass, only when the page looks different.
+          const shot = shotPrint(g);
+          if (shot !== entry?.shot) {
+            const byName = new Map(blobs);
+            const pics = new Map(Object.entries(file.pictures).flatMap(([id, name]) => (byName.has(name) ? [[id, byName.get(name)!] as const] : [])));
+            pictureQueue.set(pageId, { folder: folder.name, shapes: g.shapes, pics, shot });
+          }
+        }
       } catch (error) {
         console.error("Gauntlet: a page could not be saved to the library", error);
         failed[pageId] = `The copy could not be written: ${error instanceof Error ? error.message : String(error)}`;
@@ -330,6 +345,7 @@ export function keepLibrary(editor: Editor, docDb: string): () => void {
     // A page that failed is tried again on the next pass.
     for (const p of Object.keys(failed)) changed.add(p as TLPageId);
     if (!stopped) moveOldPages(folder.name);
+    if (pictureQueue.size) void makePictures(folder);
     return { written, failed };
   }
 
@@ -350,6 +366,34 @@ export function keepLibrary(editor: Editor, docDb: string): () => void {
     }, { history: "ignore", ignoreShapeLock: true });
     const names = pages.filter((p) => leave.includes(p.id)).map((p) => `"${p.name}"`);
     tellPageNote(`${names.join(", ")} moved to Saved boards. The whiteboard keeps its newest ${keep} pages.`);
+  }
+
+  /** GT-44: pictures waiting to be made: one page at a time, after the save, never in its way. */
+  const pictureQueue = new Map<string, { folder: string; shapes: readonly unknown[]; pics: Map<string, Blob>; shot: string }>();
+  let picturing: Promise<void> | null = null;
+  function makePictures(folder: Folder): Promise<void> {
+    picturing ??= (async () => {
+      try {
+        while (pictureQueue.size && !stopped) {
+          const [pageId, job] = pictureQueue.entries().next().value!;
+          pictureQueue.delete(pageId);
+          await new Promise((r) => setTimeout(r, 0));
+          try {
+            const blob = await drawThumb(job.shapes, job.pics);
+            await locked(async () => writeFile(await libraryDir(folder), thumbName(libraryFileName(pageId)), blob));
+            const note = readNote();
+            const entry = note?.folder === job.folder ? note.pages[pageId] : undefined;
+            if (entry) keepEntry(job.folder, pageId, { ...entry, shot: job.shot });
+          } catch (error) {
+            // No picture this time: Saved boards makes one when it shows the copy.
+            console.warn("Gauntlet: a saved board's picture could not be made", error);
+          }
+        }
+      } finally {
+        picturing = null;
+      }
+    })();
+    return picturing;
   }
 
   async function pass(): Promise<PassResult> {
@@ -378,7 +422,7 @@ export function keepLibrary(editor: Editor, docDb: string): () => void {
   window.addEventListener(KEEP_CHANGED, keepChanged);
   window.addEventListener("storage", keepChanged);
   schedule(FIRST_MS);
-  (window as unknown as { gauntletLibrary?: unknown }).gauntletLibrary = { saveNow: pass, note: readNote };
+  (window as unknown as { gauntletLibrary?: unknown }).gauntletLibrary = { saveNow: pass, note: readNote, picturesDone: () => picturing ?? Promise.resolve() };
   return () => {
     stopped = true;
     clearTimeout(timer);

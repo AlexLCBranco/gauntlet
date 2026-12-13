@@ -15,6 +15,8 @@ export interface ListedBoard {
   readonly savedAt: string;
   /** How many things are on it. */
   readonly things: number;
+  /** GT-44: its picture is in the folder. */
+  readonly picture?: boolean;
 }
 
 /** The day a board is listed under: the day its name says, else the day it was saved (in the owner's zone). */
