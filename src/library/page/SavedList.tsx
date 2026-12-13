@@ -6,6 +6,7 @@ import { longDay, listedDay, matches, newestFirst } from "../list";
 import { readShelf, type Shelf } from "../shelf";
 import { go } from "./nav";
 import { Thumb } from "./Thumb";
+import { FixDays, fixGuesses } from "./FixDays";
 
 const time = (iso: string) => new Intl.DateTimeFormat("en-GB", { timeZone: "America/Sao_Paulo", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(Date.parse(iso));
 
@@ -13,8 +14,10 @@ const time = (iso: string) => new Intl.DateTimeFormat("en-GB", { timeZone: "Amer
 export function SavedList() {
   const [shelf, setShelf] = useState<Shelf | null>(null);
   const [search, setSearch] = useState("");
+  const [fixing, setFixing] = useState(false);
   const load = useCallback(() => void readShelf().then(setShelf), []);
   useEffect(load, [load]);
+  const toFix = useMemo(() => (shelf?.state === "ready" ? fixGuesses(shelf.boards).length : 0), [shelf]);
   const shown = useMemo(() => (shelf?.state === "ready" ? newestFirst(shelf.boards).filter((b) => matches(b, search)) : []), [shelf, search]);
 
   return (
@@ -41,8 +44,17 @@ export function SavedList() {
           </button>
         </div>
       )}
-      {shelf?.state === "ready" && (
+      {shelf?.state === "ready" && fixing && <FixDays boards={shelf.boards} onDone={load} onClose={() => setFixing(false)} />}
+      {shelf?.state === "ready" && !fixing && (
         <>
+          {toFix > 0 && (
+            <p className="lib-fix-ask">
+              <button type="button" data-testid="fix-days-open" onClick={() => setFixing(true)}>
+                Fix days
+              </button>{" "}
+              {toFix === 1 ? "1 board only knows" : `${toFix} boards only know`} the day {toFix === 1 ? "it was" : "they were"} saved.
+            </p>
+          )}
           <input
             className="lib-search"
             type="search"

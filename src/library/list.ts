@@ -17,6 +17,12 @@ export interface ListedBoard {
   readonly things: number;
   /** GT-44: its picture is in the folder. */
   readonly picture?: boolean;
+  /** GT-45: the whiteboard page it is a copy of. */
+  readonly pageId?: string;
+  /** GT-45: its place in the whiteboard's page order (tldraw's page index). */
+  readonly order?: string;
+  /** GT-45: set when its day is only the day it was saved: what "Fix days" guesses from. */
+  readonly fix?: { readonly widgets: readonly string[]; readonly texts: readonly string[] };
 }
 
 /** The day a board is listed under: the day its name says, else the day it was saved (in the owner's zone). */

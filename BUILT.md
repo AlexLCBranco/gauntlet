@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-12
+- GT-45 — "Fix days": set the day of the old boards in one go
+  Saved boards shows a "Fix days" button while some boards only know the day they were saved; it lists them oldest page first with their picture and a guessed day (their Slate or Bets day, else a day typed on the board like "14/11", else a day between the boards around them, those two marked "Not sure"), and "Yes", "Change day" or "Yes to all" sets the day for good.
 - GT-44 — A small picture of every saved board
   Each saved board now has a small picture beside its copy in your save folder (made when the page changes, never slowing the save); Saved boards shows it next to the day, makes one for old copies the first time it shows them, and a plain dark tile with the day until then.
 - GT-43 — Every board knows its real day

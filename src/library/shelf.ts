@@ -2,7 +2,9 @@ import { backupFolder, locked, permission, picturesDir, writeFile, type Folder }
 import { LIBRARY_DIR, libraryProblem, type LibraryFile } from "./format";
 import type { ListedBoard } from "./list";
 import { MARKS_DIR, marksProblem, type MarksFile } from "./marks";
-import { drawThumb, thumbName, thumbOf } from "./thumb";
+import { drawThumb, plainText, thumbName, thumbOf } from "./thumb";
+import { widgetDays } from "../pages/pageDay";
+import { DAY_WISHES } from "../pages/pageDayLive";
 
 // GT-32 step 2: reads the library (step 1 writes it, library.ts) from the
 // picked save folder, for the "Saved boards" page. Reads only, but for a
@@ -48,13 +50,72 @@ export async function readShelf(): Promise<Shelf> {
       try {
         const v = JSON.parse(await (await (entry as FileSystemFileHandle).getFile()).text()) as LibraryFile;
         if (libraryProblem(v)) throw new Error(libraryProblem(v)!);
-        boards.push({ file: entry.name, page: v.page, day: v.day, savedAt: v.savedAt, things: v.content.shapes.length, picture: names.has(thumbName(entry.name)) });
+        boards.push({
+          file: entry.name,
+          page: v.page,
+          day: v.day,
+          savedAt: v.savedAt,
+          things: v.content.shapes.length,
+          picture: names.has(thumbName(entry.name)),
+          pageId: v.pageId,
+          order: String((v.content.pageRecord as { index?: unknown }).index ?? ""),
+          ...(onlySaved(v) ? { fix: fixClues(v) } : {}),
+        });
       } catch {
         unreadable += 1;
       }
     }
   }
   return { state: "ready", folder: folder.name, boards, unreadable };
+}
+
+/** GT-45: its day is only the day it was saved (a copy made before GT-43 with no day in its name, or one GT-43 could not tell). */
+export const onlySaved = (v: Pick<LibraryFile, "day" | "dayFrom">): boolean => v.dayFrom === "saved" || (v.dayFrom === undefined && v.day === null);
+
+/** GT-45: what a copy says about its day: its Slates' and Bets' days, and the words on it. */
+function fixClues(v: LibraryFile): { widgets: string[]; texts: string[] } {
+  const shapes = v.content.shapes as { type: string; props?: Record<string, unknown> }[];
+  const texts: string[] = [];
+  for (const s of shapes) {
+    const t = plainText(s.props?.richText);
+    if (t.trim()) texts.push(t);
+    if (s.type === "frame" && typeof s.props?.name === "string" && s.props.name.trim()) texts.push(s.props.name);
+  }
+  return { widgets: widgetDays(shapes), texts };
+}
+
+/**
+ * GT-45: sets a copy's day by hand ("Fix days"): in the copy (its day, and its page's meta, as "Change day" on the
+ * whiteboard does), read back; and left for the whiteboard (DAY_WISHES), which sets it on the page if it is still
+ * there. Returns the problem, or null.
+ */
+export async function setCopyDay(file: string, day: string): Promise<string | null> {
+  const copy = await readCopy(file);
+  if (copy === "needs-permission") return "The browser needs your OK to write to your save folder.";
+  if (typeof copy === "string") return copy;
+  const folder = await readyFolder();
+  if (typeof folder === "string") return "The save folder can't be written to.";
+  const dir = await libraryDir(folder);
+  if (!dir) return "There is no library in the save folder yet.";
+  const page = copy.content.pageRecord as { meta?: Record<string, unknown> };
+  const next: LibraryFile = { ...copy, day, dayFrom: "hand", content: { ...copy.content, pageRecord: { ...page, meta: { ...page.meta, day } } } };
+  try {
+    const text = JSON.stringify(next);
+    const back = await locked(async () => {
+      await writeFile(dir, file, text);
+      return (await (await dir.getFileHandle(file)).getFile()).text();
+    });
+    if (back !== text) return "The day was not saved whole.";
+  } catch {
+    return "The day could not be saved.";
+  }
+  try {
+    const wishes = JSON.parse(localStorage.getItem(DAY_WISHES) ?? "{}") as Record<string, string>;
+    localStorage.setItem(DAY_WISHES, JSON.stringify({ ...wishes, [copy.pageId]: day }));
+  } catch {
+    // The copy has it; a page still on the whiteboard keeps its old day until it is changed there.
+  }
+  return null;
 }
 
 /** One copy, read whole, or a plain reason it can't be opened. */

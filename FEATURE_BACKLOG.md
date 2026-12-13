@@ -15,17 +15,6 @@ checklists, no browser windows left open. tldraw is pinned at 5.5.2: check its o
 ## Ready
 
 
-### GT-45 — "Fix days": set the day of the old boards in one go
-**In short:** One screen shows your old boards with a guessed day each; you say yes or change it.
-**Batch:** H
-From the owner, 2026-12-11: pages are named "Page 1" to "Page 28", so all show 11 December; the oldest only have the day written by hand on the board ("14/11"). His pick: the app guesses, he confirms.
-- Saved boards shows a "Fix days" button while any board's day is only a guess from when it was saved.
-- The screen lists those boards, oldest page first: the small picture (GT-44), the guessed day, a "Yes" button and a "Change day" button. "Yes to all" at the top.
-- The guess, in order: the board's Slate or Bets day; else a day typed on the board ("14/11", "14/11/2026", "14 Nov"; no year = the closest one not in the future); else a day between its neighbours, by page order.
-- Guesses from typed text or from neighbours are marked "Not sure", so he looks at those first. A day drawn with the pen can't be read: that board is "Not sure".
-- Saying yes sets the day by hand (GT-43), so it sticks. The button goes away when nothing is left to fix.
-**Tests:** unit tests for the guess order and the typed-day reader (with and without year, wrong dates like 31/02 ignored); e2e: 3 copies all saved on one day (one with a Slate, one with "14/11" typed, one empty) show three different guesses, two marked "Not sure"; "Yes to all" writes the days and the button disappears.
-
 ### GT-46 — Saved boards opens on a board and flips day by day
 **In short:** Saved boards opens straight on your newest board, full screen, and ← → flips to the next day.
 **Batch:** I
