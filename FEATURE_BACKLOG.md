@@ -15,18 +15,6 @@ checklists, no browser windows left open. tldraw is pinned at 5.5.2: check its o
 ## Ready
 
 
-### GT-46 — Saved boards opens on a board and flips day by day
-**In short:** Saved boards opens straight on your newest board, full screen, and ← → flips to the next day.
-**Batch:** I
-From the owner, 2026-12-11: "You can't flip from one board to the next. That's the whole point." Like Excalidraw's slideshow, but good. His layout pick: board fills the screen + strip of days (GT-47) + calendar (GT-48).
-- `/library/` no longer shows the list of cards. It opens the newest board, filling the screen. The old list page is removed.
-- Big arrows on the left and right edges, and the ← → keys: left = older, right = newer. Flipping feels instant: the board before and the board after are read from the folder ahead of time (those two only).
-- The day (GT-43) is written at the top, big: "Sat 14 Nov 2026". Two pages on one day: "Sat 14 Nov · 1 of 2", and → goes to the day's second page before the next day.
-- The board stays as today: look-only but alive (hovers, links, Slates), with "Add changes". While he is typing a text in "Add changes", ← → move the cursor and don't flip.
-- At the oldest or newest board the arrow on that side is gone.
-- Folder permission is asked once, as today. Dark theme. Everything on screen easy for a 5-year-old: short words, no "library", "archive" or "snapshot".
-**Tests:** e2e: opens on the newest board; → and ← and both arrow buttons flip in day order; two pages on one day flip 1 of 2 then 2 of 2; hover on a Slate still works after a flip; keys don't flip while typing; network log: flipping 5 boards makes no request to the site beyond what one open board makes today.
-
 ### GT-47 — A strip of days along the bottom
 **In short:** Small pictures of your days sit along the bottom; click one to jump there.
 **Batch:** I

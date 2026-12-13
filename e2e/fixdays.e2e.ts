@@ -85,6 +85,8 @@ test.describe("GT-45 Fix days", () => {
       "named.json": { ...oldCopy("named", "Board 20/11", "a4", []), day: "2026-11-20" },
     });
     await page.reload();
+    // GT-46: "Fix days" is in the ⚙ of Saved boards.
+    await page.getByTestId("saved-boards-settings").click();
     await page.getByTestId("fix-days-open").click();
     const rows = page.getByTestId("fix-day");
     await expect(rows).toHaveCount(3);
@@ -111,10 +113,12 @@ test.describe("GT-45 Fix days", () => {
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem("gauntlet:library:days") ?? "{}"))).toEqual({ "page:slate": "2026-11-10", "page:empty": "2026-11-11", "page:typed": "2026-11-14" });
 
     await page.getByRole("button", { name: "Close" }).click();
-    await expect(page.getByTestId("saved-board")).toHaveCount(4);
+    await page.getByTestId("saved-boards-settings").click();
+    await expect(page.getByTestId("saved-boards-settings-panel")).toBeVisible();
     await expect(page.getByTestId("fix-days-open")).toHaveCount(0);
     await page.reload();
-    await expect(page.getByTestId("saved-board")).toHaveCount(4);
+    await page.getByTestId("saved-boards-settings").click();
+    await expect(page.getByTestId("saved-boards-settings-panel")).toBeVisible();
     await expect(page.getByTestId("fix-days-open")).toHaveCount(0);
   });
 

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DefaultColorStyle, Tldraw, type Editor, type TLAsset, type TLAssetStore, type TLComponents, type TLRecord, type TLStoreSnapshot } from "tldraw";
 import "tldraw/tldraw.css";
 
@@ -15,19 +15,24 @@ import { textOptions } from "../../text/textColor";
 import { shapeUtils } from "../../whiteboard/shapeUtils";
 import "../../whiteboard/whiteboard.css";
 import { ShapeFailed } from "../../widgets/WidgetBoundary";
+import { dayTitle, shortDay } from "../flip";
 import type { LibraryFile } from "../format";
-import { listedDay, longDay } from "../list";
+import { listedDay, type ListedBoard } from "../list";
 import { withMarks, type MarksFile } from "../marks";
 import { withSlateFallback } from "../open";
 import { readCopy, readMarks, readPicture, writeMarks } from "../shelf";
 import { startMarking, type Marking } from "./marking";
-import { go } from "./nav";
+import { Settings } from "./Settings";
 
-// GT-32 step 2: one saved board, opened from the library look-only and
-// alive. It is the whiteboard itself (the same shapes and widgets), in a
-// store of this tab only: nothing is written anywhere, not to the
-// whiteboard, not to the copy. Read-only (tldraw's own), so nothing can be
-// moved, edited or deleted; pointing and clicking work: the Slates' and
+// GT-46 (owner, 2026-12-11): Saved boards is one board at a time, filling
+// the screen, newest first; ← → (keys or the big arrows) flip to the day
+// before or after. The board before and the board after are read from the
+// folder ahead of time, so a flip only swaps what one tldraw shows.
+//
+// GT-32 step 2: each board is the whiteboard itself (the same shapes and
+// widgets), in a store of this tab only: nothing is written anywhere, not to
+// the whiteboard, not to the copy. Read-only (tldraw's own), so nothing can
+// be moved, edited or deleted; pointing and clicking work: the Slates' and
 // boards' hover windows, links in boards, maps and on items.
 // Its widgets show the live boards, maps, nights and bets days; an NBA
 // Slate whose day the live schedule no longer has draws from the copy
@@ -40,7 +45,14 @@ import { go } from "./nav";
 /** Set by the whiteboard once its first-visit defaults (dark) are applied (Whiteboard.tsx). */
 const DEFAULTS_KEY = "gauntlet:whiteboard:defaults";
 
-type Got = { state: "loading" } | { state: "failed"; text: string } | { state: "needs-permission" } | { state: "ready"; copy: LibraryFile; shapes: unknown[]; marks: MarksFile | null; marksNote: string | null };
+type Got = { state: "failed"; text: string } | { state: "needs-permission" } | { state: "ready"; copy: LibraryFile; shapes: unknown[]; marks: MarksFile | null; marksNote: string | null };
+
+/** The live NBA schedule, asked for once per visit (not once per board). */
+let schedule: Promise<unknown> | null = null;
+const liveSchedule = () =>
+  (schedule ??= fetch(SCHEDULE_URL)
+    .then((r) => (r.ok ? r.json() : null))
+    .catch(() => null));
 
 async function load(file: string): Promise<Got> {
   const copy = await readCopy(file);
@@ -48,13 +60,8 @@ async function load(file: string): Promise<Got> {
   if (typeof copy === "string") return { state: "failed", text: copy };
   let shapes = [...copy.content.shapes] as { type: string; props: unknown; meta: unknown }[];
   if (copy.slate && shapes.some((s) => s.type === SLATE_TYPE)) {
-    let live: unknown = null;
-    try {
-      const r = await fetch(SCHEDULE_URL);
-      if (r.ok) live = await r.json();
-    } catch {
-      // The live schedule can't be read: the Slates draw from the copy.
-    }
+    // The live schedule can't be read: the Slates draw from the copy.
+    const live = await liveSchedule();
     const key = `library:${copy.pageId}:${copy.savedAt}`;
     holdBundle(key, copy.slate);
     shapes = withSlateFallback(shapes, SLATE_TYPE, copy.slate, live, key, copy.savedAt);
@@ -99,47 +106,84 @@ function choosePen(editor: Editor, pen: Pen) {
   editor.setCurrentTool(pen === "pen" || pen === "red" ? "draw" : pen === "eraser" ? "eraser" : pen === "arrow" ? "arrow" : pen === "text" ? "text" : "select");
 }
 
+/** A key pressed while typing (a field, or a text on the board) is the text's, never a flip. */
+export function typing(e: KeyboardEvent, editor: Editor | null): boolean {
+  const t = e.target as HTMLElement | null;
+  if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return true;
+  return !!editor?.getEditingShapeId();
+}
+
 type MarksSave = "none" | "saving" | "saved" | { failed: string };
 
-export default function SavedBoard({ file }: { file: string }) {
-  const [got, setGot] = useState<Got>({ state: "loading" });
+/**
+ * Every saved board, one at a time (`boards` in day order, oldest first; `file` the one shown). `go` shows another.
+ * `reload` reads the folder again (after "Fix days").
+ */
+export default function SavedBoards({ boards, file, go, reload, unreadable }: { boards: readonly ListedBoard[]; file: string; go: (file: string) => void; reload: () => void; unreadable: number }) {
+  const at = Math.max(0, boards.findIndex((b) => b.file === file));
+  const older = at > 0 ? boards[at - 1]!.file : null;
+  const newer = at < boards.length - 1 ? boards[at + 1]!.file : null;
+
+  // Read ahead: this board, the one before and the one after (those only).
+  const cache = useRef(new Map<string, Promise<Got>>());
+  const want = useCallback((f: string) => {
+    let p = cache.current.get(f);
+    if (!p) cache.current.set(f, (p = load(f)));
+    return p;
+  }, []);
+  const [got, setGot] = useState<{ file: string; got: Got } | null>(null);
+  useEffect(() => {
+    let on = true;
+    void want(file).then((g) => on && setGot({ file, got: g }));
+    const near = new Set([file, older, newer].filter((f): f is string => !!f));
+    for (const f of near) void want(f);
+    for (const f of cache.current.keys()) if (!near.has(f)) cache.current.delete(f);
+    return () => {
+      on = false;
+    };
+  }, [file, older, newer, want]);
+
+  const shown = got?.got.state === "ready" ? got.got : null;
+  const copy = shown?.copy ?? null;
+  const title = dayTitle(boards, at);
+  useEffect(() => {
+    document.title = `${shortDay(listedDay(boards[at]!))} — Saved boards`;
+  }, [boards, at]);
+
   const [editor, setEditor] = useState<Editor | null>(null);
   const marking = useRef<Marking | null>(null);
   const [adding, setAdding] = useState(false);
   const [pen, setPen] = useState<Pen>("pen");
   const [save, setSave] = useState<MarksSave>("none");
-  useEffect(() => {
-    let on = true;
-    void load(file).then((g) => on && setGot(g));
-    return () => {
-      on = false;
-    };
-  }, [file]);
-  const copy = got.state === "ready" ? got.copy : null;
-  useEffect(() => {
-    if (copy) document.title = `${copy.page} — Saved boards`;
-  }, [copy]);
+  /** The board whose copy tldraw could not take in (made by a newer gauntlet, or damaged). */
+  const [broken, setBroken] = useState<string | null>(null);
 
-  // Marks are written a moment after the last change, one write at a time.
-  const pending = useRef<{ timer?: ReturnType<typeof setTimeout>; next: MarksFile | null; writing: Promise<void> }>({ next: null, writing: Promise.resolve() });
-  const queueMarks = (marks: MarksFile) => {
+  // Marks are written a moment after the last change, one write at a time, each to its own board's file.
+  const pending = useRef<{ timer?: ReturnType<typeof setTimeout>; next: Map<string, MarksFile>; writing: Promise<void> }>({ next: new Map(), writing: Promise.resolve() });
+  const writeNow = () => {
     const q = pending.current;
-    q.next = marks;
+    clearTimeout(q.timer);
+    q.writing = q.writing.then(async () => {
+      const all = [...q.next];
+      q.next.clear();
+      for (const [f, m] of all) {
+        const problem = await writeMarks(f, m);
+        // Opened again later: read with these marks.
+        cache.current.delete(f);
+        if (!q.next.size) setSave(problem ? { failed: problem } : "saved");
+      }
+    });
+  };
+  const queueMarks = (f: string, marks: MarksFile) => {
+    const q = pending.current;
+    q.next.set(f, marks);
     setSave("saving");
     clearTimeout(q.timer);
-    q.timer = setTimeout(() => {
-      q.writing = q.writing.then(async () => {
-        const m = q.next;
-        if (!m) return;
-        q.next = null;
-        const problem = await writeMarks(file, m);
-        if (!q.next) setSave(problem ? { failed: problem } : "saved");
-      });
-    }, 500);
+    q.timer = setTimeout(writeNow, 500);
   };
   /** Resolves once every mark made so far is written. */
   const marksWritten = async () => {
-    while (pending.current.next) {
+    while (pending.current.next.size) {
       await new Promise((r) => setTimeout(r, 100));
       await pending.current.writing;
     }
@@ -162,90 +206,83 @@ export default function SavedBoard({ file }: { file: string }) {
     if (editor) choosePen(editor, p);
   };
 
-  // Pictures come from the save folder (the copy names each one's file).
-  const assets = useMemo<TLAssetStore | null>(() => {
-    if (!copy) return null;
+  // Pictures come from the save folder (the board shown names each one's file).
+  const pictures = useRef<Readonly<Record<string, string>>>({});
+  const assets = useMemo<TLAssetStore>(() => {
     const urls = new Map<string, Promise<string | null>>();
     return {
       upload: () => Promise.reject(new Error("A saved board is look-only.")),
       resolve: (asset: TLAsset) => {
-        const name = copy.pictures[asset.id];
+        const name = pictures.current[asset.id];
         if (!name) return (asset.props as { src?: string | null }).src ?? null;
         let url = urls.get(name);
         if (!url) urls.set(name, (url = readPicture(name).then((b) => (b ? URL.createObjectURL(b) : null))));
         return url;
       },
     };
-  }, [copy]);
+  }, []);
 
-  const marksNote = got.state === "ready" ? got.marksNote : null;
-  const saveText = save === "saving" ? "Saving your marks…" : save === "saved" ? "Your marks are saved with this board." : save === "none" ? "" : `${save.failed} Try again in a moment.`;
-  const bar = (
-    <header className="lib-bar">
-      <button type="button" className="lib-bar-back" data-testid="saved-board-back" onClick={() => go(null)}>
-        ← Saved boards
-      </button>
-      {copy && (
-        <>
-          <span className="lib-bar-name" data-testid="saved-board-name">
-            {copy.page}
-          </span>
-          <span className="lib-bar-day">{longDay(listedDay(copy))}</span>
-          <span className="lib-bar-look" data-testid="saved-board-look" title="To really change this board, put it back in the whiteboard.">
-            {adding ? "Write and draw on top. The board under your marks stays as it was." : "Look only: point at things and click links."}
-          </span>
-          {saveText && (
-            <span className="lib-bar-save" data-testid="saved-board-marks-save" role="status">
-              {saveText}
-            </span>
-          )}
-          {editor && !marksNote && (
-            <button type="button" className={adding ? "lib-bar-add on" : "lib-bar-add"} data-testid="saved-board-add-changes" aria-pressed={adding} onClick={toggleAdding} title={adding ? "Stop adding marks: look only again." : "Write and draw on top of this board. Your marks are saved with it."}>
-              {adding ? "Done" : "Add changes"}
-            </button>
-          )}
-          {editor && (
-            <button type="button" className="lib-bar-add" data-testid="saved-board-put-back" onClick={() => void marksWritten().then(() => location.assign(`/?putback=${encodeURIComponent(file)}`))} title="Add this board to the whiteboard again, as its last page, to change it for real.">
-              Put back in the whiteboard
-            </button>
-          )}
-        </>
-      )}
-    </header>
+  // Shows a board in the one tldraw: its records replace the last board's.
+  useEffect(() => {
+    if (!editor || !shown || !got) return;
+    const boardFile = got.file;
+    if (pending.current.next.size) writeNow();
+    marking.current?.stop();
+    marking.current = null;
+    setAdding(false);
+    const c = shown.copy.content;
+    pictures.current = shown.copy.pictures;
+    const pageId = (c.pageRecord as TLRecord).id;
+    const copyRecords = [c.pageRecord, ...shown.shapes, ...c.bindings, ...c.assets] as TLRecord[];
+    const records = withMarks(copyRecords, shown.marks) as TLRecord[];
+    editor.updateInstanceState({ isReadonly: false });
+    try {
+      editor.loadSnapshot({ store: Object.fromEntries(records.map((r) => [r.id, r])), schema: c.schema } as unknown as TLStoreSnapshot);
+      setBroken(null);
+    } catch (error) {
+      console.error("Gauntlet: a saved board could not be shown", error);
+      setBroken(boardFile);
+      editor.updateInstanceState({ isReadonly: true });
+      return;
+    }
+    editor.setCurrentPage(pageId as never);
+    editor.clearHistory();
+    editor.setCurrentTool("select");
+    editor.updateInstanceState({ isReadonly: true });
+    editor.zoomToFit({ animation: { duration: 0 } });
+    const copyIds = new Set([...shown.shapes, ...c.bindings].map((r) => (r as TLRecord).id as string));
+    marking.current = startMarking(editor, pageId, copyIds, (m) => queueMarks(boardFile, m));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editor, shown]);
+  useEffect(
+    () => () => {
+      marking.current?.stop();
+      marking.current = null;
+    },
+    [],
   );
 
-  if (got.state !== "ready" || !assets) {
-    return (
-      <main className="lib">
-        {bar}
-        {got.state === "loading" && <p className="lib-wait">Opening the board…</p>}
-        {got.state === "failed" && (
-          <p className="lib-note" data-testid="saved-board-failed">
-            {got.text}
-          </p>
-        )}
-        {got.state === "needs-permission" && <p className="lib-note">The browser needs your OK to read your save folder: go back to Saved boards and click "Let this page read the folder".</p>}
-      </main>
-    );
-  }
+  // ← → flip (never while typing); the board on the other side of the end has no arrow.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || typing(e, editor)) return;
+      const to = e.key === "ArrowLeft" ? older : e.key === "ArrowRight" ? newer : undefined;
+      if (to === undefined) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (to) go(to);
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [editor, older, newer, go]);
 
   const mount = (ed: Editor) => {
-    const c = got.copy.content;
-    const pageId = (c.pageRecord as TLRecord).id;
-    const copyRecords = [c.pageRecord, ...got.shapes, ...c.bindings, ...c.assets] as TLRecord[];
-    const records = withMarks(copyRecords, got.marks) as TLRecord[];
-    ed.loadSnapshot({ store: Object.fromEntries(records.map((r) => [r.id, r])), schema: c.schema } as unknown as TLStoreSnapshot);
-    ed.setCurrentPage(pageId as never);
-    ed.updateInstanceState({ isReadonly: true });
     // Dark, as the whiteboard (owner's rule); a choice made there is kept.
     try {
       if (!localStorage.getItem(DEFAULTS_KEY)) ed.user.updateUserPreferences({ colorScheme: "dark" });
     } catch {
       ed.user.updateUserPreferences({ colorScheme: "dark" });
     }
-    ed.zoomToFit({ animation: { duration: 0 } });
-    const copyIds = new Set([...got.shapes, ...c.bindings].map((r) => (r as TLRecord).id as string));
-    marking.current = startMarking(ed, pageId, copyIds, queueMarks);
     setEditor(ed);
     // For the e2e tests (and the console).
     (window as unknown as { editor: Editor }).editor = ed;
@@ -254,17 +291,67 @@ export default function SavedBoard({ file }: { file: string }) {
     return () => {
       stopLinks?.();
       stopTextColors();
-      marking.current?.stop();
-      marking.current = null;
     };
   };
 
+  const marksNote = shown?.marksNote ?? null;
+  const saveText = save === "saving" ? "Saving your marks…" : save === "saved" ? "Your marks are saved with this board." : save === "none" ? "" : `${save.failed} Try again in a moment.`;
+  const ready = !!copy && got?.file === file;
+  const problem = got && got.file === file && got.got.state !== "ready" ? got.got : null;
+
   return (
-    <div className={adding ? "lib-board adding" : "lib-board"} data-testid="saved-board-view" data-page={got.copy.pageId}>
-      {bar}
+    <div className={adding ? "lib-board adding" : "lib-board"} data-testid="saved-board-view" data-page={copy?.pageId} data-file={got?.file} data-ready={ready}>
+      <header className="lib-bar">
+        <a className="lib-bar-back" href="/" data-testid="saved-boards-whiteboard">
+          ← Whiteboard
+        </a>
+        <span className="lib-bar-title">
+          <span className="lib-bar-day" data-testid="saved-board-day">
+            {title}
+          </span>
+          {copy && (
+            <span className="lib-bar-name" data-testid="saved-board-name">
+              {copy.page}
+            </span>
+          )}
+        </span>
+        {copy && (
+          <>
+            <span className="lib-bar-look" data-testid="saved-board-look" title="To really change this board, put it back in the whiteboard.">
+              {adding ? "Write and draw on top. The board under your marks stays as it was." : "Look only: point at things and click links."}
+            </span>
+            {saveText && (
+              <span className="lib-bar-save" data-testid="saved-board-marks-save" role="status">
+                {saveText}
+              </span>
+            )}
+            {editor && !marksNote && (
+              <button type="button" className={adding ? "lib-bar-add on" : "lib-bar-add"} data-testid="saved-board-add-changes" aria-pressed={adding} onClick={toggleAdding} title={adding ? "Stop adding marks: look only again." : "Write and draw on top of this board. Your marks are saved with it."}>
+                {adding ? "Done" : "Add changes"}
+              </button>
+            )}
+            {editor && (
+              <button type="button" className="lib-bar-add" data-testid="saved-board-put-back" onClick={() => void marksWritten().then(() => location.assign(`/?putback=${encodeURIComponent(got!.file)}`))} title="Add this board to the whiteboard again, as its last page, to change it for real.">
+                Put back in the whiteboard
+              </button>
+            )}
+          </>
+        )}
+        <Settings boards={boards} reload={reload} unreadable={unreadable} />
+      </header>
       {marksNote && (
         <p className="lib-board-note" data-testid="saved-board-marks-note">
           {marksNote}
+        </p>
+      )}
+      {broken === file && (
+        <p className="lib-board-note" data-testid="saved-board-failed">
+          This saved board can&apos;t be shown (damaged, or made by a newer gauntlet).
+        </p>
+      )}
+      {problem && (
+        <p className="lib-board-note" data-testid="saved-board-failed">
+          {problem.state === "failed" ? problem.text : "The browser needs your OK to read your save folder. Load this page again."}
         </p>
       )}
       {adding && (
@@ -279,11 +366,23 @@ export default function SavedBoard({ file }: { file: string }) {
           </button>
         </div>
       )}
-      <div className="lib-canvas gauntlet-whiteboard">
-        <Tldraw shapeUtils={shapeUtils} assets={assets} components={components} options={options} licenseKey={import.meta.env.VITE_TLDRAW_LICENSE_KEY || undefined} onMount={mount}>
-          <BoardkitParts />
-          <MapParts />
-        </Tldraw>
+      <div className="lib-stage">
+        <div className="lib-canvas gauntlet-whiteboard">
+          <Tldraw shapeUtils={shapeUtils} assets={assets} components={components} options={options} licenseKey={import.meta.env.VITE_TLDRAW_LICENSE_KEY || undefined} onMount={mount}>
+            <BoardkitParts />
+            <MapParts />
+          </Tldraw>
+        </div>
+        {older && (
+          <button type="button" className="lib-flip lib-flip--older" data-testid="flip-older" aria-label="The day before" title="The day before (← key)" onClick={() => go(older)}>
+            ‹
+          </button>
+        )}
+        {newer && (
+          <button type="button" className="lib-flip lib-flip--newer" data-testid="flip-newer" aria-label="The day after" title="The day after (→ key)" onClick={() => go(newer)}>
+            ›
+          </button>
+        )}
       </div>
     </div>
   );

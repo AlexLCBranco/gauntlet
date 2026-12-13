@@ -93,32 +93,16 @@ const whiteboardRecords = (page: Page) =>
   });
 
 test.describe("GT-32 Saved boards page", () => {
-  test("lists every saved board newest day first, finds one by name or day, and opens it", async ({ page }) => {
+  test("opens on the newest board, and ?open= opens a given one, with its pictures from the save folder", async ({ page }) => {
     test.setTimeout(90_000);
     const { first, second } = await twoSavedPages(page);
+    // GT-46: no list: the newest board, filling the screen.
     await page.goto("/library/");
-    const items = page.getByTestId("saved-board");
-    await expect(items).toHaveCount(2);
-    // Newest day first: 8/12 before 3/12.
-    await expect(items.nth(0)).toHaveAttribute("data-file", fileOf(second));
-    await expect(items.nth(1)).toHaveAttribute("data-file", fileOf(first));
-    await expect(items.nth(1)).toContainText("Board 3/12 NBA");
-    await expect(items.nth(1)).toContainText(/December \d{4}/);
+    await expect(page.getByTestId("saved-board-view")).toHaveAttribute("data-file", fileOf(second));
+    await expect(page.getByTestId("saved-board")).toHaveCount(0);
+    await expect(page.getByTestId("canvas").getByText("saved board two")).toBeVisible();
 
-    const search = page.getByTestId("saved-boards-search");
-    await search.fill("nba");
-    await expect(items).toHaveCount(1);
-    await expect(items.first()).toHaveAttribute("data-file", fileOf(first));
-    await search.fill("8/12");
-    await expect(items).toHaveCount(1);
-    await expect(items.first()).toHaveAttribute("data-file", fileOf(second));
-    await search.fill("football");
-    await expect(items).toHaveCount(0);
-    await expect(page.getByText('No saved board has "football"')).toBeVisible();
-    await search.fill("");
-
-    await items.nth(1).click();
-    await expect(page).toHaveURL(new RegExp(`/library/\\?open=${fileOf(first)}$`));
+    await page.goto(`/library/?open=${fileOf(first)}`);
     await expect(page.getByTestId("saved-board-view")).toBeVisible();
     await expect(page.getByTestId("saved-board-name")).toHaveText("Board 3/12 NBA");
     await expect(page.getByTestId("canvas").getByText("saved board one")).toBeVisible();
@@ -126,14 +110,6 @@ test.describe("GT-32 Saved boards page", () => {
     await expect.poll(() => page.locator(".tl-image").first().getAttribute("src"), { timeout: 15_000 }).toMatch(/^blob:/);
     // No archive badge: it is not a frozen copy.
     await expect(page.getByTestId("frozen-badge")).toHaveCount(0);
-
-    // Back to the list (the bar's button, then the browser's Back from the next one).
-    await page.getByTestId("saved-board-back").click();
-    await expect(items).toHaveCount(2);
-    await items.nth(0).click();
-    await expect(page.getByTestId("canvas").getByText("saved board two")).toBeVisible();
-    await page.goBack();
-    await expect(items).toHaveCount(2);
   });
 
   test("an opened board is look-only: nothing moves, nothing is deleted, and the whiteboard is never touched", async ({ page }) => {
@@ -178,7 +154,7 @@ test.describe("GT-32 Saved boards page", () => {
     await opened.close();
   });
 
-  test("an opened board is alive: a live NBA Slate shows its night and its hover windows open", async ({ page, request }) => {
+  test("an opened board is alive: a live NBA Slate shows its night and its hover windows open, after a flip too", async ({ page, request }) => {
     test.setTimeout(120_000);
     // A night two weeks or more into the season (teams have streaks), as slatehover.e2e.ts picks it.
     const raw = (await (await request.get("/calendar/data/schedule.json")).json()) as { leagueSchedule: { gameDates: { games: { gameId: string; gameDateEst: string }[] }[] } };
@@ -193,10 +169,21 @@ test.describe("GT-32 Saved boards page", () => {
     const slate = page.locator("[data-testid=slate-widget]");
     await expect(slate).toHaveAttribute("data-state", "ready", { timeout: 30_000 });
     const pageId = await page.evaluate(() => (window as any).editor.getCurrentPageId());
+    // GT-46: a board for the next day, so the Slate is reached by a flip.
+    const next = new Date(Date.parse(`${date}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+    await page.evaluate((day) => {
+      const editor = (window as any).editor;
+      editor.createPage({ name: "Next day", meta: { day } });
+      const p = editor.getPages().at(-1);
+      editor.createShape({ type: "text", x: 200, y: 200, parentId: p.id, props: { richText: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "the next day" }] }] } } });
+    }, next);
     const result = await page.evaluate(() => (window as any).gauntletLibrary.saveNow());
     expect(result.written).toContain(pageId);
 
-    await page.goto(`/library/?open=${fileOf(pageId)}`);
+    await page.goto("/library/");
+    await expect(page.getByTestId("canvas").getByText("the next day")).toBeVisible();
+    await page.keyboard.press("ArrowLeft");
+    await expect(page.getByTestId("saved-board-view")).toHaveAttribute("data-file", fileOf(pageId));
     await expect(slate).toHaveAttribute("data-state", "ready", { timeout: 30_000 });
     // Live: no mark to draw from the copy.
     expect(await page.evaluate(() => (window as any).editor.getCurrentPageShapes().find((s: any) => s.type === "calendarkit-slate").meta.frozen ?? null)).toBeNull();

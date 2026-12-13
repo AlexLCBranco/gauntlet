@@ -111,8 +111,9 @@ test.describe("GT-32 the whiteboard keeps its newest pages", () => {
     expect(names).toHaveLength(30);
     expect(names.slice(0, 2)).toEqual(["Page 1", "Page 3"]);
 
-    // The setting: 28 on the Saved boards page.
+    // The setting: 28 on the Saved boards page (its ⚙, GT-46).
     await page.goto("/library/");
+    await page.getByTestId("saved-boards-settings").click();
     const n = page.getByTestId("saved-boards-keep-number");
     await expect(n).toHaveValue("30");
     await n.fill("28");
