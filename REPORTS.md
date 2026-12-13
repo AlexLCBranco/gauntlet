@@ -3,6 +3,14 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-12 — Batch G: GT-41
+
+**Unblocked (2026-12-12):** footykit FK-119 shipped (v0.129.1).
+**Built:** GT-41 — on every Slate on the whiteboard the eyes open the marks menu next to them, marks show on the sites too, coloured words in notes show and can be styled, and the style bar now stays right over the words you select on football cards as well as NBA cards.
+**Tests:** unit 286 ✓ + 26 ✓; GT-41 e2e 4 ✓ (the bar test is no longer marked expected to fail); full local e2e 498 ✓ + perf 7 ✓. Not passing: slatecountdown 180 and perf 63 / 429 (already failing before); slatehover 492 / 538 once (timing, pass alone); realdata 1366x768 hit the 10-minute limit in its part (passes alone).
+**Test by hand:** nothing.
+**Batches waiting:** H (GT-43, GT-44, GT-45), I (GT-46 to GT-49), J (GT-50, GT-51). GT-52 waits for boardkit BD-10.
+
 ## 2026-12-12 — Batch G: none built (GT-41 blocked on footykit FK-119)
 
 **Unblocked (2026-12-12):** calendarkit CK-68 shipped (v1.122.0), footykit FK-118 shipped (v0.129.0).
