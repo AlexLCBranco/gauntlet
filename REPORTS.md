@@ -3,6 +3,14 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-13 — Batch I: GT-46, GT-47, GT-48, GT-49
+
+**Built:** GT-46 — Saved boards opens straight on your newest board, full screen, with the day big on top; ← → or the side arrows flip day by day ("Sat 14 Nov · 1 of 2" on a day with two pages), and ⚙ holds "how many pages the whiteboard keeps" and "Fix days" (your pick). GT-47 — a strip of small pictures along the bottom, the open day outlined; click to jump, wheel or drag to scroll, "Hide days" / ↓ ↑, remembered. GT-48 — click the day on top for a month calendar (days with a board lit) with a search for a team or a word. GT-49 — /library/?date=2026-11-14 opens that day, the address follows your flips (Back works), a missing day shows the closest with a note, and the whiteboard's /?date= opens Saved boards when that day's page has left the whiteboard.
+**Notes:** the search knows NBA teams from a Slate's saved night; football teams are not in a saved board, so they can't be searched. The tab icon is now inside the Saved boards page: otherwise every flip asked the site for it again.
+**Tests:** unit 324 ✓ + 26 ✓; full local e2e 506 ✓, perf 6 ✓. Not passing: slatecountdown 180, perf 63 / 429 (already failing before). library 104, mapediting 98, slatecountdown 94 and perf 594 failed in the full run and pass alone (timing).
+**Test by hand:** how flipping and the strip feel (feel only).
+**Batches waiting:** J (GT-50, GT-51). GT-52 waits for boardkit BD-10.
+
 ## 2026-12-13 — Batch H: GT-43, GT-44, GT-45
 
 **Built:** GT-43 — every page shows its day next to the page arrows ("Day: Sat 14 Nov 2026"; click it to change it); the day comes from "Change day", else its Slates or Bets, else the day the page was made, else its name, else the day it was saved; saved copies keep it and /?date= finds a page by it. GT-44 — each saved board gets a small picture beside its copy in the save folder (a simple sketch drawn by the app: shapes, texts, pictures, a coloured tile per widget), shown in Saved boards; old copies get one the first time they are shown. GT-45 — "Fix days" in Saved boards lists the boards that only know the day they were saved, oldest page first, with a guessed day ("Not sure" when it comes from typed text or the boards around it), and Yes / Change day / Yes to all.

@@ -22,6 +22,7 @@ No version numbers here: gauntlet's package.json stays 0.1.0, so entries go unde
 - GT-43 — Every board knows its real day
   Each page now shows its day next to the page arrows ("Day: Sat 14 Nov 2026"): the day you set with "Change day", else its Slates' or Bets' day, else the day the page was made, else the day in its name; saved boards keep that day, and a day link (/?date=) finds a page by it even when its name has no day.
 ### Internal
+- Saved boards: the tab icon is part of the page, so flipping asks the site for nothing
 - e2e: the bottom-right test allows the page's day beside ‹ N / M › (GT-43); pictures, days and Fix days have their own tests (pageday, thumbs, fixdays)
 
 ## 2026-12-12
