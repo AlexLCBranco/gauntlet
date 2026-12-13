@@ -3,6 +3,14 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-13 — Batch J: GT-50, GT-51
+
+**Built:** GT-50 — "Put back in the whiteboard" is now "Send to whiteboard": you stay in Saved boards and the board shows up as the last page of your open whiteboard tab (or the next time the whiteboard opens). Saved boards says "It's in the whiteboard now" with Undo and "Go to whiteboard"; a board already there says "In the whiteboard". Sending or Undo never changes the saved copy. GT-51 — the whiteboard keeps its newest 7 pages (your saved 30 became 7 once; ⚙ in Saved boards still changes it). Older pages move one by one, only once their copy is checked, with one line like "21 pages moved to Saved boards". The menu (☰) has "Move to Saved boards" for the page you are on, with Undo.
+**Notes:** Undo after a send takes the page out only if it wasn't changed in the whiteboard; if it was, it stays and Saved boards says so. "Go to whiteboard" brings up the whiteboard tab when the browser lets this tab find it, else opens a new one.
+**Tests:** unit 332 ✓ + 26 ✓; full local e2e ✓ in 5 parts (mapediting 98 and realdata 1366x768 failed in the long part, pass alone); perf 7 ✓. Not passing: slatecountdown 180, perf 63 / 429 (already failing before). savedboards 157 failed twice while building, also on the code before this batch, then passed in the full run.
+**Test by hand:** "Go to whiteboard" with your own whiteboard tab open (the browser decides whether it can bring that tab up, so a test can't show it).
+**Batches waiting:** none ready. GT-52 waits for boardkit BD-10.
+
 ## 2026-12-13 — Batch I: GT-46, GT-47, GT-48, GT-49
 
 **Built:** GT-46 — Saved boards opens straight on your newest board, full screen, with the day big on top; ← → or the side arrows flip day by day ("Sat 14 Nov · 1 of 2" on a day with two pages), and ⚙ holds "how many pages the whiteboard keeps" and "Fix days" (your pick). GT-47 — a strip of small pictures along the bottom, the open day outlined; click to jump, wheel or drag to scroll, "Hide days" / ↓ ↑, remembered. GT-48 — click the day on top for a month calendar (days with a board lit) with a search for a team or a word. GT-49 — /library/?date=2026-11-14 opens that day, the address follows your flips (Back works), a missing day shows the closest with a note, and the whiteboard's /?date= opens Saved boards when that day's page has left the whiteboard.
