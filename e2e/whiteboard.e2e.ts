@@ -376,17 +376,19 @@ test("a remembered page that is gone (deleted in another tab, or never there) op
   expect(errors).toEqual([]);
 });
 
-test("no Present and no page menu at the top left; bottom right shows only ‹ N / M ›, never the page's name", async ({ page }) => {
+test("no Present and no page menu at the top left; bottom right shows only the day and ‹ N / M ›, never the page's name", async ({ page }) => {
   await open(page);
   await expect(page.getByRole("button", { name: /present/i })).toHaveCount(0);
   await expect(page.locator(".tlui-layout [data-testid='page-menu.button']")).toHaveCount(0);
   await expect(page.getByTestId("main-menu.button")).toBeVisible();
   const group = page.getByRole("group", { name: "Pages" });
-  // The island also holds the save status (Edges round item 2): left out.
+  // The island also holds the save status (Edges round item 2) and the page's day (GT-43, pageday.e2e.ts): left out.
+  await expect(page.getByTestId("page-day")).toHaveText(/^Day: \w{3} \d{1,2} \w{3} \d{4}$/);
   const seen = () =>
     group.evaluate((el) => {
       const c = el.cloneNode(true) as HTMLElement;
       c.querySelector('[data-testid="save-status"]')?.remove();
+      c.querySelector('[data-testid="page-day"]')?.remove();
       document.body.append(c);
       const t = c.innerText.replace(/\s+/g, " ").trim();
       c.remove();

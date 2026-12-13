@@ -3,6 +3,14 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-13 — Batch H: GT-43, GT-44, GT-45
+
+**Built:** GT-43 — every page shows its day next to the page arrows ("Day: Sat 14 Nov 2026"; click it to change it); the day comes from "Change day", else its Slates or Bets, else the day the page was made, else its name, else the day it was saved; saved copies keep it and /?date= finds a page by it. GT-44 — each saved board gets a small picture beside its copy in the save folder (a simple sketch drawn by the app: shapes, texts, pictures, a coloured tile per widget), shown in Saved boards; old copies get one the first time they are shown. GT-45 — "Fix days" in Saved boards lists the boards that only know the day they were saved, oldest page first, with a guessed day ("Not sure" when it comes from typed text or the boards around it), and Yes / Change day / Yes to all.
+**Note:** a new page is about the day it was made, even when its name says another day (the spec puts "made" before "name"); "Change day" overrides it.
+**Tests:** unit 316 ✓ + 26 ✓; full local e2e 498 ✓ (whiteboard 379 updated for the day, then ✓); perf 6 ✓. Not passing: slatecountdown 180, perf 63 / 429 (already failing before), perf 266 Slate hover p95 28 > 25 and betswidget 85 (both known flaky, betswidget passes alone).
+**Test by hand:** whether the small pictures are clear enough to spot a day (feel only).
+**Batches waiting:** I (GT-46 to GT-49), J (GT-50, GT-51). GT-52 waits for boardkit BD-10.
+
 ## 2026-12-12 — Batch G: GT-41
 
 **Unblocked (2026-12-12):** footykit FK-119 shipped (v0.129.1).
