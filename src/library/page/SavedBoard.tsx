@@ -22,6 +22,7 @@ import { withMarks, type MarksFile } from "../marks";
 import { withSlateFallback } from "../open";
 import { readCopy, readMarks, readPicture, writeMarks } from "../shelf";
 import { startMarking, type Marking } from "./marking";
+import { DayStrip, readStripHidden, writeStripHidden } from "./DayStrip";
 import { Settings } from "./Settings";
 
 // GT-46 (owner, 2026-12-11): Saved boards is one board at a time, filling
@@ -262,10 +263,23 @@ export default function SavedBoards({ boards, file, go, reload, unreadable }: { 
     [],
   );
 
+  // GT-47: the strip of days; "Hide days" (or ↓) gives the board the whole screen, ↑ brings it back. Remembered.
+  const [stripHidden, setStripHidden] = useState(readStripHidden);
+  const hideStrip = useCallback((hidden: boolean) => {
+    setStripHidden(hidden);
+    writeStripHidden(hidden);
+  }, []);
+
   // ← → flip (never while typing); the board on the other side of the end has no arrow.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || typing(e, editor)) return;
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        e.stopPropagation();
+        hideStrip(e.key === "ArrowDown");
+        return;
+      }
       const to = e.key === "ArrowLeft" ? older : e.key === "ArrowRight" ? newer : undefined;
       if (to === undefined) return;
       e.preventDefault();
@@ -274,7 +288,7 @@ export default function SavedBoards({ boards, file, go, reload, unreadable }: { 
     };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
-  }, [editor, older, newer, go]);
+  }, [editor, older, newer, go, hideStrip]);
 
   const mount = (ed: Editor) => {
     // Dark, as the whiteboard (owner's rule); a choice made there is kept.
@@ -383,7 +397,13 @@ export default function SavedBoards({ boards, file, go, reload, unreadable }: { 
             ›
           </button>
         )}
+        {stripHidden && (
+          <button type="button" className="lib-strip-show" data-testid="strip-toggle" title="Show the days along the bottom (↑ key)" onClick={() => hideStrip(false)}>
+            Show days
+          </button>
+        )}
       </div>
+      {!stripHidden && <DayStrip boards={boards} file={file} go={go} onHide={() => hideStrip(true)} />}
     </div>
   );
 }

@@ -171,7 +171,8 @@ test.describe("GT-44 a small picture of every saved board", () => {
 
     const net = watchRequests(page);
     await page.goto("/library/");
-    const item = page.locator(`[data-testid="saved-board"][data-file="${fileOf(one)}.json"]`);
+    // GT-47: the pictures are in the strip of days.
+    const item = page.locator(`[data-testid="strip-day"][data-file="${fileOf(one)}.json"]`);
     await expect(item.getByTestId("saved-board-picture")).toHaveAttribute("data-state", "picture", { timeout: 15_000 });
     await expect.poll(async () => (await files(page))[`${fileOf(one)}.webp`]?.width ?? 0).toBe(320);
     await expect.poll(async () => Object.keys(await files(page))).not.toContain(`${fileOf(two)}.webp`);
@@ -184,6 +185,7 @@ test.describe("GT-44 a small picture of every saved board", () => {
     // Only the page itself (its address and code): nothing for a picture.
     // (The picture maker's code is a file of the site's code, "assets/thumb-….js", loaded with the page.)
     expect(net.seen.filter((u) => !/\/assets\/[^/]+\.js$/.test(new URL(u).pathname) && /webp|picture|thumb|gauntlet-library/i.test(u))).toEqual([]);
-    expect(net.seen.filter((u) => !new URL(u).pathname.startsWith("/library") && !/\.(js|css|woff2?|svg|png|ico)$/.test(new URL(u).pathname))).toEqual([]);
+    // GT-46: the board shown is a tldraw, which reads its words from tldraw's own server (not the site).
+    expect(net.seen.filter((u) => !u.startsWith("https://cdn.tldraw.com/") && !new URL(u).pathname.startsWith("/library") && !/\.(js|css|woff2?|svg|png|ico)$/.test(new URL(u).pathname))).toEqual([]);
   });
 });

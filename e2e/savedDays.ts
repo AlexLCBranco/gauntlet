@@ -48,8 +48,13 @@ export async function savedDays(page: Page, days: readonly { name: string; day: 
     });
     editor.selectNone();
   }, days);
-  const result = await page.evaluate(() => (window as any).gauntletLibrary.saveNow());
-  expect(result.failed).toEqual({});
-  expect(result.written).toHaveLength(days.length);
+  // A pass may already be going when this one is asked for: ask until every page is written.
+  const written = new Set<string>();
+  for (let i = 0; i < 5 && written.size < days.length; i++) {
+    const result = await page.evaluate(() => (window as any).gauntletLibrary.saveNow());
+    expect(result.failed).toEqual({});
+    for (const id of result.written) written.add(id);
+  }
+  expect(written.size).toBe(days.length);
 }
 

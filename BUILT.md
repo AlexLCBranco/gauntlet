@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-13
+- GT-47 — A strip of days along the bottom
+  Small pictures of your boards sit in a row along the bottom of Saved boards, the day under each and the open one outlined; click one to jump there, scroll the row with the wheel or by dragging, and "Hide days" (or ↓, ↑ to bring it back) gives the board the whole screen, remembered.
 - GT-46 — Saved boards opens on a board and flips day by day
   Saved boards now opens straight on your newest board, filling the screen, with its day written big on top ("Sat 14 Nov · 1 of 2" when a day has two pages); ← → or the big arrows on the sides flip to the day before or after, and the ⚙ button holds "how many pages the whiteboard keeps" and "Fix days".
 - GT-45 — "Fix days": set the day of the old boards in one go

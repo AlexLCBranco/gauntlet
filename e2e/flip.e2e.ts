@@ -74,6 +74,7 @@ test.describe("GT-46 Saved boards flips day by day", () => {
     await page.getByTestId("saved-board-pen-text").click();
     const box = (await page.getByTestId("canvas").boundingBox())!;
     await page.mouse.click(box.x + box.width / 2, box.y + box.height - 120);
+    await expect.poll(() => page.evaluate(() => !!(window as any).editor.getEditingShapeId())).toBe(true);
     await page.keyboard.type("ac");
     await page.keyboard.press("ArrowLeft");
     await page.keyboard.type("b");

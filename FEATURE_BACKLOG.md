@@ -15,16 +15,6 @@ checklists, no browser windows left open. tldraw is pinned at 5.5.2: check its o
 ## Ready
 
 
-### GT-47 — A strip of days along the bottom
-**In short:** Small pictures of your days sit along the bottom; click one to jump there.
-**Batch:** I
-From the owner, 2026-12-11 (Saved boards redesign).
-- A row of the small pictures (GT-44), one per board, the day under each ("14 Nov"), the open one outlined and kept in the middle.
-- Click a picture = jump to that board. Mouse wheel or drag scrolls the row.
-- "Hide days" button and the ↓ key hide the row so the board has the whole screen; ↑ or "Show days" brings it back. The choice is remembered.
-- Only the pictures near the visible part of the row are loaded.
-**Tests:** e2e: clicking a picture opens that board and outlines it; flipping with → moves the outline; hide and show work by button and by key and survive a reload; with 60 copies, only the pictures near the view are read.
-
 ### GT-48 — Calendar and search to jump to any day
 **In short:** Click the day at the top and a calendar opens; days with a board are lit, and you can search by word.
 **Batch:** I
