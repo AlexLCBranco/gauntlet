@@ -19,6 +19,7 @@ import { localDay, type DayFrom } from "../pages/pageDay";
 import { pageDayOf } from "../pages/pageDayLive";
 import { drawThumb, thumbName } from "./thumb";
 import { KEEP_CHANGED, KEEP_KEY, pagesToLeave, readKeep } from "./keep";
+import { listedDay } from "./list";
 import { copyProblem, LIBRARY_DIR, LIBRARY_FORMAT, LIBRARY_NOTE, LIBRARY_VERSION, libraryFileName, printText, type LibraryEntry, type LibraryFile, type LibraryNote } from "./format";
 
 // GT-32 step 1: every page saves itself to the library (format.ts says what
@@ -322,7 +323,7 @@ export function keepLibrary(editor: Editor, docDb: string): () => void {
       try {
         const { file, blobs } = await buildCopy(g, pageId, docDb, new Date(), editor.store.schema.serialize());
         const problem = await writeAndCheck(folder, file, blobs);
-        keepEntry(folder.name, pageId, { file: libraryFileName(pageId), savedAt: file.savedAt, print: file.print, checked: !problem, ...(problem ? { problem } : {}), ...(entry?.shot ? { shot: entry.shot } : {}) });
+        keepEntry(folder.name, pageId, { file: libraryFileName(pageId), savedAt: file.savedAt, print: file.print, checked: !problem, day: listedDay(file), ...(problem ? { problem } : {}), ...(entry?.shot ? { shot: entry.shot } : {}) });
         if (problem) failed[pageId] = problem;
         else {
           written.push(pageId);

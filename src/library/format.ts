@@ -155,6 +155,8 @@ export interface LibraryEntry {
   readonly problem?: string;
   /** GT-44: what the page looked like when its picture was last made (`fingerprint`); none: no picture yet. */
   readonly shot?: string;
+  /** GT-49: the day it is listed under in Saved boards ("2026-11-14"), so the whiteboard's "/?date=" can tell a day that left it. Missing in entries written before. */
+  readonly day?: string;
 }
 
 export interface LibraryNote {

@@ -2,15 +2,16 @@ import { lazy, StrictMode, Suspense, useCallback, useEffect, useMemo, useState }
 import { createRoot } from "react-dom/client";
 
 import { reconnectFolder } from "../../backup/folder";
-import { dayOrder } from "../flip";
+import { dayAddress, dayOrder, fromAddress } from "../flip";
 import { readShelf, type Shelf } from "../shelf";
-import { openFile } from "./nav";
 import "./library.css";
 
 // GT-46: the "Saved boards" page, its own address (/library/): it opens on
 // the newest saved board, filling the screen, and ← → flips day by day
-// (SavedBoard.tsx). "/library/?open=<file>" opens that one. tldraw and the
-// widgets load once there is a board to show.
+// (SavedBoard.tsx). GT-49: "/library/?date=2026-11-14" opens that day (the
+// closest one, with a note, when it has no board); the address follows the
+// flips, so Back and bookmarks work. "?open=<file>" (older links) still
+// opens that board. tldraw and the widgets load once there is a board.
 const SavedBoards = lazy(() => import("./SavedBoard"));
 
 function LibraryPage() {
@@ -18,13 +19,38 @@ function LibraryPage() {
   const load = useCallback(() => void readShelf().then(setShelf), []);
   useEffect(load, [load]);
   const boards = useMemo(() => (shelf?.state === "ready" ? dayOrder(shelf.boards) : []), [shelf]);
-  const [file, setFile] = useState<string | null>(openFile);
-  const shownFile = file && boards.some((b) => b.file === file) ? file : (boards.at(-1)?.file ?? null);
+  const [address, setAddress] = useState(() => location.search);
+  useEffect(() => {
+    const back = () => setAddress(location.search);
+    window.addEventListener("popstate", back);
+    return () => window.removeEventListener("popstate", back);
+  }, []);
+  const asked = useMemo(() => (boards.length ? fromAddress(boards, address) : null), [boards, address]);
+  const shownFile = asked ? boards[asked.index]!.file : null;
+  // No day in the address yet (just opened, or an older "?open=" link): it gets the shown board's day, in place.
+  useEffect(() => {
+    if (!asked || new URLSearchParams(address).has("date")) return;
+    const to = dayAddress(boards, asked.index);
+    history.replaceState(null, "", to);
+    setAddress(to);
+  }, [asked, address, boards]);
+  /** A flip, a click in the strip or the calendar: a new place in the browser's history. */
+  const go = useCallback(
+    (f: string) => {
+      const i = boards.findIndex((b) => b.file === f);
+      if (i < 0) return;
+      const to = dayAddress(boards, i);
+      if (to === location.search) return;
+      history.pushState(null, "", to);
+      setAddress(to);
+    },
+    [boards],
+  );
 
   if (shelf?.state === "ready" && shownFile) {
     return (
       <Suspense fallback={<p className="lib-wait lib">Opening the board…</p>}>
-        <SavedBoards boards={boards} file={shownFile} go={setFile} reload={load} unreadable={shelf.unreadable} />
+        <SavedBoards boards={boards} file={shownFile} go={go} reload={load} unreadable={shelf.unreadable} note={asked?.note ?? null} />
       </Suspense>
     );
   }

@@ -119,9 +119,9 @@ type MarksSave = "none" | "saving" | "saved" | { failed: string };
 
 /**
  * Every saved board, one at a time (`boards` in day order, oldest first; `file` the one shown). `go` shows another.
- * `reload` reads the folder again (after "Fix days").
+ * `reload` reads the folder again (after "Fix days"). `note`: the day asked for has no board (GT-49).
  */
-export default function SavedBoards({ boards, file, go, reload, unreadable }: { boards: readonly ListedBoard[]; file: string; go: (file: string) => void; reload: () => void; unreadable: number }) {
+export default function SavedBoards({ boards, file, go, reload, unreadable, note }: { boards: readonly ListedBoard[]; file: string; go: (file: string) => void; reload: () => void; unreadable: number; note: string | null }) {
   const at = Math.max(0, boards.findIndex((b) => b.file === file));
   const older = at > 0 ? boards[at - 1]!.file : null;
   const newer = at < boards.length - 1 ? boards[at + 1]!.file : null;
@@ -358,6 +358,11 @@ export default function SavedBoards({ boards, file, go, reload, unreadable }: { 
         )}
         <Settings boards={boards} reload={reload} unreadable={unreadable} />
       </header>
+      {note && (
+        <p className="lib-board-note lib-day-note" data-testid="saved-board-day-note" role="status">
+          {note}
+        </p>
+      )}
       {marksNote && (
         <p className="lib-board-note" data-testid="saved-board-marks-note">
           {marksNote}

@@ -15,16 +15,6 @@ checklists, no browser windows left open. tldraw is pinned at 5.5.2: check its o
 ## Ready
 
 
-### GT-49 — A link for each day
-**In short:** A link like /library/?date=2026-11-14 opens that day's board straight away.
-**Batch:** I
-From the owner, 2026-12-11 (Saved boards redesign).
-- `/library/?date=2026-11-14` opens that day. The address changes as he flips, so the browser's back button and bookmarks work.
-- No board on that day: the closest day opens with a small note, "No board on 14 Nov. Showing 13 Nov."
-- The whiteboard's own day link (`/?date=`, GT-23, used by bettracker): if that day's page has left the whiteboard, it opens that day in Saved boards instead of doing nothing.
-- No new page or file on the site: it is the same `/library/` page (shared Vercel request budget).
-**Tests:** e2e: `?date=` opens the right board; flipping updates the address; back returns to the board before; a day with no board shows the note and the closest day; `/?date=` for a day no longer in the whiteboard lands on `/library/?date=` of that day.
-
 ### GT-50 — "Send to whiteboard": the Saved boards tab stays Saved boards
 **In short:** Sending a board to the whiteboard no longer turns your Saved boards tab into a whiteboard.
 **Batch:** J

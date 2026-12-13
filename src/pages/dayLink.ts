@@ -131,10 +131,12 @@ const tell = (text: string) => {
 /**
  * Read once, when the whiteboard has loaded and after the page kept for a
  * reload (rememberPage): the address's day wins. Found: that page is shown,
- * nothing else. Not found: a short note, and the page stays. Either way
+ * nothing else. Not found: a short note, and the page stays (GT-49: unless
+ * that day's page has left for Saved boards, `left`: then that day opens
+ * there). Either way
  * "date" leaves the address without a reload, so a later reload is as ever.
  */
-export function openDayLink(editor: Editor, dayOf: (id: TLPageId) => string | null = () => null): void {
+export function openDayLink(editor: Editor, dayOf: (id: TLPageId) => string | null = () => null, left: (iso: string) => Promise<boolean> = async () => false): void {
   let url: URL;
   try {
     url = new URL(location.href);
@@ -155,5 +157,12 @@ export function openDayLink(editor: Editor, dayOf: (id: TLPageId) => string | nu
     if (page.id !== editor.getCurrentPageId()) editor.setCurrentPage(page.id as TLPageId);
     return;
   }
-  tell(`No board for ${day ? showDay(day) : text.trim().slice(0, 40)}`);
+  const miss = () => tell(`No board for ${day ? showDay(day) : text.trim().slice(0, 40)}`);
+  if (!day) return miss();
+  // GT-49: that day's page has left the whiteboard: Saved boards opens that day.
+  const iso = `${day.year}-${String(day.month).padStart(2, "0")}-${String(day.day).padStart(2, "0")}`;
+  void left(iso).then(
+    (gone) => (gone ? location.assign(`/library/?date=${iso}`) : miss()),
+    miss,
+  );
 }

@@ -83,6 +83,7 @@ import { ZoomUndo } from "./ZoomUndo";
 import { ShapeFailed } from "../widgets/WidgetBoundary";
 import { hideStylePanelForEditing } from "../style/hideForEditing";
 import "./whiteboard.css";
+import { dayLeft } from "../library/dayGone";
 
 /** tldraw keeps the whiteboard here (IndexedDB, per origin), and syncs it
     between open tabs. */
@@ -288,10 +289,15 @@ function setUp(editor: Editor) {
   // they were made; days set in Saved boards ("Fix days", GT-45) come in.
   const stopMade = keepMadeDays(editor);
   const stopWishes = keepDayWishes(editor);
-  openDayLink(editor, (id) => {
-    const d = pageDayOf(editor, id);
-    return d && d.from !== "saved" ? d.day : null;
-  });
+  openDayLink(
+    editor,
+    (id) => {
+      const d = pageDayOf(editor, id);
+      return d && d.from !== "saved" ? d.day : null;
+    },
+    // GT-49: a day whose page left for Saved boards opens there.
+    (iso) => dayLeft(new Set(editor.getPages().map((p) => p.id as string)), iso),
+  );
   // The tab title names the page shown (GT-15).
   const stopTitle = followPageTitle(editor);
   // Size the page to the window (and what's on it); open it at 100%, top
