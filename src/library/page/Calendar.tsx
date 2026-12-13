@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { dayAndMonth } from "../flip";
 import { listedDay, type ListedBoard } from "../list";
@@ -25,7 +25,8 @@ function monthDays(month: string): string[] {
 /**
  * GT-48 (owner, 2026-12-11): a click on the day at the top opens a month
  * calendar. Days with a board are lit, the others dim; a click on a lit day
- * opens its board. Arrows change the month; Esc or a click outside closes.
+ * opens its board. Arrows change the month; Esc or its ✕ closes. Down the
+ * left side of the board, never over it (owner, 2026-12-13).
  * Its search keeps lit only the days whose boards have the words typed,
  * with a short list of them under the calendar.
  */
@@ -41,23 +42,15 @@ export function Calendar({ boards, file, go, onClose }: { boards: readonly Liste
     return m;
   }, [hits]);
 
-  const box = useRef<HTMLDivElement>(null);
+  // Beside the board (owner, 2026-12-13: never over it), so a click on the board leaves it open; Esc or its ✕ close it.
   useEffect(() => {
-    const away = (e: PointerEvent) => {
-      const t = e.target as HTMLElement;
-      if (!box.current?.contains(t) && !t.closest("[data-testid=saved-board-day]")) onClose();
-    };
     const esc = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       e.stopPropagation();
       onClose();
     };
-    window.addEventListener("pointerdown", away, true);
     window.addEventListener("keydown", esc, true);
-    return () => {
-      window.removeEventListener("pointerdown", away, true);
-      window.removeEventListener("keydown", esc, true);
-    };
+    return () => window.removeEventListener("keydown", esc, true);
   }, [onClose]);
 
   const pick = (f: string) => {
@@ -68,7 +61,13 @@ export function Calendar({ boards, file, go, onClose }: { boards: readonly Liste
   const typed = search.trim() !== "";
 
   return (
-    <div className="lib-cal" ref={box} data-testid="calendar" role="dialog" aria-label="Pick a day">
+    <aside className="lib-cal" data-testid="calendar" aria-label="Pick a day">
+      <div className="lib-side-head">
+        <span>Pick a day</span>
+        <button type="button" className="lib-side-close" data-testid="calendar-close" aria-label="Close the calendar" title="Close the calendar (Esc)" onClick={onClose}>
+          ✕
+        </button>
+      </div>
       <input
         className="lib-cal-search"
         type="search"
@@ -136,6 +135,6 @@ export function Calendar({ boards, file, go, onClose }: { boards: readonly Liste
           </ul>
         </div>
       )}
-    </div>
+    </aside>
   );
 }

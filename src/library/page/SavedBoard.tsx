@@ -267,12 +267,17 @@ export default function SavedBoards({ boards, file, go, reload, unreadable, note
     [],
   );
 
-  // The Pages panel (replaces GT-47's strip along the bottom, owner 2026-12-13): the board keeps the whole screen.
-  const [picker, setPicker] = useState(false);
-  const closePicker = useCallback(() => setPicker(false), []);
-  // GT-48: the calendar, opened from the day at the top.
-  const [calendar, setCalendar] = useState(false);
-  const closeCalendar = useCallback(() => setCalendar(false), []);
+  // Owner, 2026-12-13: nothing ever covers the board. The Pages list (replaces GT-47's strip along the bottom) and the
+  // calendar (GT-48, opened from the day at the top) open down the left side, one at a time; ⚙ down the right side.
+  // The board gets narrower while one is open.
+  const [left, setLeft] = useState<"pages" | "calendar" | null>(null);
+  const picker = left === "pages";
+  const calendar = left === "calendar";
+  const setPicker = (on: boolean) => setLeft(on ? "pages" : null);
+  const setCalendar = (on: boolean) => setLeft(on ? "calendar" : null);
+  const closePicker = useCallback(() => setLeft((was) => (was === "pages" ? null : was)), []);
+  const closeCalendar = useCallback(() => setLeft((was) => (was === "calendar" ? null : was)), []);
+  const [rightSlot, setRightSlot] = useState<HTMLDivElement | null>(null);
 
   // ← → flip (never while typing); the board on the other side of the end has no arrow.
   useEffect(() => {
@@ -323,15 +328,31 @@ export default function SavedBoards({ boards, file, go, reload, unreadable, note
         <button type="button" className="lib-bar-pages" data-testid="day-picker-toggle" aria-expanded={picker} title={picker ? "Close the list of pages" : "See all your saved pages down the left side"} onClick={() => setPicker(!picker)}>
           {picker ? "‹ Pages" : "Pages ›"}
         </button>
-        <span className="lib-bar-title">
-          <button type="button" className="lib-bar-day" data-testid="saved-board-day" aria-expanded={calendar} title="Pick a day, or find a team or a word" onClick={() => setCalendar(!calendar)}>
-            {title}
-          </button>
-          {calendar && <Calendar boards={boards} file={file} go={go} onClose={closeCalendar} />}
-          {copy && (
-            <span className="lib-bar-name" data-testid="saved-board-name">
-              {copy.page}
-            </span>
+        {/* The day in the middle, the arrows to the day before and after on its sides: in the bar, not on the board. */}
+        <span className="lib-bar-middle">
+          {older ? (
+            <button type="button" className="lib-flip" data-testid="flip-older" aria-label="The day before" title="The day before (← key)" onClick={() => go(older)}>
+              ‹
+            </button>
+          ) : (
+            <span className="lib-flip lib-flip--none" aria-hidden="true" />
+          )}
+          <span className="lib-bar-title">
+            <button type="button" className="lib-bar-day" data-testid="saved-board-day" aria-expanded={calendar} title="Pick a day, or find a team or a word" onClick={() => setCalendar(!calendar)}>
+              {title}
+            </button>
+            {copy && (
+              <span className="lib-bar-name" data-testid="saved-board-name">
+                {copy.page}
+              </span>
+            )}
+          </span>
+          {newer ? (
+            <button type="button" className="lib-flip" data-testid="flip-newer" aria-label="The day after" title="The day after (→ key)" onClick={() => go(newer)}>
+              ›
+            </button>
+          ) : (
+            <span className="lib-flip lib-flip--none" aria-hidden="true" />
           )}
         </span>
         {copy && (
@@ -352,7 +373,7 @@ export default function SavedBoards({ boards, file, go, reload, unreadable, note
             {editor && got && <SendToWhiteboard file={got.file} pageId={copy.pageId} before={marksWritten} />}
           </>
         )}
-        <Settings boards={boards} reload={reload} unreadable={unreadable} />
+        <Settings boards={boards} reload={reload} unreadable={unreadable} slot={rightSlot} />
       </header>
       {note && (
         <p className="lib-board-note lib-day-note" data-testid="saved-board-day-note" role="status">
@@ -387,26 +408,19 @@ export default function SavedBoards({ boards, file, go, reload, unreadable, note
         </div>
       )}
       <div className="lib-stage">
-        {/* Beside the board, never over it: the board gets narrower while the list is open. */}
+        {/* Beside the board, never over it: the board gets narrower while a side panel is open. */}
         {picker && <DayPicker boards={boards} file={file} go={go} onClose={closePicker} />}
+        {calendar && <Calendar boards={boards} file={file} go={go} onClose={closeCalendar} />}
         <div className="lib-view">
-        <div className="lib-canvas gauntlet-whiteboard">
-          <Tldraw shapeUtils={shapeUtils} assets={assets} components={components} options={options} licenseKey={import.meta.env.VITE_TLDRAW_LICENSE_KEY || undefined} cameraOptions={PAGE_CAMERA} onMount={mount}>
-            <BoardkitParts />
-            <MapParts />
-          </Tldraw>
+          <div className="lib-canvas gauntlet-whiteboard">
+            <Tldraw shapeUtils={shapeUtils} assets={assets} components={components} options={options} licenseKey={import.meta.env.VITE_TLDRAW_LICENSE_KEY || undefined} cameraOptions={PAGE_CAMERA} onMount={mount}>
+              <BoardkitParts />
+              <MapParts />
+            </Tldraw>
+          </div>
         </div>
-        {older && (
-          <button type="button" className="lib-flip lib-flip--older" data-testid="flip-older" aria-label="The day before" title="The day before (← key)" onClick={() => go(older)}>
-            ‹
-          </button>
-        )}
-        {newer && (
-          <button type="button" className="lib-flip lib-flip--newer" data-testid="flip-newer" aria-label="The day after" title="The day after (→ key)" onClick={() => go(newer)}>
-            ›
-          </button>
-        )}
-        </div>
+        {/* ⚙'s panel opens here, down the right side (Settings puts it in this place). */}
+        <div className="lib-side-right" ref={setRightSlot} />
       </div>
     </div>
   );

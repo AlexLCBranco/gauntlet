@@ -4,7 +4,8 @@ import { expect, test, type Page } from "./test";
 /**
  * GT-48: a click on the day at the top of Saved boards opens a month
  * calendar: days with a board lit, the others dim; a click on a day opens
- * it; arrows change month; Esc or a click outside closes. Its search keeps
+ * it; arrows change month; Esc or its ✕ closes (a click on the board leaves
+ * it open: it is beside the board, never over it). Its search keeps
  * lit only the days whose boards have the words, with a short list.
  * (The words a board has, Slate teams included, are unit-tested in
  * src/library/words.test.ts.)
@@ -27,7 +28,7 @@ const openCalendar = async (page: Page) => {
 };
 
 test.describe("GT-48 calendar and search to jump to any day", () => {
-  test("the calendar lights exactly the days with boards; a click opens a day; arrows change month; Esc and a click outside close it", async ({ page }) => {
+  test("the calendar lights exactly the days with boards; a click opens a day; arrows change month; Esc and its ✕ close it, a click on the board does not", async ({ page }) => {
     test.setTimeout(90_000);
     await savedDays(page, DAYS);
     await page.goto("/library/");
@@ -61,6 +62,8 @@ test.describe("GT-48 calendar and search to jump to any day", () => {
     await openCalendar(page);
     const box = (await page.getByTestId("canvas").boundingBox())!;
     await page.mouse.click(box.x + 200, box.y + box.height - 60);
+    await expect(cal(page)).toBeVisible();
+    await page.getByTestId("calendar-close").click();
     await expect(cal(page)).toHaveCount(0);
     await expect(page.getByTestId("saved-board-day")).toHaveText("Sat 14 Nov · 1 of 2");
   });

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 import { readKeep, writeKeep } from "../keep";
 import type { ListedBoard } from "../list";
@@ -8,15 +9,21 @@ import { FixDays, fixGuesses } from "./FixDays";
  * GT-46 (owner's pick, 2026-12-13): with the list page gone, a small ⚙ in
  * the bar holds what lived there: how many pages the whiteboard keeps (GT-32
  * step 5) and "Fix days" (GT-45). Also how many files can't be read.
+ * Owner, 2026-12-13, never over the board: the panel opens in `slot`, a
+ * place down the right side of the board (the board gets narrower).
  */
-export function Settings({ boards, reload, unreadable }: { boards: readonly ListedBoard[]; reload: () => void; unreadable: number }) {
+export function Settings({ boards, reload, unreadable, slot }: { boards: readonly ListedBoard[]; reload: () => void; unreadable: number; slot: HTMLElement | null }) {
   const [open, setOpen] = useState(false);
   const [fixing, setFixing] = useState(false);
   const toFix = useMemo(() => fixGuesses(boards).length, [boards]);
   const box = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLElement>(null);
   useEffect(() => {
     if (!open) return;
-    const away = (e: PointerEvent) => !box.current?.contains(e.target as Node) && setOpen(false);
+    const away = (e: PointerEvent) => {
+      const t = e.target as Node;
+      if (!box.current?.contains(t) && !panel.current?.contains(t)) setOpen(false);
+    };
     const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     window.addEventListener("pointerdown", away, true);
     window.addEventListener("keydown", esc);
@@ -31,8 +38,16 @@ export function Settings({ boards, reload, unreadable }: { boards: readonly List
       <button type="button" className="lib-bar-add lib-set-button" data-testid="saved-boards-settings" aria-expanded={open} aria-label="Settings" title="Settings" onClick={() => setOpen(!open)}>
         ⚙
       </button>
-      {open && (
-        <div className="lib-set-panel" data-testid="saved-boards-settings-panel">
+      {open &&
+        slot &&
+        createPortal(
+        <aside className="lib-set-panel" ref={panel} data-testid="saved-boards-settings-panel" aria-label="Settings">
+          <div className="lib-side-head">
+            <span>Settings</span>
+            <button type="button" className="lib-side-close" data-testid="saved-boards-settings-close" aria-label="Close the settings" title="Close the settings (Esc)" onClick={() => setOpen(false)}>
+              ✕
+            </button>
+          </div>
           <KeepSetting />
           {toFix > 0 && (
             <p className="lib-fix-ask">
@@ -54,7 +69,8 @@ export function Settings({ boards, reload, unreadable }: { boards: readonly List
               {unreadable} saved {unreadable === 1 ? "file can't" : "files can't"} be read (damaged, or made by a newer gauntlet).
             </p>
           )}
-        </div>
+        </aside>,
+        slot,
       )}
       {fixing && (
         <div className="lib-overlay">

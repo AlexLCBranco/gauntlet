@@ -82,40 +82,41 @@ body {
 .lib .lib-bar { margin: -40px -16px 24px; }
 .lib-stage { position: relative; flex: 1; min-height: 0; display: flex; }
 .lib-board .lib-canvas { position: relative; inset: auto; flex: 1; }
-/* GT-46: the big arrows on the left and right edges. */
+/* GT-46: the arrows to the day before and after, beside the day in the bar (owner, 2026-12-13: never over the board). */
+.lib-bar-middle { display: flex; align-items: center; gap: 6px; margin: 0 auto; }
+.lib-bar-middle .lib-bar-title { margin: 0; }
 .lib-flip {
-  position: absolute;
-  z-index: 300;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 56px;
-  height: 120px;
-  font: 56px/1 system-ui, sans-serif;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  font: 30px/1 system-ui, sans-serif;
   color: var(--lib-text);
-  background: rgba(34, 36, 44, 0.7);
+  background: none;
   border: 1px solid var(--lib-line);
+  border-radius: 8px;
   cursor: pointer;
-  opacity: 0.75;
 }
-.lib-flip:hover, .lib-flip:focus-visible { opacity: 1; border-color: var(--lib-accent); }
-.lib-flip--older { left: 0; border-radius: 0 12px 12px 0; border-left: 0; }
-.lib-flip--newer { right: 0; border-radius: 12px 0 0 12px; border-right: 0; }
+.lib-flip:hover, .lib-flip:focus-visible { border-color: var(--lib-accent); background: var(--lib-line); }
+.lib-flip--none { visibility: hidden; }
 
 /* GT-46: the ⚙ panel (how many pages the whiteboard keeps, Fix days). */
 .lib-set { position: relative; }
 .lib-set-button { font-size: 18px; padding: 0 10px; }
+/* Down the right side of the board, never over it (owner, 2026-12-13). */
+.lib-side-right { display: flex; }
 .lib-set-panel {
-  position: absolute;
-  z-index: 500;
-  top: calc(100% + 8px);
-  right: 0;
-  width: 360px;
-  padding: 12px 14px;
+  flex: none;
+  width: 340px;
+  overflow-y: auto;
+  padding: 0 14px 12px;
+  box-sizing: border-box;
   background: var(--lib-panel);
-  border: 1px solid var(--lib-line);
-  border-radius: 8px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  border-left: 1px solid var(--lib-line);
 }
+/* The title and ✕ of a side panel (calendar, settings). */
+.lib-side-head { display: flex; align-items: center; justify-content: space-between; margin: 0 -6px 8px 0; padding: 6px 0; font-size: 14px; font-weight: 600; color: var(--lib-text); border-bottom: 1px solid var(--lib-line); }
+.lib-side-close { font: inherit; font-size: 14px; color: var(--lib-muted); background: none; border: 0; border-radius: 6px; width: 28px; height: 28px; cursor: pointer; }
+.lib-side-close:hover { color: var(--lib-text); background: var(--lib-line); }
 .lib-set-panel .lib-keep { margin: 0 0 8px; }
 .lib-set-panel .lib-fix-ask { margin: 8px 0 0; }
 .lib-set-note { margin: 8px 0 0; color: var(--lib-muted); font-size: 14px; }
@@ -139,12 +140,10 @@ body {
 .lib-bar-add.on { background: var(--lib-accent); border-color: var(--lib-accent); color: #fff; }
 .lib-board-note { margin: 0; padding: 6px 12px; background: #3a2a1c; color: #f0c890; font-size: 14px; }
 .lib-board .lib-canvas { position: relative; }
+/* Add changes: the pens in a row of their own under the bar, never over the board (owner, 2026-12-13). */
 .lib-pens {
-  position: absolute;
-  z-index: 400;
-  top: 56px;
-  left: 50%;
-  transform: translateX(-50%);
+  align-self: center;
+  margin: 6px 0;
   display: flex;
   gap: 4px;
   padding: 4px;
@@ -236,19 +235,15 @@ body {
 .lib-pick-item .lib-thumb { width: 124px; height: 78px; font-size: 12px; pointer-events: none; }
 .lib-pick-day { font-size: 13px; }
 
-/* GT-48: the calendar under the day (and its search). */
+/* GT-48: the calendar (and its search), down the left side of the board, never over it (owner, 2026-12-13). */
 .lib-cal {
-  position: absolute;
-  z-index: 500;
-  top: calc(100% + 8px);
-  left: 50%;
-  transform: translateX(-50%);
+  flex: none;
   width: 300px;
-  padding: 12px;
+  overflow-y: auto;
+  padding: 0 12px 12px;
+  box-sizing: border-box;
   background: var(--lib-panel);
-  border: 1px solid var(--lib-line);
-  border-radius: 10px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  border-right: 1px solid var(--lib-line);
   line-height: 1.4;
 }
 .lib-cal-search { width: 100%; box-sizing: border-box; padding: 6px 10px; font: inherit; font-size: 14px; color: var(--lib-text); background: var(--lib-bg); border: 1px solid var(--lib-line); border-radius: 6px; }
