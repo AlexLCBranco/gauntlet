@@ -31,6 +31,7 @@ No version numbers here: gauntlet's package.json stays 0.1.0, so entries go unde
 - e2e: Saved boards' send test uses two tabs; the keep-pages reload waits for tldraw's save (it failed on the old code too)
 - Saved boards: the tab icon is part of the page, so flipping asks the site for nothing
 - e2e: the bottom-right test allows the page's day beside ‹ N / M › (GT-43); pictures, days and Fix days have their own tests (pageday, thumbs, fixdays)
+- e2e: map/link tests match LinkKit's new spelling ("Link to BoardKit…", "Linked to BoardKit", LinkKit LK-2)
 
 ## 2026-12-12
 - GT-41 — Slate widgets: game marks and styled notes arrive on the whiteboard

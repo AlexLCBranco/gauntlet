@@ -50,9 +50,9 @@ async function seedLinked(context: BrowserContext, name: string): Promise<{ mapI
   };
   await addChild(name, "List A");
   await addChild("List A", "Card 1");
-  await menu("This map", "Link to Boardkit…");
+  await menu("This map", "Link to BoardKit…");
   await lk.getByRole("alertdialog").getByRole("button", { name: "Link", exact: true }).click();
-  await expect(lk.getByText("Linked to Boardkit")).toBeVisible();
+  await expect(lk.getByText("Linked to BoardKit")).toBeVisible();
   const mapId = await lk.evaluate(() => localStorage.getItem("linkkit:active")!);
   const boardId = await lk.evaluate((id) => (JSON.parse(localStorage.getItem(`linkkit:map:${id}`)!) as { map: { linkedBoard: string } }).map.linkedBoard, mapId);
   await lk.waitForTimeout(800);

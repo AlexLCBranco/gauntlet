@@ -79,7 +79,7 @@ async function bareSpot(page: Page) {
   await page.mouse.move(1450, 850);
 }
 
-/** A board with a linked map (Linkkit's "Link to Boardkit…"): their ids. */
+/** A board with a linked map (Linkkit's "Link to BoardKit…"): their ids. */
 async function seedLinked(context: BrowserContext, name: string): Promise<{ mapId: string; boardId: string }> {
   const bk = await context.newPage();
   await bk.goto("/boardkit/");
@@ -106,9 +106,9 @@ async function seedLinked(context: BrowserContext, name: string): Promise<{ mapI
   await lk.keyboard.type("List A");
   await lk.keyboard.press("Enter");
   await expect(field).toHaveCount(0);
-  await menu("This map", "Link to Boardkit…");
+  await menu("This map", "Link to BoardKit…");
   await lk.getByRole("alertdialog").getByRole("button", { name: "Link", exact: true }).click();
-  await expect(lk.getByText("Linked to Boardkit")).toBeVisible();
+  await expect(lk.getByText("Linked to BoardKit")).toBeVisible();
   const mapId = await lk.evaluate(() => localStorage.getItem("linkkit:active")!);
   const boardId = await lk.evaluate((id) => (JSON.parse(localStorage.getItem(`linkkit:map:${id}`)!) as { map: { linkedBoard: string } }).map.linkedBoard, mapId);
   await lk.waitForTimeout(800);
