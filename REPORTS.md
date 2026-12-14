@@ -8,7 +8,7 @@ ideas"), so the owner's Claude chat can read it without a paste.
 **Built:** GT-56 — copy the NBA Cup table in CalendarKit ("Copy as image") and paste it on the whiteboard: the picture keeps the table's day (its "Through" day, e.g. Wed 25 Nov), and a page with only that table shows that day. A Slate or Bets on the page still wins. A new page made right after a page whose day comes from its Slate, Bets, Cup table or "Change day" starts with that day. Saved boards and "Fix days" use the same rule.
 **Page 15:** its Cup table was pasted before this, so it holds no day and still shows 10 Dec. Copy the table again in CalendarKit and paste it on page 15 (then delete the old one), or use "Change day".
 **Notes:** the CalendarKit copy inside the whiteboard moved from v1.122.0 to v1.130.0, so its Slate changes since then (the "N" for neutral courts, the Underdog link in the header, the eyes above the note box) come in too.
-**Tests:** see the closeout line below.
+**Tests:** unit 339 ✓ + 26 ✓; full local e2e in 5 parts 527 ✓, perf 6 ✓. Not passing, also before this batch: slatecountdown 180, slatemenu 150, slateseries 39, perf 63 / 429. perf 594 failed once next to another run and passes alone.
 **Test by hand:** one real copy from CalendarKit's Cup page pasted on the whiteboard (a test can't reach CalendarKit's live site and the real clipboard together; the test writes the same clipboard CalendarKit writes).
 **Batches waiting:** L (GT-53, GT-54). GT-52 waits for boardkit BD-10.
 
