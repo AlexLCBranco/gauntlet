@@ -3,6 +3,7 @@ import {
   Tldraw,
   type Editor,
   type TLAssetStore,
+  type TldrawOptions,
   type TLComponents,
   type TLUiOverrides,
 } from "tldraw";
@@ -53,6 +54,7 @@ import { PageArrows } from "../pages/PageArrows";
 import { DayLinkNote } from "../pages/DayLinkNote";
 import { openDayLink } from "../pages/dayLink";
 import { keepDayWishes, keepMadeDays, pageDayOf } from "../pages/pageDayLive";
+import { keepPictureDays, pictureDayPaste } from "../pages/pictureDay";
 import { rememberPage } from "../pages/rememberPage";
 import { followPageTitle } from "../pages/tabTitle";
 import { SheetBackground } from "../pages/SheetBackground";
@@ -231,7 +233,14 @@ const components: TLComponents = {
 
 // tldraw's own "1–9 press the nth toolbar button" would override the
 // Excalidraw number keys; `text`: the words' colour (GT-40, src/text/).
-const options = { enableToolbarKeyboardShortcuts: false, text: textOptions };
+// `onClipboardPasteRaw`: a pasted NBA Cup table keeps its day (GT-56, src/pages/pictureDay.ts); tldraw pastes as usual.
+const options: Partial<TldrawOptions> = {
+  enableToolbarKeyboardShortcuts: false,
+  text: textOptions,
+  onClipboardPasteRaw: (info) => {
+    pictureDayPaste(info.editor, info.source === "clipboard-read" ? info.clipboardItems : undefined);
+  },
+};
 
 function setUp(editor: Editor) {
   try {
@@ -271,6 +280,7 @@ function setUp(editor: Editor) {
   // they were made; days set in Saved boards ("Fix days", GT-45) come in.
   const stopMade = keepMadeDays(editor);
   const stopWishes = keepDayWishes(editor);
+  const stopPictureDays = keepPictureDays(editor);
   openDayLink(
     editor,
     (id) => {
@@ -380,6 +390,7 @@ function setUp(editor: Editor) {
     stopPage();
     stopMade();
     stopWishes();
+    stopPictureDays();
     stopTitle();
     stopInside();
     stopWall();

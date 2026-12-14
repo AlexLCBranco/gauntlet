@@ -3,6 +3,15 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-14 — Batch K: GT-56
+
+**Built:** GT-56 — copy the NBA Cup table in CalendarKit ("Copy as image") and paste it on the whiteboard: the picture keeps the table's day (its "Through" day, e.g. Wed 25 Nov), and a page with only that table shows that day. A Slate or Bets on the page still wins. A new page made right after a page whose day comes from its Slate, Bets, Cup table or "Change day" starts with that day. Saved boards and "Fix days" use the same rule.
+**Page 15:** its Cup table was pasted before this, so it holds no day and still shows 10 Dec. Copy the table again in CalendarKit and paste it on page 15 (then delete the old one), or use "Change day".
+**Notes:** the CalendarKit copy inside the whiteboard moved from v1.122.0 to v1.130.0, so its Slate changes since then (the "N" for neutral courts, the Underdog link in the header, the eyes above the note box) come in too.
+**Tests:** see the closeout line below.
+**Test by hand:** one real copy from CalendarKit's Cup page pasted on the whiteboard (a test can't reach CalendarKit's live site and the real clipboard together; the test writes the same clipboard CalendarKit writes).
+**Batches waiting:** L (GT-53, GT-54). GT-52 waits for boardkit BD-10.
+
 ## 2026-12-13 — Batch K: GT-55
 
 **Built:** GT-55 — a double-click on a widget (Slates, Bets, boards, cards, maps, Stats, web pages) or a picture no longer drops an empty text box on it, also on its edge and when it is locked. Their own double-click still works, and a double-click on empty page space still makes a text box.

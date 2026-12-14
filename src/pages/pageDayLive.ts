@@ -1,6 +1,6 @@
 import type { Editor, TLPage, TLPageId } from "tldraw";
 
-import { isIsoDay, localDay, pickDay, widgetDays, type DayFrom } from "./pageDay";
+import { isIsoDay, localDay, pickDay, startDay, widgetDays, type DayFrom } from "./pageDay";
 
 // GT-43 on the whiteboard: each page's day (pageDay.ts says the order), new
 // pages remember the day they were made, and "Change day" sets it by hand.
@@ -49,15 +49,24 @@ export function setHandDay(editor: Editor, pageId: TLPageId, day: string): void 
 }
 
 /**
- * New pages remember the day they were made (meta `made`), from now on.
+ * New pages remember the day they were made (meta `made`), from now on, or
+ * the day of the page before them (GT-56, pageBeforeDay).
  * Only pages made here (not ones another tab sent, not ones loaded): a page
  * put back from Saved boards brings its own meta (putBack.ts).
  */
 export function keepMadeDays(editor: Editor): () => void {
   return editor.sideEffects.registerBeforeCreateHandler("page", (page: TLPage, source) => {
     if (source !== "user" || (page.meta && "made" in page.meta)) return page;
-    return { ...page, meta: { ...page.meta, made: localDay(new Date()) } };
+    return { ...page, meta: { ...page.meta, made: startDay(pageBeforeDay(editor, page), localDay(new Date())) } };
   });
+}
+
+/** GT-56: the day of the page right before `page` (by order) and where it came from; null when there is none. */
+export function pageBeforeDay(editor: Editor, page: Pick<TLPage, "index">): { day: string; from: DayFrom } | null {
+  let before: TLPage | undefined;
+  for (const p of editor.getPages()) if (p.index < page.index && (!before || p.index > before.index)) before = p;
+  if (!before) return null;
+  return pageDayOf(editor, before.id);
 }
 
 function readWishes(): Record<string, string> {

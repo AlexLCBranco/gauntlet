@@ -4,8 +4,11 @@
 // day it was saved. The day is picked in this order:
 //   1. the day set by hand (page meta `day`, "Change day" on the whiteboard);
 //   2. the day of its Slates and Bets widgets (if they differ, the day most
-//      of them have; a tie: the earliest);
-//   3. the day the page was made (page meta `made`, kept from now on);
+//      of them have; a tie: the earliest); with none, the day of its NBA Cup
+//      tables pasted from CalendarKit (GT-56);
+//   3. the day the page was made (page meta `made`, kept from now on); a
+//      page made right after a page with a day by hand or by widget starts
+//      with that page's day instead (GT-56: usually a second page of it);
 //   4. the day in its name ("Board 14/11");
 //   5. the day it was saved.
 // The whiteboard shows it next to the page arrows, the library copy keeps
@@ -26,15 +29,29 @@ export function localDay(d: Date): string {
   return isoDay({ year: d.getFullYear(), month: d.getMonth() + 1, day: d.getDate() });
 }
 
-/** The days of the page's Slates and Bets widgets, one per widget (repeats kept: they count as votes). */
-export function widgetDays(shapes: readonly { readonly type: string; readonly props?: unknown }[]): string[] {
+/**
+ * GT-56: a picture that knows its day: the NBA Cup table pasted from CalendarKit's "Copy as image" (CK-76) keeps
+ * the table's day in its meta (`day`, set by pictureDay.ts). It counts like a Slate, but Slates and Bets win.
+ */
+export const PICTURE_DAY_TYPES: readonly string[] = ["image"];
+
+/**
+ * The days of the page's Slates and Bets widgets, one per widget (repeats kept: they count as votes).
+ * A page with none: the days of its pictures that know their day (GT-56, the NBA Cup table).
+ */
+export function widgetDays(shapes: readonly { readonly type: string; readonly props?: unknown; readonly meta?: unknown }[]): string[] {
   const out: string[] = [];
+  const pictures: string[] = [];
   for (const s of shapes) {
-    if (!DAY_WIDGET_TYPES.includes(s.type)) continue;
-    const date = (s.props as { date?: unknown } | undefined)?.date;
-    if (isIsoDay(date)) out.push(date);
+    if (DAY_WIDGET_TYPES.includes(s.type)) {
+      const date = (s.props as { date?: unknown } | undefined)?.date;
+      if (isIsoDay(date)) out.push(date);
+    } else if (PICTURE_DAY_TYPES.includes(s.type)) {
+      const day = (s.meta as { day?: unknown } | undefined)?.day;
+      if (isIsoDay(day)) pictures.push(day);
+    }
   }
-  return out;
+  return out.length ? out : pictures;
 }
 
 /** The day most of them have; a tie goes to the earliest. Null for none. */
@@ -71,6 +88,14 @@ export function pickDay(p: DayParts): { readonly day: string; readonly from: Day
   const n = dayInName(p.name, p.today);
   if (n) return { day: isoDay(n), from: "name" };
   return { day: p.saved, from: "saved" };
+}
+
+/**
+ * GT-56: the day a new page starts with (its meta `made`). Made right after a page whose day is set by hand or by
+ * its widgets: that day (it is usually a second page for the same day). Otherwise: today.
+ */
+export function startDay(before: { readonly day: string; readonly from: DayFrom } | null, today: string): string {
+  return before && (before.from === "hand" || before.from === "widget") ? before.day : today;
 }
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];

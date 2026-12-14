@@ -145,7 +145,14 @@ test.describe("GT-43 every page knows its real day", () => {
     await open(page);
     const id = await makePage(page, "Page 7", "2026-11-20");
     // A page named with a near day must not be taken instead.
-    await makePage(page, "Page 8 21/11");
+    const named = await makePage(page, "Page 8 21/11");
+    // An old page (no made day), so its name gives its day: made now, right after Page 7, it would start with
+    // Page 7's day (GT-56).
+    await page.evaluate((id) => {
+      const e = (window as any).editor;
+      const { made: _made, ...meta } = e.getPage(id).meta;
+      e.updatePage({ id, meta });
+    }, named);
     // Let tldraw keep the pages before the reload.
     await page.waitForTimeout(1_000);
     await open(page, "/?date=2026-11-20");

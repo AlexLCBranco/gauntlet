@@ -6,6 +6,13 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
+## 2026-12-14
+- GT-56 — The NBA Cup table counts for the page's day
+  An NBA Cup table copied with CalendarKit's "Copy as image" and pasted on the whiteboard now keeps its day, and a page with only that table shows it (a Slate or Bets on the page still wins); a new page made right after a page with a day starts with that day.
+
+### Internal
+- CalendarKit pin moved to v1.130.0 (its Cup table day, CK-76).
+
 ## 2026-12-13
 - GT-55 — Double-clicking a widget never makes a text box
   A double-click on a Slate, Bets, board, card, map, Stats, web page or picture (like a Cup table) no longer drops an empty text box on it; their own double-click (edit a card, a note, a map) still works, and a double-click on empty page space still makes a text box.

@@ -27,17 +27,6 @@ Blocked: waits for boardkit BD-10
 **Tests:** e2e: colour two words of a board card, reload → still coloured; the same in a list title and a free card;
 copy / paste keeps it; export shows it; undo; a board made before this item still opens.
 
-### GT-56 — The NBA Cup table counts for the page's day
-**In short:** A page that holds an NBA Cup table knows its day from that table, so a second page for the same day gets the right day.
-**Batch:** K
-From the owner, 2026-12-13 (picture: page 15 / 30, "NBA Cup · Group play, Through Wed, Nov 25", shown as "Day: Thu 10 Dec 2026"): "the date of this board is wrong this was a complimentary board/ second page of the board for the final cup group game day".
-**Answered (2026-12-14):** page 15's Cup table is not a widget: it is a picture pasted from CalendarKit's "Copy as image", and a picture keeps no day (page 15's saved copy holds just that picture, no day, saved on 10 Dec, so it showed 10 Dec). Also, the "page before" rule would give page 15 the 27 Nov of page 14, not the 25 Nov of the last Cup group games. Which do you want? → (a) CalendarKit's Copy as image hands over the table's day; the whiteboard keeps it on the pasted picture and counts it for the page's day like a Slate (Slates and Bets still win).
-Blocked: waits for calendarkit CK-76
-- Why it happened: a page's day comes from its Slates and Bets widgets (GT-43, `DAY_WIDGET_TYPES`); the Cup table is not in that list, so the page fell back to another guess. Add the Cup table (the day it was put in / is set to) to the widgets that give a page its day. Slates and Bets still win when both are there.
-- A page with no day widget at all, made right after a page that has a day by hand or by widget, starts with that neighbour's day instead of the day it was made (it is usually a second page for the same day). "Change day" still overrides everything.
-- Saved boards (GT-32) and "Fix days" (GT-45) use the same rule. First find out what the Cup table stores as its day and say in the report what page 15 gets.
-**Tests:** unit: `pageDay` with only a Cup table; with a Cup table and a Slate; a new empty page after a dated page. e2e: a page with only the Cup table shows the table's day.
-
 ### GT-53 — Bets widget: stack the cards top to bottom, and show the day's plus / minus
 **In short:** The Bets widget can show its cards in one column instead of a row, and its title shows how much the day won or lost.
 **Batch:** L
