@@ -31,6 +31,7 @@ copy / paste keeps it; export shows it; undo; a board made before this item stil
 **In short:** The Bets widget can show its cards in one column instead of a row, and its title shows how much the day won or lost.
 **Batch:** L
 From the owner, 2026-12-13 (picture: "Bets · 11/12/2026", four cards in a row): "option of displaying it vertically and the daily +-".
+Blocked: waits for bettracker BT-99 (owner, 2026-12-14: "Bettracker first": the day's cards carry no won / lost amount yet)
 - A switch on the widget (shown on hover / when selected): Row | Column. Column = one card per line, same card size. Saved with the widget, kept by copy and by saved boards.
 - Next to the title: the day's result over every settled bet shown, green with "+" or red with "−", in the same money format as the cards. Each kind of money (real, bonus, hypothetical; GT-37) gets its own number, never added together. Pending bets are not counted; a small "2 pending" follows when there are any.
 **Tests:** e2e: switch to Column, reload → still Column; a day with one win and three losses shows the right total; pending bets left out.
