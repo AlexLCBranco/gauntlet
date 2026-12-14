@@ -64,6 +64,7 @@ import { MainMenu } from "./MainMenu";
 import { keepUnlinksUndoable } from "../boards/mapLink";
 import { MapEditingBar, mapEditing } from "../maps/mapEditing";
 import { hoverResize } from "./hoverResize";
+import { noTextOnWidgets } from "./noTextOnWidgets";
 import { straightLines } from "./straightLines";
 import { Toolbar } from "./Toolbar";
 import { KEYS, REMOVED } from "./toolbarLayout";
@@ -288,6 +289,8 @@ function setUp(editor: Editor) {
   const stopWall = edgeWall(editor);
   // Resize an unselected item from its edge or corner, as in Excalidraw.
   const stopHoverResize = hoverResize(editor);
+  // GT-55: a double-click on a widget never makes a text box (src/whiteboard/noTextOnWidgets.ts).
+  const stopNoTextOnWidgets = noTextOnWidgets(editor);
   // Page edges and packed pages (src/pages/edges.ts): box select reaches
   // past an edge, the held C key starts a box on an item, the floating
   // controls give way to a selection's handles.
@@ -381,6 +384,7 @@ function setUp(editor: Editor) {
     stopInside();
     stopWall();
     stopHoverResize();
+    stopNoTextOnWidgets();
     stopBrush();
     stopOverPage();
     stopPasteWidgets();

@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-13
+- GT-55 — Double-clicking a widget never makes a text box
+  A double-click on a Slate, Bets, board, card, map, Stats, web page or picture (like a Cup table) no longer drops an empty text box on it; their own double-click (edit a card, a note, a map) still works, and a double-click on empty page space still makes a text box.
 - Saved boards: nothing sits on the board
   The ‹ › arrows to the day before and after are now in the top bar beside the day; the calendar opens down the left side and ⚙ down the right side, the board making room for them (✕ or Escape closes them); Add changes' pens get their own row under the bar.
 - Saved boards: a Pages list beside the board, in place of the strip along the bottom

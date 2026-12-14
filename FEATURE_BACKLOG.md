@@ -27,14 +27,6 @@ Blocked: waits for boardkit BD-10
 **Tests:** e2e: colour two words of a board card, reload → still coloured; the same in a list title and a free card;
 copy / paste keeps it; export shows it; undo; a board made before this item still opens.
 
-### GT-55 — Double-clicking a widget never makes a text box
-**In short:** A text box is only made by double-clicking empty space on the whiteboard, never on top of a widget.
-**Batch:** K
-From the owner, 2026-12-13 (picture: an empty text box sitting on a widget): "i shouldnt be able to create a writing box over a widget those should only be created by clicking on open space in the whiteboard".
-- A double-click whose point is inside any widget (Slate, football Slate, combined, Bets, board, map, cup table, stats card) makes no text box, also on the widget's empty parts and its edge. The widget's own double-click actions (edit a card, a note) keep working.
-- Double-click on empty page space still makes one. Text typed by the text tool chosen on purpose from the toolbar may still be placed anywhere.
-**Tests:** e2e: double-click on each widget kind's empty area → no new text shape; on empty space → one.
-
 ### GT-56 — The NBA Cup table counts for the page's day
 **In short:** A page that holds an NBA Cup table knows its day from that table, so a second page for the same day gets the right day.
 **Batch:** K
