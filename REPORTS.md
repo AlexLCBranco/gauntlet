@@ -3,6 +3,14 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-13 — Batch K: GT-55
+
+**Built:** GT-55 — a double-click on a widget (Slates, Bets, boards, cards, maps, Stats, web pages) or a picture no longer drops an empty text box on it, also on its edge and when it is locked. Their own double-click still works, and a double-click on empty page space still makes a text box.
+**Blocked:** GT-56 — the "Cup table" on page 15 is a picture you pasted from CalendarKit's "Copy as image", not a widget, so it holds no day. Page 15 had no day of its own, so it showed the day it was saved (10 Dec). The "page before" rule would give it 27 Nov (page 14), not 25 Nov. The question is in the backlog: (a) CalendarKit hands over the table's day with the picture, (b) only the "page before" rule and you set page 15 by hand, or (c) something else. Today you can fix page 15 with "Change day" in Saved boards.
+**Tests:** unit 332 ✓ + 26 ✓; full local e2e in 5 parts 520 ✓, perf 7 ✓. Not passing, also on the code before this batch: edges 174 / 191, slatemenu 150, slateseries 39 (local CalendarKit is 1.129.0, the pin 1.122.0), savedboards 157, slatecountdown 180, perf 63 / 429. slatemenu 113 failed in the long run and passes alone.
+**Test by hand:** nothing.
+**Batches waiting:** L (GT-53, GT-54). K's GT-56 waits for your answer; GT-52 waits for boardkit BD-10.
+
 ## 2026-12-13 — Batch J: GT-50, GT-51
 
 **Built:** GT-50 — "Put back in the whiteboard" is now "Send to whiteboard": you stay in Saved boards and the board shows up as the last page of your open whiteboard tab (or the next time the whiteboard opens). Saved boards says "It's in the whiteboard now" with Undo and "Go to whiteboard"; a board already there says "In the whiteboard". Sending or Undo never changes the saved copy. GT-51 — the whiteboard keeps its newest 7 pages (your saved 30 became 7 once; ⚙ in Saved boards still changes it). Older pages move one by one, only once their copy is checked, with one line like "21 pages moved to Saved boards". The menu (☰) has "Move to Saved boards" for the page you are on, with Undo.
