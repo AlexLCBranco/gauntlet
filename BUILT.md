@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-14
+- GT-54 — "Which Slate": NBA + my football Slate
+  The Slate list (S) and the widget picker have "NBA + My Slate": the day's NBA games on top, then only the football games you starred in FootyKit, with notes on show; a day with no star shows the NBA games and "No football games picked for this day".
 - GT-56 — The NBA Cup table counts for the page's day
   An NBA Cup table copied with CalendarKit's "Copy as image" and pasted on the whiteboard now keeps its day, and a page with only that table shows it (a Slate or Bets on the page still wins); a new page made right after a page with a day starts with that day.
 

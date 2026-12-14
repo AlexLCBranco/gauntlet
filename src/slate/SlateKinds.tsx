@@ -107,7 +107,7 @@ export function SlateKindPicker() {
           <span>{SLATE_KIND_NAMES[kind]}</span>
         </button>
       ))}
-      <div className="gs-kinds-hint">Press 1, 2, 3 or 4. Enter picks the lit one.</div>
+      <div className="gs-kinds-hint">Press 1, 2, 3, 4 or 5. Enter picks the lit one.</div>
     </div>
   );
 }

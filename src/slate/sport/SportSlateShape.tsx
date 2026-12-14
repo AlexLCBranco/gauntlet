@@ -10,11 +10,16 @@ export const SPORT_SLATE_TYPE = "sport-slate";
 
 /** What a sport Slate shows: football only (GT-14), football and NBA
     games together in start-time order (GT-21), or "My Slate" (GT-33): only
-    the football matches starred in footykit. */
-export type SlateSports = "football" | "nba+football" | "my-football";
+    the football matches starred in footykit; GT-54: "NBA + My Slate", the Combined Slate with only those
+    football matches. */
+export type SlateSports = "football" | "nba+football" | "my-football" | "nba+my-football";
+/** GT-54: the Slates that show only the football matches starred in footykit (its "My Slate"). */
+export const isMine = (sports: string) => sports === "my-football" || sports === "nba+my-football";
+/** The Slates that show the day's NBA games too (GT-21, GT-54). */
+export const withNba = (sports: string) => sports === "nba+football" || sports === "nba+my-football";
 /** GT-33: a new "My Slate" has its notes on show, as the NBA Slate (a few picked matches); every other sport Slate
     starts with them hidden (a whole day "would be way too big", owner 2026-12-08). */
-export const notesHiddenAtFirst = (sports: string) => sports !== "my-football";
+export const notesHiddenAtFirst = (sports: string) => !isMine(sports);
 
 declare module "tldraw" {
   interface TLGlobalShapePropsMap {

@@ -1,0 +1,137 @@
+import { expect, test, type Locator, type Page } from "./test";
+
+import { box } from "./helpers";
+
+/**
+ * GT-54: "NBA + My Slate", the Slate button's 5th kind and a row of the widget picker: the Combined Slate (GT-21,
+ * GT-25: the NBA block first, its cards at their own size) with only the football matches starred in footykit (its
+ * My Slate, GT-33) of that day. Its notes are on show from the start, as My Slate's. The NBA cards and the football
+ * cards hover as on the other Slates. A day with no star shows the NBA part and one line saying no football game was
+ * picked. Before GT-54 there was no such kind.
+ */
+
+const TZ = "America/Sao_Paulo";
+test.use({ timezoneId: TZ, viewport: { width: 1920, height: 1080 } });
+
+type RawGame = { gameId: string; gameDateEst: string; gameDateTimeUTC: string };
+type Raw = { leagueSchedule: { gameDates: { games: RawGame[] }[] } };
+type Snapshot = { matches: { id: string; t: string; tbd?: boolean }[] };
+
+/** The Slate day of an instant: São Paulo's day (UTC-3), starting at 05:00. */
+const slateDay = (t: string) => new Date(Date.parse(t) - 8 * 3_600_000).toISOString().slice(0, 10);
+const EMPTY = { x: 1800, y: 1040 };
+
+const widget = (page: Page) => page.locator('[data-testid="sport-slate-widget"][data-sports="nba+my-football"]');
+const cells = (page: Page, sport: string) => widget(page).locator(`[data-testid="sport-slate-cell"][data-sport="${sport}"]`);
+const idsOf = (l: Locator) => l.evaluateAll((els) => els.map((e) => e.getAttribute("data-id")!).sort());
+
+/** A day with 3 or more football matches and 4 or more NBA games, all of that same NBA night, two weeks or more into
+    the season; the whiteboard at its noon, with `stars(day's football ids)` starred in footykit (and one match of
+    another day, which must not show). */
+async function open(page: Page, stars: (day: string[]) => string[]) {
+  await page.route("**/football/api/day**", (r) => r.fulfill({ status: 404, body: "" }));
+  await page.route("**/calendar/api/odds**", (r) => r.fulfill({ status: 404, body: "" }));
+  const snap = (await (await page.request.get("/football/data/snapshot.json")).json()) as Snapshot;
+  const raw = (await (await page.request.get("/calendar/data/schedule.json")).json()) as Raw;
+  const foot: Record<string, string[]> = {};
+  for (const m of snap.matches) if (!m.tbd) (foot[slateDay(m.t)] ??= []).push(m.id);
+  const nights: Record<string, RawGame[]> = {};
+  for (const d of raw.leagueSchedule.gameDates) for (const g of d.games) if (g.gameId.startsWith("002") && g.gameDateTimeUTC) (nights[g.gameDateEst.slice(0, 10)] ??= []).push(g);
+  const dates = Object.keys(nights).sort();
+  const date = dates.find((d, i) => i >= 14 && (foot[d]?.length ?? 0) >= 3 && nights[d]!.length >= 4 && nights[d]!.every((g) => slateDay(g.gameDateTimeUTC) === d))!;
+  expect(date, "a day with both sports").toBeTruthy();
+  const day = foot[date]!;
+  const other = Object.keys(foot).find((d) => d !== date)!;
+  const starred = stars(day);
+  await page.clock.install({ time: new Date(`${date}T15:00:00Z`) });
+  await page.goto("/");
+  await page.waitForFunction(() => "editor" in window);
+  await expect(page.getByTestId("sheet")).toBeVisible();
+  await page.evaluate((list) => (list.length ? localStorage.setItem("fk:picks:v1", JSON.stringify(list)) : localStorage.removeItem("fk:picks:v1")), starred.length ? [...starred, foot[other]![0]!] : []);
+  return { date, day, starred, games: nights[date]!.map((g) => g.gameId).sort() };
+}
+
+/** The Slate button's list by its key, then its 5th row. */
+async function place(page: Page) {
+  await page.evaluate(() => void (window as any).editor.selectNone());
+  await page.mouse.move(200, 160, { steps: 2 });
+  await page.keyboard.press("s");
+  await expect(page.getByTestId("slate-kinds")).toBeVisible();
+  await expect(page.locator('[data-testid="slate-kind"][data-kind="nba+my-football"]')).toHaveText(/5\s*NBA \+ My Slate/);
+  await page.keyboard.press("5");
+  await expect(page.getByTestId("slate-kinds")).toHaveCount(0);
+  await expect(widget(page)).toHaveAttribute("data-state", "ready", { timeout: 30_000 });
+  await expect.poll(() => page.evaluate(() => (window as any).editor.getCurrentPageShapes().every((s: any) => s.props.scale > 0))).toBe(true);
+  await page.evaluate(() => void (window as any).editor.selectNone());
+}
+
+async function hover(page: Page, target: Locator) {
+  const b = await box(target);
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 4 });
+}
+
+test("GT-54: NBA + My Slate shows the NBA games first, then only the 2 starred football matches of its day; notes on show; both sides hover", async ({ page }) => {
+  const { date, day, starred, games } = await open(page, (d) => [d[0]!, d[2]!]);
+  await place(page);
+  await expect(widget(page)).toHaveAttribute("data-date", date);
+  // every NBA game of the night, and only the 2 starred matches of this day (not the other day's starred one)
+  expect(await idsOf(cells(page, "nba"))).toEqual(games);
+  expect(await idsOf(cells(page, "football"))).toEqual([...starred].sort());
+  expect(day.length).toBeGreaterThan(2);
+  await expect(widget(page).getByTestId("sport-slate-header-label")).toContainText("NBA");
+  await expect(widget(page).getByTestId("sport-slate-header-label")).toContainText("My Slate");
+  // the NBA block on top (GT-25), the football one named "My Slate"
+  await expect(widget(page).getByTestId("sport-slate-heading")).toHaveText([`NBA · ${games.length}`, "My Slate · 2"]);
+  await expect(widget(page).getByTestId("sport-slate-no-picks")).toHaveCount(0);
+  // GT-33: notes on show from the start
+  await expect(widget(page)).toHaveAttribute("data-notes", "shown");
+  expect(await page.evaluate(() => ((window as any).editor.getCurrentPageShapes() as any[]).find((s) => s.props.sports === "nba+my-football").props.hideNotes)).toBe(false);
+
+  // hover: an NBA card's record tooltip, then a football card's competition window, nothing selected
+  await page.evaluate(() => void (window as any).editor.updateShape({ ...(window as any).editor.getCurrentPageShapes()[0], props: { hideNotes: true } }));
+  await expect(widget(page)).toHaveAttribute("data-notes", "hidden");
+  const rec = widget(page).locator('[data-sport="nba"] [data-side="away"] .ck-slate-rec[data-tip]').first();
+  await hover(page, rec);
+  await expect(page.getByTestId("tooltip")).toBeVisible();
+  await page.mouse.move(EMPTY.x, EMPTY.y, { steps: 2 });
+  await expect(page.getByTestId("tooltip")).toHaveCount(0);
+  const comp = widget(page).locator('[data-sport="football"] .fk-card [data-testid="comp-mark"]').first();
+  await hover(page, comp);
+  await expect(page.getByTestId("comp-popup")).toBeVisible();
+  await page.mouse.move(EMPTY.x, EMPTY.y, { steps: 2 });
+  await expect(page.getByTestId("comp-popup")).toHaveCount(0);
+  expect(await page.evaluate(() => (window as any).editor.getSelectedShapeIds())).toEqual([]);
+});
+
+test("GT-54: a day with no football game picked shows the NBA part and one line saying so; a star then brings its card", async ({ page }) => {
+  const { day, games } = await open(page, () => []);
+  await place(page);
+  expect(await idsOf(cells(page, "nba"))).toEqual(games);
+  await expect(cells(page, "football")).toHaveCount(0);
+  await expect(widget(page).getByTestId("sport-slate-no-picks")).toHaveText("No football games picked for this day");
+  // a star given in footykit (its store, as a click on its ☆ does) brings the card and takes the line away
+  await page.evaluate((id) => {
+    localStorage.setItem("fk:picks:v1", JSON.stringify([id]));
+    window.dispatchEvent(new StorageEvent("storage", { key: "fk:picks:v1" }));
+  }, day[0]!);
+  await expect.poll(() => idsOf(cells(page, "football"))).toEqual([day[0]!]);
+  await expect(widget(page).getByTestId("sport-slate-no-picks")).toHaveCount(0);
+});
+
+test("GT-54: the widget picker has NBA + My Slate for today, and its search finds it", async ({ page }) => {
+  const { date, starred } = await open(page, (d) => [d[1]!]);
+  await page.evaluate(() => void (window as any).editor.selectNone());
+  await page.mouse.move(300, 200, { steps: 2 });
+  await page.keyboard.press("e");
+  await expect(page.getByTestId("widget-picker")).toBeVisible();
+  const newRow = page.getByTestId("widget-new-nba-mine");
+  await expect(newRow).toHaveText("+ New NBA + My Slate (today)");
+  await expect(page.getByTestId("widget-nba-mine")).toHaveCount(3);
+  await page.keyboard.type("my slate");
+  await expect(page.getByTestId("widget-nba-mine")).toHaveCount(3);
+  await expect(page.locator(`[data-testid="widget-nba-mine"][data-id="${date}"]`)).toContainText("NBA + My Slate · today");
+  await page.locator(`[data-testid="widget-nba-mine"][data-id="${date}"]`).click();
+  await expect(widget(page)).toHaveAttribute("data-state", "ready", { timeout: 30_000 });
+  await expect(widget(page)).toHaveAttribute("data-date", date);
+  expect(await idsOf(cells(page, "football"))).toEqual(starred);
+});

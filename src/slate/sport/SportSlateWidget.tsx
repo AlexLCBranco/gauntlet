@@ -22,7 +22,7 @@ import { FOOTY_POPUPS, useFootyPopups, useFootyPress } from "./footyHover";
 import { useFootyNotes } from "./footyNotes";
 import { checkFootyKit, getFootyKit, subscribeFootyKit, type FootyKit } from "./footyKit";
 import type { FootyData } from "./footyPinned";
-import { SPORT_SLATE_TYPE, type SportSlateShape } from "./SportSlateShape";
+import { isMine, SPORT_SLATE_TYPE, withNba, type SportSlateShape } from "./SportSlateShape";
 import "./sport.css";
 
 // The Football Slate widget's content (GT-14), footykit's code: loaded
@@ -107,9 +107,9 @@ function watch() {
 /** The widget, drawn with the kits loaded now; a newer kit draws it again from scratch. */
 export default function SportSlateWidget({ shape }: { shape: SportSlateShape }) {
   const kit = useSyncExternalStore(subscribeFootyKit, getFootyKit);
-  const both = shape.props.sports === "nba+football";
+  const both = withNba(shape.props.sports);
   // GT-33: "My Slate" needs a kit that knows the stars (footykit v0.112.0 on; this build's pinned copy does)
-  const mine = shape.props.sports === "my-football";
+  const mine = isMine(shape.props.sports);
   // calendarkit's kit, only for a Combined Slate (its own check for a newer kit and schedule too)
   const nba = useSyncExternalStore(subscribeKit, getKit);
   useEffect(() => void (both && kitReady()), [both]);
@@ -170,7 +170,7 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
   const games = useMemo(() => (nba && nbaReady ? nbaGamesOf(nba, nbaReady, date) : null), [nba, nbaReady, date]);
   // GT-33, "My Slate": only the matches starred in footykit (its stars' store: this browser's, followed across tabs,
   // so a star given or taken there shows or drops its card here at once)
-  const mine = shape.props.sports === "my-football";
+  const mine = isMine(shape.props.sports);
   const picks = useMemo(() => (mine ? kit.localPicksStore() : undefined), [kit, mine]);
   const picked = kit.usePicks(picks, mine);
   const footy = useMemo(() => (ready ? (mine ? kit.slatePickedMatches(ready, date, picked) : kit.slateMatches(ready, date)) : null), [kit, ready, date, mine, picked]);
@@ -248,7 +248,7 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
     const byId = new Map((games ?? []).map((g) => [g.id, g.game]));
     const header = (
       <div className="fk-slate-header" data-testid="sport-slate-header">
-        <span data-testid="sport-slate-header-label">{kit.slateHeaderLabel(date, nba ? ["NBA", "Football"] : mine ? ["My Slate"] : ["Football"])}</span>
+        <span data-testid="sport-slate-header-label">{kit.slateHeaderLabel(date, nba ? ["NBA", mine ? "My Slate" : "Football"] : mine ? ["My Slate"] : ["Football"])}</span>
         {starters && <CountdownButton starters={starters} noun={nba ? "game" : "match"} />}
       </div>
     );
@@ -297,7 +297,12 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
         {nba ? (
           <>
             {block("nba", "NBA")}
-            {block("football", "Football")}
+            {block("football", mine ? "My Slate" : "Football")}
+            {mine && !matches.some((m) => m.sport === "football") && (
+              <div className="gs-sport-heading gs-sport-none" data-testid="sport-slate-no-picks">
+                No football games picked for this day
+              </div>
+            )}
           </>
         ) : (
           matches.map(cell)
@@ -342,7 +347,9 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
       {state === "ready" ? (
         cards
       ) : state === "empty" ? (
-        mine ? (
+        mine && nba ? (
+          <Message date={date} text="No NBA games on this day" more="No football games picked for this day." />
+        ) : mine ? (
           <Message date={date} text="No starred matches on this day" more="To star one: open the Football Slate in FootyKit and click the ☆ next to the time of a match. It shows up here." />
         ) : (
           <Message date={date} text={nba ? "No games on this day" : "No football matches on this day"} />

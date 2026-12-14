@@ -36,14 +36,6 @@ Blocked: waits for bettracker BT-99 (owner, 2026-12-14: "Bettracker first": the 
 - Next to the title: the day's result over every settled bet shown, green with "+" or red with "−", in the same money format as the cards. Each kind of money (real, bonus, hypothetical; GT-37) gets its own number, never added together. Pending bets are not counted; a small "2 pending" follows when there are any.
 **Tests:** e2e: switch to Column, reload → still Column; a day with one win and three losses shows the right total; pending bets left out.
 
-### GT-54 — "Which Slate": NBA + my football Slate
-**In short:** The Slate picker offers one more choice: NBA together with only the football games you picked ("My Slate").
-**Batch:** L
-From the owner, 2026-12-13: "add nba + my slate for football as one of the options on the gauntlet which slate section".
-- In the widget picker's Slate part, next to NBA, football and NBA + football: "NBA + My Slate". It is the combined Slate (GT-24 rules: NBA cards keep their size, NBA first) with the football side being footykit's My Slate (FK-97) for that day. Notes on the football side follow GT-33.
-- A day with nothing picked in My Slate shows the NBA part and one line "No football games picked for this day".
-**Tests:** e2e: insert it on a day with 2 picked games → NBA cards + those 2 only; hover works on both sides; a day with none picked.
-
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 ### GT-18 — Arrows attach to one card
