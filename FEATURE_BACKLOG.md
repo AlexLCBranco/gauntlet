@@ -64,6 +64,30 @@ From Claude, 2026-12-14, a consequence of the owner's CK-78 (green for wins, red
 - Bring in the calendarkit package with CK-78. While a Slate widget has "Hide scores" on (`src/slate/hideScores.tsx`), squares with `data-result` are drawn in the not-played colour; a game opened with "Show score" gets its colour back; "Show scores" brings them all back.
 **Tests:** e2e: scores hidden → no green or red square in the pop-up; "Show scores" → they return.
 
+### GT-60 — A board for every NBA game
+**In short:** Each NBA game on a Slate gets a "Board" button that makes, or opens, a whiteboard just for that game, with as many pages as he wants.
+**Batch:** N
+From the owner, 2026-12-14 (promoted from I-9): "the option of creating a board for each game and every one of those board would have the option of having multiple pages cause thats where the real rambling and writing starts". NBA only for now: "nba first man ill eventually start translating stuff from calendarkit to footykit". Plan agreed in chat.
+How it is stored (found in the code): the whiteboard is one tldraw document under one `persistenceKey` (`Whiteboard.tsx`), and the 7-page rule (`library/keep.ts`) is about that document. A game board is a document of its own, with its own key made from the game's id. It is never pages inside the main whiteboard.
+- **The button:** on every NBA card of the Slate widgets (NBA, NBA + Football, NBA + My Slate), drawn by the gauntlet over the card the way "Show score" is, shown on hover. A game that already has a board shows a small mark all the time. Football cards get nothing yet.
+- **Opening:** the button opens the app at an address of its own for that game (the game's id in it). It is the same whiteboard, with every tool and widget, on that game's document. A thin strip on top says "‹ Back to whiteboard" and the game and day ("Knicks @ Rockets · 14 Dec"); the browser's back button and the tab's title follow.
+- **The first time:** the board is made on that click, never before. Page 1 starts with that game's own card on it, if the Slate kit can draw one game alone; if it cannot, page 1 starts empty and the report says so (no calendarkit change from this repo).
+- **Pages:** as many as he wants, added and flipped as on the whiteboard. The 7-page rule and the move to Saved boards do not touch a game board. Its day is the game's day.
+- **Speed (his standing rule; measured):** the main whiteboard loads nothing of any game board, and a game board does not load the main whiteboard's document. With 50 game boards in the browser, the main whiteboard's start is no slower than with none (perf test, before / after numbers in the report).
+- **Until GT-61 is built** a game board is not in the backup: the strip says so in plain words ("Not in your backup yet"). Do not hide this.
+**Tests:** e2e: click Board on a game → own address, strip with the right game and day, page 1 as above; draw, add two pages, reload → all there; back → the main whiteboard is unchanged and still has its own pages; the card now shows the mark; a second game's board is separate; the 7-page rule moves nothing out of a game board; the perf test above.
+
+### GT-61 — Game boards are backed up, listed and can be deleted
+**In short:** Game boards go into the backup like everything else, and one list shows them all by day.
+**Batch:** O
+From the owner's rules: nothing he writes may be lost (2026-12-08: the save "should never freeze anything", revisiting boards matters a lot). GT-60 alone leaves game boards outside the backup; this closes it. Plan agreed in chat, 2026-12-14.
+- **Backup:** the folder backup and the backup file hold every game board (its pages and its pictures), and a restore brings them all back. First check what today's backup already carries (the archive store's notes say the backup file takes every IndexedDB database; the folder backup may not): report what was found, then close the gap. The "Not in your backup yet" line of GT-60 goes away only when a test proves a full round trip.
+- **Pictures:** the "make pictures smaller" job (`images/smaller.ts`, which works per document) covers game boards too.
+- **The list:** "Game boards" in the main menu and on the Saved boards page: every game board, newest day first, as "14 Dec · Knicks @ Rockets · 3 pages"; a click opens it. In Saved boards, a day that has game boards shows them under that day's board.
+- **Delete:** from the list, with an "are you sure?" that names the game and its page count. A deleted board's mark leaves the card.
+- A link to a game that has no board opens a small page with "Make a board for Knicks @ Rockets" and makes nothing until he clicks, so a stray link never leaves an empty board behind.
+**Tests:** e2e (throwaway data): make two game boards with drawings and a picture → back up → wipe the browser's data → restore → both open with every page and picture; the list shows both with the right day and page count; delete one → gone from the list, the card's mark and the next backup; a link to a game with no board makes nothing until the click. Unit: the list's order and words.
+
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 ### GT-18 — Arrows attach to one card
