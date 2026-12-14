@@ -36,6 +36,34 @@ Blocked: waits for bettracker BT-99 (owner, 2026-12-14: "Bettracker first": the 
 - Next to the title: the day's result over every settled bet shown, green with "+" or red with "−", in the same money format as the cards. Each kind of money (real, bonus, hypothetical; GT-37) gets its own number, never added together. Pending bets are not counted; a small "2 pending" follows when there are any.
 **Tests:** e2e: switch to Column, reload → still Column; a day with one win and three losses shows the right total; pending bets left out.
 
+### GT-57 — NBA + My Slate: the football matches fill the empty spot after the last NBA game
+**In short:** On the "NBA + My Slate" widget the picked football matches continue in the same grid, starting in the free spot next to the last NBA game, and the column choice counts for all of it.
+**Batch:** M
+From the owner, 2026-12-14 (picture: 11 NBA games in 2 columns, the spot right of "Pelicans @ Lakers" empty, then a separate "MY SLATE · 1" strip under it with Hull v Spurs): "the football slate should fill that open space on the right side of the last game of the nba slate ... and collumn flexible too they should work as one slate".
+This changes GT-25 (one block per sport) for the "NBA + My Slate" kind (GT-54) only. "NBA + Football" (all matches) keeps its two blocks: it can hold many matches.
+- One grid: the NBA games first, in their order, then the picked football matches straight after, so the first match sits in the free spot of the last NBA row when there is one. No "MY SLATE" heading line and no gap between the sports; a football card carries a small "Football" mark instead.
+- NBA cards keep their size (owner, 2026-12-08: NBA is the priority). A football card takes exactly one spot of the grid: same width and height as an NBA card, notes box included (GT-33), its content fitted inside.
+- The 1 / 2 / 3 columns switch (GT-34) lays out all the cards together, and its "last row: left / middle / right" choice applies to the last row of the whole grid.
+- Everything the cards do today still works: hover, notes, hide scores, links, the day's arrows.
+**Tests:** e2e: 11 NBA games + 1 match in 2 columns → the match is in row 6, column 2, same box size as its neighbour; 3 columns → all 12 in 4 full rows; 10 NBA games + 1 match → the match starts a new row; hover and notes work on the match; "NBA + Football" still shows two blocks.
+
+### GT-58 — Stats card: drop the line that explains MIN, PTS, REB, AST
+**In short:** The stats card no longer explains its short column names; the "Numbers from ESPN on ..." line stays.
+**Batch:** M
+From the owner, 2026-12-14 (picture: "Deni Avdija · Last 5 games"): "the description explaining what the abrreviations mean is unecessary but keep the numbers from espn thing".
+- Remove the "MIN = minutes · PTS = points · REB = rebounds · AST = assists" line from `StatsWidget.tsx`. The column heads keep the full word on hover.
+- "Numbers from ESPN on <day>." stays (and its "ESPN did not answer ..." form). "Click a game to see its full box score on ESPN." stays: he did not ask to remove it.
+- The card gets shorter by that line; nothing else moves.
+**Tests:** e2e: the card shows no "= minutes" text, still shows the "Numbers from ESPN" line; hovering "REB" shows "rebounds".
+
+### GT-59 — "Hide scores" also hides the green and red of the stretch pop-up
+**In short:** When a Slate widget hides its scores, the busy-stretch pop-up does not give results away with its new green and red squares.
+**Batch:** M
+Blocked: waits for calendarkit CK-78
+From Claude, 2026-12-14, a consequence of the owner's CK-78 (green for wins, red for losses in the 3in4 / 4in6 pop-up): without this, "Hide scores" would leak who won.
+- Bring in the calendarkit package with CK-78. While a Slate widget has "Hide scores" on (`src/slate/hideScores.tsx`), squares with `data-result` are drawn in the not-played colour; a game opened with "Show score" gets its colour back; "Show scores" brings them all back.
+**Tests:** e2e: scores hidden → no green or red square in the pop-up; "Show scores" → they return.
+
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 ### GT-18 — Arrows attach to one card
