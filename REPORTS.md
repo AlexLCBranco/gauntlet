@@ -3,6 +3,14 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-14 — Batch L: GT-54
+
+**Built:** GT-54 — "NBA + My Slate" is the 5th choice in the Slate list (S, then 5) and in the widget picker (+ New, and yesterday / today / tomorrow). It shows the day's NBA games on top, then only the football games you starred in FootyKit, under "My Slate". Notes are on show at first, as on My Slate. A day with no star shows the NBA games and "No football games picked for this day".
+**Blocked:** GT-53 — bettracker doesn't send what each card won or lost, so the day's plus / minus can't be totalled right (cash-outs, dutches, rollovers). You chose "Bettracker first": bettracker BT-99 is written and GT-53 waits for it. The Row | Column switch waits with it.
+**Tests:** unit 339 ✓ + 26 ✓; full local e2e in 5 parts 527 ✓, perf 7 ✓. Not passing, also before this batch: slatecountdown 180, slatemenu 150, slateseries 39, perf 63 / 429. betswidget 85 (known flaky) failed in the long run and passes alone. slatekinds 43 now expects the 5th row.
+**Test by hand:** nothing.
+**Batches waiting:** none ready. GT-53 waits for bettracker BT-99; GT-52 waits for boardkit BD-10.
+
 ## 2026-12-14 — Batch K: GT-56
 
 **Built:** GT-56 — copy the NBA Cup table in CalendarKit ("Copy as image") and paste it on the whiteboard: the picture keeps the table's day (its "Through" day, e.g. Wed 25 Nov), and a page with only that table shows that day. A Slate or Bets on the page still wins. A new page made right after a page whose day comes from its Slate, Bets, Cup table or "Change day" starts with that day. Saved boards and "Fix days" use the same rule.

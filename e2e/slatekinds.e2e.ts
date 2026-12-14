@@ -46,7 +46,7 @@ test("The Slate button asks which Slate: a number, Enter or a click places it, t
   await page.getByTestId("tools.slate").click();
   await expect(list(page)).toBeVisible();
   await expect(list(page)).toHaveAttribute("data-corner", "middle");
-  await expect(list(page).getByTestId("slate-kind")).toHaveText(["1NBA", "2Football", "3NBA + Football", "4My Slate (starred football)"]);
+  await expect(list(page).getByTestId("slate-kind")).toHaveText(["1NBA", "2Football", "3NBA + Football", "4My Slate (starred football)", "5NBA + My Slate"]);
   expect(await lit(page)).toBe("nba");
   const button = (await page.getByTestId("tools.slate").boundingBox())!;
   const box = (await list(page).boundingBox())!;
