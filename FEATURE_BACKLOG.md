@@ -27,15 +27,6 @@ Blocked: waits for boardkit BD-10
 **Tests:** e2e: colour two words of a board card, reload → still coloured; the same in a list title and a free card;
 copy / paste keeps it; export shows it; undo; a board made before this item still opens.
 
-### GT-58 — Stats card: drop the line that explains MIN, PTS, REB, AST
-**In short:** The stats card no longer explains its short column names; the "Numbers from ESPN on ..." line stays.
-**Batch:** M
-From the owner, 2026-12-14 (picture: "Deni Avdija · Last 5 games"): "the description explaining what the abrreviations mean is unecessary but keep the numbers from espn thing".
-- Remove the "MIN = minutes · PTS = points · REB = rebounds · AST = assists" line from `StatsWidget.tsx`. The column heads keep the full word on hover.
-- "Numbers from ESPN on <day>." stays (and its "ESPN did not answer ..." form). "Click a game to see its full box score on ESPN." stays: he did not ask to remove it.
-- The card gets shorter by that line; nothing else moves.
-**Tests:** e2e: the card shows no "= minutes" text, still shows the "Numbers from ESPN" line; hovering "REB" shows "rebounds".
-
 ### GT-59 — "Hide scores" also hides the green and red of the stretch pop-up
 **In short:** When a Slate widget hides its scores, the busy-stretch pop-up does not give results away with its new green and red squares.
 **Batch:** M

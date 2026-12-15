@@ -175,7 +175,6 @@ export function StatsWidget({ shape }: { shape: StatsShape }) {
       )}
       {games.length > 0 && (
         <div className="gst-foot">
-          <span data-testid="stats-legend">{stats.map((l) => `${l} = ${STAT_NAMES[l] ?? l}`).join(" · ")}</span>
           <span>Click a game to see its full box score on ESPN.</span>
         </div>
       )}

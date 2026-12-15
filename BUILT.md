@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-15
+- GT-58 — Stats card: drop the line that explains MIN, PTS, REB, AST
+  The stats card no longer has the "MIN = minutes · PTS = points …" line, so it is a line shorter; point at a column name to see the full word, and "Numbers from ESPN on …" stays.
 - GT-57 — NBA + My Slate: the football matches fill the empty spot after the last NBA game
   On the "NBA + My Slate" widget your picked football matches now carry on in the same grid as the NBA games, starting in the free spot next to the last one, each the size of an NBA card with a small "⚽ Football" mark, and Columns and "Last row" count all the cards together.
 - GT-53 — Bets widget: stack the cards top to bottom, and show the day's plus / minus

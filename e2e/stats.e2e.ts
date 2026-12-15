@@ -103,7 +103,11 @@ test("the Stats button asks for a player, a team and how many games; the widget 
   ]);
   const avg = await w.getByTestId("stats-average").evaluate((a) => [...a.children].map((c) => c.textContent));
   expect(avg).toEqual(["Average of 2 games", "34.0", "39.5", "10.5", "3.0", "4.5"]);
-  await expect(w.getByTestId("stats-legend")).toHaveText("MIN = minutes · PTS = points · REB = rebounds · AST = assists · BLK = blocks");
+  // GT-58: no line explaining the short names; each column head says its full word on hover
+  await expect(w.getByTestId("stats-legend")).toHaveCount(0);
+  await expect(w).not.toContainText("= minutes");
+  await expect(w.locator(".gst-labels .gst-num", { hasText: /^REB$/ })).toHaveAttribute("title", "rebounds");
+  await expect(w).toContainText("Click a game to see its full box score on ESPN.");
   await expect(w.getByTestId("stats-asof")).toHaveText(/^Numbers from ESPN on [A-Z][a-z]{2} \d{1,2}, \d{4}\.$/);
 
   // the numbers are kept with the widget, with the day they are from
