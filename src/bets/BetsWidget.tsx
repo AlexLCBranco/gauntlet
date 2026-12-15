@@ -13,8 +13,8 @@ import { stepSlateDate } from "../slate/today";
 import { useInExport } from "../whiteboard/exportStyles";
 import { getBetKit, loadBetKit, subscribeBetKit, type BetKit } from "./betKit";
 import { refreshDay, refreshNow, showKept, useDay, watchBets } from "./betsData";
-import { dayMonthOf, dayTitleOf, isBetsDay, usableDay, type DayCards } from "./betsDay";
-import { BETS_TYPE, type BetsShape } from "./BetsShape";
+import { dayMonthOf, dayResult, dayTitleOf, isBetsDay, MONEY_SIGN, signedMoney, usableDay, type DayCards, type MoneyKind } from "./betsDay";
+import { BETS_TYPE, type BetsLayout, type BetsShape } from "./BetsShape";
 import "./bets.css";
 
 // The Bets widget's content (GT-27): loaded (lazily, by BetsShape.tsx) with the first one a page shows, and with it
@@ -123,7 +123,7 @@ function Bets({
   const editor = useEditor();
   const content = useRef<HTMLDivElement>(null);
   const inExport = useInExport();
-  const { date, scale } = shape.props;
+  const { date, scale, layout } = shape.props;
   const links = useLinkPress("a.gb-title, a.gb-link");
   const drawn = view !== "loading";
   // GT-38: the Slate's date bar (‹ day ›) and ← / →, while this widget alone is selected (as a Slate's)
@@ -146,6 +146,8 @@ function Bets({
     const { BetCards } = kit;
     return <BetCards day={answer} />;
   }, [kit, answer]);
+  // GT-53: the day's plus / minus beside the title, over the cards shown (none while they are not)
+  const result = useMemo(() => (cards ? dayResult(answer!.cards) : null), [cards, answer]);
   const own = (e: { stopPropagation: () => void }) => {
     e.stopPropagation();
     editor.markEventAsHandled(e as never);
@@ -165,6 +167,7 @@ function Bets({
       data-state={view}
       data-kit-version={kit?.kitVersion}
       data-stamp={answer?.stamp}
+      data-layout={layout === "column" ? "column" : "row"}
       data-waiting={waiting || undefined}
       style={{ transform: `scale(${z})`, visibility: scale ? "visible" : "hidden" }}
       {...links}
@@ -173,6 +176,7 @@ function Bets({
         <a className="gb-title" href={BETS_URL} target="_blank" rel="noopener" draggable={false} title="Open bettracker in a new tab" data-testid="bets-title">
           Bets · {dayTitleOf(date)}
         </a>
+        {result && <DayTotal result={result} />}
         {refresh && !inExport && (
           <button
             type="button"
@@ -217,7 +221,9 @@ function Bets({
           <span>It opens in a new tab. Your bets show here after you log in.</span>
         </div>
       )}
-      {live && lone && scale > 0 && !inExport && <DateBar editor={editor} id={shape.id} unit="day" step={(dir) => stepBets(editor, shape.id, dir)} />}
+      {live && lone && scale > 0 && !inExport && (
+        <DateBar editor={editor} id={shape.id} unit="day" step={(dir) => stepBets(editor, shape.id, dir)} cardLayout={{ value: layout === "column" ? "column" : "row", set: (v) => setBetsLayout(editor, shape.id, v) }} />
+      )}
       {view === "failed" && (
         <div className="gb-msg" data-testid="bets-message">
           {missing ? "The bets kept in this board file are not in this browser" : "bettracker did not answer"}
@@ -226,6 +232,46 @@ function Bets({
       )}
     </div>
   );
+}
+
+const MONEY_WORDS: Record<MoneyKind, string> = {
+  real: "real money",
+  bonus: "bonus bets (what they won is paid as real money)",
+  hypothetical: "hypothetical bets (picks you did not place)",
+};
+
+/** GT-53: "+R$ 120,50  −H$ 30,00 · 2 pending": one number per kind of money, green when up, red when down. */
+function DayTotal({ result }: { result: NonNullable<ReturnType<typeof dayResult>> }) {
+  const { totals, pending } = result;
+  if (!totals.length && !pending) return null;
+  return (
+    <span className="gb-total" data-testid="bets-total">
+      {totals.map(({ money, net }) => (
+        <span
+          key={money}
+          className="gb-net"
+          data-testid={`bets-total-${money}`}
+          data-sign={net > 0 ? "up" : net < 0 ? "down" : "even"}
+          title={`${net > 0 ? "Won" : net < 0 ? "Lost" : "Came out even"} today with ${MONEY_WORDS[money]} (${MONEY_SIGN[money]}). Only bets that are settled count.`}
+        >
+          {signedMoney(net, money)}
+        </span>
+      ))}
+      {pending > 0 && (
+        <span className="gb-pending" data-testid="bets-pending" title={`${pending} bet${pending > 1 ? "s are" : " is"} not settled yet, so not counted`}>
+          {pending} pending
+        </span>
+      )}
+    </span>
+  );
+}
+
+/** GT-53: the cards in a row or a column: one undo step; kept with the widget (copy, saved boards). */
+export function setBetsLayout(editor: Editor, id: BetsShape["id"], layout: BetsLayout) {
+  const cur = editor.getShape<BetsShape>(id);
+  if (!cur || cur.props.layout === layout) return;
+  editor.markHistoryStoppingPoint("bets layout");
+  editor.updateShape<BetsShape>({ id, type: BETS_TYPE, props: { layout } });
 }
 
 /** GT-38: the day before or after, one undo step (as a Slate's). Every calendar day, with no end: bettracker has no

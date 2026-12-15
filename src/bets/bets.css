@@ -106,3 +106,29 @@
   opacity: 0.6;
   cursor: default;
 }
+/* GT-53: the cards one under the other: bettracker's sheet (a grid of card-wide columns) down to one column, the
+   cards keeping their size. */
+.gb-bets[data-layout="column"] [data-testid="card-sheet"] {
+  grid-template-columns: max-content !important;
+}
+/* GT-53: the day's plus / minus beside the title */
+.gb-total {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.gb-net {
+  font-weight: 700;
+  color: #9aa3b2;
+}
+.gb-net[data-sign="up"] {
+  color: #4ade80;
+}
+.gb-net[data-sign="down"] {
+  color: #f87171;
+}
+.gb-pending {
+  color: #9aa3b2;
+  font-size: 13px;
+}

@@ -51,7 +51,7 @@ test("the Bets button, next to Slate, puts today's bets on the page as bettracke
 
   // only the day and the size are stored, never the bets
   const shape = (await shapeOf(page, id))!;
-  expect(Object.keys(shape.props).sort()).toEqual(["date", "h", "scale", "w"]);
+  expect(Object.keys(shape.props).sort()).toEqual(["date", "h", "layout", "scale", "w"]);
   expect(shape.props.date).toBe("2026-12-08");
   // it arrives inside the window, at bettracker's own size or smaller, its box the size of what is drawn, selected
   expect(shape.props.scale).toBeGreaterThan(0);

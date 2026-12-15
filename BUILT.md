@@ -6,6 +6,10 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
+## 2026-12-15
+- GT-53 — Bets widget: stack the cards top to bottom, and show the day's plus / minus
+  Select a Bets widget and its bar has "Cards: Row · Column" (Column puts one card per line, same size, kept with the widget, its copies and saved boards), and next to the title the day's result over its settled bets shows in green "+R$ 29,50" or red "−R$ 7,50", one number per kind of money (R$, B$, H$), with "2 pending" when some are not settled yet.
+
 ## 2026-12-14
 - GT-54 — "Which Slate": NBA + my football Slate
   The Slate list (S) and the widget picker have "NBA + My Slate": the day's NBA games on top, then only the football games you starred in FootyKit, with notes on show; a day with no star shows the NBA games and "No football games picked for this day".

@@ -39,6 +39,7 @@ export function DateBar({
   scores,
   notes,
   columns,
+  cardLayout,
 }: {
   editor: Editor;
   id: TLShapeId;
@@ -53,6 +54,8 @@ export function DateBar({
   /** GT-34: "Columns: 1 · 2 · 3", and "Last row: left · middle · right" while `lastRowOpen` (its last row is not full);
       without it, neither. */
   columns?: { lastRowOpen: boolean };
+  /** GT-53 (the Bets widget): "Cards: Row · Column", the one chosen and its setter; without it, no such choice. */
+  cardLayout?: { value: "row" | "column"; set: (v: "row" | "column") => void };
 }) {
   const propsOf = () => editor.getShape(id)?.props as { date?: string; hideNotes?: boolean; hideScores?: boolean; cols?: number; lastRow?: string } | undefined;
   const date = useValue("slate date", () => propsOf()?.date ?? "", [editor, id]);
@@ -158,6 +161,26 @@ export function DateBar({
                 }}
               >
                 {n}
+              </button>
+            ))}
+          </span>
+        )}
+        {cardLayout && (
+          <span className="gs-slate-choice" role="group" aria-label="Cards" data-testid="bets-layout">
+            Cards:
+            {(["row", "column"] as const).map((v) => (
+              <button
+                key={v}
+                type="button"
+                aria-pressed={cardLayout.value === v}
+                title={v === "row" ? "The cards side by side, in a row" : "The cards one under the other, in a column"}
+                data-testid={`bets-layout-${v}`}
+                onClick={() => {
+                  cardLayout.set(v);
+                  back();
+                }}
+              >
+                {v === "row" ? "Row" : "Column"}
               </button>
             ))}
           </span>

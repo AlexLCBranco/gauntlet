@@ -81,3 +81,49 @@ export function keepDay(answer: DayCards, now: number = Date.now(), storage: Sto
     // Storage full: the day just isn't kept.
   }
 }
+
+/** GT-53: the kinds of money a card's stake and `net` are in (GT-37), in the order the title shows them. */
+export const MONEY_KINDS = ["real", "bonus", "hypothetical"] as const;
+export type MoneyKind = (typeof MONEY_KINDS)[number];
+export const MONEY_SIGN: Record<MoneyKind, string> = { real: "R$", bonus: "B$", hypothetical: "H$" };
+
+/** GT-53: how the day came out, over the cards shown. */
+export interface DayResult {
+  /** One total per kind of money among the settled cards (never added together), in MONEY_KINDS order. */
+  readonly totals: readonly { readonly money: MoneyKind; readonly net: number }[];
+  /** Cards still pending: not counted in the totals. */
+  readonly pending: number;
+}
+
+/**
+ * GT-53: the day's plus / minus, from bettracker's cards (its BT-99: each card's `settled` and `net`, the net in the
+ * card's `money`; a dutch with its rollover shots counts once, on the dutch's card). Null when no card says whether
+ * it is settled (a bettracker from before BT-99, or an answer kept from then): nothing is shown rather than a wrong 0.
+ */
+export function dayResult(cards: readonly unknown[]): DayResult | null {
+  const sums = new Map<MoneyKind, number>();
+  let pending = 0;
+  let known = false;
+  for (const c of cards) {
+    if (!c || typeof c !== "object") continue;
+    const { settled, net, money } = c as { settled?: unknown; net?: unknown; money?: unknown };
+    if (typeof settled !== "boolean") continue;
+    known = true;
+    if (!settled) {
+      pending++;
+      continue;
+    }
+    const kind: MoneyKind = (MONEY_KINDS as readonly unknown[]).includes(money) ? (money as MoneyKind) : "real";
+    sums.set(kind, (sums.get(kind) ?? 0) + (typeof net === "number" && Number.isFinite(net) ? net : 0));
+  }
+  if (!known) return null;
+  const totals = MONEY_KINDS.filter((m) => sums.has(m)).map((money) => ({ money, net: Math.round(sums.get(money)! * 100) / 100 }));
+  return { totals, pending };
+}
+
+const twoDecimals = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+/** GT-53: "+R$ 120,50", "−B$ 30,00", "H$ 0,00": the cards' money format (bettracker's), with its sign. */
+export function signedMoney(net: number, money: MoneyKind): string {
+  const sign = net > 0 ? "+" : net < 0 ? "−" : "";
+  return `${sign}${MONEY_SIGN[money]} ${twoDecimals.format(Math.abs(net))}`;
+}

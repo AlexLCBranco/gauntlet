@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { BaseBoxShapeUtil, HTMLContainer, T, resizeBox, type RecordProps, type TLResizeInfo, type TLShape } from "tldraw";
+import { BaseBoxShapeUtil, HTMLContainer, T, createShapePropsMigrationIds, createShapePropsMigrationSequence, resizeBox, type RecordProps, type TLResizeInfo, type TLShape } from "tldraw";
 
 import { Frozen } from "../archive/Frozen";
 import { ExportStyles } from "../whiteboard/exportStyles";
@@ -18,11 +18,33 @@ declare module "tldraw" {
       h: number;
       /** How much the cards are scaled; 0 until first sized. */
       scale: number;
+      /** GT-53: the cards side by side ("row", as bettracker draws them) or one under the other ("column"). */
+      layout: BetsLayout;
     };
   }
 }
 
 export type BetsShape = TLShape<typeof BETS_TYPE>;
+
+/** GT-53: how the cards are laid out. */
+export const BETS_LAYOUTS = ["row", "column"] as const;
+export type BetsLayout = (typeof BETS_LAYOUTS)[number];
+
+const versions = createShapePropsMigrationIds(BETS_TYPE, { Layout: 1 });
+/** GT-53: Bets widgets already on a board (and in saved boards, backups) keep their cards in a row. */
+export const betsMigrations = createShapePropsMigrationSequence({
+  sequence: [
+    {
+      id: versions.Layout,
+      up(props: Record<string, unknown>) {
+        props.layout = "row";
+      },
+      down(props: Record<string, unknown>) {
+        delete props.layout;
+      },
+    },
+  ],
+});
 
 /** The widget's code (and with it bettracker's betkit and the day's bets): loaded with the first Bets widget a page
     shows; loaded again by "Try again" when that failed (GT-36). */
@@ -47,10 +69,12 @@ export class BetsShapeUtil extends BaseBoxShapeUtil<BetsShape> {
     w: T.number,
     h: T.number,
     scale: T.number,
+    layout: T.literalEnum(...BETS_LAYOUTS),
   };
+  static override migrations = betsMigrations;
 
   override getDefaultProps(): BetsShape["props"] {
-    return { date: "", w: 420, h: 120, scale: 0 };
+    return { date: "", w: 420, h: 120, scale: 0, layout: "row" };
   }
   override canEdit() {
     return false;
