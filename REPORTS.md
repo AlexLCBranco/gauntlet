@@ -3,6 +3,15 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-15 — Batch L: GT-53
+
+**Unblocked:** bettracker BT-99 shipped (v0.139.0), so GT-53 was built in this run.
+**Built:** GT-53. Select a Bets widget and its bar shows "Cards: Row · Column". Column puts one card per line, at the same size. The choice stays after a reload, on copies and in Saved boards. Widgets already on your boards stay in a row. Next to the title you now see the day's result for its settled bets: green "+R$ 29,50" when the day won, red "−R$ 7,50" when it lost. Each kind of money (R$, B$, H$) gets its own number. "2 pending" shows when some bets are not settled yet.
+**Notes:** the switch shows when the widget is selected, next to its ‹ day › bar, like the Slate's Columns. It does not show on hover. A bonus bet's number shows as B$, even though bettracker pays its winnings as real money.
+**Tests:** unit 344 ✓ + 26 ✓. Full local e2e in 5 parts: 528 ✓, 9 ✗. Perf: 7 ✓, 2 ✗. Not passing, also before this batch: edges 174 / 191, slatecountdown 180, slatemenu 150, slateseries 39, perf 63 / 429, mapediting 98 (fails the same way on the code before GT-53), slate 987 (local CalendarKit 1.133.0, pinned 1.130.0). save 128 and slatecountdown 142 failed in the long run and pass alone.
+**Test by hand:** nothing.
+**Batches waiting:** M (GT-57, GT-58; GT-59 waits for calendarkit CK-78), N (GT-60), O (GT-61). GT-52 waits for boardkit BD-10.
+
 ## 2026-12-14 — Batch L: GT-54
 
 **Built:** GT-54 — "NBA + My Slate" is the 5th choice in the Slate list (S, then 5) and in the widget picker (+ New, and yesterday / today / tomorrow). It shows the day's NBA games on top, then only the football games you starred in FootyKit, under "My Slate". Notes are on show at first, as on My Slate. A day with no star shows the NBA games and "No football games picked for this day".
