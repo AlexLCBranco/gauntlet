@@ -335,8 +335,8 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
       </div>
     );
     // GT-24: the NBA cards hover and click as on the NBA Slate
-    return nba && nbaReady ? <NbaHover kit={nba} data={nbaReady} date={date}>{all}</NbaHover> : all;
-  }, [kit, nba, mine, oneGrid, SlateMatchCard, ready, nbaReady, games, matches, starters, date, teamLink, notes, footyNotes, cols, lastRow]);
+    return nba && nbaReady ? <NbaHover kit={nba} data={nbaReady} date={date} scores={{ hidden: hideScores, shown: shownScores }}>{all}</NbaHover> : all;
+  }, [kit, nba, mine, oneGrid, hideScores, shownScores, SlateMatchCard, ready, nbaReady, games, matches, starters, date, teamLink, notes, footyNotes, cols, lastRow]);
   // GT-34: "Last row:" shows while a last row is not full (on an NBA + Football Slate, either block's)
   const lastRowOpen = !!matches && (nba && !oneGrid ? (["nba", "football"] as const).some((sp) => lastRowCount(matches.filter((m) => m.sport === sp).length, cols) > 0) : lastRowCount(matches.length, cols) > 0);
 
@@ -416,9 +416,9 @@ const FOOTBALL_CELL = `.gs-sport-cell[data-sport="football"], ${FOOTY_POPUPS}`;
  * rules (GT-9), and its links (↗, a final score, a team name, a game in a popup) opening in a new tab on a click; a
  * press that moves still moves the widget. The header's Countdown link stays the widget's own (useLinkPress).
  */
-function NbaHover({ kit, data, date, children }: { kit: Kit; data: CalendarData; date: string; children: ReactNode }) {
+function NbaHover({ kit, data, date, scores, children }: { kit: Kit; data: CalendarData; date: string; scores: { hidden: boolean; shown: readonly string[] }; children: ReactNode }) {
   const editor = useEditor();
-  const hover = useSlateHover(kit, editor, data, date);
+  const hover = useSlateHover(kit, editor, data, date, scores);
   const { TeamLinkContext } = kit;
   // not the header's link, and not a football card: those are footykit's (footyHover.ts). Its streak chips carry the
   // same mark as calendarkit's (data-streak), which opened an empty NBA window next to footykit's own.

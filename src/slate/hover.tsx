@@ -3,6 +3,7 @@ import { react, type Editor } from "tldraw";
 
 import type { CalendarData, NightCold, TeamLinks } from "./calendarkit";
 import type { Kit } from "./kit";
+import { hideStripResults } from "./hideScores";
 import { noteField } from "./noteField";
 import { InLayer, popLayer } from "./popLayer";
 
@@ -58,13 +59,19 @@ const CLICK_SLOP = 4;
  * cards `teamLinks` (TeamLinkContext), render `node`. `date` is the night shown: a team link
  * opens that team's Calendar there.
  */
-export function useSlateHover(kit: Kit, editor: Editor, data: CalendarData | undefined, date: string) {
+export function useSlateHover(kit: Kit, editor: Editor, data: CalendarData | undefined, date: string, scores?: { hidden: boolean; shown: readonly string[] }) {
   // calendarkit's hooks, from the kit shown (a newer kit draws the widget
   // again from scratch: SlateWidget's key)
   // GT-13: the day strips' squares get their matchups ("vs NYK", the logo,
   // its page) as in /calendar (calendarkit's CalendarView). A live kit older
   // than calendarkit 1.78.1 has no lookup: plain squares, as before.
-  const stripGames = useMemo(() => (data && kit.stripGamesOf ? kit.stripGamesOf(data, kit.hoopsjunkieLink) : undefined), [kit, data]);
+  // GT-59: while the Slate hides its scores, the squares show no result (no green or red) unless shown again
+  const hidden = !!scores?.hidden;
+  const shownKey = scores?.shown.join("|") ?? "";
+  const stripGames = useMemo(
+    () => hideStripResults(data && kit.stripGamesOf ? kit.stripGamesOf(data, kit.hoopsjunkieLink) : undefined, hidden, shownKey ? shownKey.split("|") : []),
+    [kit, data, hidden, shownKey],
+  );
   const tooltip = kit.useTooltip(stripGames);
   const streak = kit.useStreakPopup(data, { gameLink: kit.hoopsjunkieLink });
   const series = kit.useSeriesPopup(data, { gameLink: kit.hoopsjunkieLink });

@@ -27,14 +27,6 @@ Blocked: waits for boardkit BD-10
 **Tests:** e2e: colour two words of a board card, reload → still coloured; the same in a list title and a free card;
 copy / paste keeps it; export shows it; undo; a board made before this item still opens.
 
-### GT-59 — "Hide scores" also hides the green and red of the stretch pop-up
-**In short:** When a Slate widget hides its scores, the busy-stretch pop-up does not give results away with its new green and red squares.
-**Batch:** M
-Blocked: waits for calendarkit CK-78
-From Claude, 2026-12-14, a consequence of the owner's CK-78 (green for wins, red for losses in the 3in4 / 4in6 pop-up): without this, "Hide scores" would leak who won.
-- Bring in the calendarkit package with CK-78. While a Slate widget has "Hide scores" on (`src/slate/hideScores.tsx`), squares with `data-result` are drawn in the not-played colour; a game opened with "Show score" gets its colour back; "Show scores" brings them all back.
-**Tests:** e2e: scores hidden → no green or red square in the pop-up; "Show scores" → they return.
-
 ### GT-60 — A board for every NBA game
 **In short:** Each NBA game on a Slate gets a "Board" button that makes, or opens, a whiteboard just for that game, with as many pages as he wants.
 **Batch:** N

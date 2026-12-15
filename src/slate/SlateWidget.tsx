@@ -270,7 +270,7 @@ function SlateView({ kit, shape, d, s, frozen: frozenKey }: { kit: Kit; shape: S
   // asked. Over: every game final, in the snapshot or by ESPN's finals
   // (GT-5, the odds answer); the odds stop refreshing then.
   const dayOdds = useNightOdds(kit, s, games, date);
-  const hover = useSlateHover(kit, editor, d.status === "ready" ? d.data : undefined, date);
+  const hover = useSlateHover(kit, editor, d.status === "ready" ? d.data : undefined, date, { hidden: hideScores, shown: shownScores });
   // GT-24: the cards' game button is "❄" on a cold game (nothing asked for a Slate from an archive file)
   const cold = useNightCold(kit, date, frozenKey ? null : games);
   // The date bar (‹ date ›) and ← / →: while this widget alone is selected.

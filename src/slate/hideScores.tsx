@@ -20,6 +20,33 @@ export type ScoreProps = {
   shownScores: string[];
 };
 
+/** A finished-or-not NBA game as calendarkit's strip squares read it. */
+type StripGameLike = { game?: { gameId: string; status: string; statusText?: string; homeTeam: { score?: unknown }; awayTeam: { score?: unknown } } };
+type StripLookup<S extends StripGameLike> = (ids: readonly string[]) => ReadonlyMap<string, S> | undefined;
+
+/**
+ * GT-59: calendarkit's busy-stretch pop-up (3in4, 4in6) colours a finished game's square green for a win and red for
+ * a loss (CK-78), which would give results away on a Slate whose scores are hidden. Its squares are drawn from the
+ * host's game lookup, so while the scores are hidden this lookup hands every game over as not played yet (as
+ * calendarkit itself does for a day not reached, standings.ts): no colour, no score. A game whose score was shown
+ * again ("Show score", `nba:<game id>` in `shown`) keeps its result. Scores on show: the lookup as it is.
+ */
+export function hideStripResults<S extends StripGameLike>(look: StripLookup<S> | undefined, hidden: boolean, shown: readonly string[]): StripLookup<S> | undefined {
+  if (!look || !hidden) return look;
+  const open = new Set(shown);
+  return (ids) => {
+    const m = look(ids);
+    if (!m) return m;
+    const out = new Map<string, S>();
+    for (const [day, sg] of m) {
+      const g = sg.game;
+      const keep = !g || g.status === "scheduled" || open.has(`nba:${g.gameId}`);
+      out.set(day, keep ? sg : { ...sg, game: { ...g, status: "scheduled", statusText: "", homeTeam: { ...g.homeTeam, score: 0 }, awayTeam: { ...g.awayTeam, score: 0 } } });
+    }
+    return out;
+  };
+}
+
 /** A game's card, in either kit. */
 const CARD = ".ck-slate-card[data-game-id], .fk-card[data-game-id]";
 /** A team's score on a card, in either kit. Keep in step with calendarkit.css. */

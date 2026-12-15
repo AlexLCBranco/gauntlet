@@ -7,12 +7,17 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-15
+- GT-59 — "Hide scores" also hides the green and red of the stretch pop-up
+  When a Slate hides its scores, the busy-stretch pop-up (3in4, 4in6) shows every game square in the plain not-played colour, so no green or red gives a result away; "Show score" on a game brings its square's colour back, and "Show scores" brings them all back.
 - GT-58 — Stats card: drop the line that explains MIN, PTS, REB, AST
   The stats card no longer has the "MIN = minutes · PTS = points …" line, so it is a line shorter; point at a column name to see the full word, and "Numbers from ESPN on …" stays.
 - GT-57 — NBA + My Slate: the football matches fill the empty spot after the last NBA game
   On the "NBA + My Slate" widget your picked football matches now carry on in the same grid as the NBA games, starting in the free spot next to the last one, each the size of an NBA card with a small "⚽ Football" mark, and Columns and "Last row" count all the cards together.
 - GT-53 — Bets widget: stack the cards top to bottom, and show the day's plus / minus
   Select a Bets widget and its bar has "Cards: Row · Column" (Column puts one card per line, same size, kept with the widget, its copies and saved boards), and next to the title the day's result over its settled bets shows in green "+R$ 29,50" or red "−R$ 7,50", one number per kind of money (R$, B$, H$), with "2 pending" when some are not settled yet.
+
+### Internal
+- CalendarKit pin moved to v1.133.0 (its stretch pop-up colours, CK-78).
 
 ## 2026-12-14
 - GT-54 — "Which Slate": NBA + my football Slate
