@@ -28,7 +28,7 @@ const idsOf = (l: Locator) => l.evaluateAll((els) => els.map((e) => e.getAttribu
 /** A day with 3 or more football matches and 4 or more NBA games, all of that same NBA night, two weeks or more into
     the season; the whiteboard at its noon, with `stars(day's football ids)` starred in footykit (and one match of
     another day, which must not show). */
-async function open(page: Page, stars: (day: string[]) => string[]) {
+async function open(page: Page, stars: (day: string[]) => string[], nbaCount: (n: number) => boolean = (n) => n >= 4, footyMin = 3) {
   await page.route("**/football/api/day**", (r) => r.fulfill({ status: 404, body: "" }));
   await page.route("**/calendar/api/odds**", (r) => r.fulfill({ status: 404, body: "" }));
   const snap = (await (await page.request.get("/football/data/snapshot.json")).json()) as Snapshot;
@@ -38,7 +38,7 @@ async function open(page: Page, stars: (day: string[]) => string[]) {
   const nights: Record<string, RawGame[]> = {};
   for (const d of raw.leagueSchedule.gameDates) for (const g of d.games) if (g.gameId.startsWith("002") && g.gameDateTimeUTC) (nights[g.gameDateEst.slice(0, 10)] ??= []).push(g);
   const dates = Object.keys(nights).sort();
-  const date = dates.find((d, i) => i >= 14 && (foot[d]?.length ?? 0) >= 3 && nights[d]!.length >= 4 && nights[d]!.every((g) => slateDay(g.gameDateTimeUTC) === d))!;
+  const date = dates.find((d, i) => i >= 14 && (foot[d]?.length ?? 0) >= footyMin && nbaCount(nights[d]!.length) && nights[d]!.every((g) => slateDay(g.gameDateTimeUTC) === d))!;
   expect(date, "a day with both sports").toBeTruthy();
   const day = foot[date]!;
   const other = Object.keys(foot).find((d) => d !== date)!;
@@ -80,8 +80,9 @@ test("GT-54: NBA + My Slate shows the NBA games first, then only the 2 starred f
   expect(day.length).toBeGreaterThan(2);
   await expect(widget(page).getByTestId("sport-slate-header-label")).toContainText("NBA");
   await expect(widget(page).getByTestId("sport-slate-header-label")).toContainText("My Slate");
-  // the NBA block on top (GT-25), the football one named "My Slate"
-  await expect(widget(page).getByTestId("sport-slate-heading")).toHaveText([`NBA · ${games.length}`, "My Slate · 2"]);
+  // GT-57: one grid, the NBA games first; no "My Slate" heading
+  await expect(widget(page).getByTestId("sport-slate-heading")).toHaveText([`NBA · ${games.length}`]);
+  await expect(widget(page).getByTestId("sport-slate-block")).toHaveCount(1);
   await expect(widget(page).getByTestId("sport-slate-no-picks")).toHaveCount(0);
   // GT-33: notes on show from the start
   await expect(widget(page)).toHaveAttribute("data-notes", "shown");
@@ -134,4 +135,82 @@ test("GT-54: the widget picker has NBA + My Slate for today, and its search find
   await expect(widget(page)).toHaveAttribute("data-state", "ready", { timeout: 30_000 });
   await expect(widget(page)).toHaveAttribute("data-date", date);
   expect(await idsOf(cells(page, "football"))).toEqual(starred);
+});
+
+/** The cards of the one grid in the order drawn: sport, id, and their box on the page (rounded). */
+const grid = (page: Page) =>
+  widget(page)
+    .locator('[data-testid="sport-slate-cell"]')
+    .evaluateAll((els) =>
+      els.map((el) => {
+        const r = el.getBoundingClientRect();
+        return { sport: el.getAttribute("data-sport")!, id: el.getAttribute("data-id")!, x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) };
+      }),
+    );
+/** Each card's row and column (1-based) from where it is drawn. */
+function rowsCols(cards: Awaited<ReturnType<typeof grid>>) {
+  const ys = [...new Set(cards.map((c) => c.y))].sort((a, b) => a - b);
+  const xs = [...new Set(cards.map((c) => c.x))].sort((a, b) => a - b);
+  return cards.map((c) => ({ ...c, row: ys.indexOf(c.y) + 1, col: xs.indexOf(c.x) + 1 }));
+}
+const setCols = (page: Page, cols: number) =>
+  page.evaluate((cols) => {
+    const ed = (window as any).editor;
+    const s = (ed.getCurrentPageShapes() as any[]).find((x) => x.type === "sport-slate");
+    ed.updateShape({ id: s.id, type: s.type, props: { cols } });
+  }, cols);
+
+test("GT-57: 11 NBA games + 1 picked match make one grid: the match fills row 6, column 2, as big as its neighbour; 3 columns → 4 full rows; it hovers and has its note", async ({ page }) => {
+  const { starred, games } = await open(page, (d) => [d[0]!], (n) => n === 11, 1);
+  expect(games.length).toBe(11);
+  await place(page);
+  await expect(widget(page).getByTestId("sport-slate-block")).toHaveCount(1);
+  await expect(widget(page).locator('[data-testid="sport-slate-heading"][data-sport="football"]')).toHaveCount(0);
+  await expect(widget(page)).not.toContainText("My Slate ·");
+  await expect(widget(page).locator('[data-testid="sport-mark"][data-sport="football"]')).toHaveText("⚽ Football");
+  // 2 columns (a new Slate's): the NBA games in 6 rows, the last one half empty, and the match in that free spot
+  await expect(widget(page)).toHaveAttribute("data-cols", "2");
+  const two = rowsCols(await grid(page));
+  expect(two.map((c) => c.sport)).toEqual([...Array(11).fill("nba"), "football"]);
+  const match = two[11]!;
+  const neighbour = two[10]!;
+  expect(match.id).toBe(starred[0]);
+  expect([neighbour.row, neighbour.col, match.row, match.col]).toEqual([6, 1, 6, 2]);
+  expect(Math.abs(match.w - neighbour.w)).toBeLessThanOrEqual(1);
+  expect(Math.abs(match.h - neighbour.h)).toBeLessThanOrEqual(1);
+  // the football card fits inside its spot
+  const fits = await widget(page).locator('.gs-sport-cell[data-sport="football"]').evaluate((cell) => {
+    const c = cell.getBoundingClientRect();
+    const k = cell.querySelector(".fk-card")!.getBoundingClientRect();
+    return k.left >= c.left - 1 && k.right <= c.right + 1 && k.top >= c.top - 1 && k.bottom <= c.bottom + 1;
+  });
+  expect(fits).toBe(true);
+  // the whole grid is full: no "Last row" choice
+  await expect(widget(page)).not.toHaveAttribute("data-last-row", /./);
+  // 3 columns: all 12 in 4 full rows
+  await setCols(page, 3);
+  await expect(widget(page)).toHaveAttribute("data-cols", "3");
+  await expect.poll(async () => rowsCols(await grid(page)).map((c) => `${c.row},${c.col}`)).toEqual(Array.from({ length: 12 }, (_, i) => `${Math.floor(i / 3) + 1},${(i % 3) + 1}`));
+  // notes on show: the match has its note box; hover: its competition window
+  await expect(widget(page)).toHaveAttribute("data-notes", "shown");
+  await expect(widget(page).locator('[data-sport="football"] .fk-card .fk-gnote [data-testid="note-text"]')).toHaveCount(1);
+  await hover(page, widget(page).locator('[data-sport="football"] .fk-card [data-testid="comp-mark"]').first());
+  await expect(page.getByTestId("comp-popup")).toBeVisible();
+  await page.mouse.move(EMPTY.x, EMPTY.y, { steps: 2 });
+  await expect(page.getByTestId("comp-popup")).toHaveCount(0);
+});
+
+test("GT-57: 10 NBA games + 1 picked match: the match starts a new row; NBA + Football keeps its two blocks", async ({ page }) => {
+  const { date, starred } = await open(page, (d) => [d[0]!], (n) => n === 10, 1);
+  await place(page);
+  const cards = rowsCols(await grid(page));
+  expect(cards.length).toBe(11);
+  expect(cards[10]).toMatchObject({ sport: "football", id: starred[0], row: 6, col: 1 });
+  await expect(widget(page)).toHaveAttribute("data-last-row", "left");
+  // the other kind, "NBA + Football" (all matches), still has a block per sport
+  await page.evaluate((date) => void (window as any).editor.createShape({ id: "shape:both", type: "sport-slate", x: 900, y: 150, props: { date, sports: "nba+football" } }), date);
+  const both = page.locator('[data-testid="sport-slate-widget"][data-sports="nba+football"]');
+  await expect(both).toHaveAttribute("data-state", "ready", { timeout: 30_000 });
+  await expect(both.getByTestId("sport-slate-block")).toHaveCount(2);
+  await expect(both.locator('[data-testid="sport-slate-heading"][data-sport="football"]')).toHaveText(/Football · \d+/);
 });

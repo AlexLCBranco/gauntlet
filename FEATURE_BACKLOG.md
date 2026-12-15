@@ -27,17 +27,6 @@ Blocked: waits for boardkit BD-10
 **Tests:** e2e: colour two words of a board card, reload → still coloured; the same in a list title and a free card;
 copy / paste keeps it; export shows it; undo; a board made before this item still opens.
 
-### GT-57 — NBA + My Slate: the football matches fill the empty spot after the last NBA game
-**In short:** On the "NBA + My Slate" widget the picked football matches continue in the same grid, starting in the free spot next to the last NBA game, and the column choice counts for all of it.
-**Batch:** M
-From the owner, 2026-12-14 (picture: 11 NBA games in 2 columns, the spot right of "Pelicans @ Lakers" empty, then a separate "MY SLATE · 1" strip under it with Hull v Spurs): "the football slate should fill that open space on the right side of the last game of the nba slate ... and collumn flexible too they should work as one slate".
-This changes GT-25 (one block per sport) for the "NBA + My Slate" kind (GT-54) only. "NBA + Football" (all matches) keeps its two blocks: it can hold many matches.
-- One grid: the NBA games first, in their order, then the picked football matches straight after, so the first match sits in the free spot of the last NBA row when there is one. No "MY SLATE" heading line and no gap between the sports; a football card carries a small "Football" mark instead.
-- NBA cards keep their size (owner, 2026-12-08: NBA is the priority). A football card takes exactly one spot of the grid: same width and height as an NBA card, notes box included (GT-33), its content fitted inside.
-- The 1 / 2 / 3 columns switch (GT-34) lays out all the cards together, and its "last row: left / middle / right" choice applies to the last row of the whole grid.
-- Everything the cards do today still works: hover, notes, hide scores, links, the day's arrows.
-**Tests:** e2e: 11 NBA games + 1 match in 2 columns → the match is in row 6, column 2, same box size as its neighbour; 3 columns → all 12 in 4 full rows; 10 NBA games + 1 match → the match starts a new row; hover and notes work on the match; "NBA + Football" still shows two blocks.
-
 ### GT-58 — Stats card: drop the line that explains MIN, PTS, REB, AST
 **In short:** The stats card no longer explains its short column names; the "Numbers from ESPN on ..." line stays.
 **Batch:** M

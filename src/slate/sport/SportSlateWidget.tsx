@@ -59,6 +59,11 @@ import "./sport.css";
 // Two columns at first, as the NBA Slate (a one-match day: its one card); GT-34: 1, 2 or 3, chosen in the date bar
 // (../columns.ts), on an NBA + Football Slate per sport block.
 
+// GT-57 (owner, 2026-12-14: "they should work as one slate"), "NBA + My Slate" only: one grid, the NBA games first,
+// then the picked matches straight after (the first in the free spot of the last NBA row), no "My Slate" heading. A
+// football card takes exactly one NBA spot: fitted inside an NBA card's width and height (fitOneGrid), and the
+// columns and "Last row" count all the cards together. "NBA + Football" keeps its two blocks (GT-25).
+
 // footykit's data: fetched and indexed once per kit (its loader keeps the
 // one promise), shared by every Football Slate on every page. The font is
 // waited for too, so the first sizing measures the cards' real text.
@@ -171,6 +176,7 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
   // GT-33, "My Slate": only the matches starred in footykit (its stars' store: this browser's, followed across tabs,
   // so a star given or taken there shows or drops its card here at once)
   const mine = isMine(shape.props.sports);
+  const oneGrid = !!nba && mine;
   const picks = useMemo(() => (mine ? kit.localPicksStore() : undefined), [kit, mine]);
   const picked = kit.usePicks(picks, mine);
   const footy = useMemo(() => (ready ? (mine ? kit.slatePickedMatches(ready, date, picked) : kit.slateMatches(ready, date)) : null), [kit, ready, date, mine, picked]);
@@ -218,12 +224,15 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
   useLayoutEffect(() => {
     const el = content.current;
     if (!matches || !el || inExport) return;
-    const measure = () => fit(editor, shape.id, el);
+    const measure = () => {
+      if (oneGrid) fitOneGrid(el);
+      fit(editor, shape.id, el);
+    };
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [editor, shape.id, matches, notes, inExport]);
+  }, [editor, shape.id, matches, notes, inExport, oneGrid]);
 
   const { SlateMatchCard } = kit;
   const cards = useMemo(() => {
@@ -256,7 +265,7 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
           <div key={`${m.sport} ${m.id}`} className="gs-sport-cell" data-testid="sport-slate-cell" data-sport={m.sport} data-id={m.id} data-start={m.start} style={shiftOf(i, list.length) ? { translate: `${shiftOf(i, list.length)}px 0` } : undefined}>
             {m.sport === "football" ? (
               nba ? (
-                <div className="gs-sport-zoom" data-gs-zoom={zoom} style={{ zoom }}>
+                <div className="gs-sport-zoom" data-gs-zoom={oneGrid ? undefined : zoom} style={oneGrid ? undefined : { zoom }}>
                   {footyCard(m.id)}
                 </div>
               ) : (
@@ -271,7 +280,7 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
             )}
             {nba && (
               <span className="gs-sport-mark" data-testid="sport-mark" data-sport={m.sport} title={m.sport === "nba" ? "NBA (basketball)" : "Football"}>
-                {m.sport === "nba" ? "🏀" : "⚽"}
+                {m.sport === "nba" ? "🏀" : oneGrid ? "⚽ Football" : "⚽"}
               </span>
             )}
           </div>
@@ -294,7 +303,23 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
     const all = (
       <div className={`fk-root gs-sport-grid${nba ? " gs-sport-mixed" : ""}${notes ? " gs-sport-notes" : ""}`} style={grid}>
         {header}
-        {nba ? (
+        {oneGrid ? (
+          <>
+            {matches.some((m) => m.sport === "nba") && (
+              <div className="gs-sport-heading" data-testid="sport-slate-heading" data-sport="nba">
+                NBA · {matches.filter((m) => m.sport === "nba").length}
+              </div>
+            )}
+            <div className="gs-sport-block gs-sport-one" data-testid="sport-slate-block" data-sport="all" style={{ gridTemplateColumns: tracks(matches.length) }}>
+              {oneList(matches).map(cell)}
+            </div>
+            {!matches.some((m) => m.sport === "football") && (
+              <div className="gs-sport-heading gs-sport-none" data-testid="sport-slate-no-picks">
+                No football games picked for this day
+              </div>
+            )}
+          </>
+        ) : nba ? (
           <>
             {block("nba", "NBA")}
             {block("football", mine ? "My Slate" : "Football")}
@@ -311,9 +336,9 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
     );
     // GT-24: the NBA cards hover and click as on the NBA Slate
     return nba && nbaReady ? <NbaHover kit={nba} data={nbaReady} date={date}>{all}</NbaHover> : all;
-  }, [kit, nba, mine, SlateMatchCard, ready, nbaReady, games, matches, starters, date, teamLink, notes, footyNotes, cols, lastRow]);
+  }, [kit, nba, mine, oneGrid, SlateMatchCard, ready, nbaReady, games, matches, starters, date, teamLink, notes, footyNotes, cols, lastRow]);
   // GT-34: "Last row:" shows while a last row is not full (on an NBA + Football Slate, either block's)
-  const lastRowOpen = !!matches && (nba ? (["nba", "football"] as const).some((sp) => lastRowCount(matches.filter((m) => m.sport === sp).length, cols) > 0) : lastRowCount(matches.length, cols) > 0);
+  const lastRowOpen = !!matches && (nba && !oneGrid ? (["nba", "football"] as const).some((sp) => lastRowCount(matches.filter((m) => m.sport === sp).length, cols) > 0) : lastRowCount(matches.length, cols) > 0);
 
   const z = scale || 1;
   const keep = { width: w / z, height: h / z };
@@ -464,6 +489,32 @@ function Message({ date, text, more, size, retry, editor }: { date: string; text
       )}
     </div>
   );
+}
+
+/** GT-57: the one grid's order: every NBA game first (in start order), then the football matches (in start order). */
+const oneList = (list: readonly Entry[]) => [...list.filter((m) => m.sport === "nba"), ...list.filter((m) => m.sport === "football")];
+
+/**
+ * GT-57: on the one grid each football card is drawn small enough to fit one NBA spot (the widest NBA card's width,
+ * the tallest one's height), and its cell is that tall, so every spot of the grid is the same size. Done on the page
+ * itself (it needs the cards' drawn sizes), before each sizing of the widget.
+ */
+export function fitOneGrid(el: HTMLElement) {
+  const grid = el.querySelector<HTMLElement>(".gs-sport-one");
+  if (!grid) return;
+  const nbaCards = [...grid.querySelectorAll<HTMLElement>('.gs-sport-cell[data-sport="nba"] > .gs-sport-nba')];
+  const cellW = parseFloat(getComputedStyle(grid).getPropertyValue("--gs-cell-w")) || 0;
+  const cellH = nbaCards.length ? Math.max(...nbaCards.map((c) => c.offsetHeight)) : 0;
+  for (const cell of grid.querySelectorAll<HTMLElement>('.gs-sport-cell[data-sport="football"]')) {
+    const zoomBox = cell.querySelector<HTMLElement>(":scope > .gs-sport-zoom");
+    const card = zoomBox?.firstElementChild as HTMLElement | null;
+    if (!zoomBox || !card || !card.offsetWidth) continue;
+    const z = Math.min(1, cellW ? cellW / card.offsetWidth : 1, cellH ? cellH / card.offsetHeight : 1);
+    if (zoomBox.style.zoom !== String(z)) zoomBox.style.zoom = String(z);
+    zoomBox.dataset.gsZoom = String(z);
+    const h = cellH ? `${cellH}px` : "";
+    if (cell.style.height !== h) cell.style.height = h;
+  }
 }
 
 function fit(editor: Editor, id: SportSlateShape["id"], el: HTMLElement) {
