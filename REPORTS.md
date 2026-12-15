@@ -3,6 +3,15 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-15 — Batch M: GT-57, GT-58, GT-59
+
+**Unblocked:** calendarkit CK-78 shipped (v1.132.0), so GT-59 was built in this run.
+**Built:** GT-57: on "NBA + My Slate", your picked football matches now follow the NBA games in the same grid. The first one fills the empty spot next to the last NBA game. Each football card is made small enough to fit one NBA spot, and has a small "⚽ Football" mark. Columns and "Last row" count all the cards together. "NBA + Football" keeps its two parts. GT-58: the Stats card no longer has the "MIN = minutes …" line. Point at a column name to see its full word. GT-59: while a Slate hides its scores, the 3in4 / 4in6 pop-up shows every game square in the plain colour, with no green or red. "Show score" on a game brings its square's colour back.
+**Notes:** the "NBA · 11" heading stays above the one grid. With notes on, a football card is taller than an NBA card, so it is drawn quite small to fit its spot. A game being played can still show its red "LIVE 54–50" in the pop-up while scores are hidden (not part of GT-59). The CalendarKit copy inside the whiteboard moved from v1.130.0 to v1.133.0.
+**Tests:** unit 348 ✓ + 26 ✓. Full local e2e in 5 parts: 534 ✓, 6 ✗. Perf: 7 ✓, 2 ✗. Not passing, also before this batch: edges 174 / 191, mapediting 98, slatecountdown 180, slatemenu 150, slateseries 39, perf 63 / 429. Part 5 and perf were run twice: the first time the local bettracker did not start within 300 s (it started in 20 s by hand; cause not found).
+**Test by hand:** nothing.
+**Batches waiting:** N (GT-60), O (GT-61). GT-52 waits for boardkit BD-10.
+
 ## 2026-12-15 — Batch L: GT-53
 
 **Unblocked:** bettracker BT-99 shipped (v0.139.0), so GT-53 was built in this run.
