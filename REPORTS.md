@@ -3,6 +3,14 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-15 — GT-52: blocked (nothing built)
+
+**Unblocked:** boardkit BD-10 shipped (v0.0.120).
+**Blocked:** GT-52, by a question. The spec asks for "the same bar as GT-40 (the whiteboard's colours …)". BD-10 gives cards and list titles BoardKit's own bar with the board's 8 colours (slate, red, orange, yellow, green, teal, blue, purple). It saves only those 8, so the whiteboard's colours, the dark ones and your own colours can't be stored in a card. Use BoardKit's bar as it is, or first a BoardKit item for the whiteboard's colours?
+**Built:** nothing. **Tests:** none run (no code changed).
+**Test by hand:** nothing.
+**Batches waiting:** N (GT-60), O (GT-61). GT-52 waits for your answer.
+
 ## 2026-12-15 — Batch M: GT-57, GT-58, GT-59
 
 **Unblocked:** calendarkit CK-78 shipped (v1.132.0), so GT-59 was built in this run.
