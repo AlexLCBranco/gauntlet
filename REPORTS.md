@@ -3,6 +3,16 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-15 — Batch N: GT-60
+
+**Built:** GT-60. Point at an NBA game on any Slate (NBA, NBA + Football, NBA + My Slate) and a "Board" button shows. A click makes, or opens, a whiteboard just for that game, at its own address. A strip on top says "‹ Back to whiteboard", the game and day ("Knicks @ Rockets · 14 Dec") and "Not in your backup yet". Page 1 starts with that game's own card (a Slate of just that game). Add as many pages as you want. The 7-page rule and Saved boards never touch it. A game that has a board shows a small blue mark on its card.
+**Fixed on the way:** the schedule has no team names, so the names come from CalendarKit's team table. A click on Board also picked the Slate; coming back, its date bar covered the top cards' buttons. Now nothing stays picked (test fails on the old code).
+**Speed:** with 50 game boards, the main whiteboard starts in 282 ms; with none, 298 ms (middle of 5). It opens none of them while it starts.
+**Tests:** unit 353 ✓. Full local e2e in 5 parts: 531 ✓, 11 ✗. 4 fixed: slatelive (3 tests) needed the new "onlyGame" field; whiteboard 333 passes alone (a known one-off). Still failing, as before this batch: edges 174 / 191, mapediting 98, slatecountdown 180, slatemenu 150, slateseries 39. New, not from GT-60: slate 987 (local CalendarKit is v1.135.0, the whiteboard's copy v1.133.0). Perf: 7 ✓, 3 ✗ (63 and 429 as before; 266 is the known hover one).
+**For GT-61:** the backup file already copies every saved database, so game boards are probably in it already, but no test proves it. The backup's page count also counts game-board pages.
+**Test by hand:** nothing.
+**Batches waiting:** O (GT-61). GT-52 waits for your answer on the colours.
+
 ## 2026-12-15 — GT-52: blocked (nothing built)
 
 **Unblocked:** boardkit BD-10 shipped (v0.0.120).
