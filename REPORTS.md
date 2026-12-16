@@ -3,6 +3,16 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-16 — Batch P: GT-62
+
+**Built:** GT-62. "Underdog ↗" in a Slate's top line opens Underdog NBA's page on X in a new tab. It works on the NBA Slate at every size and with 1, 2 or 3 columns, and in a saved board. The NBA + Football Slate draws its own top line, so it had no Underdog button at all: now it has one, after "⏱ Countdown". A Football-only Slate has none. A drag that starts on the button still moves the Slate.
+**Other buttons in a Slate's top line:** none other is dead. The NBA top line has "⏱ Countdown" and "Underdog ↗"; the Football and combined top lines are the whiteboard's own (Countdown, and Underdog with NBA). The "big day" label (like "Opening night") is plain text, not a button.
+**Found, not fixed:** on a very small Slate (3 columns, shrunk to about half) the top line is about 3 px tall. A drag that starts on it, on its text or its buttons, does not always move the Slate. A click still opens the link. It was like that before (the Countdown and the plain text do the same). Noted in HANDOFF.
+**Note:** a click on the button also picks the Slate, as a click on the Countdown or on a card's links already does. It does not move it.
+**Tests:** unit 357 ✓. New e2e/underdog.e2e.ts 3 ✓ (failed on the old code; 3 runs in a row ✓). Full local e2e in 5 parts: 543 ✓, 8 ✗. 7 failed before this batch too (edges 174 / 191, mapediting 98, slate 987, slatecountdown 180, slatemenu 150, slateseries 39). sportslatehover 132 missed by 2 ms (102 > 100) once, then passed 3 runs in a row alone. Perf: 8 ✓, 2 ✗ (63, 429, as before).
+**Test by hand:** nothing.
+**Batches waiting:** none. GT-52 still waits for your answer on the colours.
+
 ## 2026-12-15 — Batch O: GT-61
 
 **Built:** GT-61. Game boards are in every backup, the file and the backup folder. A restore brings them all back with every page and picture. The game board's "Not in your backup yet" line is gone, and the backup page counts "2 game boards". "Game boards" in the main menu and on the Saved boards page lists them newest day first, like "14 Dec · Knicks @ Rockets · 3 pages". A click opens one. "Delete" asks first ("Its 3 pages will be gone for good."). Then the board, its card's blue mark and its place in the next backup are gone. In Saved boards, a day's game boards show under that day's board and under that day in the Pages list. A link to a game with no board shows "Make a board for Knicks @ Rockets" and makes nothing until you click.
