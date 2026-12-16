@@ -12,6 +12,8 @@ General rules for every item: one item at a time, stop and report after each (wh
 results in one line), update HANDOFF.md. Testing policy in CLAUDE.md: everything automatable is automated, no manual
 checklists, no browser windows left open. tldraw is pinned at 5.5.2: check its own source before relying on behaviour.
 
+Dropped, never built, IDs not to be reused: GT-65 (2026-12-16, the "GAME Spurs @ Cavs" label with ticks over it is a SelfChat message tag, not a whiteboard label; filed by mistake here, now selfchat SC-45).
+
 ## Ready
 
 
@@ -43,13 +45,6 @@ From the owner, 2026-12-16, with a screenshot of the 16-12 NBA + Football Slate 
 - The "FOOTBALL · n" line that starts football on a new row goes, as on "NBA + My Slate"; the top line keeps "NBA + Football". If "NBA + My Slate" shows the two counts somewhere, show them the same way here.
 - A night with no NBA games, or no football, looks as it does today. Notes, marks, hide scores, hover windows and the saved boards keep working on both kinds of card.
 **Tests:** e2e: a night with 13 NBA games and 5 football matches in 2 columns: the first football card sits beside the last NBA card, no empty spot before the last row; 8 + 4 in 3 columns gives rows of 3, 3, 3, 3; Columns 1 · 2 · 3 and "Last row" still work; a Slate already on a board reflows the same way after reload.
-
-### GT-65 — Game boards: the "GAME Spurs @ Cavs" label glitches
-**In short:** The small "GAME Spurs @ Cavs" label misbehaves; the owner has to say how before it can be fixed.
-**Batch:** Q
-From the owner, 2026-12-16, with a screenshot of the label (dark box, "GAME", "Spurs @ Cavs", two faint ticks): "these are glitching".
-Blocked: what does the glitch look like: A) the label flickers or jumps, B) it shows the wrong game or stays after leaving, C) the two ticks at its right are wrong, or D) something else (say what, and where on the whiteboard it happens)?
-**Tests:** written with the answer.
 
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
