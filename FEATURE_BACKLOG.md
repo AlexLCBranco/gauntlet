@@ -33,12 +33,15 @@ Blocked: waits for calendarkit CK-85, calendarkit CK-86, calendarkit CK-87, cale
 - A click on a chip inside a Slate pins its pop-up (CK-88) only if that click does not select or move the Slate in a way the owner would notice; if it does, leave hover as it is and say so in the report.
 **Tests:** e2e: the NBA Slate's top line has the weekday; the combined Slate's too; older Slate tests follow the new line.
 
-### GT-64 — NBA + Football Slate: what is still wrong?
-**In short:** Something on the "NBA + Football" Slate still looks broken to the owner; it needs naming before it can be fixed.
+### GT-64 — NBA + Football Slate: the football matches fill the empty spot after the last NBA game
+**In short:** On the "NBA + Football" Slate the football matches carry on right after the last NBA game, in the same grid, with no empty spot and no new row just for football.
 **Batch:** Q
 From the owner, 2026-12-16, with a screenshot of the 16-12 NBA + Football Slate (13 NBA games, 5 football): "u can see that this is fucked up still, i thot we fixed it on an earlier batch".
-Blocked: which part is it: A) the empty spot next to Lakers @ Wolves (GT-57 filled that spot only on "NBA + My Slate", this Slate still has "FOOTBALL · 5" starting on a new row), B) the Slate's selection box being bigger than the Slate, C) football team names cut short ("Bournemou…"), or D) something else (say what)?
-**Tests:** written with the answer.
+**Answered (2026-12-16):** which part is it: A) the empty spot next to Lakers @ Wolves (GT-57 filled that spot only on "NBA + My Slate", this Slate still has "FOOTBALL · 5" starting on a new row), B) the Slate's selection box being bigger than the Slate, C) football team names cut short ("Bournemou…"), or D) something else (say what)? → A. The owner's picture, a dot for an NBA game and a 1 for a football match, 8 NBA and 4 football in 3 columns: today it is "... / ... / .. / 111 / 1", he wants "... / ... / ..1 / 111".
+- Do on "NBA + Football" exactly what GT-57 did on "NBA + My Slate": the football matches continue in the NBA games' grid, starting in the free spot next to the last NBA game, each the size of an NBA card with the small "⚽ Football" mark; Columns and "Last row" count all the cards together. Use GT-57's code, not a second copy of it.
+- The "FOOTBALL · n" line that starts football on a new row goes, as on "NBA + My Slate"; the top line keeps "NBA + Football". If "NBA + My Slate" shows the two counts somewhere, show them the same way here.
+- A night with no NBA games, or no football, looks as it does today. Notes, marks, hide scores, hover windows and the saved boards keep working on both kinds of card.
+**Tests:** e2e: a night with 13 NBA games and 5 football matches in 2 columns: the first football card sits beside the last NBA card, no empty spot before the last row; 8 + 4 in 3 columns gives rows of 3, 3, 3, 3; Columns 1 · 2 · 3 and "Last row" still work; a Slate already on a board reflows the same way after reload.
 
 ### GT-65 — Game boards: the "GAME Spurs @ Cavs" label glitches
 **In short:** The small "GAME Spurs @ Cavs" label misbehaves; the owner has to say how before it can be fixed.
