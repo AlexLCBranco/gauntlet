@@ -3,6 +3,15 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-15 — Batch O: GT-61
+
+**Built:** GT-61. Game boards are in every backup, the file and the backup folder. A restore brings them all back with every page and picture. The game board's "Not in your backup yet" line is gone, and the backup page counts "2 game boards". "Game boards" in the main menu and on the Saved boards page lists them newest day first, like "14 Dec · Knicks @ Rockets · 3 pages". A click opens one. "Delete" asks first ("Its 3 pages will be gone for good."). Then the board, its card's blue mark and its place in the next backup are gone. In Saved boards, a day's game boards show under that day's board and under that day in the Pages list. A link to a game with no board shows "Make a board for Knicks @ Rockets" and makes nothing until you click.
+**What the backup already had:** the backup file and the folder copy already took every saved database and the game-board list. Now a test proves it: restored into an empty browser, and after a wipe from the folder copy.
+**Fixed on the way:** the smaller copies of big pictures were shared by every board. Opening a game board threw away the main whiteboard's copies (and back), so pictures were shrunk again and again. Now each board keeps its own (the test fails on the old code).
+**Tests:** unit 357 ✓. New e2e/gamebackup.e2e.ts 6 ✓. Full local e2e in 5 parts: 541 ✓, 7 ✗, all failing before this batch too (edges 174 / 191, mapediting 98, slate 987, slatecountdown 180, slatemenu 150, slateseries 39). Perf: 7 ✓, 3 ✗ (63, 266, 429, as before). Live: deployed, loads.
+**Test by hand:** nothing.
+**Batches waiting:** P (GT-62). GT-52 still waits for your answer on the colours.
+
 ## 2026-12-15 — Batch N: GT-60
 
 **Built:** GT-60. Point at an NBA game on any Slate (NBA, NBA + Football, NBA + My Slate) and a "Board" button shows. A click makes, or opens, a whiteboard just for that game, at its own address. A strip on top says "‹ Back to whiteboard", the game and day ("Knicks @ Rockets · 14 Dec") and "Not in your backup yet". Page 1 starts with that game's own card (a Slate of just that game). Add as many pages as you want. The 7-page rule and Saved boards never touch it. A game that has a board shows a small blue mark on its card.
