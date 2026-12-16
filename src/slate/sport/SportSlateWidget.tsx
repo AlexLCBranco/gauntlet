@@ -8,6 +8,8 @@ import { SHEET } from "../../pages/sheet";
 import { useInExport } from "../../whiteboard/exportStyles";
 import type { CalendarData } from "../calendarkit";
 import { ScoreCovers, toggleScores } from "../hideScores";
+import { BoardButtons } from "../../games/BoardButtons";
+import { boardInfoOf } from "../../games/boardInfo";
 import { useNightCold, useSlateHover } from "../hover";
 import { useLinkPress } from "../linkPress";
 import { getKit, KIT_CHECK_MS, kitReady, subscribeKit, type Kit } from "../kit";
@@ -173,6 +175,14 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
   const nd = useSlateData(nba);
   const nbaReady = nba && nd.status === "ready" ? nd.data : undefined;
   const games = useMemo(() => (nba && nbaReady ? nbaGamesOf(nba, nbaReady, date) : null), [nba, nbaReady, date]);
+  // GT-60: the Board button on each NBA card names the board from its game
+  const boardInfo = useMemo(() => {
+    const byId = new Map((games ?? []).map((g) => [g.id, g.game]));
+    return (id: string) => {
+      const g = byId.get(id);
+      return g ? boardInfoOf(g) : null;
+    };
+  }, [games]);
   // GT-33, "My Slate": only the matches starred in footykit (its stars' store: this browser's, followed across tabs,
   // so a star given or taken there shows or drops its card here at once)
   const mine = isMine(shape.props.sports);
@@ -385,6 +395,7 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
         <div style={keep} />
       )}
       <ScoreCovers editor={editor} id={shape.id} root={content} hidden={hideScores} shown={shownScores} />
+      <BoardButtons editor={editor} root={content} info={boardInfo} off={inExport || !games?.length} />
       {lone && scale > 0 && <DateBar editor={editor} id={shape.id} unit="day" step={(dir) => stepSportSlate(editor, shape.id, dir)} scores={() => toggleScores(editor, shape.id)} notes={() => toggleSportSlateNotes(editor, shape.id)} columns={{ lastRowOpen }} />}
     </div>
   );

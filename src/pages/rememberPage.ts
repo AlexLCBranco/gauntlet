@@ -1,9 +1,9 @@
 import { react, type Editor, type TLPageId, type TLShapeId } from "tldraw";
 
 /** This tab's current page, kept for a reload. */
-const KEY = "gauntlet:whiteboard:page";
+let KEY = "gauntlet:whiteboard:page";
 /** This tab's selection on that page, kept for a reload. */
-const SELECTION_KEY = "gauntlet:whiteboard:selection";
+let SELECTION_KEY = "gauntlet:whiteboard:selection";
 
 /**
  * A reload opens on the page you were on, with what you had selected.
@@ -18,7 +18,10 @@ const SELECTION_KEY = "gauntlet:whiteboard:selection";
  * another tab keeps its own. Never what's on the page, so opening changes
  * nothing stored.
  */
-export function rememberPage(editor: Editor): () => void {
+export function rememberPage(editor: Editor, doc = ""): () => void {
+  // GT-60: a game board keeps its own (`doc`: its key)
+  KEY = `gauntlet:whiteboard:page${doc && `:${doc}`}`;
+  SELECTION_KEY = `gauntlet:whiteboard:selection${doc && `:${doc}`}`;
   try {
     const id = sessionStorage.getItem(KEY) as TLPageId | null;
     if (id && id !== editor.getCurrentPageId() && editor.getPage(id)) editor.setCurrentPage(id);

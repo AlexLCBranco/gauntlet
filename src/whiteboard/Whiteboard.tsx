@@ -84,10 +84,15 @@ import { ShapeFailed } from "../widgets/WidgetBoundary";
 import { hideStylePanelForEditing } from "../style/hideForEditing";
 import "./whiteboard.css";
 import { dayLeft } from "../library/dayGone";
+import { CURRENT_GAME, gameDocKey } from "../games/gameBoards";
+import { GameStrip, gameTabTitle } from "../games/GameStrip";
+import { seedGameBoard } from "../games/seed";
 
 /** tldraw keeps the whiteboard here (IndexedDB, per origin), and syncs it
     between open tabs. */
-const PERSISTENCE_KEY = "gauntlet-whiteboard";
+const MAIN_KEY = "gauntlet-whiteboard";
+/** GT-60: a game board (`/?game=<id>`) is a tldraw document of its own; the main whiteboard's is never opened there. */
+const PERSISTENCE_KEY = CURRENT_GAME ? gameDocKey(CURRENT_GAME) : MAIN_KEY;
 // Pictures shown small are drawn from smaller copies (src/images/smaller.ts).
 const pictures = smallerPictures(PERSISTENCE_KEY);
 /** Set once the first-visit defaults (dark, wrap selection) are applied, so
@@ -272,16 +277,21 @@ function setUp(editor: Editor) {
   const stopDataUrls = keepPicturesOutOfRecords(editor);
   const stopPictures = pictures.attach(editor);
   // What was drawn just before a reload or tab close, not yet saved by tldraw.
-  const stopJournal = unsavedJournal(editor);
+  const stopJournal = unsavedJournal(editor, CURRENT_GAME ? PERSISTENCE_KEY : "");
   // The page this tab was on before a reload.
-  const stopPage = rememberPage(editor);
+  const stopPage = rememberPage(editor, CURRENT_GAME ? PERSISTENCE_KEY : "");
+  // GT-60: a game board's page 1 starts with its game's card (once, on the first open)
+  if (CURRENT_GAME) seedGameBoard(editor, CURRENT_GAME);
   // A day in the address ("/?date=2026-11-24") wins over it (GT-23).
   // GT-43: found by each page's day (a guess from when it was saved does not count). New pages remember the day
   // they were made; days set in Saved boards ("Fix days", GT-45) come in.
-  const stopMade = keepMadeDays(editor);
-  const stopWishes = keepDayWishes(editor);
-  const stopPictureDays = keepPictureDays(editor);
-  openDayLink(
+  // GT-60: a game board's pages have the game's day: none of the page days, no day in its address.
+  const noop = () => {};
+  const game = !!CURRENT_GAME;
+  const stopMade = game ? noop : keepMadeDays(editor);
+  const stopWishes = game ? noop : keepDayWishes(editor);
+  const stopPictureDays = game ? noop : keepPictureDays(editor);
+  if (!game) openDayLink(
     editor,
     (id) => {
       const d = pageDayOf(editor, id);
@@ -291,7 +301,7 @@ function setUp(editor: Editor) {
     (iso) => dayLeft(new Set(editor.getPages().map((p) => p.id as string)), iso),
   );
   // The tab title names the page shown (GT-15).
-  const stopTitle = followPageTitle(editor);
+  const stopTitle = CURRENT_GAME ? (() => ((document.title = gameTabTitle(CURRENT_GAME)), noop))() : followPageTitle(editor);
   // Size the page to the window (and what's on it); open it at 100%, top
   // left. A saved camera (from another window size) may sit outside it.
   showPageStart(editor);
@@ -355,14 +365,15 @@ function setUp(editor: Editor) {
   const stopCopies = keepCopiesIndependent(editor);
   const stopApps = appsTogether();
   // Every page saves itself to the library in the save folder (GT-32; a lazy chunk: nothing of it slows the start).
+  // GT-60: not a game board's: the 7-page rule and the move to Saved boards never touch it.
   let stopLibrary: (() => void) | null = null;
-  let libraryGone = false;
-  void import("../library/library").then(({ keepLibrary }) => {
+  let libraryGone = game;
+  if (!game) void import("../library/library").then(({ keepLibrary }) => {
     if (!libraryGone) stopLibrary = keepLibrary(editor, `TLDRAW_DOCUMENT_v2${PERSISTENCE_KEY}`);
   });
   // "Send to whiteboard" from Saved boards, in another tab or before this one opened (GT-50, src/library/sends.ts).
   let stopSends: (() => void) | null = null;
-  void import("../library/sendsLive").then(({ keepSends }) => {
+  if (!game) void import("../library/sendsLive").then(({ keepSends }) => {
     if (!libraryGone) stopSends = keepSends(editor, `TLDRAW_DOCUMENT_v2${PERSISTENCE_KEY}`);
   });
   // Excalidraw pastes and .excalidraw files: our own import (src/import/excalidraw/).
@@ -422,7 +433,9 @@ function setUp(editor: Editor) {
 
 export function Whiteboard() {
   return (
-    <div className="gauntlet-whiteboard">
+    <>
+    {CURRENT_GAME && <GameStrip game={CURRENT_GAME} />}
+    <div className={CURRENT_GAME ? "gauntlet-whiteboard gs-game-board" : "gauntlet-whiteboard"}>
       <Tldraw
         persistenceKey={PERSISTENCE_KEY}
         // Only `resolve`: tldraw lays what is given here over its own local
@@ -446,5 +459,6 @@ export function Whiteboard() {
       <BoardkitParts />
       <MapParts />
     </div>
+    </>
   );
 }

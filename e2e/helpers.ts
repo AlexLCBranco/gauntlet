@@ -12,17 +12,18 @@ import { expect, type BrowserContext, type Locator, type Page } from "./test";
  * saves 350 ms after a change, and a reload or a new tab before that loses
  * it: wait for this, not a fixed time, before either.
  */
-export async function whiteboardSaved(page: Page) {
+export async function whiteboardSaved(page: Page, dbName = "TLDRAW_DOCUMENT_v2gauntlet-whiteboard") {
   await expect
     .poll(
       () =>
-        page.evaluate(async () => {
+        page.evaluate(async (dbName) => {
           const editor = (window as any).editor;
           const stable = (v: unknown): string =>
             JSON.stringify(v, (_k, x) => (x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => a.localeCompare(b))) : x));
           const want = editor.store.serialize("document") as Record<string, unknown>;
           const db = await new Promise<IDBDatabase>((resolve, reject) => {
-            const open = indexedDB.open("TLDRAW_DOCUMENT_v2gauntlet-whiteboard");
+            // GT-60: a game board's own document (`dbName`)
+            const open = indexedDB.open(dbName);
             open.onsuccess = () => resolve(open.result);
             open.onerror = () => reject(open.error);
           });
@@ -45,7 +46,7 @@ export async function whiteboardSaved(page: Page) {
           } finally {
             db.close();
           }
-        }),
+        }, dbName),
       { message: "tldraw saved the whiteboard to IndexedDB", timeout: 10_000 },
     )
     .toBe("saved");

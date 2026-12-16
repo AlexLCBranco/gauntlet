@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-15
+- GT-60 — A board for every NBA game
+  Point at an NBA game on a Slate and a "Board" button shows; it opens a whiteboard just for that game (its own address, a strip on top with "‹ Back to whiteboard", the game and day, and "Not in your backup yet"), page 1 starts with that game's card, you can add as many pages as you want, and a game that has a board shows a small blue mark.
 - GT-59 — "Hide scores" also hides the green and red of the stretch pop-up
   When a Slate hides its scores, the busy-stretch pop-up (3in4, 4in6) shows every game square in the plain not-played colour, so no green or red gives a result away; "Show score" on a game brings its square's colour back, and "Show scores" brings them all back.
 - GT-58 — Stats card: drop the line that explains MIN, PTS, REB, AST

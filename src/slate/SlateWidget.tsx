@@ -16,6 +16,8 @@ import { SLATE_TYPE, type SlateShape } from "./SlateShape";
 import { DateBar } from "./DateBar";
 import { colsFor, lastRowCount, lastRowShift } from "./columns";
 import { ScoreCovers, toggleScores } from "./hideScores";
+import { BoardButtons } from "../games/BoardButtons";
+import { boardInfoOf } from "../games/boardInfo";
 import { useNightCold, useSlateHover } from "./hover";
 import { noteField } from "./noteField";
 import { slateSizeOf } from "./slateMemory";
@@ -262,10 +264,23 @@ function FrozenSlate({ kit, shape, bundle }: { kit: Kit; shape: SlateShape; bund
 function SlateView({ kit, shape, d, s, frozen: frozenKey }: { kit: Kit; shape: SlateShape; d: Data; s: Stores; frozen: boolean }) {
   const editor = useEditor();
   const content = useRef<HTMLDivElement>(null);
-  const { date, w, h, scale, hideNotes, hideScores, shownScores, cols, lastRow } = shape.props;
+  const { date, w, h, scale, hideNotes, hideScores, shownScores, cols, lastRow, onlyGame } = shape.props;
   // Drawn for an export: the shape is left as it is (exportStyles.tsx).
   const inExport = useInExport();
-  const games = useMemo(() => (d.status === "ready" ? kit.slateGames(d.data, date) : null), [kit, d, date]);
+  // GT-60: a game board's first card is a Slate of that one game (`onlyGame`)
+  const games = useMemo(() => {
+    if (d.status !== "ready") return null;
+    const all = kit.slateGames(d.data, date);
+    return onlyGame ? all.filter((g) => g.gameId === onlyGame) : all;
+  }, [kit, d, date, onlyGame]);
+  // GT-60: the Board button on each card names the board from its game
+  const boardInfo = useMemo(() => {
+    const byId = new Map((games ?? []).map((g) => [g.gameId, g]));
+    return (id: string) => {
+      const g = byId.get(id);
+      return g ? boardInfoOf(g) : null;
+    };
+  }, [games]);
   // null until the schedule is here, or on a night without games: nothing
   // asked. Over: every game final, in the snapshot or by ESPN's finals
   // (GT-5, the odds answer); the odds stop refreshing then.
@@ -356,6 +371,7 @@ function SlateView({ kit, shape, d, s, frozen: frozenKey }: { kit: Kit; shape: S
         <div style={keep} />
       )}
       <ScoreCovers editor={editor} id={shape.id} root={content} hidden={hideScores} shown={shownScores} />
+      <BoardButtons editor={editor} root={content} info={boardInfo} off={inExport || state !== "ready"} />
       {hover.node}
       {lone && scale > 0 && (
         <DateBar
@@ -381,7 +397,8 @@ export function stepSlate(editor: Editor, id: SlateShape["id"], dir: -1 | 1) {
   const next = stepSlateDate(cur.props.date, dir, days?.[0], days?.at(-1));
   if (next === cur.props.date) return;
   editor.markHistoryStoppingPoint("slate date");
-  editor.updateShape<SlateShape>({ id, type: SLATE_TYPE, props: { date: next } });
+  // a one-game Slate (GT-60) shows the whole night it steps to
+  editor.updateShape<SlateShape>({ id, type: SLATE_TYPE, props: { date: next, onlyGame: "" } });
 }
 
 /** Show or hide the widget's notes (GT-7): one undo step, saved on the

@@ -1,0 +1,68 @@
+/* GT-60: the Board button and mark on NBA cards (BoardButtons.tsx), and the strip on top of a game board (GameStrip.tsx). */
+.gs-board-buttons {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.gs-board-button {
+  position: absolute;
+  transform: translate(calc(-100% - 4px), 4px);
+  padding: 2px 6px;
+  border: 1px solid var(--ck-border, #2a2f3a);
+  border-radius: 4px;
+  background: var(--ck-surface-2, #1f232c);
+  color: var(--ck-text, #e6e8ec);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.15;
+  cursor: pointer;
+  pointer-events: auto;
+  z-index: 2;
+}
+.gs-board-button:hover {
+  border-color: var(--ck-text, #e6e8ec);
+}
+.gs-board-mark {
+  position: absolute;
+  transform: translate(calc(-100% - 6px), 6px);
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: #4c9ffe;
+  pointer-events: none;
+}
+
+.gs-game-strip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 10px;
+  background: #15171c;
+  border-bottom: 1px solid #2a2f3a;
+  color: #e6e8ec;
+  font: 13px/1 system-ui, sans-serif;
+  z-index: 1000;
+}
+.gs-game-strip a {
+  color: #8fc1ff;
+  text-decoration: none;
+}
+.gs-game-strip a:hover {
+  text-decoration: underline;
+}
+.gs-game-strip .gs-game-title {
+  font-weight: 600;
+}
+.gs-game-strip .gs-game-backup {
+  margin-left: auto;
+  color: #f0b45a;
+}
+.gauntlet-whiteboard.gs-game-board {
+  top: 30px;
+}

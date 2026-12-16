@@ -27,6 +27,7 @@ const archive = () => import("../archive/archive");
 
 import { tellBoardFile } from "../archive/BoardFileNotice";
 import { MOVE_PAGE_EVENT } from "../library/keep";
+import { CURRENT_GAME } from "../games/gameBoards";
 
 /** GT-10: asks for a board file saved by "Save board to file" and opens it as a new page. */
 function pickBoardFile(editor: Editor) {
@@ -151,8 +152,9 @@ export function MainMenu() {
           icon="file"
           onSelect={() => pickExcalidrawFile(editor)}
         />
-        <KeepPageItem />
-        <MovePageItem />
+        {/* GT-60: a game board's pages never move to Saved boards */}
+        {!CURRENT_GAME && <KeepPageItem />}
+        {!CURRENT_GAME && <MovePageItem />}
         <TldrawUiMenuItem
           id="saved-boards"
           label={"Saved boards" as never}

@@ -4,6 +4,7 @@ import { DefaultPageMenu, PageRecordType, useEditor, useValue, type Editor, type
 
 import { showPageStart } from "./keepFilled";
 import { DayButton } from "./DayButton";
+import { CURRENT_GAME } from "../games/gameBoards";
 import { nextPage, previousPage } from "./sheet";
 import "./pages.css";
 
@@ -137,8 +138,8 @@ export function PageArrows() {
       {/* The one save status (src/backup/SaveStatus.tsx): here, so it covers
           nothing more of the page's edge. */}
       <SaveStatus />
-      {/* GT-43: the page's day; a click changes it. */}
-      <DayButton />
+      {/* GT-43: the page's day; a click changes it. A game board's day is its game's, in the strip on top (GT-60). */}
+      {!CURRENT_GAME && <DayButton />}
       <button
         type="button"
         aria-label="Previous page"

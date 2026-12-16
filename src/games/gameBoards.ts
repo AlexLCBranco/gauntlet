@@ -1,0 +1,134 @@
+// GT-60: a board for every NBA game. A game board is a whiteboard document of its own (its own tldraw
+// `persistenceKey`, made from the game's id), opened at `/?game=<id>`. It is never pages inside the main whiteboard,
+// so the main whiteboard loads nothing of it: what the main whiteboard knows of game boards is only this small list
+// in localStorage (which games have one, and what to call them), read when a Slate draws its cards.
+
+/** The list of game boards: game id → what the board is about. */
+export const GAME_BOARDS_KEY = "gauntlet:game-boards";
+/** The address word that opens a game board: `/?game=0022600123`. */
+export const GAME_PARAM = "game";
+
+export type GameBoard = {
+  /** The away team ("Knicks"). */
+  away: string;
+  /** The home team ("Rockets"). */
+  home: string;
+  /** The game's day (the NBA's date, YYYY-MM-DD). */
+  day: string;
+  /** When the board was made (ms). */
+  made: number;
+  /** Page 1 got its first things (the game's card): done once, never again. */
+  seeded?: boolean;
+};
+
+/** An NBA game id as it may stand in an address and a database name (letters, digits, - and _). */
+export const isGameId = (id: string | null | undefined): id is string => !!id && /^[\w-]{1,40}$/.test(id);
+
+/** The game board's own tldraw document key (IndexedDB `TLDRAW_DOCUMENT_v2<key>`). */
+export const gameDocKey = (id: string) => `gauntlet-game-${id}`;
+
+/** Where a game's board opens. */
+export const gameAddress = (id: string) => `/?${GAME_PARAM}=${encodeURIComponent(id)}`;
+
+/** The game whose board this address opens, or null: the main whiteboard. */
+export function gameOfAddress(search: string): string | null {
+  const id = new URLSearchParams(search).get(GAME_PARAM);
+  return isGameId(id) ? id : null;
+}
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** "14 Dec" for "2026-12-14"; the text as it is when it is not a day. */
+export function shortDay(day: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day);
+  if (!m) return day;
+  return `${Number(m[3])} ${MONTHS[Number(m[2]) - 1] ?? m[2]}`;
+}
+
+/** "Knicks @ Rockets · 14 Dec". */
+export function gameLabel(g: Pick<GameBoard, "away" | "home" | "day">): string {
+  const teams = `${g.away || "TBD"} @ ${g.home || "TBD"}`;
+  return g.day ? `${teams} · ${shortDay(g.day)}` : teams;
+}
+
+type Store = Pick<Storage, "getItem" | "setItem">;
+const local = (): Store | null => {
+  try {
+    return localStorage;
+  } catch {
+    return null;
+  }
+};
+
+/** Every game board in the list (an unreadable list: none). */
+export function readGameBoards(store: Store | null = local()): Record<string, GameBoard> {
+  try {
+    const raw = store?.getItem(GAME_BOARDS_KEY);
+    const all = raw ? (JSON.parse(raw) as unknown) : null;
+    if (!all || typeof all !== "object" || Array.isArray(all)) return {};
+    const out: Record<string, GameBoard> = {};
+    for (const [id, g] of Object.entries(all as Record<string, Partial<GameBoard>>)) {
+      if (!isGameId(id) || !g || typeof g !== "object") continue;
+      out[id] = { away: String(g.away ?? ""), home: String(g.home ?? ""), day: String(g.day ?? ""), made: Number(g.made) || 0, ...(g.seeded ? { seeded: true } : {}) };
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+function write(all: Record<string, GameBoard>, store: Store | null) {
+  try {
+    store?.setItem(GAME_BOARDS_KEY, JSON.stringify(all));
+  } catch {
+    // No room: the board still opens; its card just has no mark.
+  }
+  listeners.forEach((f) => f());
+}
+
+/** Puts a game in the list (the click on its Board button); one already there keeps what it had. */
+export function addGameBoard(id: string, g: Omit<GameBoard, "made" | "seeded">, store: Store | null = local(), now = Date.now()): GameBoard {
+  const all = readGameBoards(store);
+  const had = all[id];
+  if (had) return had;
+  const made: GameBoard = { ...g, made: now };
+  write({ ...all, [id]: made }, store);
+  return made;
+}
+
+/** Page 1 of this game's board got its first things. */
+export function markSeeded(id: string, store: Store | null = local()) {
+  const all = readGameBoards(store);
+  if (!all[id] || all[id]!.seeded) return;
+  write({ ...all, [id]: { ...all[id]!, seeded: true } }, store);
+}
+
+const listeners = new Set<() => void>();
+let ids: ReadonlySet<string> | null = null;
+let raw: string | null | undefined;
+
+/** The ids of the games that have a board; the same set until the list changes. */
+export function gameBoardIds(): ReadonlySet<string> {
+  const now = local()?.getItem(GAME_BOARDS_KEY) ?? null;
+  if (!ids || now !== raw) {
+    raw = now;
+    ids = new Set(Object.keys(readGameBoards()));
+  }
+  return ids;
+}
+
+/** Calls `fn` when the list changes, in this tab or another. */
+export function subscribeGameBoards(fn: () => void): () => void {
+  listeners.add(fn);
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === GAME_BOARDS_KEY || e.key === null) fn();
+  };
+  window.addEventListener("storage", onStorage);
+  return () => {
+    listeners.delete(fn);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+/** The game whose board this tab shows (null: the main whiteboard). Read once: changing it is a new page load. */
+export const CURRENT_GAME: string | null = typeof location === "undefined" ? null : gameOfAddress(location.search);

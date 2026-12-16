@@ -34,13 +34,15 @@ declare module "tldraw" {
       cols: number;
       /** GT-34: where a last row that is not full sits: "left", "middle" or "right" (left, a new Slate's). */
       lastRow: string;
+      /** GT-60: one game only (its id): page 1 of that game's board. "" (a Slate's as usual): the whole night. */
+      onlyGame: string;
     };
   }
 }
 
 export type SlateShape = TLShape<typeof SLATE_TYPE>;
 
-const versions = createShapePropsMigrationIds(SLATE_TYPE, { TwoColumns: 1, Scores: 2, Snug: 3, Columns: 4 });
+const versions = createShapePropsMigrationIds(SLATE_TYPE, { TwoColumns: 1, Scores: 2, Snug: 3, Columns: 4, OnlyGame: 5 });
 /** GT-7: `cols` (columns chosen once at insert) goes, always 2 columns;
     `hideNotes` comes, notes shown. Saved Slates (and backups) switch to
     the new layout as they load. */
@@ -91,6 +93,16 @@ export const slateMigrations = createShapePropsMigrationSequence({
         delete props.lastRow;
       },
     },
+    {
+      // GT-60: Slates already on a board show their whole night
+      id: versions.OnlyGame,
+      up(props: Record<string, unknown>) {
+        props.onlyGame = "";
+      },
+      down(props: Record<string, unknown>) {
+        delete props.onlyGame;
+      },
+    },
   ],
 });
 
@@ -125,10 +137,11 @@ export class SlateShapeUtil extends BaseBoxShapeUtil<SlateShape> {
     snug: T.boolean,
     cols: T.number,
     lastRow: T.string,
+    onlyGame: T.string,
   };
 
   override getDefaultProps(): SlateShape["props"] {
-    return { date: "", w: 480, h: 140, scale: 0, hideNotes: false, hideScores: false, shownScores: [], snug: true, cols: 2, lastRow: "left" };
+    return { date: "", w: 480, h: 140, scale: 0, hideNotes: false, hideScores: false, shownScores: [], snug: true, cols: 2, lastRow: "left", onlyGame: "" };
   }
   override canEdit() {
     return false;

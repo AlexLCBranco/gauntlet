@@ -1,7 +1,7 @@
 import { isEqual, type Editor, type TLRecord } from "tldraw";
 
 /** Drawing records changed just before the tab went away, kept for the next open. */
-const KEY = "gauntlet:whiteboard:unsaved";
+let KEY = "gauntlet:whiteboard:unsaved";
 /** A change older than this is surely in IndexedDB: tldraw writes at most
     350 ms after it (and reloads the page if a write fails). */
 const RECENT_MS = 10_000;
@@ -107,7 +107,9 @@ function replay(editor: Editor, schema: string) {
  * version into it (deleted included), so the journal never brings back an
  * older one. Records already as journaled are left alone.
  */
-export function unsavedJournal(editor: Editor): () => void {
+export function unsavedJournal(editor: Editor, doc = ""): () => void {
+  // GT-60: a game board has its own journal (`doc`: its key), never replayed into another document
+  KEY = `gauntlet:whiteboard:unsaved${doc && `:${doc}`}`;
   const store = editor.store;
   const schema = JSON.stringify(store.schema.serialize());
   /** When each record was last changed in this tab. */

@@ -28,19 +28,6 @@ Blocked: boardkit BD-10 (shipped) gives cards and list titles BoardKit's own bar
 **Tests:** e2e: colour two words of a board card, reload → still coloured; the same in a list title and a free card;
 copy / paste keeps it; export shows it; undo; a board made before this item still opens.
 
-### GT-60 — A board for every NBA game
-**In short:** Each NBA game on a Slate gets a "Board" button that makes, or opens, a whiteboard just for that game, with as many pages as he wants.
-**Batch:** N
-From the owner, 2026-12-14 (promoted from I-9): "the option of creating a board for each game and every one of those board would have the option of having multiple pages cause thats where the real rambling and writing starts". NBA only for now: "nba first man ill eventually start translating stuff from calendarkit to footykit". Plan agreed in chat.
-How it is stored (found in the code): the whiteboard is one tldraw document under one `persistenceKey` (`Whiteboard.tsx`), and the 7-page rule (`library/keep.ts`) is about that document. A game board is a document of its own, with its own key made from the game's id. It is never pages inside the main whiteboard.
-- **The button:** on every NBA card of the Slate widgets (NBA, NBA + Football, NBA + My Slate), drawn by the gauntlet over the card the way "Show score" is, shown on hover. A game that already has a board shows a small mark all the time. Football cards get nothing yet.
-- **Opening:** the button opens the app at an address of its own for that game (the game's id in it). It is the same whiteboard, with every tool and widget, on that game's document. A thin strip on top says "‹ Back to whiteboard" and the game and day ("Knicks @ Rockets · 14 Dec"); the browser's back button and the tab's title follow.
-- **The first time:** the board is made on that click, never before. Page 1 starts with that game's own card on it, if the Slate kit can draw one game alone; if it cannot, page 1 starts empty and the report says so (no calendarkit change from this repo).
-- **Pages:** as many as he wants, added and flipped as on the whiteboard. The 7-page rule and the move to Saved boards do not touch a game board. Its day is the game's day.
-- **Speed (his standing rule; measured):** the main whiteboard loads nothing of any game board, and a game board does not load the main whiteboard's document. With 50 game boards in the browser, the main whiteboard's start is no slower than with none (perf test, before / after numbers in the report).
-- **Until GT-61 is built** a game board is not in the backup: the strip says so in plain words ("Not in your backup yet"). Do not hide this.
-**Tests:** e2e: click Board on a game → own address, strip with the right game and day, page 1 as above; draw, add two pages, reload → all there; back → the main whiteboard is unchanged and still has its own pages; the card now shows the mark; a second game's board is separate; the 7-page rule moves nothing out of a game board; the perf test above.
-
 ### GT-61 — Game boards are backed up, listed and can be deleted
 **In short:** Game boards go into the backup like everything else, and one list shows them all by day.
 **Batch:** O
