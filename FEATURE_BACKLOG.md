@@ -24,6 +24,29 @@ Blocked: waits for boardkit BD-11
 **Tests:** e2e: colour two words of a board card, reload → still coloured; the same in a list title and a free card;
 copy / paste keeps it; export shows it; undo; a board made before this item still opens.
 
+### GT-63 — The Slate on the whiteboard gets CalendarKit's new header and pop-ups
+**In short:** A Slate on the whiteboard reads "SLATE · Wed 16-12 · NBA", shows one "Both: back-to-back meeting…" line, and a click keeps a pop-up open.
+**Batch:** Q
+From the owner, 2026-12-16 (his screenshot of the header was the whiteboard's Slate).
+Blocked: waits for calendarkit CK-85, calendarkit CK-86, calendarkit CK-87, calendarkit CK-88
+- Move CalendarKit's pinned copy to the version that has all four. Every Slate kind (NBA, NBA + Football, NBA + My Slate, saved boards) shows the weekday in its top line; the Football part of the line is FootyKit's and is not changed here.
+- A click on a chip inside a Slate pins its pop-up (CK-88) only if that click does not select or move the Slate in a way the owner would notice; if it does, leave hover as it is and say so in the report.
+**Tests:** e2e: the NBA Slate's top line has the weekday; the combined Slate's too; older Slate tests follow the new line.
+
+### GT-64 — NBA + Football Slate: what is still wrong?
+**In short:** Something on the "NBA + Football" Slate still looks broken to the owner; it needs naming before it can be fixed.
+**Batch:** Q
+From the owner, 2026-12-16, with a screenshot of the 16-12 NBA + Football Slate (13 NBA games, 5 football): "u can see that this is fucked up still, i thot we fixed it on an earlier batch".
+Blocked: which part is it: A) the empty spot next to Lakers @ Wolves (GT-57 filled that spot only on "NBA + My Slate", this Slate still has "FOOTBALL · 5" starting on a new row), B) the Slate's selection box being bigger than the Slate, C) football team names cut short ("Bournemou…"), or D) something else (say what)?
+**Tests:** written with the answer.
+
+### GT-65 — Game boards: the "GAME Spurs @ Cavs" label glitches
+**In short:** The small "GAME Spurs @ Cavs" label misbehaves; the owner has to say how before it can be fixed.
+**Batch:** Q
+From the owner, 2026-12-16, with a screenshot of the label (dark box, "GAME", "Spurs @ Cavs", two faint ticks): "these are glitching".
+Blocked: what does the glitch look like: A) the label flickers or jumps, B) it shows the wrong game or stays after leaving, C) the two ticks at its right are wrong, or D) something else (say what, and where on the whiteboard it happens)?
+**Tests:** written with the answer.
+
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 ### GT-18 — Arrows attach to one card
