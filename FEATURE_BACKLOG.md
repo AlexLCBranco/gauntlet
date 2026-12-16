@@ -39,6 +39,16 @@ From the owner's rules: nothing he writes may be lost (2026-12-08: the save "sho
 - A link to a game that has no board opens a small page with "Make a board for Knicks @ Rockets" and makes nothing until he clicks, so a stray link never leaves an empty board behind.
 **Tests:** e2e (throwaway data): make two game boards with drawings and a picture → back up → wipe the browser's data → restore → both open with every page and picture; the list shows both with the right day and page count; delete one → gone from the list, the card's mark and the next backup; a link to a game with no board makes nothing until the click. Unit: the list's order and words.
 
+### GT-62 — The Underdog button works inside the Slate
+**In short:** Clicking "Underdog ↗" in a Slate on the whiteboard opens Underdog NBA's page, as it does in CalendarKit.
+**Batch:** P
+From the owner, 2026-12-15 (screenshot of the button in the Slate's header line): "the underdog button should be clickable inside the slate in the gauntlet".
+Cause (read 2026-12-15): the Slate shape lets presses through (`pointerEvents: "none"`) and `src/slate/calendarkit.css` turns them back on only for the cards and for `.ck-slate-countdown-link` (GT-16). calendarkit's link is `.ck-slate-underdog` (CK-73, `calendarkit/src/slate/UnderdogLink.tsx`) and is not in that list.
+- Same treatment as the Countdown button: the link takes the click and opens `https://x.com/UnderdogNBA` in a new tab; its tooltip shows; a press that turns into a drag still moves the Slate.
+- Works in the NBA Slate and on the NBA part of the combined Slate (GT-24), at every Slate size and column count (GT-34), in a saved board opened read-only (GT-32).
+- Rule from now on: check every link and button calendarkit and footykit draw in a Slate header line, and list in the report any other one that is dead on the whiteboard.
+**Tests:** e2e: click the Underdog link in an inserted Slate: a new page with the x.com address opens and the Slate did not move or get selected for dragging; same in the combined Slate.
+
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 ### GT-18 — Arrows attach to one card
