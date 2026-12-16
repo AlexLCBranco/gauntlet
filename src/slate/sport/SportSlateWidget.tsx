@@ -269,6 +269,7 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
       <div className="fk-slate-header" data-testid="sport-slate-header">
         <span data-testid="sport-slate-header-label">{kit.slateHeaderLabel(date, nba ? ["NBA", mine ? "My Slate" : "Football"] : mine ? ["My Slate"] : ["Football"])}</span>
         {starters && <CountdownButton starters={starters} noun={nba ? "game" : "match"} />}
+        {nba && <UnderdogButton />}
       </div>
     );
     const cell = (m: Entry, i: number, list: readonly Entry[]) => (
@@ -417,7 +418,8 @@ function NbaNoteCard({ kit, data, game }: { kit: Kit; data: CalendarData; game: 
   return <SlateCopy data={data} games={one} cols={1} cardWidth={copyCardWidth(kit, data, one, false)} timeZone={SLATE_TIME_ZONE} notes={s.notes} editNotes odds={odds} gameLink={kit.hoopsjunkieLink} gameMenu cold={cold} />;
 }
 
-const COUNTDOWN_LINK = "a.gs-sport-countdown";
+/** The header's own links: "⏱ Countdown" (GT-16) and "Underdog ↗" (GT-62). */
+const COUNTDOWN_LINK = "a.gs-sport-countdown, a.gs-sport-underdog";
 /** What is footykit's: a football card, and its hover windows (drawn in the card or on the page itself). */
 const FOOTBALL_CELL = `.gs-sport-cell[data-sport="football"], ${FOOTY_POPUPS}`;
 
@@ -472,6 +474,22 @@ function CountdownButton({ starters, noun }: { starters: readonly Starter[]; nou
   return (
     <a className="gs-sport-countdown" href={c.url} target="_blank" rel="noopener noreferrer" draggable={false} title={countdownTip(c, noun)} aria-label={`Countdown to ${c.name}`} data-testid="sport-slate-countdown" data-capture-exclude="true" onPointerEnter={read} onPointerDown={read}>
       ⏱ Countdown
+    </a>
+  );
+}
+
+/** GT-62: Underdog NBA's page on X, as calendarkit's NBA Slate has it after its Countdown (CK-73, UnderdogLink). */
+const UNDERDOG_URL = "https://x.com/UnderdogNBA";
+const UNDERDOG_TIP = "Underdog NBA on X: who is in, who is out, starting fives";
+
+/**
+ * GT-62: "Underdog ↗" on a Slate with NBA games. The Combined Slate draws its own header line, so it draws the link
+ * calendarkit puts in the NBA Slate's. Opened by useLinkPress, as the Countdown is.
+ */
+function UnderdogButton() {
+  return (
+    <a className="gs-sport-countdown gs-sport-underdog" href={UNDERDOG_URL} target="_blank" rel="noopener noreferrer" draggable={false} title={UNDERDOG_TIP} data-testid="underdog-link" data-capture-exclude="true">
+      Underdog ↗
     </a>
   );
 }

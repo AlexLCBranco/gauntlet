@@ -61,8 +61,11 @@
   width: max-content !important;
 }
 /* GT-16: so does the header's "⏱ Countdown" button (calendarkit's link to
-   halftime-timer; the header line itself still lets presses through). */
-.gs-slate .ck-slate-countdown-link {
+   halftime-timer; the header line itself still lets presses through), and
+   GT-62 its "Underdog ↗" link (CK-73, Underdog NBA on X). hover.tsx opens
+   either in a new tab on a click; a drag from them still moves the Slate. */
+.gs-slate .ck-slate-countdown-link,
+.gs-slate .ck-slate-underdog {
   pointer-events: auto;
 }
 

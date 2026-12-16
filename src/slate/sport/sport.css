@@ -174,3 +174,9 @@ body > .fk-pop {
 .gs-sport-slate .fk-gnote-text {
   cursor: text;
 }
+
+/* GT-62: "Underdog ↗" after the Countdown, the same pill, closer (as calendarkit's). */
+.gs-sport-underdog {
+  margin-left: 6px;
+  white-space: nowrap;
+}

@@ -6,6 +6,10 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
+## 2026-12-16
+- GT-62 — The Underdog button works inside the Slate
+  "Underdog ↗" in a Slate's top line now opens Underdog NBA's page on X in a new tab, on the NBA Slate, on the combined NBA + Football Slate (which shows it now too) and in a saved board, and a drag that starts on it still moves the Slate.
+
 ## 2026-12-15
 - GT-61 — Game boards are backed up, listed and can be deleted
   Game boards are now in every backup (the file and the backup folder) and come back with a restore, "Game boards" in the main menu and on the Saved boards page lists them newest day first ("14 Dec · Knicks @ Rockets · 3 pages") with a Delete that asks first, a day's game boards show under that day's saved board, and a link to a game with no board asks before making one.
