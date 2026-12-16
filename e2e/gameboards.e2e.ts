@@ -99,7 +99,8 @@ test("GT-60: the Board button makes a game's own board: its address, strip and f
   const label = `${teams(g1!)} · ${short(date)}`;
   await expect(page.getByTestId("game-strip-title")).toHaveText(label);
   await expect(page.getByTestId("game-strip-back")).toHaveText("‹ Back to whiteboard");
-  await expect(page.getByTestId("game-strip-backup")).toHaveText("Not in your backup yet");
+  // GT-61: game boards are in every backup, so the strip no longer says otherwise
+  await expect(page.getByTestId("game-strip-backup")).toHaveCount(0);
   await expect(page).toHaveTitle(`Gauntlet · ${label}`);
   // page 1 starts with that game's own card, and nothing else
   const first = await shapesOf(page);

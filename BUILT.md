@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-15
+- GT-61 — Game boards are backed up, listed and can be deleted
+  Game boards are now in every backup (the file and the backup folder) and come back with a restore, "Game boards" in the main menu and on the Saved boards page lists them newest day first ("14 Dec · Knicks @ Rockets · 3 pages") with a Delete that asks first, a day's game boards show under that day's saved board, and a link to a game with no board asks before making one.
 - GT-60 — A board for every NBA game
   Point at an NBA game on a Slate and a "Board" button shows; it opens a whiteboard just for that game (its own address, a strip on top with "‹ Back to whiteboard", the game and day, and "Not in your backup yet"), page 1 starts with that game's card, you can add as many pages as you want, and a game that has a board shows a small blue mark.
 - GT-59 — "Hide scores" also hides the green and red of the stretch pop-up
@@ -19,6 +21,7 @@ No version numbers here: gauntlet's package.json stays 0.1.0, so entries go unde
   Select a Bets widget and its bar has "Cards: Row · Column" (Column puts one card per line, same size, kept with the widget, its copies and saved boards), and next to the title the day's result over its settled bets shows in green "+R$ 29,50" or red "−R$ 7,50", one number per kind of money (R$, B$, H$), with "2 pending" when some are not settled yet.
 
 ### Internal
+- Smaller picture copies are kept per board: opening a game board no longer throws away the main whiteboard's copies (and back).
 - CalendarKit pin moved to v1.133.0 (its stretch pop-up colours, CK-78).
 
 ## 2026-12-14

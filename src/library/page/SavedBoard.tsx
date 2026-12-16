@@ -25,6 +25,7 @@ import { readCopy, readMarks, readPicture, writeMarks } from "../shelf";
 import { startMarking, type Marking } from "./marking";
 import { Calendar } from "./Calendar";
 import { DayPicker } from "./DayPicker";
+import { DayGames, GameBoardList } from "../../games/GameBoardList";
 import { SendToWhiteboard } from "./Send";
 import { Settings } from "./Settings";
 
@@ -270,13 +271,16 @@ export default function SavedBoards({ boards, file, go, reload, unreadable, note
   // Owner, 2026-12-13: nothing ever covers the board. The Pages list (replaces GT-47's strip along the bottom) and the
   // calendar (GT-48, opened from the day at the top) open down the left side, one at a time; ⚙ down the right side.
   // The board gets narrower while one is open.
-  const [left, setLeft] = useState<"pages" | "calendar" | null>(null);
+  const [left, setLeft] = useState<"pages" | "calendar" | "games" | null>(() => (new URLSearchParams(location.search).has("games") ? "games" : null));
   const picker = left === "pages";
   const calendar = left === "calendar";
+  // GT-61: every game board, down the left side too.
+  const games = left === "games";
   const setPicker = (on: boolean) => setLeft(on ? "pages" : null);
   const setCalendar = (on: boolean) => setLeft(on ? "calendar" : null);
   const closePicker = useCallback(() => setLeft((was) => (was === "pages" ? null : was)), []);
   const closeCalendar = useCallback(() => setLeft((was) => (was === "calendar" ? null : was)), []);
+  const closeGames = useCallback(() => setLeft((was) => (was === "games" ? null : was)), []);
   const [rightSlot, setRightSlot] = useState<HTMLDivElement | null>(null);
 
   // ← → flip (never while typing); the board on the other side of the end has no arrow.
@@ -327,6 +331,9 @@ export default function SavedBoards({ boards, file, go, reload, unreadable, note
         </a>
         <button type="button" className="lib-bar-pages" data-testid="day-picker-toggle" aria-expanded={picker} title={picker ? "Close the list of pages" : "See all your saved pages down the left side"} onClick={() => setPicker(!picker)}>
           {picker ? "‹ Pages" : "Pages ›"}
+        </button>
+        <button type="button" className="lib-bar-pages" data-testid="game-boards-toggle" aria-expanded={games} title={games ? "Close the list of game boards" : "See every game board down the left side"} onClick={() => setLeft(games ? null : "games")}>
+          {games ? "‹ Game boards" : "Game boards ›"}
         </button>
         {/* The day in the middle, the arrows to the day before and after on its sides: in the bar, not on the board. */}
         <span className="lib-bar-middle">
@@ -380,6 +387,7 @@ export default function SavedBoards({ boards, file, go, reload, unreadable, note
           {note}
         </p>
       )}
+      <DayGames day={listedDay(boards[at]!)} />
       {marksNote && (
         <p className="lib-board-note" data-testid="saved-board-marks-note">
           {marksNote}
@@ -411,6 +419,7 @@ export default function SavedBoards({ boards, file, go, reload, unreadable, note
         {/* Beside the board, never over it: the board gets narrower while a side panel is open. */}
         {picker && <DayPicker boards={boards} file={file} go={go} onClose={closePicker} />}
         {calendar && <Calendar boards={boards} file={file} go={go} onClose={closeCalendar} />}
+        {games && <GamesSide onClose={closeGames} />}
         <div className="lib-view">
           <div className="lib-canvas gauntlet-whiteboard">
             <Tldraw shapeUtils={shapeUtils} assets={assets} components={components} options={options} licenseKey={import.meta.env.VITE_TLDRAW_LICENSE_KEY || undefined} cameraOptions={PAGE_CAMERA} onMount={mount}>
@@ -423,5 +432,29 @@ export default function SavedBoards({ boards, file, go, reload, unreadable, note
         <div className="lib-side-right" ref={setRightSlot} />
       </div>
     </div>
+  );
+}
+
+/** GT-61: the game boards list down the left side, beside the board (as Pages and the calendar). */
+function GamesSide({ onClose }: { onClose: () => void }) {
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.stopPropagation();
+      onClose();
+    };
+    window.addEventListener("keydown", key, true);
+    return () => window.removeEventListener("keydown", key, true);
+  }, [onClose]);
+  return (
+    <aside className="lib-pick lib-games" data-testid="game-boards-side" aria-label="Game boards">
+      <div className="lib-pick-head">
+        <span>Game boards</span>
+        <button type="button" className="lib-pick-close" data-testid="game-boards-close" aria-label="Close the list of game boards" title="Close the list of game boards (Esc)" onClick={onClose}>
+          ✕
+        </button>
+      </div>
+      <GameBoardList />
+    </aside>
   );
 }

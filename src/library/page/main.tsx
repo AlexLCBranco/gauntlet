@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { reconnectFolder } from "../../backup/folder";
 import { dayAddress, dayOrder, fromAddress } from "../flip";
 import { readShelf, type Shelf } from "../shelf";
+import { GameBoardList } from "../../games/GameBoardList";
 import "./library.css";
 
 // GT-46: the "Saved boards" page, its own address (/library/): it opens on
@@ -81,6 +82,13 @@ function LibraryPage() {
           Nothing saved yet. A page is saved about 20 seconds after you change it.
           {shelf.unreadable > 0 && ` ${shelf.unreadable} saved ${shelf.unreadable === 1 ? "file can't" : "files can't"} be read (damaged, or made by a newer gauntlet).`}
         </p>
+      )}
+      {/* GT-61: game boards live in this browser, not in the save folder: listed even with no folder */}
+      {shelf && (
+        <section className="lib-games-section" aria-labelledby="lib-games-title">
+          <h2 id="lib-games-title">Game boards</h2>
+          <GameBoardList />
+        </section>
       )}
     </main>
   );

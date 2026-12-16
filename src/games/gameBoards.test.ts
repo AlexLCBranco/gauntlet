@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { boardInfoOf } from "./boardInfo";
-import { addGameBoard, GAME_BOARDS_KEY, gameAddress, gameDocKey, gameLabel, gameOfAddress, isGameId, markSeeded, readGameBoards, shortDay } from "./gameBoards";
+import { addGameBoard, GAME_BOARDS_KEY, gameAddress, gameBoardList, gameBoardsOfDay, gameDocKey, gameLabel, gameListLine, gameOfAddress, isGameId, markSeeded, readGameBoards, removeGameBoard, shortDay } from "./gameBoards";
 
 /** A browser's localStorage, as a plain map. */
 const storage = (start: Record<string, string> = {}) => {
@@ -52,5 +52,33 @@ describe("GT-60: a board for every NBA game", () => {
     expect(readGameBoards(storage({ [GAME_BOARDS_KEY]: "{oops" }))).toEqual({});
     expect(readGameBoards(storage({ [GAME_BOARDS_KEY]: "[1,2]" }))).toEqual({});
     expect(Object.keys(readGameBoards(storage({ [GAME_BOARDS_KEY]: JSON.stringify({ "a/b": { away: "x" }, ok: { away: "A", home: "B", day: "2026-12-14", made: 5 } }) })))).toEqual(["ok"]);
+  });
+});
+
+describe("GT-61: the list of game boards", () => {
+  const g = (day: string, made: number, away = "Knicks", home = "Rockets") => ({ away, home, day, made });
+
+  it("newest day first; on one day, the board made last first", () => {
+    const list = gameBoardList({ a: g("2026-12-14", 1), b: g("2026-12-15", 2), c: g("2026-12-14", 5), d: g("2026-11-30", 9) });
+    expect(list.map((x) => x.id)).toEqual(["b", "c", "a", "d"]);
+  });
+
+  it("each line says the day, the game and its pages, in plain words", () => {
+    expect(gameListLine(g("2026-12-14", 1), 3)).toBe("14 Dec · Knicks @ Rockets · 3 pages");
+    expect(gameListLine(g("2026-12-14", 1), 1)).toBe("14 Dec · Knicks @ Rockets · 1 page");
+    expect(gameListLine(g("2026-01-02", 1, "Wolves", "Heat"), null)).toBe("2 Jan · Wolves @ Heat");
+    expect(gameListLine(g("", 1, "", ""), 2)).toBe("TBD @ TBD · 2 pages");
+  });
+
+  it("a day's game boards; a removed one leaves the list, the others stay", () => {
+    const s = storage();
+    addGameBoard("g1", { away: "Knicks", home: "Rockets", day: "2026-12-14" }, s, 1);
+    addGameBoard("g2", { away: "Wolves", home: "Heat", day: "2026-12-14" }, s, 2);
+    addGameBoard("g3", { away: "Suns", home: "Kings", day: "2026-12-13" }, s, 3);
+    expect(gameBoardsOfDay("2026-12-14", readGameBoards(s)).map((x) => x.id)).toEqual(["g2", "g1"]);
+    removeGameBoard("g2", s);
+    expect(Object.keys(readGameBoards(s)).sort()).toEqual(["g1", "g3"]);
+    removeGameBoard("nope", s);
+    expect(Object.keys(readGameBoards(s)).sort()).toEqual(["g1", "g3"]);
   });
 });

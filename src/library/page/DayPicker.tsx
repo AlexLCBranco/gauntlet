@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { dayAndMonth } from "../flip";
 import { listedDay, longDay, type ListedBoard } from "../list";
 import { Thumb } from "./Thumb";
+import { DayGames } from "../../games/GameBoardList";
 
 /** How far past the list's edges pictures are read ahead (px). */
 const AHEAD = 400;
@@ -71,8 +72,8 @@ export function DayPicker({ boards, file, go, onClose }: { boards: readonly List
           const day = listedDay(b);
           const open = b.file === file;
           return (
+            <div key={b.file} className="lib-pick-cell">
             <button
-              key={b.file}
               type="button"
               className="lib-pick-item"
               data-testid="pick-day"
@@ -84,6 +85,9 @@ export function DayPicker({ boards, file, go, onClose }: { boards: readonly List
               {near.has(b.file) ? <Thumb file={b.file} has={!!b.picture} day={dayAndMonth(day)} /> : <span className="lib-thumb lib-thumb--tile" />}
               <span className="lib-pick-day">{dayAndMonth(day)}</span>
             </button>
+            {/* GT-61: that day's game boards, under its board */}
+            <DayGames day={day} compact />
+            </div>
           );
         })}
       </div>

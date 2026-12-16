@@ -264,3 +264,9 @@ body {
 /* GT-50: "It's in the whiteboard now", with Undo and "Go to whiteboard". */
 .lib-sent { font-size: 14px; color: var(--lib-text); display: inline-flex; align-items: center; gap: 8px; }
 .lib-sent-failed { color: #f0c890; }
+
+/* GT-61: game boards, beside the board (as Pages) and on the page with no saved board. */
+.lib-games .gs-list { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 8px; }
+.lib-pick-cell { display: flex; flex-direction: column; align-items: stretch; }
+.lib-games-section { margin-top: 24px; max-width: 520px; }
+.lib-games-section h2 { font-size: 16px; margin: 0 0 8px; }

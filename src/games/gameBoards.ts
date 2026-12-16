@@ -132,3 +132,35 @@ export function subscribeGameBoards(fn: () => void): () => void {
 
 /** The game whose board this tab shows (null: the main whiteboard). Read once: changing it is a new page load. */
 export const CURRENT_GAME: string | null = typeof location === "undefined" ? null : gameOfAddress(location.search);
+
+// ---- GT-61: the list of game boards, and deleting one ----
+
+/** A game board as the list shows it. */
+export type ListedGame = GameBoard & { id: string };
+
+/** Every game board, newest day first; on the same day, the one made last first. */
+export function gameBoardList(all: Record<string, GameBoard> = readGameBoards()): ListedGame[] {
+  return Object.entries(all)
+    .map(([id, g]) => ({ ...g, id }))
+    .sort((a, b) => (a.day === b.day ? b.made - a.made : a.day < b.day ? 1 : -1));
+}
+
+/** "1 page", "3 pages"; null (not read yet): no words. */
+export const pagesWords = (pages: number | null | undefined) => (pages == null ? "" : `${pages} ${pages === 1 ? "page" : "pages"}`);
+
+/** "14 Dec · Knicks @ Rockets · 3 pages": a game board's line in the list. */
+export function gameListLine(g: Pick<GameBoard, "away" | "home" | "day">, pages?: number | null): string {
+  const teams = `${g.away || "TBD"} @ ${g.home || "TBD"}`;
+  return [g.day ? shortDay(g.day) : "", teams, pagesWords(pages)].filter(Boolean).join(" · ");
+}
+
+/** The game boards of one day (newest made first). */
+export const gameBoardsOfDay = (day: string, all: Record<string, GameBoard> = readGameBoards()) => gameBoardList(all).filter((g) => g.day === day);
+
+/** Takes a game out of the list (its board was deleted): its card's mark goes. */
+export function removeGameBoard(id: string, store: Store | null = local()) {
+  const all = readGameBoards(store);
+  if (!all[id]) return;
+  const { [id]: _gone, ...rest } = all;
+  write(rest, store);
+}

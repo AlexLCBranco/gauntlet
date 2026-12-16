@@ -19,6 +19,8 @@ import {
   type Editor,
 } from "tldraw";
 
+import { lazy, Suspense } from "react";
+
 import { openBoardPicker } from "../boards/AddBoard";
 import { openMapPicker } from "../maps/AddMap";
 import { IMPORT_EVENT, importExcalidrawFile } from "../import/excalidraw/importExcalidraw";
@@ -28,6 +30,8 @@ const archive = () => import("../archive/archive");
 import { tellBoardFile } from "../archive/BoardFileNotice";
 import { MOVE_PAGE_EVENT } from "../library/keep";
 import { CURRENT_GAME } from "../games/gameBoards";
+// GT-61: loaded when the menu item is picked (the whiteboard's start reads nothing of it).
+const GameBoardsDialog = lazy(() => import("../games/GameBoardsDialog"));
 
 /** GT-10: asks for a board file saved by "Save board to file" and opens it as a new page. */
 function pickBoardFile(editor: Editor) {
@@ -155,6 +159,20 @@ export function MainMenu() {
         {/* GT-60: a game board's pages never move to Saved boards */}
         {!CURRENT_GAME && <KeepPageItem />}
         {!CURRENT_GAME && <MovePageItem />}
+        <TldrawUiMenuItem
+          id="game-boards"
+          label={"Game boards" as never}
+          icon="external-link"
+          onSelect={() => {
+            addDialog({
+              component: () => (
+                <Suspense fallback={null}>
+                  <GameBoardsDialog />
+                </Suspense>
+              ),
+            });
+          }}
+        />
         <TldrawUiMenuItem
           id="saved-boards"
           label={"Saved boards" as never}

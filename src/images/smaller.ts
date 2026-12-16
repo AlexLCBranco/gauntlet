@@ -38,7 +38,13 @@ const MIN_PIXELS = 600_000;
 const MIN_WIDTH = 160;
 
 type Level = (typeof LEVELS)[number];
-const keyOf = (assetId: string, level: Level) => `${assetId}@${level}`;
+/** The main whiteboard's document key: its copies are named by the picture alone (as before GT-61). */
+const MAIN_DOC = "gauntlet-whiteboard";
+/** GT-61: a game board's copies carry its document key first, so each document tidies only its own copies (the
+    cache is shared: before, opening a game board threw away the main whiteboard's copies, and back again). */
+export const copyPrefix = (persistenceKey: string) => (persistenceKey === MAIN_DOC ? "" : `${persistenceKey}|`);
+/** Whose copy a cache key is: the main whiteboard's have no "|". */
+const isOwn = (key: string, prefix: string) => (prefix ? key.startsWith(prefix) : !key.includes("|"));
 
 const done = <T>(r: IDBRequest<T>): Promise<T> =>
   new Promise((resolve, reject) => {
@@ -89,6 +95,8 @@ export interface SmallerPictures {
 /** `persistenceKey`: the whiteboard's, to read its stored pictures. */
 export function smallerPictures(persistenceKey: string): SmallerPictures {
   const documentDb = `TLDRAW_DOCUMENT_v2${persistenceKey}`;
+  const prefix = copyPrefix(persistenceKey);
+  const keyOf = (assetId: string, level: Level) => `${prefix}${assetId}@${level}`;
   /** Object URLs handed out: originals by asset id, copies by key. */
   const urls = new Map<string, Promise<string | null>>();
   /** The copies the cache holds (their keys), once read. */
@@ -247,7 +255,8 @@ export function smallerPictures(persistenceKey: string): SmallerPictures {
       const assets = editor.getAssets();
       // Copies of pictures that are gone.
       const live = new Set(assets.map((a) => a.id as string));
-      const stale = [...keys].filter((k) => !live.has(k.slice(0, k.lastIndexOf("@"))));
+      // Only this document's copies: the others' pictures are not in this editor.
+      const stale = [...keys].filter((k) => isOwn(k, prefix) && !live.has(k.slice(prefix.length, k.lastIndexOf("@"))));
       if (stale.length > 0) {
         try {
           const db = await openCache();
@@ -291,4 +300,24 @@ export function smallerPictures(persistenceKey: string): SmallerPictures {
   }
 
   return { assets: { resolve }, attach, pending: () => making.size };
+}
+
+/** GT-61: forgets every smaller copy of one document's pictures (its board was deleted). Never throws. */
+export async function dropCopiesOf(persistenceKey: string): Promise<void> {
+  const prefix = copyPrefix(persistenceKey);
+  if (!prefix) return;
+  try {
+    if (!(await indexedDB.databases()).some((d) => d.name === CACHE_DB)) return;
+    const db = await openCache();
+    try {
+      const tx = db.transaction(STORE, "readwrite");
+      // Keys from "<prefix>" up to "<prefix>\uffff": exactly this document's.
+      tx.objectStore(STORE).delete(IDBKeyRange.bound(prefix, `${prefix}\uffff`));
+      await new Promise<void>((res) => (tx.oncomplete = tx.onerror = tx.onabort = () => res()));
+    } finally {
+      db.close();
+    }
+  } catch {
+    // Only a cache: nothing reads it any more.
+  }
 }

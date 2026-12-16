@@ -276,7 +276,12 @@ export interface Summary {
   readonly maps: number;
   readonly pictures: number;
   readonly whiteboardPages: number;
+  /** GT-61: game boards (each a whiteboard of its own; their pages are not counted in `whiteboardPages`). */
+  readonly gameBoards: number;
 }
+
+/** A game board's database (src/games/gameStore.ts gameDbName). */
+const GAME_DB_PREFIX = "TLDRAW_DOCUMENT_v2gauntlet-game-";
 
 const countList = (raw: string | undefined, field: string): number => {
   try {
@@ -293,7 +298,12 @@ const countList = (raw: string | undefined, field: string): number => {
 export function summarize(file: BackupFile): Summary {
   let pictures = 0;
   let whiteboardPages = 0;
+  let gameBoards = 0;
   for (const db of file.indexedDB) {
+    if (db.name.startsWith(GAME_DB_PREFIX)) {
+      gameBoards++;
+      continue;
+    }
     for (const store of db.stores) {
       for (const { key, value } of store.records) {
         if (db.name === "boardkit" && typeof key === "string" && key.startsWith("boardImage:")) pictures++;
@@ -306,6 +316,7 @@ export function summarize(file: BackupFile): Summary {
     maps: countList(file.localStorage["linkkit:registry"], "maps"),
     pictures,
     whiteboardPages,
+    gameBoards,
   };
 }
 
@@ -317,6 +328,7 @@ export function describe(summary: Summary): string {
     plural(summary.pictures, "background picture"),
     plural(summary.maps, "LinkKit map"),
     plural(summary.whiteboardPages, "whiteboard page"),
+    ...(summary.gameBoards ? [plural(summary.gameBoards, "game board")] : []),
   ].join(", ");
 }
 

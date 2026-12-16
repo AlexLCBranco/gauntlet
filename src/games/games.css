@@ -59,10 +59,114 @@
 .gs-game-strip .gs-game-title {
   font-weight: 600;
 }
-.gs-game-strip .gs-game-backup {
-  margin-left: auto;
-  color: #f0b45a;
-}
 .gauntlet-whiteboard.gs-game-board {
   top: 30px;
+}
+
+/* GT-61: a link to a game with no board: nothing is made until the click. */
+.gs-new-board {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: #101216;
+  color: #e6e8ec;
+  font: 16px/1.4 system-ui, sans-serif;
+}
+.gs-new-board a {
+  color: #8fc1ff;
+  text-decoration: none;
+}
+.gs-new-board button,
+.gs-list button {
+  font: inherit;
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 1px solid #3a4150;
+  background: #1f232c;
+  color: #e6e8ec;
+  cursor: pointer;
+}
+.gs-new-board button:hover,
+.gs-list button:hover {
+  border-color: #e6e8ec;
+}
+
+/* GT-61: the list of game boards (main menu dialog, Saved boards). */
+.gs-list {
+  font: 14px/1.4 system-ui, sans-serif;
+  color: #e6e8ec;
+}
+.gs-list ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.gs-list-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 4px;
+  border-bottom: 1px solid #2a2f3a;
+}
+.gs-list-open {
+  flex: 1;
+  color: #8fc1ff;
+  text-decoration: none;
+}
+.gs-list-open:hover {
+  text-decoration: underline;
+}
+.gs-list button.gs-list-delete {
+  padding: 2px 10px;
+  font-size: 13px;
+  color: #f0a0a0;
+}
+.gs-list-ask {
+  flex: 1;
+}
+.gs-list-ask p {
+  margin: 0 0 6px;
+}
+.gs-list-ask button {
+  margin-right: 8px;
+}
+.gs-list button.gs-list-yes {
+  border-color: #b04a4a;
+  background: #5a2020;
+}
+.gs-list-note {
+  margin: 0 0 8px;
+  color: #f0c890;
+}
+.gs-list-empty {
+  margin: 8px 4px;
+  color: #9aa3b2;
+  font: 14px/1.4 system-ui, sans-serif;
+}
+.gs-day-games {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 4px 12px;
+  font: 13px/1.4 system-ui, sans-serif;
+  color: #9aa3b2;
+}
+.gs-day-games a {
+  color: #8fc1ff;
+  text-decoration: none;
+}
+.gs-day-games a:hover {
+  text-decoration: underline;
+}
+.gs-day-games.compact {
+  flex-direction: column;
+  gap: 0;
+  padding: 0 4px 4px;
+  font-size: 12px;
+  text-align: center;
 }

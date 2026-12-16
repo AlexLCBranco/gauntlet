@@ -28,17 +28,6 @@ Blocked: boardkit BD-10 (shipped) gives cards and list titles BoardKit's own bar
 **Tests:** e2e: colour two words of a board card, reload → still coloured; the same in a list title and a free card;
 copy / paste keeps it; export shows it; undo; a board made before this item still opens.
 
-### GT-61 — Game boards are backed up, listed and can be deleted
-**In short:** Game boards go into the backup like everything else, and one list shows them all by day.
-**Batch:** O
-From the owner's rules: nothing he writes may be lost (2026-12-08: the save "should never freeze anything", revisiting boards matters a lot). GT-60 alone leaves game boards outside the backup; this closes it. Plan agreed in chat, 2026-12-14.
-- **Backup:** the folder backup and the backup file hold every game board (its pages and its pictures), and a restore brings them all back. First check what today's backup already carries (the archive store's notes say the backup file takes every IndexedDB database; the folder backup may not): report what was found, then close the gap. The "Not in your backup yet" line of GT-60 goes away only when a test proves a full round trip.
-- **Pictures:** the "make pictures smaller" job (`images/smaller.ts`, which works per document) covers game boards too.
-- **The list:** "Game boards" in the main menu and on the Saved boards page: every game board, newest day first, as "14 Dec · Knicks @ Rockets · 3 pages"; a click opens it. In Saved boards, a day that has game boards shows them under that day's board.
-- **Delete:** from the list, with an "are you sure?" that names the game and its page count. A deleted board's mark leaves the card.
-- A link to a game that has no board opens a small page with "Make a board for Knicks @ Rockets" and makes nothing until he clicks, so a stray link never leaves an empty board behind.
-**Tests:** e2e (throwaway data): make two game boards with drawings and a picture → back up → wipe the browser's data → restore → both open with every page and picture; the list shows both with the right day and page count; delete one → gone from the list, the card's mark and the next backup; a link to a game with no board makes nothing until the click. Unit: the list's order and words.
-
 ### GT-62 — The Underdog button works inside the Slate
 **In short:** Clicking "Underdog ↗" in a Slate on the whiteboard opens Underdog NBA's page, as it does in CalendarKit.
 **Batch:** P
