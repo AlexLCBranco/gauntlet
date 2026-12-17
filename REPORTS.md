@@ -3,6 +3,16 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-17 — Batch S: GT-67
+
+**What happened before (tried on the whiteboard, every Slate at sizes 0.6, 1 and 1.6):** all the football pop-ups already worked: streak games, season-series squares and ◀ ▶, the "⋯" links. Most NBA pop-ups worked too. Two did not. (1) The "4in6"-style pop-up with day squares: at small sizes the pop-up closed on the way to a square, and the click then picked the Slate. (2) The streak pop-up's top link ("injuries"): going straight to it from the chip, the pop-up closed before the pointer got there (sizes 1 and 1.6).
+**Why:** (1) CalendarKit's day-square pop-up lets the pointer go through it everywhere except on its squares. On the way to a square the pointer was on the cards under the pop-up, and another chip's pop-up took its place. (2) A slanted path into the pop-up crossed the next chips, and each chip opened its own pop-up instead.
+**Built:** GT-67. The day-square pop-up now holds the pointer like the other pop-ups do. While the pointer heads straight for an open pop-up, the chips it crosses wait. If it stops or turns away, they open as before. Every link and button inside works as on the site, opening outside pages in a new tab. A click inside never picks or moves the Slate, and never draws with the pen. This works at every size and zoom. The fix is on the whiteboard's side; CalendarKit and FootyKit are unchanged. The Bets and Stats widgets have no pop-ups, only the browser's own hover text.
+**Note:** a day-square pop-up can now cover a chip below it while the pointer is on it, like the streak pop-up already does. Move off the pop-up to reach that chip.
+**Tests:** unit 361 ✓ + 26 ✓. New e2e/popupclicks.e2e.ts 10 ✓ (the NBA ones fail on the old code; the football ones guard what already worked). Full local e2e in 5 parts: 570 ✓, 7 ✗. 6 of them failed before this batch too (edges 191, slate 256 ×2, slatecountdown 180, slatemenu 150, slateseries 39). The 7th, slate 987, fails because CalendarKit shipped v1.162.0 while the whiteboard still uses v1.158.0. Part 4 hit the 10-minute limit, so its files were run again. Perf: 8 ✓, 2 ✗ (63 and 429, as before).
+**Test by hand:** only the feel. Move from a chip into its pop-up with your own mouse and see if it feels natural. A test can't judge that.
+**Batches waiting:** none. Ready is empty.
+
 ## 2026-12-17 — Batch R: GT-66
 
 **Resumed:** the session before was cut off (the PC went off). It had left only a test file, not committed, and no code change. The test was kept and fixed (it set the Slate's size the wrong way, and its football note was on a match the Slate did not show).

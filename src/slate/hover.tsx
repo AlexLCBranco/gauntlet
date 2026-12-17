@@ -7,6 +7,7 @@ import { hideStripResults } from "./hideScores";
 import { noteField } from "./noteField";
 import { onNoteScrollbar } from "./noteScroll";
 import { InLayer, popLayer } from "./popLayer";
+import { installPopupAim } from "./popupAim";
 
 export { InLayer, popLayer };
 
@@ -121,6 +122,8 @@ export function useSlateHover(kit: Kit, editor: Editor, data: CalendarData | und
   // anywhere but on a popup (moving or scaling the widget), closes them at
   // once (GT-9).
   useEffect(() => {
+    // GT-67: the chips crossed on the way into an open pop-up don't take over
+    installPopupAim();
     let first = true;
     const stop = react("slate popups follow the camera", () => {
       editor.getCamera();

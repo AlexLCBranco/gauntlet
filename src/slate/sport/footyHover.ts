@@ -4,6 +4,7 @@ import { react, type Editor } from "tldraw";
 
 import { getKit } from "../kit";
 import { popLayer } from "../hover";
+import { installPopupAim } from "../popupAim";
 import { footyLayer, getFootyKit } from "./footyKit";
 
 // GT-24: footykit's cards on the whiteboard behave as on footykit's own
@@ -146,6 +147,8 @@ export function useFootyPopups(root: RefObject<HTMLElement | null>, editor: Edit
   // content, never ran again, and a pan or a zoom left the windows to footykit's own 100 ms timer.
   useEffect(() => {
     crossGate();
+    // GT-67: the chips crossed on the way into an open pop-up don't take over
+    installPopupAim();
     let first = true;
     const stop = react("football popups follow the camera", () => {
       editor.getCamera();

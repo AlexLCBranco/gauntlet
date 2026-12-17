@@ -90,6 +90,11 @@ async function streakPopup(page: Page, kind: Kind, card?: Locator) {
   await away(page);
   const c = card ?? widget(page, kind).locator(`${KINDS[kind].card}:has(${KINDS[kind].streak})`).first();
   const el = c.locator(KINDS[kind].streak).first();
+  // along the card's row from its left edge: a straight line from the window's corner can cross a "3in4" chip of
+  // another card, whose tip then covers this streak and stays while the pointer is on it (GT-67)
+  const cb = await box(c);
+  const eb = await box(el);
+  await page.mouse.move(cb.x + 4, eb.y + eb.height / 2, { steps: 2 });
   await hover(page, el);
   const pop = page.getByTestId("streak-popup");
   await expect(pop).toBeVisible();

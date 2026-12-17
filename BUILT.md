@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-17
+- GT-67 — Widgets: everything clickable inside a pop-up also works on the whiteboard
+  On a Slate on the whiteboard, the pointer can go from a chip like "4in6" or a streak straight into its pop-up, even across other chips on the way, and the pop-up stays open, so its game squares, games, links and buttons open as on the site, without picking or moving the Slate, at every size and zoom.
 - GT-66 — Slate notes on the whiteboard: scrolling up and down inside a note works
   With the pointer on a long Slate note (NBA, Football, NBA + Football, NBA + My Slate), the wheel scrolls the note and never moves the whiteboard, also at the note's ends, clicked into or not, at any size and zoom, and dragging the note's scrollbar scrolls it without picking or moving the Slate.
 - GT-64 — NBA + Football Slate: the football matches fill the empty spot after the last NBA game
@@ -17,6 +19,7 @@ No version numbers here: gauntlet's package.json stays 0.1.0, so entries go unde
   Select a few words while typing in a board's card or list title on the whiteboard, or in a card free on the page, and a small bar over them makes just those words a whiteboard colour (the dark ones and your own too), bold, slanted, underlined, crossed out or highlighted; it stays after a reload, in copies and in the PNG.
 
 ### Internal
+- Tests for the pop-up clicks: e2e/popupclicks.e2e.ts; popscale.e2e.ts now reaches a streak along its card's row.
 - CalendarKit pin moved to v1.158.0 (CK-85 to CK-88 and later).
 - BoardKit pin moved to v0.0.121 (BD-10, BD-11).
 

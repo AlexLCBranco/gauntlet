@@ -21,6 +21,12 @@
 .gs-slate-pops .gs-slate-bar {
   pointer-events: auto;
 }
+/* GT-67: a tip with a day strip ("4in6", a road trip) takes the pointer as a whole, as the other pop-ups do. calendarkit
+   lets the pointer through all of it but its squares: on the whiteboard the pointer then fell on the cards under the
+   tip on its way to a square, and another chip's tip replaced it. A plain tip still lets the pointer through. */
+.gs-slate-pops .ck-tooltip.ck-tooltip-days {
+  pointer-events: auto;
+}
 
 /* The selected widget's night: ‹ date › above its corner (DateBar.tsx; GT-38: the Bets widget's too). */
 .gs-slate-bar {
