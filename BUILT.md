@@ -6,6 +6,13 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
+## 2026-12-17
+- GT-52 — Board cards and list titles: colour only the words you selected
+  Select a few words while typing in a board's card or list title on the whiteboard, or in a card free on the page, and a small bar over them makes just those words a whiteboard colour (the dark ones and your own too), bold, slanted, underlined, crossed out or highlighted; it stays after a reload, in copies and in the PNG.
+
+### Internal
+- BoardKit pin moved to v0.0.121 (BD-10, BD-11).
+
 ## 2026-12-16
 - GT-62 — The Underdog button works inside the Slate
   "Underdog ↗" in a Slate's top line now opens Underdog NBA's page on X in a new tab, on the NBA Slate, on the combined NBA + Football Slate (which shows it now too) and in a saved board, and a drag that starts on it still moves the Slate.

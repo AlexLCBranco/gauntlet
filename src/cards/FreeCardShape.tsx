@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { BaseBoxShapeUtil, HTMLContainer, T, useEditor, useValue, type JsonValue, type RecordProps, type TLShape } from "tldraw";
 
-import { WhiteboardCard } from "../boards/boardkit";
+import { InlineEditable, WhiteboardCard, fromSegs, readSegsFromDom, trimSegs, withTitle, type TextFmt } from "../boards/boardkit";
 import { ExportStyles, useInExport } from "../whiteboard/exportStyles";
 import { CARD_TYPE } from "./CardShape";
 import "./cards.css";
@@ -80,34 +80,57 @@ function FreeCard({ shape }: { shape: FreeCardShape }) {
   const { card, w, scale } = shape.props;
   const s = scale > 0 ? scale : 1;
 
-  // Typing in the card's text (a double-click): the card is drawn with what
-  // is typed, so it grows as in a list; kept as one undo step at the end.
+  // Typing in the card's text (a double-click), in BoardKit's own styled
+  // field (GT-52): selecting words shows BoardKit's bar (colours, bold,
+  // italic, underline, strikethrough, highlight) and changes only those
+  // words, kept in the card's `titleFmt` as in a list. The card is drawn
+  // with what is typed, so it grows as in a list; kept as one undo step at
+  // the end.
   const editing = useValue("editing", () => editor.getEditingShapeId() === shape.id, [editor, shape.id]);
   const [draft, setDraft] = useState<string | null>(null);
-  const typed = useRef<string | null>(null);
+  const [start, setStart] = useState<{ title: string; fmt?: TextFmt } | null>(null);
+  const fieldBox = useRef<HTMLDivElement>(null);
+  // What the typing ends with; null: the card keeps its text.
+  const result = useRef<{ title: string; fmt?: TextFmt } | null>(null);
+  const cancelled = useRef(false);
+  /** The field's text and styles as they are now (when it is still open). */
+  const readField = () => {
+    const el = fieldBox.current?.querySelector<HTMLElement>("[contenteditable]");
+    if (!el) return;
+    const got = fromSegs(trimSegs(readSegsFromDom(el)));
+    result.current = { title: got.text, fmt: got.fmt };
+  };
+  const readFieldRef = useRef(readField);
+  readFieldRef.current = readField;
   useEffect(() => {
     if (!editing) return;
-    const now = editor.getShape<FreeCardShape>(shape.id)?.props.card.title;
-    typed.current = typeof now === "string" ? now : "";
-    setDraft(typed.current);
+    const now = editor.getShape<FreeCardShape>(shape.id)?.props.card;
+    const title = typeof now?.title === "string" ? now.title : "";
+    result.current = null;
+    cancelled.current = false;
+    setStart({ title, fmt: Array.isArray(now?.titleFmt) ? (now.titleFmt as unknown as TextFmt) : undefined });
+    setDraft(title);
     return () => {
-      const title = typed.current?.trim();
-      typed.current = null;
+      if (!cancelled.current) readFieldRef.current();
+      const got = cancelled.current ? null : result.current;
+      result.current = null;
       setDraft(null);
+      setStart(null);
       const current = editor.getShape<FreeCardShape>(shape.id);
       // Nothing typed (or Escape): the card keeps its text.
-      if (!title || !current || current.props.card.title === title) return;
+      if (!got || !got.title.trim() || !current) return;
+      const next = withTitle(current.props.card as unknown as { title: string; titleFmt?: TextFmt }, got.title, got.fmt) as unknown as Record<string, JsonValue>;
+      if (JSON.stringify(next) === JSON.stringify(current.props.card)) return;
       editor.markHistoryStoppingPoint("card text");
-      editor.updateShape<FreeCardShape>({ id: shape.id, type: FREE_CARD_TYPE, props: { card: { ...current.props.card, title } } });
+      editor.updateShape<FreeCardShape>({ id: shape.id, type: FREE_CARD_TYPE, props: { card: next } });
     };
   }, [editor, shape.id, editing]);
   const shown = useMemo(() => (draft === null ? card : { ...card, title: draft || " " }), [card, draft]);
 
   // The field sits exactly on the card's text, in the same letters.
-  const field = useRef<HTMLTextAreaElement>(null);
   useLayoutEffect(() => {
     const el = content.current;
-    const input = field.current;
+    const input = fieldBox.current;
     const title = el?.querySelector<HTMLElement>("[data-card-title]");
     if (!el || !input || !title) return;
     const outer = el.getBoundingClientRect();
@@ -118,25 +141,27 @@ function FreeCard({ shape }: { shape: FreeCardShape }) {
       left: `${(inner.left - outer.left) / ratio}px`,
       top: `${(inner.top - outer.top) / ratio}px`,
       width: `${inner.width / ratio}px`,
-      height: `${inner.height / ratio}px`,
+      minHeight: `${inner.height / ratio}px`,
       font: look.font,
       letterSpacing: look.letterSpacing,
       textAlign: look.textAlign,
       color: look.color,
     });
   }, [draft, w, s]);
-  // Keys typed in the field are the field's, before tldraw sees them (it
-  // would end the typing on Escape itself, and what was typed would be kept).
-  // Enter keeps the text, Escape doesn't; both end the typing.
+  // Enter and Escape typed in the field are the field's, before tldraw sees
+  // them (it would end the typing on Escape itself, and what was typed would
+  // be kept). Enter keeps the text, Escape doesn't; both end the typing.
+  // Other keys go on to BoardKit's field (Shift+Enter, Ctrl+B / I / U).
   const typing = draft !== null;
   useEffect(() => {
     if (!typing) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.target !== field.current) return;
+      if (!(e.target instanceof Node) || !fieldBox.current?.contains(e.target)) return;
+      if (!(e.key === "Enter" && !e.shiftKey) && e.key !== "Escape") return;
       e.stopPropagation();
-      if (e.key !== "Enter" && e.key !== "Escape") return;
       e.preventDefault();
-      if (e.key === "Escape") typed.current = null;
+      if (e.key === "Escape") cancelled.current = true;
+      else readFieldRef.current();
       // The key let go is still this field's: tldraw would take an Enter on
       // a picked card as "type in it" and open it again.
       const key = e.key;
@@ -152,11 +177,11 @@ function FreeCard({ shape }: { shape: FreeCardShape }) {
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
   }, [editor, typing]);
+  // The field opens for typing at once, all its text selected.
   useEffect(() => {
-    if (draft === null || document.activeElement === field.current) return;
-    field.current?.focus({ preventScroll: true });
-    field.current?.select();
-  }, [draft]);
+    if (!start) return;
+    fieldBox.current?.querySelector<HTMLElement>("[data-inline-display]")?.click();
+  }, [start]);
 
   // The box is as tall as the card drawn (its text wraps). Not an undo step.
   useLayoutEffect(() => {
@@ -179,19 +204,28 @@ function FreeCard({ shape }: { shape: FreeCardShape }) {
       <ExportStyles shapeId={shape.id} />
       <div ref={content} className="gc-free" data-testid="free-card" data-card-id={typeof card.id === "string" ? card.id : undefined} data-typing={draft === null ? undefined : ""} style={{ width: w / s, transform: `scale(${s})` }}>
         <WhiteboardCard card={shown} />
-        {draft !== null && (
-          <textarea
-            ref={field}
+        {start !== null && (
+          <div
+            ref={fieldBox}
             className="gc-free-field"
             data-testid="free-card-field"
-            aria-label="Card text"
-            value={draft}
-            onChange={(e) => {
-              typed.current = e.target.value.replace(/[\r\n]+/g, " ");
-              setDraft(typed.current);
+            onInput={() => {
+              const el = fieldBox.current?.querySelector<HTMLElement>("[contenteditable]");
+              if (el) setDraft(readSegsFromDom(el).map((seg) => (typeof seg === "string" ? seg : seg[0])).join("") || " ");
             }}
             onPointerDown={(e) => e.stopPropagation()}
-          />
+          >
+            <InlineEditable
+              value={start.title}
+              fmt={start.fmt}
+              styled
+              allowEmpty
+              ariaLabel="Card text"
+              onCommit={(title, fmt) => {
+                result.current = { title, fmt };
+              }}
+            />
+          </div>
         )}
       </div>
     </HTMLContainer>

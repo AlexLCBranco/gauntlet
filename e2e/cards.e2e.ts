@@ -355,7 +355,7 @@ test("a double-click on a card types in its title; the card's own buttons still 
 
   const pa = await mid(page, a);
   await page.mouse.dblclick(pa.x, pa.y);
-  const field = anyCard(page, a).locator("textarea");
+  const field = anyCard(page, a).getByRole("textbox", { name: "Card title" });
   await expect(field).toBeFocused();
   await page.keyboard.press("Control+a");
   await page.keyboard.type("Renamed here");

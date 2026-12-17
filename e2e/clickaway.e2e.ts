@@ -467,7 +467,7 @@ for (const [label, make] of [
       await page.mouse.move(b.x + b.width / 2, b.y + 20, { steps: 3 });
     };
     const settle = async () => {
-      for (let i = 0; i < 3 && (await page.locator("textarea:focus").count()) > 0; i++) await page.keyboard.press("Escape");
+      for (let i = 0; i < 3 && (await page.locator("textarea:focus, [contenteditable]:focus").count()) > 0; i++) await page.keyboard.press("Escape");
       if (label === "on the whiteboard") {
         for (let i = 0; i < 3 && (await editing(page)); i++) await page.keyboard.press("Escape");
         await page.evaluate(() => void (window as any).editor.selectNone());

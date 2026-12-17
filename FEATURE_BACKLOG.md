@@ -17,15 +17,6 @@ Dropped, never built, IDs not to be reused: GT-65 (2026-12-16, the "GAME Spurs @
 ## Ready
 
 
-### GT-52 — Board cards and list titles: colour only the words you selected
-**In short:** Select a few words in a board's card or list title on the whiteboard and make just those red, bold and so on.
-From the owner, 2026-12-12 (split from GT-40: "Text boxes now, cards later").
-**Unblocked (2026-12-15):** boardkit BD-10 shipped (v0.0.120)
-**Answered (2026-12-16):** boardkit BD-10 (shipped) gives cards and list titles BoardKit's own bar with the board's 8 colours (slate, red, orange, yellow, green, teal, blue, purple), and it can save only those 8; GT-40's bar has the whiteboard's colours, the dark ones, your own colours and a link. Use BoardKit's bar and its 8 colours as they are, or first a BoardKit item so cards take the whiteboard's colours? - Bring BoardKit's new card text in (the pinned package). Inside a board on the whiteboard, and in a card free on the page, selecting words shows the same bar as GT-40 (the whiteboard's colours, bold, italic, underline, strikethrough, highlight) and changes only those words. - Saved with the page, kept by copy / paste and duplicate, by the saved boards (GT-32) and in the PNG export. One undo step per change. Old boards open unchanged. → BoardKit item first: cards and list titles must accept any colour (whiteboard's colours, dark ones, custom) plus highlight, not just the 8. GT-52 waits for it, then uses the GT-40 bar as specced.
-Blocked: waits for boardkit BD-11
-**Tests:** e2e: colour two words of a board card, reload → still coloured; the same in a list title and a free card;
-copy / paste keeps it; export shows it; undo; a board made before this item still opens.
-
 ### GT-63 — The Slate on the whiteboard gets CalendarKit's new header and pop-ups
 **In short:** A Slate on the whiteboard reads "SLATE · Wed 16-12 · NBA", shows one "Both: back-to-back meeting…" line, and a click keeps a pop-up open.
 **Batch:** Q

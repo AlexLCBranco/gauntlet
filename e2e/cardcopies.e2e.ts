@@ -130,7 +130,7 @@ test("Ctrl+D on a list's card puts a copy right under it: a new card that change
   // The copy changes alone.
   const pc = await midOf(listCard(page, copy));
   await page.mouse.dblclick(pc.x, pc.y);
-  await expect(listCard(page, copy).locator("textarea")).toBeFocused();
+  await expect(listCard(page, copy).getByRole("textbox", { name: "Card title" })).toBeFocused();
   await page.keyboard.press("Control+a");
   await page.keyboard.type("Only the copy");
   await page.keyboard.press("Enter");
@@ -313,9 +313,10 @@ test("a card on the page is copied (Ctrl+D, copy and paste, Alt-drag) and delete
   // A double-click types in its text: Enter keeps it, one Ctrl+Z undoes it.
   const pf = await midOf(freeEl(page, free.id).locator("article"));
   await page.mouse.dblclick(pf.x, pf.y);
-  const field = page.getByTestId("free-card-field");
+  // BoardKit's styled field (GT-52), its text all selected
+  const field = page.getByTestId("free-card-field").getByRole("textbox", { name: "Card text" });
   await expect(field).toBeFocused();
-  await expect(field).toHaveValue(title);
+  await expect(field).toHaveText(title);
   await page.keyboard.press("Control+a");
   await page.keyboard.type("Typed on the page");
   await expect(freeEl(page, free.id)).toContainText("Typed on the page");
