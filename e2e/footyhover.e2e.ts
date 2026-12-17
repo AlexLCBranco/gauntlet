@@ -52,7 +52,9 @@ async function open(page: Page, date: string, sports: string, scale = 0.6) {
     e.updateShape({ id: s.id, type: s.type, props: { scale, w: (s.props.w / s.props.scale) * scale, h: (s.props.h / s.props.scale) * scale } });
     e.selectNone();
   }, scale);
-  await expect.poll(async () => (await box(widget(page).locator(".fk-card").first())).width).toBeCloseTo((sports === "football" ? 561 : 509) * scale, 0); // GT-25: drawn smaller on a Combined Slate
+  if (sports === "football") await expect.poll(async () => (await box(widget(page).locator(".fk-card").first())).width).toBeCloseTo(561 * scale, 0);
+  // GT-64: on a Combined Slate a football card sits in an NBA spot (509 px), drawn small enough to fit it
+  else await expect.poll(async () => Math.abs((await box(widget(page).locator('.gs-sport-cell[data-sport="football"]').first())).width - 509 * scale)).toBeLessThan(2);
 }
 
 const EMPTY = { x: 1800, y: 1040 };

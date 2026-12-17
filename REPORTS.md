@@ -3,6 +3,16 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-17 — Batch Q: GT-63, GT-64
+
+**Unblocked:** calendarkit CK-85 (v1.141.0), CK-86 (v1.142.0), CK-87 (v1.143.0) and CK-88 (v1.144.0) had all shipped, so GT-63 was built in this run.
+**Built:** GT-63. Every Slate with NBA games now reads like "SLATE · Wed 16-12 · NBA" ("NBA + Football" and "NBA + My Slate" too). The season-series pop-up has one "Both:" line for a back-to-back meeting. A click on a chip (record, streak, series, ⋯) keeps its pop-up open. It closes with a click elsewhere, Escape, or a second click on the chip. The click does not pick or move the Slate. A drag that starts on a chip still picks and moves it.
+**Built:** GT-64. On "NBA + Football" the football matches now carry on right after the last NBA game in the same grid, each the size of an NBA card with "⚽ Football". There is no "Football · n" line anymore, only "NBA · n", as on "NBA + My Slate". Columns and "Last row" count all the cards together. A day with only NBA or only football looks as before.
+**Notes:** the Football-only Slate's top line is FootyKit's and still has no weekday. The CalendarKit copy inside the whiteboard moved to v1.158.0.
+**Tests:** unit 358 ✓ + 26 ✓. New e2e/slatepin.e2e.ts 3 ✓ and e2e/nbafootballgrid.e2e.ts 2 ✓ (all failed on the old code). Four older tests now expect the one grid (sportslate, slatecolumns, nbamyslate, footyhover). Full local e2e in 5 parts: 550 ✓, 8 ✗. All 8 also fail without this batch: edges 191, mapediting 98, savedboards 157, slate 256 ×2, slatecountdown 180, slatemenu 150, slateseries 39. Part 3 hit the 10-minute limit, so its files were run again in smaller groups. Perf: 7 ✓, 3 ✗ (63 and 429 as before; 266 is the known hover one).
+**Test by hand:** nothing.
+**Batches waiting:** none. Ready is empty.
+
 ## 2026-12-17 — GT-52 (no batch): GT-52
 
 **Unblocked:** boardkit BD-11 shipped (v0.0.121), so GT-52 was built in this run.
