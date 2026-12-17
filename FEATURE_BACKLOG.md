@@ -16,6 +16,12 @@ Dropped, never built, IDs not to be reused: GT-65 (2026-12-16, the "GAME Spurs @
 
 ## Ready
 
+### GT-66 — Slate notes on the whiteboard: scrolling up and down inside a note works
+**In short:** With the pointer on a Slate note that is longer than its box, the wheel scrolls the note smoothly up and down, every time, and the whiteboard stays still.
+**Batch:** R
+**What:** bug, from the owner 2026-12-17: "scrolling up and down inside the notes on the gauntlet is still fucked" ("still": GT-11 gave the notes a fixed 3-line box that scrolls inside, and the owner asked for this on 2026-11-19 because the scrollbar "causes glitches on the whiteboard"). The owner did not say what exactly goes wrong, so reproduce before changing anything, on the live whiteboard's own setup: a Slate widget with notes shown, a note of 10+ lines, and try each of these, writing in the report which ones fail: wheel down and back up over a note not clicked into; the same after clicking into it; reaching the note's top or bottom and continuing to turn the wheel; dragging the note's scrollbar; the widget scaled small and large by its corners; the page zoomed; a trackpad's fine scrolling; the same on a Football Slate, an NBA + Football Slate and "NBA + My Slate". Wanted, in all of them: the note's text moves by the wheel's amount in the wheel's direction, without jumping back, flicker or a trail; the whiteboard never pans or zooms while the pointer is over a note that can scroll; at the note's end the wheel does nothing (it does not hand over to the whiteboard mid-gesture); dragging the scrollbar scrolls the note and never drags the widget or starts a selection; scale and zoom do not change any of this. If the cause is in calendarkit's or footykit's Slate package (the note box is theirs), fix it there, bump the pinned package here and say so in the report; do not paper over it on the gauntlet side.
+**Tests:** e2e on the whiteboard, for an NBA Slate and a Football Slate, at widget scale 0.6, 1 and 1.6: wheel down 3 steps then up 3 steps over a long note leaves scrollTop back at 0 and above 0 in between; the camera's x, y and zoom are identical before and after; wheel at the note's bottom leaves the camera unchanged; dragging the scrollbar changes scrollTop and leaves the widget's position unchanged.
+
 
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
