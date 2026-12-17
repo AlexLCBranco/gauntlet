@@ -3,6 +3,10 @@
 Finished work, moved out of HANDOFF.md word for word (newest first).
 HANDOFF.md keeps only what is still open.
 
+## Moved 2026-12-17 (Batch R, GT-66)
+
+SAVED BOARDS BOARD CLEAR (2026-12-13, owner: never cover the board): flip arrows in the bar (.lib-bar-middle, placeholder .lib-flip--none at the ends); SavedBoard state left = pages|calendar (one at a time, in .lib-stage before .lib-view); Calendar is an <aside> with ✕ (calendar-close), no outside-click close; Settings portals its panel into .lib-side-right (slot prop), ✕ saved-boards-settings-close; .lib-pens static row. Fix days is still a full-screen overlay. e2e/boardclear.e2e.ts.
+
 ## Moved 2026-12-17 (Batch Q closeout)
 
 SAVED BOARDS PAGES LIST (2026-12-13, owner: never cover the board): GT-47's DayStrip removed; page/DayPicker.tsx = an <aside> (day-picker, list day-picker-list, items pick-day, newest first, lazy pictures) in .lib-stage BEFORE .lib-view (canvas + flip arrows), so the board gets narrower, never covered. "Pages ›" (day-picker-toggle) / ✕ (day-picker-close) / Escape close it; a pick keeps it open. ↓/↑ keys and localStorage gauntlet:library:strip no longer used. e2e/pagepicker.e2e.ts (strip.e2e.ts removed).

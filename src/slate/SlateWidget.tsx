@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { useEditor, useValue, type Editor } from "tldraw";
 
 import { useInExport } from "../whiteboard/exportStyles";
@@ -19,7 +19,7 @@ import { ScoreCovers, toggleScores } from "./hideScores";
 import { BoardButtons } from "../games/BoardButtons";
 import { boardInfoOf } from "../games/boardInfo";
 import { useNightCold, useSlateHover } from "./hover";
-import { noteField } from "./noteField";
+import { useNoteScroll } from "./noteScroll";
 import { slateSizeOf } from "./slateMemory";
 import { usePopScale } from "./popScale";
 import { SLATE_TIME_ZONE, slateDateLabel, stepSlateDate } from "./today";
@@ -178,24 +178,6 @@ export function useNightOdds(kit: Kit, s: Stores, games: ReturnType<Kit["slateGa
   return useDayOdds(s, date, allOver);
 }
 
-/** GT-11: a note open for typing is 3 lines and scrolls inside; the wheel over it scrolls the note, not the
-    whiteboard (tldraw pans and zooms on a wheel it is given: a native listener here, before the canvas's own). */
-export function useNoteWheel(content: RefObject<HTMLElement | null>) {
-  useEffect(() => {
-    const el = content.current;
-    if (!el) return;
-    const wheel = (e: WheelEvent) => {
-      const t = e.target instanceof Element ? noteField(e.target.closest('textarea, [data-testid="note-text"]')) : null;
-      if (!t || document.activeElement !== t) return;
-      // GT-29: footykit's field never scrolls itself: the box round it does (GT-41: either kit's, whichever overflows)
-      const box = t.closest<HTMLElement>(".fk-gnote-grow, .ck-gnote-grow");
-      if (t.scrollHeight > t.clientHeight || (box && box.scrollHeight > box.clientHeight)) e.stopPropagation();
-    };
-    el.addEventListener("wheel", wheel);
-    return () => el.removeEventListener("wheel", wheel);
-  }, [content]);
-}
-
 /** The widget, drawn with the kit loaded now; a newer kit draws it again from scratch. */
 export default function SlateWidget({ shape }: { shape: SlateShape }) {
   const kit = useSyncExternalStore(subscribeKit, getKit);
@@ -306,7 +288,7 @@ function SlateView({ kit, shape, d, s, frozen: frozenKey }: { kit: Kit; shape: S
     return () => ro.disconnect();
   }, [editor, shape.id, games, hideNotes, inExport]);
 
-  useNoteWheel(content);
+  useNoteScroll(content);
   // GT-39: the popups are drawn as big as the widget is drawn
   usePopScale(content, editor, scale);
 

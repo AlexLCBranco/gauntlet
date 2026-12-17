@@ -1,5 +1,6 @@
 import { useEffect, useRef, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { noteField } from "../noteField";
+import { onNoteScrollbar } from "../noteScroll";
 
 // GT-29: a football card's note box on the whiteboard behaves as the NBA
 // Slate widget's (GT-4, GT-11; ../hover.tsx). The box is footykit's own (its
@@ -70,12 +71,14 @@ export function useFootyNotes() {
   }, []);
   return {
     onPointerDownCapture: (e: ReactPointerEvent) => {
-      const field = e.button === 0 ? fieldOf(e.target) : null;
+      const field = e.button === 0 && !onNoteScrollbar(e.target, e.clientX) ? fieldOf(e.target) : null;
       if (field && document.activeElement !== field) press.current = { x: e.clientX, y: e.clientY, field };
     },
     // the browser's own focus on a press: not before the release (a drag from a note moves the widget), and never
     // taken from the open field by its ⇄
     onMouseDownCapture: (e: ReactMouseEvent) => {
+      // GT-66: a press on the note's scrollbar is the scrollbar's
+      if (onNoteScrollbar(e.target, e.clientX)) return;
       const field = fieldOf(e.target);
       if ((field && document.activeElement !== field) || el(e.target)?.closest(SWITCH)) e.preventDefault();
     },

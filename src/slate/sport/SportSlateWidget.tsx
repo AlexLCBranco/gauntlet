@@ -15,7 +15,8 @@ import { useLinkPress } from "../linkPress";
 import { getKit, KIT_CHECK_MS, kitReady, subscribeKit, type Kit } from "../kit";
 import { DateBar } from "../DateBar";
 import { colsFor, lastRowCount, lastRowShift } from "../columns";
-import { copyCardWidth, retrySlateData, slateRoom, storesOf, useNightOdds, useNoteWheel, useSlateData, watch as watchNbaKit } from "../SlateWidget";
+import { useNoteScroll } from "../noteScroll";
+import { copyCardWidth, retrySlateData, slateRoom, storesOf, useNightOdds, useSlateData, watch as watchNbaKit } from "../SlateWidget";
 import { slateSizeOf } from "../slateMemory";
 import { usePopScale } from "../popScale";
 import { SLATE_TIME_ZONE, slateDateLabel, slateDayOf, stepSlateDate } from "../today";
@@ -168,7 +169,7 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
   const notes = !shape.props.hideNotes;
   const footyNotes = useMemo(() => kit.localNotesStore(), [kit]);
   const notePress = useFootyNotes();
-  useNoteWheel(content);
+  useNoteScroll(content);
   const inExport = useInExport();
   const d = useSyncExternalStore(subscribeData, () => data);
   useEffect(() => load(kit), [kit]);

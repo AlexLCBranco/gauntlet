@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-17
+- GT-66 — Slate notes on the whiteboard: scrolling up and down inside a note works
+  With the pointer on a long Slate note (NBA, Football, NBA + Football, NBA + My Slate), the wheel scrolls the note and never moves the whiteboard, also at the note's ends, clicked into or not, at any size and zoom, and dragging the note's scrollbar scrolls it without picking or moving the Slate.
 - GT-64 — NBA + Football Slate: the football matches fill the empty spot after the last NBA game
   On the "NBA + Football" Slate the football matches now carry on right after the last NBA game in the same grid, each the size of an NBA card with a small "⚽ Football" mark, with no "Football" line starting a new row, and Columns and "Last row" count all the cards together.
 - GT-63 — The Slate on the whiteboard gets CalendarKit's new header and pop-ups

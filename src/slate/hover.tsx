@@ -5,6 +5,7 @@ import type { CalendarData, NightCold, TeamLinks } from "./calendarkit";
 import type { Kit } from "./kit";
 import { hideStripResults } from "./hideScores";
 import { noteField } from "./noteField";
+import { onNoteScrollbar } from "./noteScroll";
 import { InLayer, popLayer } from "./popLayer";
 
 export { InLayer, popLayer };
@@ -204,7 +205,7 @@ export function useSlateHover(kit: Kit, editor: Editor, data: CalendarData | und
     },
     onPointerDownCapture: (e: ReactPointerEvent) => {
       const t = e.target as Element;
-      const note = e.button === 0 ? t.closest?.<HTMLElement>('[data-testid="note"][data-editable]') : null;
+      const note = e.button === 0 && !onNoteScrollbar(t, e.clientX) ? t.closest?.<HTMLElement>('[data-testid="note"][data-editable]') : null;
       if (note) press.current = { x: e.clientX, y: e.clientY, note };
       // GT-63: a plain press on a chip may be a click that pins its popup: the Slate is not picked by it (held until it moves)
       const pin = e.button === 0 && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && !t.closest?.(`a[href], ${OWN_NOTE}`) ? t.closest?.(PINS) : null;
