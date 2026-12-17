@@ -3,6 +3,15 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-17 — GT-52 (no batch): GT-52
+
+**Unblocked:** boardkit BD-11 shipped (v0.0.121), so GT-52 was built in this run.
+**Built:** GT-52. On the whiteboard, select a few words while typing a board's card or list title, or a card free on the page. A small bar shows over them. It makes just those words a colour, bold, slanted, underlined, crossed out or highlighted. The bar's colours are the whiteboard's first, then the dark ones, then "+" for any colour and your recent ones. It stays after a reload, in copies, in saved boards and in the PNG. Each change is one undo. Old boards open as before.
+**Notes:** the bar is BoardKit's own, so pointing at a colour shows its code (like "#e03131"), not a name. BoardKit keeps the exact colour, so a coloured word in a card stays the same colour in dark and light mode (in a text box it follows the mode). The BoardKit copy inside the whiteboard moved to v0.0.121.
+**Tests:** unit 358 ✓ + 26 ✓. New e2e/cardwords.e2e.ts 2 ✓. Full local e2e in 5 parts: 534 ✓, 8 ✗, all failing before this item too (edges 191, mapediting 98, slate 256 ×2, slatecountdown 180, slatemenu 150, slateseries 39, realdata 292). 6 older tests looked for the old title box and were pointed at the new one (cardcopies, cards, clickaway, copies, links, maps). Part 3 hit the 10-minute limit: its unfinished files were run alone. Perf: 7 ✓, 3 ✗ (63, 429 as before; 266 the known hover one).
+**Test by hand:** nothing.
+**Batches waiting:** Q (GT-63, GT-64): GT-63's CalendarKit items have all shipped, so it is ready.
+
 ## 2026-12-16 — Batch P: GT-62
 
 **Built:** GT-62. "Underdog ↗" in a Slate's top line opens Underdog NBA's page on X in a new tab. It works on the NBA Slate at every size and with 1, 2 or 3 columns, and in a saved board. The NBA + Football Slate draws its own top line, so it had no Underdog button at all: now it has one, after "⏱ Countdown". A Football-only Slate has none. A drag that starts on the button still moves the Slate.

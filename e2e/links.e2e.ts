@@ -257,7 +257,7 @@ test("pasting an address while typing in a text, a card or a box makes a link in
   const title = board.locator("[data-card-title] button").first();
   const tb = await box(title);
   await page.mouse.dblclick(tb.x + 6, tb.y + tb.height / 2);
-  const field = page.locator('[data-boardkit-board][data-editing="true"] textarea').first();
+  const field = page.locator('[data-boardkit-board][data-editing="true"] [contenteditable]').first();
   await expect(field).toBeFocused();
   await page.keyboard.press("End");
   await page.keyboard.type(" ");

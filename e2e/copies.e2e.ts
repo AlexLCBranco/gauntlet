@@ -153,7 +153,7 @@ test("a board widget copied and pasted shows a new board with the same lists and
   const title = page.locator(`[id="${copy.id}"] article[data-card-id="${cardId}"] [data-card-title]`);
   const t = (await title.boundingBox())!;
   await page.mouse.dblclick(t.x + 60, t.y + t.height / 2);
-  const field = page.locator(`[id="${copy.id}"] textarea`);
+  const field = page.locator(`[id="${copy.id}"]`).getByRole("textbox", { name: "Card title" });
   await expect(field).toBeFocused();
   await page.keyboard.press("Control+a");
   await page.keyboard.type("Only on the copy");

@@ -531,7 +531,7 @@ test("Both: an edit in the list shows in the map at once, and one in the map sho
   const c = await box(card);
   await page.mouse.dblclick(c.x + c.width / 2, c.y + c.height / 2);
   await expect(page.locator('[data-boardkit-board][data-editing="true"]')).toBeVisible();
-  await expect(page.locator("textarea, input").and(page.locator(":focus"))).toHaveCount(1);
+  await expect(page.locator("textarea, input, [contenteditable]").and(page.locator(":focus"))).toHaveCount(1);
   await page.keyboard.press("Control+a");
   await page.keyboard.type("Card one");
   await page.keyboard.press("Enter");
