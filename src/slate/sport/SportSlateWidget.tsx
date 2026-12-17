@@ -267,7 +267,7 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
     const byId = new Map((games ?? []).map((g) => [g.id, g.game]));
     const header = (
       <div className="fk-slate-header" data-testid="sport-slate-header">
-        <span data-testid="sport-slate-header-label">{kit.slateHeaderLabel(date, nba ? ["NBA", mine ? "My Slate" : "Football"] : mine ? ["My Slate"] : ["Football"])}</span>
+        <span data-testid="sport-slate-header-label">{nba ? headerOf(nba, kit)(date, ["NBA", mine ? "My Slate" : "Football"]) : kit.slateHeaderLabel(date, mine ? ["My Slate"] : ["Football"])}</span>
         {starters && <CountdownButton starters={starters} noun={nba ? "game" : "match"} />}
         {nba && <UnderdogButton />}
       </div>
@@ -417,6 +417,10 @@ function NbaNoteCard({ kit, data, game }: { kit: Kit; data: CalendarData; game: 
   const { SlateCopy } = kit;
   return <SlateCopy data={data} games={one} cols={1} cardWidth={copyCardWidth(kit, data, one, false)} timeZone={SLATE_TIME_ZONE} notes={s.notes} editNotes odds={odds} gameLink={kit.hoopsjunkieLink} gameMenu cold={cold} />;
 }
+
+/** GT-63: a Slate with NBA games has calendarkit's top line ("SLATE · Wed 16-12 · NBA + Football", CK-85); a kit without it, footykit's. */
+const headerOf = (nba: Kit, kit: { slateHeaderLabel: (day: string, sports?: readonly string[]) => string }) =>
+  typeof nba.slateHeaderLabel === "function" ? nba.slateHeaderLabel : kit.slateHeaderLabel;
 
 /** The header's own links: "⏱ Countdown" (GT-16) and "Underdog ↗" (GT-62). */
 const COUNTDOWN_LINK = "a.gs-sport-countdown, a.gs-sport-underdog";

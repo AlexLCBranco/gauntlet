@@ -26,7 +26,8 @@ export { InLayer, popLayer };
     pointer again, which cancelled that grace and kept the popup (GT-9). */
 const noPopup = () => {};
 function closePopupsNow(kit: Kit) {
-  kit.claimPopup(noPopup);
+  // GT-63: by force, so a pinned popup (calendarkit CK-88) closes too
+  kit.claimPopup(noPopup, true);
   kit.releasePopup(noPopup);
 }
 
@@ -54,6 +55,26 @@ export const OWN_NOTE = '[data-testid="note-text"][contenteditable="true"], text
 /** How far a press may move and still be a click on a link. */
 const CLICK_SLOP = 4;
 
+/** GT-63 (calendarkit CK-88): what a click pins the popup of: the record and fatigue tips, a streak, a season series, the game's "⋯". */
+export const PINS = "[data-tip], [data-streak], [data-series-game], [data-game-links]";
+/** How far a press on one of them may move before it is a drag: then the Slate is picked and moves, as before. */
+const PIN_SLOP = 2;
+
+/** The press a click would pin a popup with: `unblock` lets the selection change again. */
+type PinPress = { pin?: Element; shape?: string; unblock?: () => void };
+
+/** Picks the pressed Slate as tldraw would have on the press (its pick was held back while it could be a click). */
+function pickForDrag(editor: Editor, shapeId: string | undefined) {
+  const shape = shapeId ? editor.getShape(shapeId as never) : undefined;
+  if (!shape || !editor.isIn("select.pointing_shape")) return;
+  const outer = editor.getOutermostSelectableShape(shape);
+  const sel = editor.getSelectedShapeIds();
+  if (sel.includes(outer.id) || editor.isAncestorSelected(outer)) return;
+  // inside a pick of several items: the drag moves them all (tldraw's own rule)
+  if (sel.length > 1 && editor.getSelectionRotatedPageBounds()?.containsPoint(editor.inputs.getCurrentPagePoint())) return;
+  editor.setSelectedShapes([outer.id]);
+}
+
 /**
  * The widget's hover and links: spread `handlers` on the widget, give its
  * cards `teamLinks` (TeamLinkContext), render `node`. `date` is the night shown: a team link
@@ -78,6 +99,15 @@ export function useSlateHover(kit: Kit, editor: Editor, data: CalendarData | und
   // GT-24: the game button ("⋯", "❄" on a cold game) opens calendarkit's own little window of links, as on its Slate page
   const links = kit.useGameLinksPopup(data, { cold: kit.liveColdStore() });
   const all = [tooltip, streak, series, links];
+  const allRef = useRef(all);
+  allRef.current = all;
+  // GT-63: the chip a click just unpinned: the pointer still on it opens no hover popup until it leaves the chip
+  const quiet = useRef<Element>(undefined);
+  const hushed = (e: SyntheticEvent) => {
+    if (quiet.current?.contains(e.target as Node)) return true;
+    quiet.current = undefined;
+    return false;
+  };
   const hideRef = useRef(() => {});
   hideRef.current = () => {
     tooltip.handlers.onMouseLeave();
@@ -97,7 +127,9 @@ export function useSlateHover(kit: Kit, editor: Editor, data: CalendarData | und
       first = false;
     });
     const down = (e: PointerEvent) => {
-      if (!(e.target instanceof Node && popLayer().contains(e.target))) closePopupsNow(kit);
+      // GT-63: a press on a Slate's chip may be a click that pins its popup (the hooks close a pinned one elsewhere)
+      const onPin = e.target instanceof Element && e.button === 0 && !!e.target.closest(".tl-shape")?.contains(e.target.closest(PINS)) && !e.target.closest("a[href]");
+      if (!onPin && !(e.target instanceof Node && popLayer().contains(e.target))) closePopupsNow(kit);
       // GT-4: a press anywhere but in the open note saves it and closes it
       // (owner's click-away rule; tldraw may keep the focus where it was)
       const open = noteField(document.activeElement);
@@ -116,26 +148,52 @@ export function useSlateHover(kit: Kit, editor: Editor, data: CalendarData | und
   // new tab when clicked; a note (GT-4) opens for typing. The whiteboard
   // keeps the press (its click never reaches the card), so a drag that
   // starts on one still moves the widget.
-  const press = useRef<{ x: number; y: number; href?: string; note?: HTMLElement }>(undefined);
+  const press = useRef<{ x: number; y: number; href?: string; note?: HTMLElement } & PinPress>(undefined);
   useEffect(() => {
+    // GT-63: a press on a chip that moves is a drag: the Slate is picked (as tldraw would have) and moves, popups close
+    const move = (e: PointerEvent) => {
+      const p = press.current;
+      if (!p?.unblock || Math.hypot(e.clientX - p.x, e.clientY - p.y) <= PIN_SLOP) return;
+      p.unblock();
+      p.unblock = p.pin = undefined;
+      pickForDrag(editor, p.shape);
+      closePopupsNow(kit);
+    };
+    const cancel = () => {
+      press.current?.unblock?.();
+      press.current = undefined;
+    };
     const up = (e: PointerEvent) => {
       const p = press.current;
       press.current = undefined;
+      p?.unblock?.();
       if (!p || Math.hypot(e.clientX - p.x, e.clientY - p.y) > CLICK_SLOP) return;
+      // GT-63 (calendarkit CK-88): a click pins the chip's popup; a second click on it closes it. A kit with no pins: hover only.
+      const pin = p.pin;
+      // a pinned popup still open at the release: this click is on its own chip, and closes it
+      if (pin?.isConnected) quiet.current = popLayer().querySelector("[data-pinned]") ? pin : undefined;
+      if (pin?.isConnected) for (const h of allRef.current) (h.handlers as { onClick?: (e: SyntheticEvent) => void }).onClick?.({ target: pin, currentTarget: pin } as unknown as SyntheticEvent);
       if (p.href) window.open(p.href, "_blank", "noopener");
       // after the whiteboard's own handling of the release (it takes the
       // focus back to its canvas), so the note keeps it
       const note = p.note;
       if (note) setTimeout(() => note.isConnected && note.click());
     };
+    window.addEventListener("pointermove", move, true);
     window.addEventListener("pointerup", up, true);
-    return () => window.removeEventListener("pointerup", up, true);
-  }, []);
+    window.addEventListener("pointercancel", cancel, true);
+    return () => {
+      cancel();
+      window.removeEventListener("pointermove", move, true);
+      window.removeEventListener("pointerup", up, true);
+      window.removeEventListener("pointercancel", cancel, true);
+    };
+  }, [editor, kit]);
   const teamLinks = useMemo<TeamLinks>(() => ({ href: (teamId) => kit.teamCalendarUrl(teamId, date) }), [kit, date]);
 
   const handlers = {
-    onMouseOver: (e: SyntheticEvent) => all.forEach((h) => h.handlers.onMouseOver(e)),
-    onFocus: (e: SyntheticEvent) => all.forEach((h) => h.handlers.onFocus(e)),
+    onMouseOver: (e: SyntheticEvent) => hushed(e) || all.forEach((h) => h.handlers.onMouseOver(e)),
+    onFocus: (e: SyntheticEvent) => hushed(e) || all.forEach((h) => h.handlers.onFocus(e)),
     onMouseLeave: () => hideRef.current(),
     onBlur: tooltip.handlers.onBlur,
     // GT-4: presses in an open note (its field, its ⇄) are the note's
@@ -145,8 +203,18 @@ export function useSlateHover(kit: Kit, editor: Editor, data: CalendarData | und
       if ((e.target as Element).closest?.(OWN_NOTE)) e.stopPropagation();
     },
     onPointerDownCapture: (e: ReactPointerEvent) => {
-      const note = e.button === 0 ? (e.target as Element).closest?.<HTMLElement>('[data-testid="note"][data-editable]') : null;
+      const t = e.target as Element;
+      const note = e.button === 0 ? t.closest?.<HTMLElement>('[data-testid="note"][data-editable]') : null;
       if (note) press.current = { x: e.clientX, y: e.clientY, note };
+      // GT-63: a plain press on a chip may be a click that pins its popup: the Slate is not picked by it (held until it moves)
+      const pin = e.button === 0 && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && !t.closest?.(`a[href], ${OWN_NOTE}`) ? t.closest?.(PINS) : null;
+      if (pin) {
+        const unblock = editor.sideEffects.registerBeforeChangeHandler("instance_page_state", (prev, next) =>
+          next.selectedShapeIds === prev.selectedShapeIds ? next : { ...next, selectedShapeIds: prev.selectedShapeIds },
+        );
+        press.current?.unblock?.();
+        press.current = { x: e.clientX, y: e.clientY, pin, shape: pin.closest<HTMLElement>(".tl-shape")?.dataset.shapeId, unblock };
+      }
       const a = e.button === 0 ? (e.target as Element).closest?.<HTMLAnchorElement>("a[href]") : null;
       if (!a) return;
       const team = kit.teamLinkTarget(a);

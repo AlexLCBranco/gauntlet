@@ -18,6 +18,8 @@ type Snapshot = { matches: Match[] };
 /** The Slate day of an instant: São Paulo's day (UTC-3, no summer time), starting at 05:00. */
 const slateDay = (t: string) => new Date(Date.parse(t) - 8 * 3_600_000).toISOString().slice(0, 10);
 const nextDay = (d: string) => new Date(Date.parse(`${d}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+/** GT-63 (calendarkit CK-85): the header's weekday of a night, "Wed". */
+const weekday = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" });
 /** 12:00 in São Paulo on `date`. */
 const noonOn = (date: string) => new Date(`${date}T15:00:00Z`);
 
@@ -239,7 +241,7 @@ test("GT-25: a Combined Slate has a block per sport, the NBA's on top, each unde
   const w = widget(page, "shape:mix");
   await expect(w).toHaveAttribute("data-state", "ready", { timeout: 30_000 });
   const [, m, d] = date.split("-");
-  await expect(w.getByTestId("sport-slate-header-label")).toHaveText(`SLATE · ${d}-${m} · NBA + Football`);
+  await expect(w.getByTestId("sport-slate-header-label")).toHaveText(`SLATE · ${weekday(date)} ${d}-${m} · NBA + Football`);
 
   const got = await cells(page);
   const nba = got.filter((c) => c.sport === "nba");

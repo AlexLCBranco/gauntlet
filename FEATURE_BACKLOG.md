@@ -17,15 +17,6 @@ Dropped, never built, IDs not to be reused: GT-65 (2026-12-16, the "GAME Spurs @
 ## Ready
 
 
-### GT-63 — The Slate on the whiteboard gets CalendarKit's new header and pop-ups
-**In short:** A Slate on the whiteboard reads "SLATE · Wed 16-12 · NBA", shows one "Both: back-to-back meeting…" line, and a click keeps a pop-up open.
-**Batch:** Q
-From the owner, 2026-12-16 (his screenshot of the header was the whiteboard's Slate).
-Blocked: waits for calendarkit CK-85, calendarkit CK-86, calendarkit CK-87, calendarkit CK-88
-- Move CalendarKit's pinned copy to the version that has all four. Every Slate kind (NBA, NBA + Football, NBA + My Slate, saved boards) shows the weekday in its top line; the Football part of the line is FootyKit's and is not changed here.
-- A click on a chip inside a Slate pins its pop-up (CK-88) only if that click does not select or move the Slate in a way the owner would notice; if it does, leave hover as it is and say so in the report.
-**Tests:** e2e: the NBA Slate's top line has the weekday; the combined Slate's too; older Slate tests follow the new line.
-
 ### GT-64 — NBA + Football Slate: the football matches fill the empty spot after the last NBA game
 **In short:** On the "NBA + Football" Slate the football matches carry on right after the last NBA game, in the same grid, with no empty spot and no new row just for football.
 **Batch:** Q
