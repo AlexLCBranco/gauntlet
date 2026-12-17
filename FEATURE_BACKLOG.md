@@ -17,17 +17,6 @@ Dropped, never built, IDs not to be reused: GT-65 (2026-12-16, the "GAME Spurs @
 ## Ready
 
 
-### GT-64 — NBA + Football Slate: the football matches fill the empty spot after the last NBA game
-**In short:** On the "NBA + Football" Slate the football matches carry on right after the last NBA game, in the same grid, with no empty spot and no new row just for football.
-**Batch:** Q
-From the owner, 2026-12-16, with a screenshot of the 16-12 NBA + Football Slate (13 NBA games, 5 football): "u can see that this is fucked up still, i thot we fixed it on an earlier batch".
-**Answered (2026-12-16):** which part is it: A) the empty spot next to Lakers @ Wolves (GT-57 filled that spot only on "NBA + My Slate", this Slate still has "FOOTBALL · 5" starting on a new row), B) the Slate's selection box being bigger than the Slate, C) football team names cut short ("Bournemou…"), or D) something else (say what)? → A. The owner's picture, a dot for an NBA game and a 1 for a football match, 8 NBA and 4 football in 3 columns: today it is "... / ... / .. / 111 / 1", he wants "... / ... / ..1 / 111".
-- Do on "NBA + Football" exactly what GT-57 did on "NBA + My Slate": the football matches continue in the NBA games' grid, starting in the free spot next to the last NBA game, each the size of an NBA card with the small "⚽ Football" mark; Columns and "Last row" count all the cards together. Use GT-57's code, not a second copy of it.
-- Owner, 2026-12-16: in this shared grid the football cards "could adjust a little", so fitting them to the NBA card's size (the stadium line moving or going into the hover, as on "NBA + My Slate") is fine.
-- The "FOOTBALL · n" line that starts football on a new row goes, as on "NBA + My Slate"; the top line keeps "NBA + Football". If "NBA + My Slate" shows the two counts somewhere, show them the same way here.
-- A night with no NBA games, or no football, looks as it does today. Notes, marks, hide scores, hover windows and the saved boards keep working on both kinds of card.
-**Tests:** e2e: a night with 13 NBA games and 5 football matches in 2 columns: the first football card sits beside the last NBA card, no empty spot before the last row; 8 + 4 in 3 columns gives rows of 3, 3, 3, 3; Columns 1 · 2 · 3 and "Last row" still work; a Slate already on a board reflows the same way after reload.
-
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 ### GT-18 — Arrows attach to one card

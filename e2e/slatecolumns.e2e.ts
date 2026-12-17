@@ -233,29 +233,29 @@ test("GT-34: My Slate: 5 starred matches in 3 columns, the last 2 left, in the m
   await reloadKeeps(page, id, SPORT, cells, { cols: 3, lastRow: "right" }, 5);
 });
 
-test("GT-34: NBA + Football Slate: the columns go per sport block, the NBA cards never shrink; the last row of each block is placed; reload keeps it", async ({ page }) => {
+test("GT-34, GT-64: NBA + Football Slate: one grid, the columns and the last row count all the cards; the NBA cards never shrink; reload keeps it", async ({ page }) => {
   const raw = (await (await page.request.get("/calendar/data/schedule.json")).json()) as Raw;
   const nba: Record<string, number> = {};
   for (const d of raw.leagueSchedule.gameDates) for (const g of d.games) if (g.gameId.startsWith("002") && g.gameDateTimeUTC) nba[slateDay(g.gameDateTimeUTC)] = (nba[slateDay(g.gameDateTimeUTC)] ?? 0) + 1;
   const foot = await footyDays(page);
-  // a day with both, whose NBA block leaves a last row in 3 columns
+  // a day with both, whose cards together leave a last row in 3 columns
   const date = Object.keys(foot)
-    .filter((d) => (nba[d] ?? 0) > 3 && nba[d]! % 3 !== 0 && foot[d]!.length >= 2)
+    .filter((d) => (nba[d] ?? 0) > 3 && (nba[d]! + foot[d]!.length) % 3 !== 0 && foot[d]!.length >= 2)
     .sort((a, b) => foot[b]!.length - foot[a]!.length)[0]!;
   expect(date, "a day with NBA games and football matches").toBeTruthy();
   await open(page, date);
   const id = "shape:mix";
   await place(page, id, SPORT, { date, sports: "nba+football" });
   const w = widgetOf(page, id, SPORT);
-  const nbaCells = w.locator('[data-testid="sport-slate-block"][data-sport="nba"] [data-testid="sport-slate-cell"]');
-  const footCells = w.locator('[data-testid="sport-slate-block"][data-sport="football"] [data-testid="sport-slate-cell"]');
-  const nN = await nbaCells.count();
-  const nF = await footCells.count();
+  // GT-64: one grid (no block per sport)
+  await expect(w.getByTestId("sport-slate-block")).toHaveCount(1);
+  const all = w.locator('[data-testid="sport-slate-cell"]');
+  const nbaCells = w.locator('[data-testid="sport-slate-cell"][data-sport="nba"]');
+  const n = await all.count();
   const nbaCard = () => nbaCells.first().locator(".ck-slate-card").evaluate((c) => [c.getBoundingClientRect().width / ((c.closest(".gs-slate") as HTMLElement).getBoundingClientRect().width / (c.closest(".gs-slate") as HTMLElement).offsetWidth)].map(Math.round)[0]);
   const cardW = await nbaCard();
-  await switchColumns(page, id, nbaCells, nN);
-  expect(await columnsOf(footCells)).toBe(Math.min(3, nF));
+  await switchColumns(page, id, all, n);
   expect(await nbaCard()).toBe(cardW);
-  await lastRowPlaces(page, id, nbaCells, nN % 3);
-  await reloadKeeps(page, id, SPORT, nbaCells, { cols: 3, lastRow: "right" }, nN);
+  await lastRowPlaces(page, id, all, n % 3);
+  await reloadKeeps(page, id, SPORT, all, { cols: 3, lastRow: "right" }, n);
 });

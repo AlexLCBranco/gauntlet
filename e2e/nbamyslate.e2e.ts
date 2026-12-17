@@ -200,17 +200,17 @@ test("GT-57: 11 NBA games + 1 picked match make one grid: the match fills row 6,
   await expect(page.getByTestId("comp-popup")).toHaveCount(0);
 });
 
-test("GT-57: 10 NBA games + 1 picked match: the match starts a new row; NBA + Football keeps its two blocks", async ({ page }) => {
+test("GT-57: 10 NBA games + 1 picked match: the match starts a new row; GT-64: NBA + Football is one grid too", async ({ page }) => {
   const { date, starred } = await open(page, (d) => [d[0]!], (n) => n === 10, 1);
   await place(page);
   const cards = rowsCols(await grid(page));
   expect(cards.length).toBe(11);
   expect(cards[10]).toMatchObject({ sport: "football", id: starred[0], row: 6, col: 1 });
   await expect(widget(page)).toHaveAttribute("data-last-row", "left");
-  // the other kind, "NBA + Football" (all matches), still has a block per sport
+  // GT-64: the other kind, "NBA + Football" (all matches), is one grid too, with no football heading
   await page.evaluate((date) => void (window as any).editor.createShape({ id: "shape:both", type: "sport-slate", x: 900, y: 150, props: { date, sports: "nba+football" } }), date);
   const both = page.locator('[data-testid="sport-slate-widget"][data-sports="nba+football"]');
   await expect(both).toHaveAttribute("data-state", "ready", { timeout: 30_000 });
-  await expect(both.getByTestId("sport-slate-block")).toHaveCount(2);
-  await expect(both.locator('[data-testid="sport-slate-heading"][data-sport="football"]')).toHaveText(/Football · \d+/);
+  await expect(both.getByTestId("sport-slate-block")).toHaveCount(1);
+  await expect(both.locator('[data-testid="sport-slate-heading"][data-sport="football"]')).toHaveCount(0);
 });

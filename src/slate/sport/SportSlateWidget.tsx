@@ -64,7 +64,8 @@ import "./sport.css";
 // GT-57 (owner, 2026-12-14: "they should work as one slate"), "NBA + My Slate" only: one grid, the NBA games first,
 // then the picked matches straight after (the first in the free spot of the last NBA row), no "My Slate" heading. A
 // football card takes exactly one NBA spot: fitted inside an NBA card's width and height (fitOneGrid), and the
-// columns and "Last row" count all the cards together. "NBA + Football" keeps its two blocks (GT-25).
+// columns and "Last row" count all the cards together. GT-64 (owner, 2026-12-16): "NBA + Football" the same, on a day
+// with both; a day with only one of them keeps its one block (GT-25).
 
 // footykit's data: fetched and indexed once per kit (its loader keeps the
 // one promise), shared by every Football Slate on every page. The font is
@@ -186,7 +187,6 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
   // GT-33, "My Slate": only the matches starred in footykit (its stars' store: this browser's, followed across tabs,
   // so a star given or taken there shows or drops its card here at once)
   const mine = isMine(shape.props.sports);
-  const oneGrid = !!nba && mine;
   const picks = useMemo(() => (mine ? kit.localPicksStore() : undefined), [kit, mine]);
   const picked = kit.usePicks(picks, mine);
   const footy = useMemo(() => (ready ? (mine ? kit.slatePickedMatches(ready, date, picked) : kit.slateMatches(ready, date)) : null), [kit, ready, date, mine, picked]);
@@ -199,6 +199,8 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
     ];
     return all.map((e, i) => ({ e, i })).sort((a, b) => a.e.startMs - b.e.startMs || a.i - b.i).map((x) => x.e);
   }, [footy, games, nba]);
+  // GT-57, GT-64: one grid, the football straight after the last NBA game ("NBA + Football": only on a day with both)
+  const oneGrid = !!nba && (mine || (!!matches?.some((m) => m.sport === "nba") && !!matches.some((m) => m.sport === "football")));
   // GT-16: what the header's "⏱ Countdown" button counts to: every match of the day, and on a Combined Slate every
   // NBA game too (named as calendarkit names them; a kit too old to name them leaves them out)
   const starters = useMemo<Starter[] | null>(() => {
@@ -324,7 +326,7 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
             <div className="gs-sport-block gs-sport-one" data-testid="sport-slate-block" data-sport="all" style={{ gridTemplateColumns: tracks(matches.length) }}>
               {oneList(matches).map(cell)}
             </div>
-            {!matches.some((m) => m.sport === "football") && (
+            {mine && !matches.some((m) => m.sport === "football") && (
               <div className="gs-sport-heading gs-sport-none" data-testid="sport-slate-no-picks">
                 No football games picked for this day
               </div>

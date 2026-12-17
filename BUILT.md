@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-17
+- GT-64 — NBA + Football Slate: the football matches fill the empty spot after the last NBA game
+  On the "NBA + Football" Slate the football matches now carry on right after the last NBA game in the same grid, each the size of an NBA card with a small "⚽ Football" mark, with no "Football" line starting a new row, and Columns and "Last row" count all the cards together.
 - GT-63 — The Slate on the whiteboard gets CalendarKit's new header and pop-ups
   Every Slate with NBA games now reads like "SLATE · Wed 16-12 · NBA" (also "NBA + Football" and "NBA + My Slate"), the season-series pop-up shows one "Both:" line for a back-to-back meeting, and a click on a chip (record, streak, series, ⋯) keeps its pop-up open until you click elsewhere, press Escape or click the chip again, without picking or moving the Slate.
 - GT-52 — Board cards and list titles: colour only the words you selected

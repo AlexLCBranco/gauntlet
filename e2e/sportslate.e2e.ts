@@ -233,7 +233,7 @@ async function bothDay(page: Page) {
   return { raw, date, games: nba[date]! };
 }
 
-test("GT-25: a Combined Slate has a block per sport, the NBA's on top, each under its heading and in start-time order; an NBA card is 509 × 78 and fills its cell with no frame of its own; the football cards are drawn smaller to the NBA's width", async ({ page }) => {
+test("GT-25, GT-64: a Combined Slate is one grid, the NBA games first then the football, each in start-time order, under one \"NBA · n\" heading; an NBA card is 509 × 78 and fills its cell with no frame of its own; a football card fits inside an NBA spot", async ({ page }) => {
   await page.route("**/calendar/api/odds**", (r) => r.fulfill({ status: 404, body: "" }));
   const { date, games } = await bothDay(page);
   await open(page);
@@ -249,30 +249,35 @@ test("GT-25: a Combined Slate has a block per sport, the NBA's on top, each unde
   expect(foot.length).toBeGreaterThan(0);
   // every NBA game of that Slate day, and only those
   expect(nba.map((c) => c.id).sort()).toEqual(games.map((g) => g.gameId).sort());
-  // football together and NBA together, the NBA first; each sport in its own block, in start order
+  // football together and NBA together, the NBA first, in start order
   expect(got.map((c) => c.sport)).toEqual([...nba.map(() => "nba"), ...foot.map(() => "football")]);
   for (const list of [nba, foot]) {
     const starts = list.map((c) => Date.parse(c.start));
     expect(starts).toEqual([...starts].sort((a, b) => a - b));
   }
-  // a thin heading on each block: the sport and how many
-  await expect(w.getByTestId("sport-slate-heading")).toHaveText([`NBA · ${nba.length}`, `Football · ${foot.length}`]);
-  // football cards made smaller by the same amount each way, to the NBA card's width
-  const footH = Math.round(((96 * 509) / 561) * 10) / 10;
+  // GT-64: one thin heading, the NBA's (as on "NBA + My Slate"); no football heading
+  await expect(w.getByTestId("sport-slate-heading")).toHaveText([`NBA · ${nba.length}`]);
   for (const c of got) {
     expect(c.mark, c.id).toBe(c.sport);
-    expect(c.block, c.id).toBe(c.sport);
-    // no box inside a box: the card fills its cell, and the cell's line is its only border
-    expect(c.gaps, c.id).toEqual([0, 0, 0, 0]);
+    expect(c.block, c.id).toBe("all");
     expect(c.frame, c.id).toBe(0);
-    expect(c.card![0], c.id).toBeCloseTo(509, 0);
-    expect(c.card![1], c.id).toBeCloseTo(c.sport === "nba" ? 78 : footH, 0);
+    if (c.sport === "nba") {
+      // no box inside a box: the card fills its cell, and the cell's line is its only border
+      expect(c.gaps, c.id).toEqual([0, 0, 0, 0]);
+      expect(c.card![0], c.id).toBeCloseTo(509, 0);
+      expect(c.card![1], c.id).toBeCloseTo(78, 0);
+    } else {
+      // a football card fits inside one NBA spot (GT-57's fitting)
+      expect(c.card![0], c.id).toBeLessThanOrEqual(509.5);
+      expect(c.cell[1], c.id).toBeCloseTo(78, 0);
+      expect(c.card![1], c.id).toBeLessThanOrEqual(78.5);
+    }
   }
-  // both blocks are two columns of 509 px cells sharing their borders: one clean rectangle
+  // two columns of 509 px cells sharing their borders: one clean rectangle
   const widths = await w.getByTestId("sport-slate-block").evaluateAll((els) => els.map((el) => [el.getAttribute("data-sport"), (el as HTMLElement).offsetWidth, (el as HTMLElement).offsetLeft]));
   const full = await w.locator(".gs-sport-grid").evaluate((el) => el.offsetWidth);
   expect(full).toBe(2 * 508 + 1);
-  expect(widths).toEqual([["nba", full - 1, 0], ["football", full - 1, 0]]);
+  expect(widths).toEqual([["all", full - 1, 0]]);
   // the widget's box ends where the last block ends
   const end = await w.evaluate((root) => {
     const last = [...root.querySelectorAll('[data-testid="sport-slate-cell"]')].pop()!.getBoundingClientRect();
