@@ -3,6 +3,16 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-17 — Batch R: GT-66
+
+**Resumed:** the session before was cut off (the PC went off). It had left only a test file, not committed, and no code change. The test was kept and fixed (it set the Slate's size the wrong way, and its football note was on a match the Slate did not show).
+**What went wrong before (tried on the whiteboard, NBA and Football Slates):** the wheel over a long note not clicked into did nothing at all: the note did not move and the whiteboard did not move either. Dragging the note's scrollbar picked and moved the Slate instead. Clicked into, the wheel worked. The size of the Slate and the page zoom made no difference.
+**Why:** the whiteboard took every turn of the wheel for itself unless the note was open for typing. FootyKit's note also sends the wheel on to the page behind it (right on FootyKit's own site, where there is a page to scroll). A press on the scrollbar went to the whiteboard too. The fix is on the whiteboard's side; CalendarKit and FootyKit are unchanged.
+**Built:** GT-66. With the pointer on a long note, the wheel scrolls the note, clicked into or not. At the note's end, more wheel does nothing. The whiteboard never moves or zooms while the pointer is on the note. Dragging the scrollbar scrolls the note and never picks or moves the Slate. This works on the NBA, Football, NBA + Football and NBA + My Slate Slates, at every size and zoom.
+**Tests:** unit 358 ✓ + 26 ✓. New e2e/notescroll.e2e.ts 9 ✓ (all 9 fail on the old code). Full local e2e in 5 parts: 546 ✓, 6 ✗, all failing before this batch too (edges 191, slate 256 ×2, slatecountdown 180, slatemenu 150, slateseries 39). Part 4 hit the 10-minute limit, so its unfinished files were run again. Perf: 8 ✓, 2 ✗ (63 and 429, as before).
+**Test by hand:** only the feel. Turn the wheel on a long note with your own mouse and trackpad. A test can't judge if it feels smooth.
+**Batches waiting:** S (GT-67).
+
 ## 2026-12-17 — Batch Q: GT-63, GT-64
 
 **Unblocked:** calendarkit CK-85 (v1.141.0), CK-86 (v1.142.0), CK-87 (v1.143.0) and CK-88 (v1.144.0) had all shipped, so GT-63 was built in this run.
