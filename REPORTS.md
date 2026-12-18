@@ -3,6 +3,16 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-18 — Batch A: GT-68, GT-70
+
+**Why the box flashed (tried on a local build):** a press anywhere on a Slate picked the whole Slate at once, so the box (Opacity, Layers, Actions) came up. Then the click did its own thing: a note opened for typing and the box hid for it, a link opened a tab, the Board button dropped the pick. That is the split-second box.
+**Built:** GT-68. A click on a card, a note, a chip, a link or the "⋯" inside a Slate no longer picks it, so the box never shows. The same for the links and ⟳ on the Bets and Stats widgets. A click on a Slate's top line still picks it and shows the box. A drag that starts on a card still moves the Slate. A press right at a Slate's edge still resizes it. (The Bets cards themselves take no clicks: a press there picks the widget, as on a picture.)
+**Built:** GT-70. The "⏱ Countdown" button is gone from every Slate on the whiteboard. Nothing is left in its place. Kept as idea I-13.
+**Blocked:** GT-69 (the "@" opens both schedules). CalendarKit's Slate kit does not give the whiteboard what the "@" needs. I wrote calendarkit CK-116 for it. GT-69 builds itself once CK-116 ships.
+**Tests:** unit 353 ✓ + 26 ✓. New: styleflash.e2e.ts 3 ✓ and nocountdown.e2e.ts 1 ✓ (both fail on the old code). Full local e2e in 5 parts: about 560 ✓. 5 ✗ failed before this batch too (edges 191, slate 256 ×2, slatemenu 150, slateseries 39). slatehover 305 and 569 and slate 1082 failed once in a long run and pass alone. Perf: 8 ✓, 2 ✗ (63 and 429, as before).
+**Test by hand:** only the feel. Click around inside a Slate and check nothing feels off. A test can't judge that.
+**Batches waiting:** A (GT-69, blocked), B (GT-71), C (GT-72, GT-73), D (GT-74), E (GT-75).
+
 ## 2026-12-17 — Batch S: GT-67
 
 **What happened before (tried on the whiteboard, every Slate at sizes 0.6, 1 and 1.6):** all the football pop-ups already worked: streak games, season-series squares and ◀ ▶, the "⋯" links. Most NBA pop-ups worked too. Two did not. (1) The "4in6"-style pop-up with day squares: at small sizes the pop-up closed on the way to a square, and the click then picked the Slate. (2) The streak pop-up's top link ("injuries"): going straight to it from the chip, the pop-up closed before the pointer got there (sizes 1 and 1.6).
