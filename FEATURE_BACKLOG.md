@@ -23,12 +23,6 @@ Owner, 2026-12-18: "the @ in the calendarkits slate gauntlet should direct me to
 Blocked: waits for calendarkit CK-116 (2026-12-18: the "@" is a link only under calendarkit's `MatchupLinkContext`, and the Slate kit the whiteboard loads at run time does not export it, nor `matchupTarget`, `MATCHUP_TIP` or the matchup page's address; CK-116 asks calendarkit to export them)
 **Tests:** e2e: click "@" on a card at 100% and at a small widget size: a new tab opens calendarkit's matchup page for that game; the Slate is not picked.
 
-### GT-70 — No Countdown button on the whiteboard's Slates
-**In short:** The "Countdown" button is gone from the top line of every Slate on the whiteboard.
-**Batch:** A
-Owner, 2026-12-18: "cut the live scores thing from everything man nd keep it as an idea or something ill do it when i have more resources same for countdown". Remove the "⏱ Countdown" button from the header of every Slate kind on the whiteboard and on game boards (calendarkit's link and the gauntlet's own `gs-sport-countdown`), with its code, styles and tests. The header's other things (date, kind, Underdog link) stay where they are, with no gap left. Kept as IDEAS.md I-13. (calendarkit CK-114 and footykit FK-140 remove it on the sites, together with the live scores window.)
-**Tests:** e2e: no Slate kind shows a Countdown button; the header has no empty gap.
-
 ### GT-71 — A game's bets on its Slate card
 **In short:** On a Slate on the whiteboard, a game you have bets on shows a small mark on its "⋯" button, and the "⋯" menu lists those bets.
 **Batch:** B

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type FocusEvent as ReactFocusEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore, type CSSProperties, type FocusEvent as ReactFocusEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { useEditor, useValue, type Editor } from "tldraw";
 
 import { fitBoard } from "../../boards/fit";
@@ -20,7 +20,6 @@ import { copyCardWidth, retrySlateData, slateRoom, storesOf, useNightOdds, useSl
 import { slateSizeOf } from "../slateMemory";
 import { usePopScale } from "../popScale";
 import { SLATE_TIME_ZONE, slateDateLabel, slateDayOf, stepSlateDate } from "../today";
-import { countdownOf, countdownTip, startTime, type Starter } from "./countdown";
 import { FOOTY_POPUPS, useFootyPopups, useFootyPress } from "./footyHover";
 import { useFootyNotes } from "./footyNotes";
 import { checkFootyKit, getFootyKit, subscribeFootyKit, type FootyKit } from "./footyKit";
@@ -202,30 +201,7 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
   }, [footy, games, nba]);
   // GT-57, GT-64: one grid, the football straight after the last NBA game ("NBA + Football": only on a day with both)
   const oneGrid = !!nba && (mine || (!!matches?.some((m) => m.sport === "nba") && !!matches.some((m) => m.sport === "football")));
-  // GT-16: what the header's "⏱ Countdown" button counts to: every match of the day, and on a Combined Slate every
-  // NBA game too (named as calendarkit names them; a kit too old to name them leaves them out)
-  const starters = useMemo<Starter[] | null>(() => {
-    if (!ready || !footy || (nba && !games)) return null;
-    const shown = new Set(footy.map((m) => m.id));
-    const out: Starter[] = [];
-    // every match of the snapshot: a starred one can be a club's that is not followed (not in byDay)
-    for (const list of [ready.snap.matches])
-      for (const m of list) {
-        if (!shown.delete(m.id)) continue;
-        const start = Date.parse(m.t);
-        const teams = `${ready.team(m.h).short}–${ready.team(m.a).short} ${startTime(start, SLATE_TIME_ZONE)}`;
-        out.push({ start, toCome: m.st === "pre" && !m.tbd, counts: !m.tbd && m.st !== "ppd" && m.st !== "can", name: (first) => `${first ? "First" : "Next"} match · ${teams}` });
-      }
-    const nameOf = nba?.countdownName;
-    if (nba && typeof nameOf === "function")
-      for (const g of games ?? []) {
-        const start = g.start;
-        if (start === undefined) continue;
-        out.push({ start, toCome: g.game.status !== "final" && g.game.status !== "live", counts: true, name: (first) => nameOf({ game: g.game, start, first }, SLATE_TIME_ZONE) });
-      }
-    return out;
-  }, [ready, footy, nba, games]);
-  const links = useLinkPress(COUNTDOWN_LINK);
+  const links = useLinkPress(HEADER_LINK);
   // GT-24: the football cards hover and click as on footykit's own Slate
   const footyPress = useFootyPress();
   useFootyPopups(content, editor, !!ready);
@@ -271,7 +247,6 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
     const header = (
       <div className="fk-slate-header" data-testid="sport-slate-header">
         <span data-testid="sport-slate-header-label">{nba ? headerOf(nba, kit)(date, ["NBA", mine ? "My Slate" : "Football"]) : kit.slateHeaderLabel(date, mine ? ["My Slate"] : ["Football"])}</span>
-        {starters && <CountdownButton starters={starters} noun={nba ? "game" : "match"} />}
         {nba && <UnderdogButton />}
       </div>
     );
@@ -350,7 +325,7 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
     );
     // GT-24: the NBA cards hover and click as on the NBA Slate
     return nba && nbaReady ? <NbaHover kit={nba} data={nbaReady} date={date} scores={{ hidden: hideScores, shown: shownScores }}>{all}</NbaHover> : all;
-  }, [kit, nba, mine, oneGrid, hideScores, shownScores, SlateMatchCard, ready, nbaReady, games, matches, starters, date, teamLink, notes, footyNotes, cols, lastRow]);
+  }, [kit, nba, mine, oneGrid, hideScores, shownScores, SlateMatchCard, ready, nbaReady, games, matches, date, teamLink, notes, footyNotes, cols, lastRow]);
   // GT-34: "Last row:" shows while a last row is not full (on an NBA + Football Slate, either block's)
   const lastRowOpen = !!matches && (nba && !oneGrid ? (["nba", "football"] as const).some((sp) => lastRowCount(matches.filter((m) => m.sport === sp).length, cols) > 0) : lastRowCount(matches.length, cols) > 0);
 
@@ -425,8 +400,8 @@ function NbaNoteCard({ kit, data, game }: { kit: Kit; data: CalendarData; game: 
 const headerOf = (nba: Kit, kit: { slateHeaderLabel: (day: string, sports?: readonly string[]) => string }) =>
   typeof nba.slateHeaderLabel === "function" ? nba.slateHeaderLabel : kit.slateHeaderLabel;
 
-/** The header's own links: "⏱ Countdown" (GT-16) and "Underdog ↗" (GT-62). */
-const COUNTDOWN_LINK = "a.gs-sport-countdown, a.gs-sport-underdog";
+/** The header's own link: "Underdog ↗" (GT-62). (GT-70: the "⏱ Countdown" button is gone.) */
+const HEADER_LINK = "a.gs-sport-underdog";
 /** What is footykit's: a football card, and its hover windows (drawn in the card or on the page itself). */
 const FOOTBALL_CELL = `.gs-sport-cell[data-sport="football"], ${FOOTY_POPUPS}`;
 
@@ -434,7 +409,7 @@ const FOOTBALL_CELL = `.gs-sport-cell[data-sport="football"], ${FOOTY_POPUPS}`;
  * GT-24: a Combined Slate's NBA cards behave as the NBA Slate's (../hover.tsx, the same code): calendarkit's hover
  * popups (record and fatigue tooltips, streak, season series) in the page's one popup layer, with the same closing
  * rules (GT-9), and its links (↗, a final score, a team name, a game in a popup) opening in a new tab on a click; a
- * press that moves still moves the widget. The header's Countdown link stays the widget's own (useLinkPress).
+ * press that moves still moves the widget. The header's Underdog link stays the widget's own (useLinkPress).
  */
 function NbaHover({ kit, data, date, scores, children }: { kit: Kit; data: CalendarData; date: string; scores: { hidden: boolean; shown: readonly string[] }; children: ReactNode }) {
   const editor = useEditor();
@@ -442,7 +417,7 @@ function NbaHover({ kit, data, date, scores, children }: { kit: Kit; data: Calen
   const { TeamLinkContext } = kit;
   // not the header's link, and not a football card: those are footykit's (footyHover.ts). Its streak chips carry the
   // same mark as calendarkit's (data-streak), which opened an empty NBA window next to footykit's own.
-  const own = (e: { target: EventTarget }) => !(e.target as Element).closest?.(`${COUNTDOWN_LINK}, ${FOOTBALL_CELL}`);
+  const own = (e: { target: EventTarget }) => !(e.target as Element).closest?.(`${HEADER_LINK}, ${FOOTBALL_CELL}`);
   const football = (e: { target: EventTarget }) => !!(e.target as Element).closest?.(FOOTBALL_CELL);
   const handlers = {
     ...hover.handlers,
@@ -461,41 +436,17 @@ function NbaHover({ kit, data, date, scores, children }: { kit: Kit; data: Calen
   );
 }
 
-/**
- * GT-16: the header's "⏱ Countdown" button, as footykit's and calendarkit's Slates have it: halftime-timer in a new
- * tab, on a timer that ends when the day's first game starts (the next one once it has). No timer runs here: the time
- * is read when the button is drawn and again when the pointer reaches it, so the link is right when it is used.
- */
-function CountdownButton({ starters, noun }: { starters: readonly Starter[]; noun: "game" | "match" }) {
-  const [now, setNow] = useState(() => Date.now());
-  const read = () => setNow(Date.now());
-  const c = countdownOf(starters, now);
-  if (!c) {
-    const none = noun === "game" ? "No more games today" : "No more matches today";
-    return (
-      <span className="gs-sport-countdown gs-disabled" role="link" aria-disabled="true" aria-label={`Countdown: ${none}`} title={none} data-testid="sport-slate-countdown" data-capture-exclude="true" onPointerEnter={read}>
-        ⏱ Countdown
-      </span>
-    );
-  }
-  return (
-    <a className="gs-sport-countdown" href={c.url} target="_blank" rel="noopener noreferrer" draggable={false} title={countdownTip(c, noun)} aria-label={`Countdown to ${c.name}`} data-testid="sport-slate-countdown" data-capture-exclude="true" onPointerEnter={read} onPointerDown={read}>
-      ⏱ Countdown
-    </a>
-  );
-}
-
-/** GT-62: Underdog NBA's page on X, as calendarkit's NBA Slate has it after its Countdown (CK-73, UnderdogLink). */
+/** GT-62: Underdog NBA's page on X, as calendarkit's NBA Slate has it (CK-73, UnderdogLink). */
 const UNDERDOG_URL = "https://x.com/UnderdogNBA";
 const UNDERDOG_TIP = "Underdog NBA on X: who is in, who is out, starting fives";
 
 /**
  * GT-62: "Underdog ↗" on a Slate with NBA games. The Combined Slate draws its own header line, so it draws the link
- * calendarkit puts in the NBA Slate's. Opened by useLinkPress, as the Countdown is.
+ * calendarkit puts in the NBA Slate's. Opened by useLinkPress.
  */
 function UnderdogButton() {
   return (
-    <a className="gs-sport-countdown gs-sport-underdog" href={UNDERDOG_URL} target="_blank" rel="noopener noreferrer" draggable={false} title={UNDERDOG_TIP} data-testid="underdog-link" data-capture-exclude="true">
+    <a className="gs-sport-underdog" href={UNDERDOG_URL} target="_blank" rel="noopener noreferrer" draggable={false} title={UNDERDOG_TIP} data-testid="underdog-link" data-capture-exclude="true">
       Underdog ↗
     </a>
   );

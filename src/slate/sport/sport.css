@@ -109,10 +109,10 @@
   line-height: 14px;
 }
 
-/* GT-16: the header's "⏱ Countdown" button (halftime-timer): a quiet pill
-   after the label, as calendarkit's; the line keeps its height. It takes the
-   pointer itself (the widget lets presses through to the whiteboard). */
-.gs-sport-countdown {
+/* GT-62: the header's "Underdog ↗" link: a quiet pill after the label, as calendarkit's; the line keeps its height.
+   It takes the pointer itself (the widget lets presses through to the whiteboard). (GT-70: the "⏱ Countdown" pill
+   that stood before it is gone.) */
+.gs-sport-underdog {
   display: inline-block;
   margin-left: 10px;
   padding: 0 7px;
@@ -128,13 +128,9 @@
   cursor: pointer;
   pointer-events: auto;
 }
-a.gs-sport-countdown:hover {
+a.gs-sport-underdog:hover {
   color: var(--fk-text);
   border-color: var(--fk-muted);
-}
-.gs-sport-countdown.gs-disabled {
-  opacity: 0.5;
-  cursor: default;
 }
 
 /* GT-24: the football cards take the pointer, for footykit's own hover windows and links (footyHover.ts); a press
@@ -175,8 +171,6 @@ body > .fk-pop {
   cursor: text;
 }
 
-/* GT-62: "Underdog ↗" after the Countdown, the same pill, closer (as calendarkit's). */
 .gs-sport-underdog {
-  margin-left: 6px;
   white-space: nowrap;
 }

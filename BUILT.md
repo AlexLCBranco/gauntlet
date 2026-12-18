@@ -7,8 +7,13 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-18
+- GT-70 — No Countdown button on the whiteboard's Slates
+  The "⏱ Countdown" button is gone from the top line of every Slate on the whiteboard (NBA, Football, NBA + Football, NBA + My Slate); the day, the kind and "Underdog ↗" stay, with no gap where it was.
 - GT-68 — A click inside a Slate no longer flashes the style box
   Clicking a card, a note, a chip, a link or the "⋯" inside a Slate (and the links and ⟳ on the Bets and Stats widgets) no longer picks the widget, so the box with Opacity, Layers and Actions never shows; clicking a Slate's top line still picks it, and dragging from a card still moves it.
+
+### Internal
+- calendarkit pin moved to v1.166.0 (45b3c02), which has no Countdown (CK-114)
 
 ## 2026-12-17
 - GT-67 — Widgets: everything clickable inside a pop-up also works on the whiteboard
