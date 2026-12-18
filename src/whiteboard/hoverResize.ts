@@ -195,6 +195,13 @@ function moveCursor(editor: Editor, edge: { get(): Edge | null }): () => void {
 
 /** Turns edge resizing, and the move cursor over items, on for this
     editor. Returns a stop function. */
+/** GT-68: whether a press at `point` (page) starts an edge resize of an item (below): src/widgets/holdPick.ts then
+    lets the press pick that item, as the resize needs. */
+export function edgeResizeAt(editor: Editor, point: { x: number; y: number }): boolean {
+  const hit = hitAt(editor, point);
+  return !!hit && !onControl(editor, hit.shape);
+}
+
 export function hoverResize(editor: Editor): () => void {
   const idle = editor.getStateDescendant("select.idle") as (StateNode & Record<string, unknown>) | undefined;
   if (!idle) return () => {};

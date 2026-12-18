@@ -1,5 +1,7 @@
 import type { Editor, TLShapeId } from "tldraw";
 
+import { edgeResizeAt } from "../whiteboard/hoverResize";
+
 // GT-68 (owner, 2026-12-18): "if i click inside the slate in the gauntlet this box appears for a split second and then
 // vanishes it shouldnt appear at all". The box is the style panel (src/style/StylePanel.tsx), shown while something
 // is picked. tldraw picks a shape on the press itself, so a press on a widget's card, note, chip or link picked the
@@ -65,6 +67,8 @@ export function holdWidgetPicks(editor: Editor): () => void {
     // picked already (on purpose): the press is tldraw's as before
     const outer = editor.getOutermostSelectableShape(id);
     if (editor.getSelectedShapeIds().includes(outer.id) || editor.isAncestorSelected(outer)) return;
+    // a press in an item's edge band resizes it (hoverResize.ts), which needs the pick
+    if (edgeResizeAt(editor, editor.screenToPage({ x: e.clientX, y: e.clientY }))) return;
     const unblock = editor.sideEffects.registerBeforeChangeHandler("instance_page_state", (prev, next) =>
       next.selectedShapeIds === prev.selectedShapeIds ? next : { ...next, selectedShapeIds: prev.selectedShapeIds },
     );
