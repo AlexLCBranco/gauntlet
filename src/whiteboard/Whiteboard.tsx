@@ -82,6 +82,7 @@ import { unsavedJournal } from "./unsavedJournal";
 import { ZoomUndo } from "./ZoomUndo";
 import { ShapeFailed } from "../widgets/WidgetBoundary";
 import { hideStylePanelForEditing } from "../style/hideForEditing";
+import { holdWidgetPicks } from "../widgets/holdPick";
 import "./whiteboard.css";
 import { dayLeft } from "../library/dayGone";
 import { CURRENT_GAME, gameDocKey } from "../games/gameBoards";
@@ -331,6 +332,8 @@ function setUp(editor: Editor) {
   const stopYield = controlsYield(editor);
   // The style panel hides while a widget under it is edited (GT-12).
   const stopHideForEditing = hideStylePanelForEditing(editor);
+  // GT-68: a click on a widget's card, note, chip or link does not pick the widget (no style panel flash).
+  const stopHoldPicks = holdWidgetPicks(editor);
   // Lines and arrows drawn nearly level or upright come out straight.
   const stopStraight = straightLines(editor);
   // GT-40: coloured words follow dark / light mode (src/text/colorVars.ts).
@@ -417,6 +420,7 @@ function setUp(editor: Editor) {
     stopBoxKey();
     stopYield();
     stopHideForEditing();
+    stopHoldPicks();
     stopStraight();
     stopTextColors();
     stopEmbeds();

@@ -6,6 +6,10 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
+## 2026-12-18
+- GT-68 — A click inside a Slate no longer flashes the style box
+  Clicking a card, a note, a chip, a link or the "⋯" inside a Slate (and the links and ⟳ on the Bets and Stats widgets) no longer picks the widget, so the box with Opacity, Layers and Actions never shows; clicking a Slate's top line still picks it, and dragging from a card still moves it.
+
 ## 2026-12-17
 - GT-67 — Widgets: everything clickable inside a pop-up also works on the whiteboard
   On a Slate on the whiteboard, the pointer can go from a chip like "4in6" or a streak straight into its pop-up, even across other chips on the way, and the pop-up stays open, so its game squares, games, links and buttons open as on the site, without picking or moving the Slate, at every size and zoom.

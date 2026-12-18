@@ -16,13 +16,6 @@ Dropped, never built, IDs not to be reused: GT-65 (2026-12-16, the "GAME Spurs @
 
 ## Ready
 
-### GT-68 — A click inside a Slate no longer flashes the style box
-**In short:** Clicking inside a Slate on the whiteboard no longer makes the small box with Opacity, Layers and Actions show for a moment and vanish.
-**Batch:** A
-Owner, 2026-12-18 (screenshot): "if i click inside the slate in the gauntlet this box appears for a split second and then vanishes it shouldnt appear at all". The box is the style panel (Opacity slider, Layers, Actions: copy, crop, delete).
-First reproduce it on the live build and write down which clicks do it (a card, a note, a chip, a link, the Slate's header) and why (most likely the press picks the Slate for a moment and the pick is dropped, as the Board button does). Then fix it so the panel is never drawn for a pick that is dropped in the same press. Picking a Slate on purpose (to move, resize or delete it) still shows the panel as today. Check the Bets widget, the stats card and the football Slates for the same flash and fix them the same way.
-**Tests:** e2e: press on a card, a note, a chip and a link inside a Slate, watching every frame: the style panel is never in the page; picking the Slate by its edge still shows it.
-
 ### GT-69 — The "@" on a Slate card opens both schedules, as in calendarkit
 **In short:** Clicking the "@" between the two teams on a Slate on the whiteboard opens the same "both schedules" page that the "@" opens in calendarkit.
 **Batch:** A
