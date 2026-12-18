@@ -597,8 +597,9 @@ test("Slate: scaled from its corner like a picture, text stays text, proportions
   const name = w.locator(".ck-slate-name").first();
   const before = { card: await box(w.locator(".ck-slate-card").first()), font: (await box(name)).height };
 
-  // Select it, then drag its bottom-right corner out.
-  await page.mouse.click(100 + s.w / 2, 100 + s.h / 2);
+  // Select it (by its top line: GT-68, a click on a card no longer picks it), then drag its bottom-right corner out.
+  const head = await box(w.getByTestId("slate-header").locator(":scope > *").first());
+  await page.mouse.click(head.x + 4, head.y + head.height / 2);
   await expect.poll(() => page.evaluate(() => (window as any).editor.getSelectedShapeIds())).toEqual([s.id]);
   await page.mouse.move(100 + s.w, 100 + s.h);
   await page.mouse.down();
