@@ -2,9 +2,9 @@ import { savedDays } from "./savedDays";
 import { expect, test, type Page } from "./test";
 
 /**
- * Saved boards never covers the board (owner, 2026-12-13): the arrows to the day before and after sit in the bar,
- * the Pages list and the calendar open down the left side, ⚙ down the right side, and Add changes' pens get a row of
- * their own under the bar. Each of them is checked against the board's box: none overlaps it.
+ * In Saved boards only the top line lies over the board (GT-74): the arrows to the day before and after sit in it, and
+ * Add changes' pens right under it. The Pages list and the calendar open down the left side, ⚙ down the right side:
+ * each of them is checked against the board's box, and none overlaps it (owner, 2026-12-13).
  */
 
 const DAYS = [
@@ -26,8 +26,13 @@ async function clear(page: Page, testId: string) {
   expect(overlaps(box, b), `${testId} ${JSON.stringify(box)} is over the board ${JSON.stringify(b)}`).toBe(false);
 }
 
-test.describe("Saved boards: nothing covers the board", () => {
-  test("the arrows, the Pages list, the calendar, the settings and the pens all sit beside the board", async ({ page }) => {
+/** `testId` is inside the top line. */
+async function inLine(page: Page, testId: string) {
+  await expect(page.getByTestId("saved-board-line").getByTestId(testId)).toBeVisible();
+}
+
+test.describe("Saved boards: no side panel covers the board", () => {
+  test("the arrows are in the line; the Pages list, the calendar and the settings sit beside the board; the pens under the line", async ({ page }) => {
     test.setTimeout(90_000);
     await savedDays(page, DAYS);
     await page.goto("/library/?date=2026-11-12");
@@ -35,13 +40,13 @@ test.describe("Saved boards: nothing covers the board", () => {
     const full = await board(page);
 
     // The arrows: in the bar.
-    await clear(page, "flip-older");
-    await clear(page, "flip-newer");
+    await inLine(page, "flip-older");
+    await inLine(page, "flip-newer");
     await page.getByTestId("flip-newer").click();
     await expect(page.getByTestId("saved-board-name")).toHaveText("P14");
     // The newest: no arrow to the day after, and the day stays where it was.
     await expect(page.getByTestId("flip-newer")).toHaveCount(0);
-    await clear(page, "flip-older");
+    await inLine(page, "flip-older");
 
     // Each side panel: beside the board, which gets narrower and has its width back once the panel closes.
     for (const [open, panel, close] of [
@@ -65,9 +70,13 @@ test.describe("Saved boards: nothing covers the board", () => {
     await page.keyboard.press("Escape");
     await expect(page.getByTestId("calendar")).toHaveCount(0);
 
-    // Add changes: the pens in their own row, under the bar.
+    // Add changes: the pens in a small row right under the line; the board stays where it is.
     await page.getByTestId("saved-board-add-changes").click();
-    await clear(page, "saved-board-pens");
+    const pens = (await page.getByTestId("saved-board-pens").boundingBox())!;
+    const line = (await page.getByTestId("saved-board-line").boundingBox())!;
+    expect(pens.y).toBeGreaterThanOrEqual(line.y + line.height);
+    expect(pens.y).toBeLessThan(line.y + line.height + 12);
+    expect(await board(page)).toEqual(full);
     await page.getByTestId("saved-board-add-changes").click();
     await expect(page.getByTestId("saved-board-pens")).toHaveCount(0);
   });

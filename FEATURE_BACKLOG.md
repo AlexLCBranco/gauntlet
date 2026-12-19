@@ -16,18 +16,6 @@ Dropped, never built, IDs not to be reused: GT-65 (2026-12-16, the "GAME Spurs @
 
 ## Ready
 
-### GT-74 — Saved boards: the top line lies over the board and can be hidden
-**In short:** In Saved boards the board is drawn exactly where it is on the whiteboard, the top line (Whiteboard, Pages, Game boards, the day, Add changes) lies over the board's top row where the toolbar is on the whiteboard, and one click hides it to show what is written under it.
-**Batch:** D
-Owner, 2026-12-18 (screenshots of Saved boards and of the whiteboard's toolbar): "instead of this library being placed on top of the gauntlet lets to make a version of this header but like placing it where the menu usually is on the regular whiteboard cause thats usually just dead space anyway", then: "better yet on this one instead of just that menu gimme like that whole line as a header but like sometimes i write stuff on those sides so make that menu disappeareable so that i can see what was written there".
-Today the top line (and the "Game boards this day" line under it) sits above the board and pushes it down. What to build:
-- The saved board fills the window from the very top, at the same place and size as on the whiteboard.
-- The top line keeps its whole width and everything in it, and lies over the board's top row (the row the toolbar floats in on the whiteboard).
-- "Game boards this day" is no longer a line of its own: it goes inside the top line (next to "Game boards ›").
-- A hide button at the line's right end. Hidden, only a small tab stays at the top middle of the window; a click on it (or moving the pointer to the top edge and clicking) brings the line back. The choice is remembered. ← → still flip days while it is hidden.
-- "Add changes" works with the line shown or hidden; with the line shown, a press on the line never draws on the board under it.
-**Tests:** e2e: the board's top is the window's top with the line shown and hidden; text in the top corners is readable once hidden; hide is remembered after a reload; flipping days, Pages, Game boards and Add changes still work.
-
 ### GT-75 — Saved boards opens on a page to pick a board
 **In short:** Saved boards no longer opens on the newest board: it opens on a page that shows your boards so you pick one.
 **Batch:** E

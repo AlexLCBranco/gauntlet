@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { DefaultColorStyle, Tldraw, type Editor, type TLAsset, type TLAssetStore, type TLComponents, type TLRecord, type TLStoreSnapshot } from "tldraw";
 import "tldraw/tldraw.css";
 
@@ -22,6 +22,7 @@ import { listedDay, type ListedBoard } from "../list";
 import { withMarks, type MarksFile } from "../marks";
 import { withSlateFallback } from "../open";
 import { readCopy, readMarks, readPicture, writeMarks } from "../shelf";
+import { readLineHidden, writeLineHidden } from "./line";
 import { startMarking, type Marking } from "./marking";
 import { Calendar } from "./Calendar";
 import { DayPicker } from "./DayPicker";
@@ -268,7 +269,27 @@ export default function SavedBoards({ boards, file, go, reload, unreadable, note
     [],
   );
 
-  // Owner, 2026-12-13: nothing ever covers the board. The Pages list (replaces GT-47's strip along the bottom) and the
+  // GT-74 (owner, 2026-12-18): the board fills the window from its very top, as on the whiteboard, and the top line lies
+  // over the board's top row, where the whiteboard has its toolbar. "Hide" leaves only a small tab; the line stays
+  // mounted (its Undo after "Send to whiteboard" is not lost). The side panels start under the line.
+  const [hidden, setHidden] = useState(readLineHidden);
+  const hideLine = (on: boolean) => {
+    setHidden(on);
+    writeLineHidden(on);
+  };
+  const view = useRef<HTMLDivElement>(null);
+  const line = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = line.current;
+    if (!el) return;
+    const size = () => view.current?.style.setProperty("--lib-line-h", `${hidden ? 0 : el.offsetHeight}px`);
+    size();
+    const watch = new ResizeObserver(size);
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, [hidden]);
+
+  // Owner, 2026-12-13: the side panels never cover the board. The Pages list (replaces GT-47's strip along the bottom) and the
   // calendar (GT-48, opened from the day at the top) open down the left side, one at a time; ⚙ down the right side.
   // The board gets narrower while one is open.
   const [left, setLeft] = useState<"pages" | "calendar" | "games" | null>(() => (new URLSearchParams(location.search).has("games") ? "games" : null));
@@ -324,8 +345,19 @@ export default function SavedBoards({ boards, file, go, reload, unreadable, note
   const problem = got && got.file === file && got.got.state !== "ready" ? got.got : null;
 
   return (
-    <div className={adding ? "lib-board adding" : "lib-board"} data-testid="saved-board-view" data-page={copy?.pageId} data-file={got?.file} data-ready={ready}>
-      <header className="lib-bar">
+    <div ref={view} className={adding ? "lib-board adding" : "lib-board"} data-testid="saved-board-view" data-line={hidden ? "hidden" : "shown"} data-page={copy?.pageId} data-file={got?.file} data-ready={ready}>
+      <div className="lib-top">
+      {hidden && (
+        <>
+          {/* The window's top edge brings the line back too (the tab beside it is the button for the keyboard). */}
+          <div className="lib-line-edge" data-testid="saved-board-line-edge" title="Show the top line" onClick={() => hideLine(false)} />
+          <button type="button" className="lib-line-tab" data-testid="saved-board-line-show" title="Show the top line again" onClick={() => hideLine(false)}>
+            ▾ Show
+          </button>
+        </>
+      )}
+      <div className="lib-lines" ref={line}>
+      <header className="lib-bar" data-testid="saved-board-line" hidden={hidden}>
         <a className="lib-bar-back" href="/" data-testid="saved-boards-whiteboard">
           ← Whiteboard
         </a>
@@ -335,6 +367,7 @@ export default function SavedBoards({ boards, file, go, reload, unreadable, note
         <button type="button" className="lib-bar-pages" data-testid="game-boards-toggle" aria-expanded={games} title={games ? "Close the list of game boards" : "See every game board down the left side"} onClick={() => setLeft(games ? null : "games")}>
           {games ? "‹ Game boards" : "Game boards ›"}
         </button>
+        <DayGames day={listedDay(boards[at]!)} />
         {/* The day in the middle, the arrows to the day before and after on its sides: in the bar, not on the board. */}
         <span className="lib-bar-middle">
           {older ? (
@@ -381,13 +414,15 @@ export default function SavedBoards({ boards, file, go, reload, unreadable, note
           </>
         )}
         <Settings boards={boards} reload={reload} unreadable={unreadable} slot={rightSlot} />
+        <button type="button" className="lib-bar-add" data-testid="saved-board-line-hide" title="Hide this line to see what is written under it" onClick={() => hideLine(true)}>
+          Hide ▴
+        </button>
       </header>
       {note && (
         <p className="lib-board-note lib-day-note" data-testid="saved-board-day-note" role="status">
           {note}
         </p>
       )}
-      <DayGames day={listedDay(boards[at]!)} />
       {marksNote && (
         <p className="lib-board-note" data-testid="saved-board-marks-note">
           {marksNote}
@@ -403,6 +438,13 @@ export default function SavedBoards({ boards, file, go, reload, unreadable, note
           {problem.state === "failed" ? problem.text : "The browser needs your OK to read your save folder. Load this page again."}
         </p>
       )}
+      {/* The line has this too; hidden, marks that could not be saved must still be told. */}
+      {hidden && typeof save === "object" && (
+        <p className="lib-board-note" role="alert">
+          {saveText}
+        </p>
+      )}
+      </div>
       {adding && (
         <div className="lib-pens" role="toolbar" aria-label="Your marks" data-testid="saved-board-pens">
           {PENS.map((p) => (
@@ -413,8 +455,14 @@ export default function SavedBoards({ boards, file, go, reload, unreadable, note
           <button type="button" data-testid="saved-board-undo" title="Take back your last mark." onClick={() => editor?.undo()}>
             Undo
           </button>
+          {hidden && (
+            <button type="button" data-testid="saved-board-pens-done" title="Stop adding marks: look only again." onClick={toggleAdding}>
+              Done
+            </button>
+          )}
         </div>
       )}
+      </div>
       <div className="lib-stage">
         {/* Beside the board, never over it: the board gets narrower while a side panel is open. */}
         {picker && <DayPicker boards={boards} file={file} go={go} onClose={closePicker} />}

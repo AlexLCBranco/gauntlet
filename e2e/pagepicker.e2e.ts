@@ -3,7 +3,7 @@ import { expect, test, type Page } from "./test";
 
 /**
  * The Pages list of Saved boards (owner, 2026-12-13: never cover the board; replaces GT-47's strip along the bottom):
- * the board fills everything under the bar, and "Pages" in the bar opens a list down the left side, beside the board
+ * the board fills the window (the bar lies over its top row, GT-74), and "Pages" in the bar opens a list down the left side, beside the board
  * (the board gets narrower), with a small picture of every saved board, newest first, the open one outlined. A click
  * opens that board and the list stays; the Pages button, the list's ✕ and Escape close it. Only the pictures near the
  * visible part of the list are read.
@@ -30,7 +30,7 @@ async function besideBoard(page: Page) {
 }
 
 test.describe("Saved boards: the Pages list", () => {
-  test("the board fills everything under the bar: nothing along the bottom", async ({ page }) => {
+  test("the board fills the window, the bar over its top row: nothing along the bottom", async ({ page }) => {
     test.setTimeout(90_000);
     await savedDays(page, DAYS);
     await page.goto("/library/");
@@ -38,7 +38,7 @@ test.describe("Saved boards: the Pages list", () => {
     const canvas = (await page.getByTestId("canvas").boundingBox())!;
     const bar = (await page.locator(".lib-bar").boundingBox())!;
     const height = await page.evaluate(() => window.innerHeight);
-    expect(Math.round(canvas.y)).toBe(Math.round(bar.y + bar.height));
+    expect([canvas.y, bar.y]).toEqual([0, 0]);
     expect(Math.round(canvas.y + canvas.height)).toBe(height);
     await expect(panel(page)).toHaveCount(0);
   });
