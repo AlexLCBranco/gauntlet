@@ -7,7 +7,7 @@ import { pageBox } from "../../pages/keepFilled";
 import { SHEET } from "../../pages/sheet";
 import { useInExport } from "../../whiteboard/exportStyles";
 import type { CalendarData } from "../calendarkit";
-import { ScoreCovers, toggleScores } from "../hideScores";
+import { ScoreCovers, showScore, toggleScores } from "../hideScores";
 import { CardBetCounts } from "../CardBets";
 import { BoardButtons } from "../../games/BoardButtons";
 import { boardInfoOf } from "../../games/boardInfo";
@@ -182,9 +182,10 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
     const byId = new Map((games ?? []).map((g) => [g.id, g.game]));
     return (id: string) => {
       const g = byId.get(id);
-      return g ? boardInfoOf(g) : null;
+      // a score hidden here starts hidden on the game's board too (GT-72)
+      return g ? { ...boardInfoOf(g), ...(hideScores && !shownScores.includes(`nba:${id}`) ? { hideScore: true } : {}) } : null;
     };
-  }, [games]);
+  }, [games, hideScores, shownScores]);
   // GT-33, "My Slate": only the matches starred in footykit (its stars' store: this browser's, followed across tabs,
   // so a star given or taken there shows or drops its card here at once)
   const mine = isMine(shape.props.sports);
@@ -374,7 +375,7 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
       ) : (
         <div style={keep} />
       )}
-      <ScoreCovers editor={editor} id={shape.id} root={content} hidden={hideScores} shown={shownScores} />
+      <ScoreCovers show={(key) => showScore(editor, shape.id, key)} root={content} hidden={hideScores} shown={shownScores} />
       <BoardButtons editor={editor} root={content} info={boardInfo} off={inExport || !games?.length} />
       {nba && <CardBetCounts root={content} data={nbaReady} date={date} off={false} />}
       {lone && scale > 0 && <DateBar editor={editor} id={shape.id} unit="day" step={(dir) => stepSportSlate(editor, shape.id, dir)} scores={() => toggleScores(editor, shape.id)} notes={() => toggleSportSlateNotes(editor, shape.id)} columns={{ lastRowOpen }} />}

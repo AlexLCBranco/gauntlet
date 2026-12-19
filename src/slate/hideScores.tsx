@@ -66,7 +66,7 @@ export function toggleScores(editor: Editor, id: TLShapeId) {
 }
 
 /** Show one game's score again: one undo step. */
-function showScore(editor: Editor, id: TLShapeId, key: string) {
+export function showScore(editor: Editor, id: TLShapeId, key: string) {
   const cur = editor.getShape(id);
   const shown = propsOf(editor, id)?.shownScores ?? [];
   if (!cur || shown.includes(key)) return;
@@ -83,7 +83,7 @@ const same = (a: Spot[], b: Spot[]) => a.length === b.length && a.every((s, i) =
  * none, so no button). Put inside the widget's box (`root`, the element that carries `data-scores`). Nothing is
  * watched and nothing is drawn while the scores are on show.
  */
-export function ScoreCovers({ editor, id, root, hidden, shown }: { editor: Editor; id: TLShapeId; root: RefObject<HTMLElement | null>; hidden: boolean; shown: readonly string[] }) {
+export function ScoreCovers({ show, root, hidden, shown }: { /** Shows one game's score again ("nba:<game id>") */ show: (key: string) => void; root: RefObject<HTMLElement | null>; hidden: boolean; shown: readonly string[] }) {
   const [spots, setSpots] = useState<Spot[]>([]);
   const shownKey = shown.join("|");
   // `root` is set only after this component's first layout effects: they run once more with it, still before anything
@@ -146,15 +146,17 @@ export function ScoreCovers({ editor, id, root, hidden, shown }: { editor: Edito
   // The whiteboard keeps every press (a click never reaches the widget), so a button pressed and released on the
   // spot is opened here; a press that moves still moves the widget (as hover.tsx).
   const press = useRef<{ x: number; y: number; key: string }>(undefined);
+  const showRef = useRef(show);
+  showRef.current = show;
   useEffect(() => {
     const up = (e: PointerEvent) => {
       const p = press.current;
       press.current = undefined;
-      if (p && Math.hypot(e.clientX - p.x, e.clientY - p.y) <= CLICK_SLOP) showScore(editor, id, p.key);
+      if (p && Math.hypot(e.clientX - p.x, e.clientY - p.y) <= CLICK_SLOP) showRef.current(p.key);
     };
     window.addEventListener("pointerup", up, true);
     return () => window.removeEventListener("pointerup", up, true);
-  }, [editor, id]);
+  }, []);
 
   if (!hidden || !spots.length) return null;
   return (
@@ -171,7 +173,7 @@ export function ScoreCovers({ editor, id, root, hidden, shown }: { editor: Edito
           onPointerDown={(e) => {
             if (e.button === 0) press.current = { x: e.clientX, y: e.clientY, key: s.key };
           }}
-          onClick={() => showScore(editor, id, s.key)}
+          onClick={() => show(s.key)}
         >
           Show score
         </button>

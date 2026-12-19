@@ -1,4 +1,4 @@
-/* GT-60: the Board button and mark on NBA cards (BoardButtons.tsx), and the strip on top of a game board (GameStrip.tsx). */
+/* GT-60: the Board button and mark on NBA cards (BoardButtons.tsx), and the bar on top of a game board (GameBar.tsx). */
 .gs-board-buttons {
   position: absolute;
   inset: 0;
@@ -33,34 +33,176 @@
   pointer-events: none;
 }
 
-.gs-game-strip {
+/* GT-72: the bar on top of a game board (GameBar.tsx). One height, always: two team rows, or a note's 3 lines. */
+:root {
+  --gs-bar-h: 72px;
+}
+.gs-game-bar {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  height: 30px;
+  height: var(--gs-bar-h);
+  box-sizing: border-box;
   display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 0 10px;
+  align-items: stretch;
   background: #15171c;
   border-bottom: 1px solid #2a2f3a;
   color: #e6e8ec;
-  font: 13px/1 system-ui, sans-serif;
-  z-index: 1000;
+  font: 13px/1.2 system-ui, sans-serif;
+  /* a window too narrow for all of it: it scrolls sideways, nothing lies over anything */
+  overflow: auto hidden;
+  scrollbar-width: none;
+  /* over the whiteboard, under the Slates' pop-ups (dateBar.css) */
+  z-index: 10;
 }
-.gs-game-strip a {
+.gauntlet-whiteboard.gs-game-board {
+  top: var(--gs-bar-h);
+}
+.gs-bar-where {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 12px 0 10px;
+  white-space: nowrap;
+}
+.gs-game-bar a {
   color: #8fc1ff;
   text-decoration: none;
 }
-.gs-game-strip a:hover {
+.gs-bar-where a:hover,
+.gs-bar-links a:hover {
   text-decoration: underline;
 }
-.gs-game-strip .gs-game-title {
+.gs-game-title {
+  font-size: 15px;
   font-weight: 600;
 }
-.gauntlet-whiteboard.gs-game-board {
-  top: 30px;
+.gs-bar-day {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #9aa3b2;
+}
+.gs-bar-where button,
+.gs-bar-note button {
+  padding: 1px 6px;
+  border: 1px solid #3a4150;
+  border-radius: 4px;
+  background: #1f232c;
+  color: #e6e8ec;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.gs-bar-where button:hover,
+.gs-bar-note button:hover {
+  border-color: #e6e8ec;
+}
+.gs-bar-note {
+  margin: 0;
+  align-self: center;
+  padding: 0 12px;
+  color: #9aa3b2;
+}
+
+/* calendarkit's card, laid out wide: its own parts in one row, at their full size. */
+.gs-bar-card.gs-slate.ck-root {
+  position: relative;
+  flex: 1 0 auto;
+  width: auto;
+  display: flex;
+  align-items: stretch;
+}
+.gs-bar-card .ck-slate-copy {
+  flex: 1 0 auto;
+  display: flex;
+  align-items: stretch;
+  padding: 0;
+  width: auto !important;
+}
+.gs-bar-card .ck-slate-card {
+  flex: 1 0 auto;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 0 8px;
+  border-width: 0 1px;
+}
+.gs-bar-card .ck-slate-info {
+  zoom: 1;
+  flex: none;
+  align-self: center;
+}
+.gs-bar-card .ck-gnote {
+  order: 1;
+  flex: 1 0 70px;
+  width: 0;
+  align-self: stretch;
+  min-width: 70px;
+  min-height: 0;
+  margin: 4px 0;
+}
+/* the note: 3 lines in the bar's height, a longer one scrolls inside (noteScroll.ts) */
+.gs-bar-card .ck-gnote .ck-gnote-grow {
+  --ck-note-line-h: 1.3;
+  --ck-note-pad-y: 3px;
+  flex: 1 1 0;
+  height: auto;
+  min-height: 0;
+  font-size: 14px;
+}
+.gs-bar-card .ck-gnote .ck-gnote-grow::after,
+.gs-bar-card .ck-gnote .ck-gnote-text {
+  font-size: 14px;
+}
+/* PRE / LIVE / POST and its switch, then the watch marks: beside the note's end */
+.gs-bar-card .ck-gnote-head {
+  position: static;
+  order: 2;
+  flex: none;
+  align-items: center;
+}
+.gs-bar-card .ck-gnote-switch {
+  margin-right: 0;
+}
+.gs-bar-card .ck-marks-anchor {
+  order: 3;
+  flex: none;
+  align-self: center;
+  height: auto;
+  margin: 0;
+}
+.gs-bar-card .ck-marks-anchor > .ck-marks {
+  position: static;
+}
+/* the Slate's top line: only its "Underdog" link, in the bar */
+.gs-bar-card .ck-slate-header {
+  order: 2;
+  align-self: center;
+  margin: 0;
+  padding: 0 0 0 8px;
+  border: 0;
+  background: none;
+}
+.gs-bar-card .ck-slate-header > :not(.ck-slate-underdog) {
+  display: none;
+}
+.gs-bar-card .ck-slate-header .ck-slate-underdog {
+  margin: 0;
+}
+.gs-bar-links {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 12px;
+  font: 13px/1.2 system-ui, sans-serif;
+  white-space: nowrap;
 }
 
 /* GT-61: a link to a game with no board: nothing is made until the click. */

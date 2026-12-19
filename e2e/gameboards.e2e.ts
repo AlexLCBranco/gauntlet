@@ -6,8 +6,8 @@ import { box, whiteboardSaved } from "./helpers";
 
 /**
  * GT-60: a board for every NBA game. Every NBA card of a Slate has a "Board" button (on hover) that makes, or
- * opens, a whiteboard just for that game, at its own address (`/?game=<id>`), with a strip on top ("‹ Back to
- * whiteboard", the game and day, "Not in your backup yet"). Page 1 starts with that game's own card. It is a document
+ * opens, a whiteboard just for that game, at its own address (`/?game=<id>`), with a bar on top ("‹ Back to
+ * whiteboard", the game and day, the game itself: GT-72, gamebar.e2e.ts). Its pages start empty. It is a document
  * of its own: the main whiteboard is never touched by it, and the 7-page rule never moves its pages. Before GT-60
  * there was no such button and `/?game=` opened the main whiteboard.
  */
@@ -74,7 +74,7 @@ async function openBoard(page: Page, id: string) {
   await expect(page.getByTestId("sheet")).toBeVisible();
 }
 
-test("GT-60: the Board button makes a game's own board: its address, strip and first card; drawings and pages stay; the main whiteboard is untouched; a second game's board is separate", async ({ page }) => {
+test("GT-60: the Board button makes a game's own board: its address and bar; drawings and pages stay; the main whiteboard is untouched; a second game's board is separate", async ({ page }) => {
   test.setTimeout(240_000);
   const { date, night } = await open(page);
   const [g1, g2] = night;
@@ -97,19 +97,15 @@ test("GT-60: the Board button makes a game's own board: its address, strip and f
   await openBoard(page, g1!.gameId);
   expect(new URL(page.url()).search).toBe(`?game=${g1!.gameId}`);
   const label = `${teams(g1!)} · ${short(date)}`;
-  await expect(page.getByTestId("game-strip-title")).toHaveText(label);
+  await expect(page.getByTestId("game-strip-title")).toHaveText(teams(g1!));
+  await expect(page.getByTestId("game-strip-day")).toHaveText(new RegExp(`^(Sun|Mon|Tue|Wed|Thu|Fri|Sat) ${short(date)}$`));
   await expect(page.getByTestId("game-strip-back")).toHaveText("‹ Back to whiteboard");
   // GT-61: game boards are in every backup, so the strip no longer says otherwise
   await expect(page.getByTestId("game-strip-backup")).toHaveCount(0);
   await expect(page).toHaveTitle(`Gauntlet · ${label}`);
-  // page 1 starts with that game's own card, and nothing else
-  const first = await shapesOf(page);
-  expect(first.map((s) => s.type)).toEqual(["calendarkit-slate"]);
-  expect(first[0]!.props).toMatchObject({ date, onlyGame: g1!.gameId });
-  const one = page.locator('[data-testid="slate-widget"]');
-  await expect(one).toHaveAttribute("data-state", "ready", { timeout: 30_000 });
-  await expect(one.locator(".ck-slate-card[data-game-id]")).toHaveCount(1);
-  await expect(one.locator(`.ck-slate-card[data-game-id="${g1!.gameId}"]`)).toHaveCount(1);
+  // GT-72: the game is in the bar; the page is empty
+  expect(await shapesOf(page)).toEqual([]);
+  await expect(page.locator(`[data-testid="game-bar-card"] .ck-slate-card[data-game-id="${g1!.gameId}"]`)).toBeVisible({ timeout: 30_000 });
   // the page's day is in the strip, not beside the page arrows; no "Move to Saved boards"
   await expect(page.locator(".gauntlet-pages__day-box")).toHaveCount(0);
 
@@ -127,11 +123,9 @@ test("GT-60: the Board button makes a game's own board: its address, strip and f
   await whiteboardSaved(page, gameDb(g1!.gameId));
   await page.reload();
   await page.waitForFunction(() => "editor" in window);
-  await expect(page.getByTestId("game-strip-title")).toHaveText(label);
+  await expect(page.getByTestId("game-strip-title")).toHaveText(teams(g1!));
   expect(await pages(page)).toEqual(["Page 1", "Page 2", "Page 3"]);
-  expect((await shapesOf(page)).map((s) => s.type).sort()).toEqual(["calendarkit-slate", "geo"]);
-  // the card is put on page 1 once only: never again after a reload
-  expect((await shapesOf(page)).filter((s) => s.type === "calendarkit-slate")).toHaveLength(1);
+  expect((await shapesOf(page)).map((s) => s.type)).toEqual(["geo"]);
 
   // ---- back: the main whiteboard as it was ----
   await Promise.all([page.waitForURL((u) => u.pathname === "/" && !u.search), page.getByTestId("game-strip-back").click()]);
@@ -150,11 +144,9 @@ test("GT-60: the Board button makes a game's own board: its address, strip and f
 
   // ---- a second game: a board of its own ----
   await openBoard(page, g2!.gameId);
-  await expect(page.getByTestId("game-strip-title")).toHaveText(`${teams(g2!)} · ${short(date)}`);
+  await expect(page.getByTestId("game-strip-title")).toHaveText(teams(g2!));
   expect(await pages(page)).toEqual(["Page 1"]);
-  const second = await shapesOf(page);
-  expect(second.map((s) => s.type)).toEqual(["calendarkit-slate"]);
-  expect(second[0]!.props.onlyGame).toBe(g2!.gameId);
+  expect(await shapesOf(page)).toEqual([]);
   // the browser's back button goes back to the main whiteboard
   await page.goBack();
   await page.waitForFunction(() => "editor" in window);

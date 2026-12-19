@@ -8,6 +8,7 @@ import {
   type TLUiOverrides,
 } from "tldraw";
 import "tldraw/tldraw.css";
+import { useState } from "react";
 
 import { BoardPicker, boardToolItem } from "../boards/AddBoard";
 import { WebEmbedDialog } from "../embed/WebEmbedDialog";
@@ -86,8 +87,8 @@ import { holdWidgetPicks } from "../widgets/holdPick";
 import "./whiteboard.css";
 import { dayLeft } from "../library/dayGone";
 import { CURRENT_GAME, gameDocKey } from "../games/gameBoards";
-import { GameStrip, gameTabTitle } from "../games/GameStrip";
-import { seedGameBoard } from "../games/seed";
+import { GameBar, gameTabTitle } from "../games/GameBar";
+import { dropOldGameCard } from "../games/oldCard";
 
 /** tldraw keeps the whiteboard here (IndexedDB, per origin), and syncs it
     between open tabs. */
@@ -281,8 +282,8 @@ function setUp(editor: Editor) {
   const stopJournal = unsavedJournal(editor, CURRENT_GAME ? PERSISTENCE_KEY : "");
   // The page this tab was on before a reload.
   const stopPage = rememberPage(editor, CURRENT_GAME ? PERSISTENCE_KEY : "");
-  // GT-60: a game board's page 1 starts with its game's card (once, on the first open)
-  if (CURRENT_GAME) seedGameBoard(editor, CURRENT_GAME);
+  // GT-72: the game is in the bar on top; the card older boards have on page 1 goes
+  if (CURRENT_GAME) dropOldGameCard(editor, CURRENT_GAME);
   // A day in the address ("/?date=2026-11-24") wins over it (GT-23).
   // GT-43: found by each page's day (a guess from when it was saved does not count). New pages remember the day
   // they were made; days set in Saved boards ("Fix days", GT-45) come in.
@@ -436,9 +437,11 @@ function setUp(editor: Editor) {
 }
 
 export function Whiteboard() {
+  // GT-72: the bar on top of a game board follows the whiteboard (its pop-ups close on a pan or zoom)
+  const [barEditor, setBarEditor] = useState<Editor | null>(null);
   return (
     <>
-    {CURRENT_GAME && <GameStrip game={CURRENT_GAME} />}
+    {CURRENT_GAME && <GameBar game={CURRENT_GAME} editor={barEditor} />}
     <div className={CURRENT_GAME ? "gauntlet-whiteboard gs-game-board" : "gauntlet-whiteboard"}>
       <Tldraw
         persistenceKey={PERSISTENCE_KEY}
@@ -455,6 +458,7 @@ export function Whiteboard() {
         cameraOptions={PAGE_CAMERA}
         options={options}
         onMount={(e) => {
+          if (CURRENT_GAME) setBarEditor(e);
           return setUp(e);
         }}
       >

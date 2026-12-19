@@ -16,21 +16,6 @@ Dropped, never built, IDs not to be reused: GT-65 (2026-12-16, the "GAME Spurs @
 
 ## Ready
 
-### GT-72 — Game board: the game is a fixed header
-**In short:** On a game's own board, the game sits in a fixed bar at the top of every page, with more detail and with links to both teams' calendars, instead of being a card that floats on the page.
-**Batch:** C
-Owner, 2026-12-18 (screenshot of the Knicks @ Wizards board: the one-game Slate card in the top left corner of an empty page): "for the individual game boards since its just one game that game cant be placed randomly in the page gimme a detailed look and in a fixed conventient spot on the page so as a header that way i can have more space to sketch stuff". And: "maybe on the board for the game theres links to calendarkit for both teams and this screen [calendarkit's both-schedules page] maybe not exactly like this cause its too big but u get my point".
-What to build:
-- One bar across the top of the game board, the same on every page of that board. It cannot be picked, moved, resized or deleted, and nothing is drawn under it: the page's drawing space starts below it. It takes as little height as it can.
-- It replaces the thin strip (GT-60): "‹ Back to whiteboard" is at its left end. No second line above it.
-- It shows everything the Slate card shows for that game, laid out wide instead of stacked: time and day, both teams with logo, record and streak, the rest and busy chips (2d, B2B, 3in4, 4in6…), the season series (G2/4), TV, odds, the watch marks, the "⋯" menu, the score once there is one (Hide scores still applies). Every chip, pop-up and link works as on a Slate (GT-67).
-- The notes (pregame / live / postgame, the same texts as on the Slate and in calendarkit) take the rest of the bar's width, shown in full up to a sensible height, then their own scroll (GT-66). The switch between the three stays.
-- Links, each in a new tab: the away team's calendar and the home team's calendar in calendarkit (a click on the team, as everywhere), and "Both schedules" (the "@", GT-69).
-- The Slate's own top line ("SLATE · Fri 18-12 · NBA") is not shown here; the Underdog link moves into the bar.
-- Boards that exist already: the one-game card that was put on page 1 is removed, and everything the owner drew or wrote stays; anything that would end up under the bar is moved down by the bar's height (all of it together, so nothing changes place against anything else). Saved copies of game boards in Saved boards show the bar too.
-A small live view of the two schedules on the board itself is IDEAS.md I-14.
-**Tests:** e2e: the bar is on every page of a game board, cannot be picked or moved, drawing starts below it; chips, pop-ups, notes and the three links work; an old board loses its card and keeps its drawings in place against each other; a backup and a saved copy keep the bar.
-
 ### GT-73 — Game board: clean-up list
 **In short:** A game's own board loses the things that make no sense there: no "Board" button that opens the board you are in, a way back to that day's page, and a way to step to that night's other game boards.
 **Batch:** C

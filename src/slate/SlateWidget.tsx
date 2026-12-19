@@ -15,7 +15,7 @@ const NOTES_KEY = "ck:notes:v1";
 import { SLATE_TYPE, type SlateShape } from "./SlateShape";
 import { DateBar } from "./DateBar";
 import { colsFor, lastRowCount, lastRowShift } from "./columns";
-import { ScoreCovers, toggleScores } from "./hideScores";
+import { ScoreCovers, showScore, toggleScores } from "./hideScores";
 import { CardBetCounts } from "./CardBets";
 import { BoardButtons } from "../games/BoardButtons";
 import { boardInfoOf } from "../games/boardInfo";
@@ -250,7 +250,7 @@ function SlateView({ kit, shape, d, s, frozen: frozenKey }: { kit: Kit; shape: S
   const { date, w, h, scale, hideNotes, hideScores, shownScores, cols, lastRow, onlyGame } = shape.props;
   // Drawn for an export: the shape is left as it is (exportStyles.tsx).
   const inExport = useInExport();
-  // GT-60: a game board's first card is a Slate of that one game (`onlyGame`)
+  // a Slate of one game (`onlyGame`): GT-60's first card of a game board (none since GT-72, its bar)
   const games = useMemo(() => {
     if (d.status !== "ready") return null;
     const all = kit.slateGames(d.data, date);
@@ -261,9 +261,10 @@ function SlateView({ kit, shape, d, s, frozen: frozenKey }: { kit: Kit; shape: S
     const byId = new Map((games ?? []).map((g) => [g.gameId, g]));
     return (id: string) => {
       const g = byId.get(id);
-      return g ? boardInfoOf(g) : null;
+      // a score hidden here starts hidden on the game's board too (GT-72)
+      return g ? { ...boardInfoOf(g), ...(hideScores && !shownScores.includes(`nba:${id}`) ? { hideScore: true } : {}) } : null;
     };
-  }, [games]);
+  }, [games, hideScores, shownScores]);
   // null until the schedule is here, or on a night without games: nothing
   // asked. Over: every game final, in the snapshot or by ESPN's finals
   // (GT-5, the odds answer); the odds stop refreshing then.
@@ -353,7 +354,7 @@ function SlateView({ kit, shape, d, s, frozen: frozenKey }: { kit: Kit; shape: S
       ) : (
         <div style={keep} />
       )}
-      <ScoreCovers editor={editor} id={shape.id} root={content} hidden={hideScores} shown={shownScores} />
+      <ScoreCovers show={(key) => showScore(editor, shape.id, key)} root={content} hidden={hideScores} shown={shownScores} />
       <BoardButtons editor={editor} root={content} info={boardInfo} off={inExport || state !== "ready"} />
       <CardBetCounts root={content} data={ready} date={date} off={frozenKey} />
       {hover.node}

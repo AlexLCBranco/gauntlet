@@ -50,7 +50,7 @@ function aimed(): { pop: Element; b: DOMRect } | undefined {
   return undefined;
 }
 
-const chipOf = (t: EventTarget | null) => (t instanceof Element && t.closest(".tl-shape") ? t.closest(HOVER_CHIPS) : null);
+const chipOf = (t: EventTarget | null) => (t instanceof Element && t.closest(".tl-shape, .gs-game-bar") ? t.closest(HOVER_CHIPS) : null);
 
 let installed = false;
 

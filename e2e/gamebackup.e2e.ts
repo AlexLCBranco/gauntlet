@@ -230,7 +230,7 @@ test("GT-61: the list shows every game board, newest day first, with its pages; 
   await expect.poll(() => rows(page)).toEqual(["14 Dec · Knicks @ Rockets · 3 pages", "13 Dec · Wolves @ Heat · 2 pages"]);
   // a click opens it
   await Promise.all([page.waitForURL("**/?game=e2e-g2"), page.getByTestId("game-board-open").nth(1).click()]);
-  await expect(page.getByTestId("game-strip-title")).toHaveText("Wolves @ Heat · 13 Dec");
+  await expect(page.getByTestId("game-strip-title")).toHaveText("Wolves @ Heat");
 
   // Delete asks first, naming the game and its pages; "No" keeps it
   await openList(page);
@@ -299,7 +299,7 @@ test("GT-61: Saved boards lists the game boards (with no save folder too), and a
   await page.getByTestId("game-boards-toggle").click();
   await expect(page.getByTestId("game-boards-side").getByTestId("game-board-open")).toHaveText(["14 Dec · Knicks @ Rockets · 3 pages", "13 Dec · Wolves @ Heat · 2 pages"]);
   await Promise.all([page.waitForURL("**/?game=e2e-g1"), line.getByTestId("day-game-board").click()]);
-  await expect(page.getByTestId("game-strip-title")).toHaveText("Knicks @ Rockets · 14 Dec");
+  await expect(page.getByTestId("game-strip-title")).toHaveText("Knicks @ Rockets");
 });
 
 // ---- a real night's Slate: the card's mark, and a link to a game with no board ----

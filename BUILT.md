@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-19
+- GT-72 — Game board: the game is a fixed header
+  On a game's own board the game sits in a fixed bar at the top of every page (time, teams, records, odds, bets, notes, the score, and links to both teams' calendars and to both schedules), the page starts under it, and the old card on page 1 is gone.
 - The "Board" and "Show score" buttons are no longer missing on a Slate
   A Slate you add when the games are already loaded now has its "Board" button on every NBA card, and its "Show score" buttons when its scores are hidden.
 - GT-71 — A game's bets on its Slate card

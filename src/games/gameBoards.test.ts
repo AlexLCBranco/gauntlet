@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { boardInfoOf } from "./boardInfo";
-import { addGameBoard, GAME_BOARDS_KEY, gameAddress, gameBoardList, gameBoardsOfDay, gameDocKey, gameLabel, gameListLine, gameOfAddress, isGameId, markSeeded, readGameBoards, removeGameBoard, shortDay } from "./gameBoards";
+import { addGameBoard, GAME_BOARDS_KEY, gameAddress, gameBoardList, gameBoardsOfDay, gameDocKey, gameLabel, gameListLine, gameOfAddress, isGameId, setGameScores, longDay, readGameBoards, removeGameBoard, shortDay } from "./gameBoards";
 
 /** A browser's localStorage, as a plain map. */
 const storage = (start: Record<string, string> = {}) => {
@@ -30,20 +30,24 @@ describe("GT-60: a board for every NBA game", () => {
     expect(shortDay("2026-12-14")).toBe("14 Dec");
     expect(shortDay("2027-01-03")).toBe("3 Jan");
     expect(gameLabel({ away: "Knicks", home: "Rockets", day: "2026-12-14" })).toBe("Knicks @ Rockets · 14 Dec");
+    expect(longDay("2026-12-18")).toBe("Fri 18 Dec");
+    expect(longDay("")).toBe("");
     expect(gameLabel({ away: "", home: "Rockets", day: "" })).toBe("TBD @ Rockets");
     // the feed has only team ids: the names are calendarkit's
     expect(boardInfoOf({ gameId: "1", dateEt: "2026-12-14", awayTeam: { teamId: 1610612752, teamTricode: "NYK" }, homeTeam: { teamId: 1610612745, teamTricode: "HOU" } })).toEqual({ away: "Knicks", home: "Rockets", day: "2026-12-14" });
     expect(boardInfoOf({ gameId: "2", awayTeam: { teamId: 0, teamTricode: "" }, homeTeam: { teamId: 0 } })).toEqual({ away: "TBD", home: "TBD", day: "" });
   });
 
-  it("the list: a board is added once (the click), keeps what it had, and is seeded once", () => {
+  it("the list: a board is added once (the click), keeps what it had, and remembers a hidden score", () => {
     const s = storage();
     expect(readGameBoards(s)).toEqual({});
     addGameBoard("g1", { away: "Knicks", home: "Rockets", day: "2026-12-14" }, s, 1000);
     addGameBoard("g1", { away: "X", home: "Y", day: "2027-01-01" }, s, 2000);
     expect(readGameBoards(s)).toEqual({ g1: { away: "Knicks", home: "Rockets", day: "2026-12-14", made: 1000 } });
-    markSeeded("g1", s);
-    expect(readGameBoards(s).g1!.seeded).toBe(true);
+    setGameScores("g1", true, s);
+    expect(readGameBoards(s).g1!.hideScore).toBe(true);
+    setGameScores("g1", false, s);
+    expect(readGameBoards(s).g1).not.toHaveProperty("hideScore");
     addGameBoard("g2", { away: "Lakers", home: "Suns", day: "2026-12-15" }, s, 3000);
     expect(Object.keys(readGameBoards(s)).sort()).toEqual(["g1", "g2"]);
   });

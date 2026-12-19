@@ -13,6 +13,6 @@ export type ScheduleGameLike = { gameId: string; dateEt?: string; awayTeam?: Tea
 const nameOf = (t: TeamLike | undefined) => (t?.teamId && TEAM_BY_ID.get(t.teamId)?.name) || t?.teamName || t?.teamTricode || "TBD";
 
 /** What a game's board is called, from the schedule's game. */
-export function boardInfoOf(g: ScheduleGameLike): Omit<GameBoard, "made" | "seeded"> {
+export function boardInfoOf(g: ScheduleGameLike): Omit<GameBoard, "made"> {
   return { away: nameOf(g.awayTeam), home: nameOf(g.homeTeam), day: g.dateEt ?? "" };
 }

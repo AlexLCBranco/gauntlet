@@ -12,7 +12,7 @@ type RawGame = { gameId: string; gameDateEst?: string; awayTeam?: { teamId?: num
 type Raw = { leagueSchedule?: { gameDates?: { games?: RawGame[] }[] } };
 
 /** What the game's board would be called, from the schedule (null: not in it). */
-async function findGame(id: string): Promise<Omit<GameBoard, "made" | "seeded"> | null> {
+async function findGame(id: string): Promise<Omit<GameBoard, "made"> | null> {
   const res = await fetch(SCHEDULE_URL);
   if (!res.ok) return null;
   const raw = (await res.json()) as Raw;
@@ -24,7 +24,7 @@ async function findGame(id: string): Promise<Omit<GameBoard, "made" | "seeded"> 
 }
 
 export default function NewGameBoard({ game }: { game: string }) {
-  const [info, setInfo] = useState<Omit<GameBoard, "made" | "seeded"> | null | undefined>(undefined);
+  const [info, setInfo] = useState<Omit<GameBoard, "made"> | null | undefined>(undefined);
   useEffect(() => {
     let live = true;
     findGame(game).then(

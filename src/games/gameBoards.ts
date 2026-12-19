@@ -17,8 +17,8 @@ export type GameBoard = {
   day: string;
   /** When the board was made (ms). */
   made: number;
-  /** Page 1 got its first things (the game's card): done once, never again. */
-  seeded?: boolean;
+  /** GT-72: the game's score is hidden in the bar on top of its board ("Hide score"). */
+  hideScore?: boolean;
 };
 
 /** An NBA game id as it may stand in an address and a database name (letters, digits, - and _). */
@@ -45,6 +45,12 @@ export function shortDay(day: string): string {
   return `${Number(m[3])} ${MONTHS[Number(m[2]) - 1] ?? m[2]}`;
 }
 
+/** "Fri 18 Dec" for "2026-12-18"; the text as it is when it is not a day. */
+export function longDay(day: string): string {
+  const at = Date.parse(`${day}T12:00:00Z`);
+  return Number.isNaN(at) ? day : `${["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][new Date(at).getUTCDay()]} ${shortDay(day)}`;
+}
+
 /** "Knicks @ Rockets · 14 Dec". */
 export function gameLabel(g: Pick<GameBoard, "away" | "home" | "day">): string {
   const teams = `${g.away || "TBD"} @ ${g.home || "TBD"}`;
@@ -69,7 +75,7 @@ export function readGameBoards(store: Store | null = local()): Record<string, Ga
     const out: Record<string, GameBoard> = {};
     for (const [id, g] of Object.entries(all as Record<string, Partial<GameBoard>>)) {
       if (!isGameId(id) || !g || typeof g !== "object") continue;
-      out[id] = { away: String(g.away ?? ""), home: String(g.home ?? ""), day: String(g.day ?? ""), made: Number(g.made) || 0, ...(g.seeded ? { seeded: true } : {}) };
+      out[id] = { away: String(g.away ?? ""), home: String(g.home ?? ""), day: String(g.day ?? ""), made: Number(g.made) || 0, ...(g.hideScore ? { hideScore: true } : {}) };
     }
     return out;
   } catch {
@@ -87,7 +93,7 @@ function write(all: Record<string, GameBoard>, store: Store | null) {
 }
 
 /** Puts a game in the list (the click on its Board button); one already there keeps what it had. */
-export function addGameBoard(id: string, g: Omit<GameBoard, "made" | "seeded">, store: Store | null = local(), now = Date.now()): GameBoard {
+export function addGameBoard(id: string, g: Omit<GameBoard, "made">, store: Store | null = local(), now = Date.now()): GameBoard {
   const all = readGameBoards(store);
   const had = all[id];
   if (had) return had;
@@ -96,11 +102,11 @@ export function addGameBoard(id: string, g: Omit<GameBoard, "made" | "seeded">, 
   return made;
 }
 
-/** Page 1 of this game's board got its first things. */
-export function markSeeded(id: string, store: Store | null = local()) {
+/** Hides or shows the game's score in its board's bar (GT-72). */
+export function setGameScores(id: string, hideScore: boolean, store: Store | null = local()) {
   const all = readGameBoards(store);
-  if (!all[id] || all[id]!.seeded) return;
-  write({ ...all, [id]: { ...all[id]!, seeded: true } }, store);
+  if (!all[id]) return;
+  write({ ...all, [id]: { ...all[id]!, hideScore } }, store);
 }
 
 const listeners = new Set<() => void>();

@@ -120,7 +120,7 @@ export function useSlateHover(kit: Kit, editor: Editor, data: CalendarData | und
     });
     const down = (e: PointerEvent) => {
       // GT-63: a press on a Slate's chip may be a click that pins its popup (the hooks close a pinned one elsewhere)
-      const onPin = e.target instanceof Element && e.button === 0 && !!e.target.closest(".tl-shape")?.contains(e.target.closest(PINS)) && !e.target.closest("a[href]");
+      const onPin = e.target instanceof Element && e.button === 0 && !!e.target.closest(".tl-shape, .gs-game-bar")?.contains(e.target.closest(PINS)) && !e.target.closest("a[href]");
       if (!onPin && !(e.target instanceof Node && popLayer().contains(e.target))) closePopupsNow(kit);
       // GT-4: a press anywhere but in the open note saves it and closes it
       // (owner's click-away rule; tldraw may keep the focus where it was)

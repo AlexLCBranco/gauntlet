@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 
-import { addGameBoard, gameAddress, gameBoardIds, subscribeGameBoards, type GameBoard } from "./gameBoards";
+import { addGameBoard, gameAddress, gameBoardIds, setGameScores, subscribeGameBoards, type GameBoard } from "./gameBoards";
 import type { Editor } from "tldraw";
 import "./games.css";
 
@@ -15,7 +15,7 @@ const NBA_CARD = ".ck-slate-card[data-game-id]";
 const CLICK_SLOP = 4;
 
 /** What a board is called, from the game's id (null: not a game on this Slate). */
-export type GameInfo = (gameId: string) => Omit<GameBoard, "made" | "seeded"> | null;
+export type GameInfo = (gameId: string) => Omit<GameBoard, "made"> | null;
 
 /** Where a card's top right corner is, in the widget's own pixels (before its scale). */
 type Spot = { id: string; right: number; top: number };
@@ -29,6 +29,8 @@ export function openGameBoard(editor: Editor, id: string, info: GameInfo) {
   if (!g) return;
   editor.selectNone();
   addGameBoard(id, g);
+  // GT-72: opened from a Slate that hides this score: its board doesn't give it away, also one made before
+  if (g.hideScore) setGameScores(id, true);
   window.location.assign(gameAddress(id));
 }
 
