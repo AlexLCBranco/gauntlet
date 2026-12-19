@@ -3,6 +3,15 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-19 — Batch E: GT-75
+
+**Built:** GT-75. Saved boards opens on "Pick a board". It shows one month at a time, newest month first, and nothing scrolls. Each day with a board is a big picture with the day in large type and that night's game boards as links under it. Two boards on one day stand side by side. Days with nothing saved are faint. ‹ ›, the month's name (a list of months) and "Today" change the month. The search box lights up only the boards with your words and lists them all, whatever their month. A click on a picture opens that board as before. "‹ All boards" in its top line comes back to the month, with "You were here" on the board you just saw.
+**My choices:** a week with no boards is a thin row, so the pictures in the other weeks are bigger. A day with more than 2 game boards shows one and "+11 more", which opens the whole list. If you flip to another month's board, "‹ All boards" goes to that board's month, so the mark is always in sight. A month with nothing says "Nothing saved in October 2026."
+**Good to know:** links to a day still open that day's board. A game board on a day with no saved board is not on this page; it is in "Game boards ›" on any board, as before. ⚙ is still in a board's top line.
+**Tests:** unit 368 ✓ + 26 ✓. New: pickboard.e2e.ts 5 ✓. Full local e2e, in parts: 599 ✓, 8 ✗. Failed before this batch too: edges 191, slate 256 ×2, slatemenu 150, slateseries 39, and mapediting 98 (checked on the code before GT-75: fails 3 times in 4). cardwords 137 and slate 909 failed once, then passed 3 of 3. One part hit the 10-minute limit; its last 5 tests were run after and pass. Perf: 8 ✓, 2 ✗ (63 and 429, as before).
+**Test by hand:** only whether picking a board this way feels right to you. A test can't judge that.
+**Batches waiting:** none. Ready is empty.
+
 ## 2026-12-19 — Batch D: GT-74
 
 **Built:** GT-74. In Saved boards the board fills the window from the very top, as on the whiteboard. The top line lies over the board's top row, and that day's game boards are inside it. "Hide ▴" at its right end hides it, and only a small "▾ Show" tab stays at the top middle. A click on the tab, or at the very top edge of the window, brings the line back. The choice is remembered, and ← → still flip days.
