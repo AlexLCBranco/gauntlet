@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 
+import { openInNewTab } from "../../links/newTab";
 import { askWhiteboard, inWhiteboard, readSendNote, readSends, readWhiteboardPages, SEND_NOTE, SENDS_KEY, WHITEBOARD_PAGES, WHITEBOARD_TAB, type SendNote } from "../sends";
 
 /**
@@ -49,7 +50,8 @@ export function SendToWhiteboard({ file, pageId, before }: { file: string; pageI
   const goToWhiteboard = () => {
     // The whiteboard tab names its window (sendsLive.ts): found, it is brought up; else a new tab opens it.
     const w = window.open("", WHITEBOARD_TAB);
-    if (!w) return;
+    // refused by the browser (newTab.ts): a link opens it, as one more tab
+    if (!w) return openInNewTab("/");
     try {
       if (w.location.href === "about:blank") w.location.href = "/";
     } catch {

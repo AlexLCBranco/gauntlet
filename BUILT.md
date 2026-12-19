@@ -6,6 +6,10 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
+## 2026-12-19
+- Links open their tabs in the owner's Chrome again
+  Clicking the "@", the ↗, a score, a team or a record on a Slate card opens its page in a new tab, and so do "Saved boards" and "Backups" in the menu, even in a browser that blocks new tabs opened by a page.
+
 ## 2026-12-18
 - GT-69 — The "@" on a Slate card opens both schedules, as in calendarkit
   Clicking the "@" between the two teams on any NBA card opens CalendarKit's "Both schedules" page for that game in a new tab, without picking or moving the Slate.
