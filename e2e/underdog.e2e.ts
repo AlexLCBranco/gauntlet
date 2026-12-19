@@ -151,5 +151,10 @@ test("GT-62: in a saved board (read-only) the NBA Slate's Underdog link still op
   await expect(page.getByTestId("saved-board-view")).toHaveAttribute("data-file", `${pageId.replace(/^page:/, "")}.json`);
   const w = page.locator('[id="shape:ud"] [data-testid="slate-widget"]');
   await expect(w).toHaveAttribute("data-state", "ready", { timeout: 30_000 });
+  // The Slate's own top line is in the board's top row, under the page's top line (GT-74) until that is hidden.
+  const l = (await w.getByTestId("underdog-link").boundingBox())!;
+  const line = (await page.getByTestId("saved-board-line").boundingBox())!;
+  expect(l.y).toBeLessThan(line.y + line.height);
+  await page.getByTestId("saved-board-line-hide").click();
   await clickOpens(page, context, w.getByTestId("underdog-link"));
 });
