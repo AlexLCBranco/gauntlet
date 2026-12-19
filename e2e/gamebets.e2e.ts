@@ -137,6 +137,23 @@ test("a game's bets: their number on its ⋯ on every NBA Slate kind, the lines 
   expect(await page.evaluate(() => (window as any).editor.getSelectedShapeIds())).toEqual([]);
 });
 
+test("a Slate added when the games and the bets are already here shows the numbers too", async ({ page }) => {
+  const { date, games } = await aNight(page);
+  const g = games[0]!;
+  const s = await standIn(page, { [date]: { ...answer(date, 1), cards: [{ ...answer(date, 1).cards[0]!, game: `${g.awayTeam.teamTricode} @ ${g.homeTeam.teamTricode}` }] } as unknown as Answer });
+  await ready(page);
+  await openBoard(page);
+  await slates(page, date);
+  for (const w of [NBA, MIX]) await expect(menuOf(page, w, g.gameId)).toHaveAttribute("data-gs-bets", "1");
+  await page.evaluate((date) => {
+    const e = (window as any).editor;
+    e.createShape({ id: "shape:nba2", type: "calendarkit-slate", x: 1000, y: 700, props: { date, scale: 0.4 }, meta: { corner: true } });
+    e.createShape({ id: "shape:mix2", type: "sport-slate", x: 20, y: 700, props: { date, sports: "nba+football", scale: 0.4 }, meta: { corner: true } });
+  }, date);
+  for (const id of ["nba2", "mix2"]) await expect(page.locator(`[id="shape:${id}"] [data-game-links="${g.gameId}"]`), id).toHaveAttribute("data-gs-bets", "1");
+  expect(s.asked).toEqual([date]);
+});
+
 test("one request for a day, shared by its Slates and a Bets widget placed beside them; not logged in: nothing shows", async ({ page }) => {
   const { date, games } = await aNight(page);
   const s = await standIn(page, { [date]: answer(date, 2) });

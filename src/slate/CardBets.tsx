@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, type RefObject } from "react";
+import { useEffect, useMemo, type RefObject } from "react";
 import { TEAM_BY_ID } from "calendarkit/src/data/teams";
 
 import { askForSlate, useDay, watchBets } from "../bets/betsData";
@@ -31,7 +31,8 @@ const betsOfGame = (bets: DayGameBets, g: Game | undefined): readonly GameBet[] 
 /** Puts each game's number of bets on its "⋯" (an attribute: gameBets.css draws it), again when the kit draws its cards again. */
 export function CardBetCounts({ root, data, date, off }: { root: RefObject<HTMLElement | null>; data: CalendarData | undefined; date: string; off: boolean }) {
   const bets = useGameBets(date, off);
-  useLayoutEffect(() => {
+  // not a layout effect: on a Slate drawn with everything already here, `root` is set only after those have run
+  useEffect(() => {
     const el = root.current;
     if (!el || !data || !bets.size) return;
     const games = new Map(data.games.map((g) => [g.gameId, g]));
