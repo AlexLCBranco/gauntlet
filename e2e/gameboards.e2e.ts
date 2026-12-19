@@ -171,6 +171,24 @@ test("GT-60: the Board button makes a game's own board: its address, strip and f
   expect(await page.evaluate(() => !!(window as any).editor.getShape("shape:g1-box"))).toBe(true);
 });
 
+test("a Slate added when the games are already here has the Board button on its cards too", async ({ page }) => {
+  const { date, night } = await open(page);
+  const id = night[0]!.gameId;
+  await page.evaluate((date) => {
+    const e = (window as any).editor;
+    e.createShape({ id: "shape:nba2", type: "calendarkit-slate", x: 100, y: 100, props: { date, scale: 0.5 }, meta: { corner: true } });
+    e.createShape({ id: "shape:mix2", type: "sport-slate", x: 850, y: 100, props: { date, sports: "nba+football", scale: 0.5 }, meta: { corner: true } });
+    e.selectNone();
+  }, date);
+  for (const s of ["nba2", "mix2"]) {
+    const c = page.locator(`[id="shape:${s}"] .ck-slate-card[data-game-id="${id}"]`);
+    await expect(c).toBeVisible({ timeout: 30_000 });
+    await page.mouse.move(5, 500);
+    await hover(page, c);
+    await expect(page.locator(`[id="shape:${s}"] [data-testid="game-board-button"][data-board-game="${id}"]`), s).toBeVisible();
+  }
+});
+
 test("GT-60: the 7-page rule moves nothing out of a game board, and its menu has no Move to Saved boards", async ({ page }) => {
   test.setTimeout(180_000);
   const { night } = await open(page);

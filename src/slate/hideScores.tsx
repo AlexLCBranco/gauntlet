@@ -86,6 +86,10 @@ const same = (a: Spot[], b: Spot[]) => a.length === b.length && a.every((s, i) =
 export function ScoreCovers({ editor, id, root, hidden, shown }: { editor: Editor; id: TLShapeId; root: RefObject<HTMLElement | null>; hidden: boolean; shown: readonly string[] }) {
   const [spots, setSpots] = useState<Spot[]>([]);
   const shownKey = shown.join("|");
+  // `root` is set only after this component's first layout effects: they run once more with it, still before anything
+  // is on screen (a plain effect could show a hidden result for a moment)
+  const [attached, setAttached] = useState(false);
+  useLayoutEffect(() => setAttached(true), []);
   useLayoutEffect(() => {
     const el = root.current;
     if (!el || !hidden) {
@@ -137,7 +141,7 @@ export function ScoreCovers({ editor, id, root, hidden, shown }: { editor: Edito
       ro.disconnect();
       el.querySelectorAll("[data-gs-score]").forEach((c) => c.removeAttribute("data-gs-score"));
     };
-  }, [root, hidden, shownKey]);
+  }, [root, hidden, shownKey, attached]);
 
   // The whiteboard keeps every press (a click never reaches the widget), so a button pressed and released on the
   // spot is opened here; a press that moves still moves the widget (as hover.tsx).

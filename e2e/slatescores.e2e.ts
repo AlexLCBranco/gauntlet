@@ -234,3 +234,18 @@ test("GT-24 scores: on a night still to come there is no score, so no \"Show sco
   expect(all.filter((c) => c.scores.length).every((c) => c.hidden)).toBe(true);
   await expect(buttons(page)).toHaveCount(all.filter((c) => c.scores.length).length);
 });
+
+test("a second Slate added with its scores hidden, when the games are already here, has its \"Show score\" buttons", async ({ page }) => {
+  const d = await days(page);
+  await open(page, d.nba, dayAfter(d.nba), "nba");
+  const games = (await cards(widget(page))).filter((c) => c.scores.length).length;
+  expect(games).toBeGreaterThan(0);
+  // a new id: the same id put back at once is the same drawn Slate, not a new one
+  await page.evaluate((date) => {
+    const e = (window as any).editor;
+    e.createShape({ id: "shape:s2", type: "calendarkit-slate", x: 260, y: 600, props: { date, scale: 0.5, hideScores: true }, meta: { corner: true } });
+  }, d.nba);
+  const second = page.locator('[id="shape:s2"] .gs-slate');
+  await expect(second).toHaveAttribute("data-state", "ready");
+  await expect(second.getByTestId("show-score")).toHaveCount(games);
+});

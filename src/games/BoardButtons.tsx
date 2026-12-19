@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 
 import { addGameBoard, gameAddress, gameBoardIds, subscribeGameBoards, type GameBoard } from "./gameBoards";
 import type { Editor } from "tldraw";
@@ -39,7 +39,8 @@ export function BoardButtons({ editor, root, info, off }: { editor: Editor; root
   const infoRef = useRef(info);
   infoRef.current = info;
 
-  useLayoutEffect(() => {
+  // not a layout effect: on a Slate drawn with the games already here, `root` is set only after those have run
+  useEffect(() => {
     const el = root.current;
     if (!el || off) {
       setSpots((s) => (s.length ? [] : s));

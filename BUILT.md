@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-19
+- The "Board" and "Show score" buttons are no longer missing on a Slate
+  A Slate you add when the games are already loaded now has its "Board" button on every NBA card, and its "Show score" buttons when its scores are hidden.
 - GT-71 — A game's bets on its Slate card
   On every Slate with NBA games, a game you have bets on shows how many next to its "⋯", and the "⋯" menu starts with "Your bets": one line per bet (what it is, odds, stake, and how it came out), and a click opens that bet in bettracker.
 - Links open their tabs in the owner's Chrome again
