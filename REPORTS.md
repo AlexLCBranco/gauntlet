@@ -3,6 +3,15 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-19 — Batch D: GT-74
+
+**Built:** GT-74. In Saved boards the board fills the window from the very top, as on the whiteboard. The top line lies over the board's top row, and that day's game boards are inside it. "Hide ▴" at its right end hides it, and only a small "▾ Show" tab stays at the top middle. A click on the tab, or at the very top edge of the window, brings the line back. The choice is remembered, and ← → still flip days.
+**My choices:** the pens of "Add changes" sit in a small row right under the line, over the board. With the line hidden they sit at the top, with their own "Done". Pages, the calendar, Game boards and ⚙ still open beside the board, under the line. A warning (no board on that day, or a board that can't be shown) still shows while the line is hidden.
+**Good to know:** links in the top row of a board (such as a Slate's "Underdog ↗") are under the line until you hide it. On a night with many game boards the line is taller.
+**Tests:** unit 363 ✓ + 26 ✓. New: topline.e2e.ts 4 ✓. Full local e2e, in parts: 596 ✓ (counting reruns), 6 ✗: edges 191, slate 256 ×2, slatemenu 150, slateseries 39 (failed before this batch too) and popupclicks 179 (fails now and then, on the code before GT-74 too). betswidget 85, footyhover 186 and slate 1009 failed once and passed when run again. One part hit the 10-minute limit; its last 2 tests were run after and pass. Perf: 8 ✓, 2 ✗ (63 and 429, as before).
+**Test by hand:** only whether the line and its "Show" tab feel right. A test can't judge that.
+**Batches waiting:** E (GT-75).
+
 ## 2026-12-19 — Batch C: GT-72, GT-73
 
 **Built:** GT-72. On a game's own board the game is a fixed bar at the top of every page (72 px high). It shows the time, both teams, records, streaks, rest chips, odds, your bets, the note, the eyes and the score. It also links to both teams' calendars and "Both schedules". It can't be picked or moved, and the page starts under it. Old boards lose the card on page 1; drawings keep their places. A note shows 3 lines, then scrolls.
