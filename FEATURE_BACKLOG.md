@@ -16,18 +16,6 @@ Dropped, never built, IDs not to be reused: GT-65 (2026-12-16, the "GAME Spurs @
 
 ## Ready
 
-### GT-71 — A game's bets on its Slate card
-**In short:** On a Slate on the whiteboard, a game you have bets on shows a small mark on its "⋯" button, and the "⋯" menu lists those bets.
-**Batch:** B
-Owner, 2026-12-18 (screenshot of the "⋯" menu: Player props, GSW injuries, TOR injuries, Official NBA injury report): "gimme the bets that involve the game of the card maybe inside the ... button or always on display inside the card if u find some space".
-Chosen in Claude chat: inside the "⋯" menu, because the cards must not grow (owner's rule) and a card has no free room. What to build:
-- A game with at least one bet (real, bonus or hypothetical, as the Bets widget counts them since GT-37) shows a small count on its "⋯" button ("⋯ 2"), all the time, without making the card bigger.
-- The "⋯" menu gets a "Your bets" part above the links: one line per bet with what the Bets widget's card shows in short (label or selection, odds, stake, and W / L / cash-out once settled; a dutch or a rollover is one line with its name). A click on a line opens that bet in bettracker in a new tab.
-- A bet belongs to a game the way bettracker itself matches bets to NBA games (its game row, BT-113, and box score links). Bets with more than one game show under each of their games. Bets are read as the Bets widget reads them (same request, shared when a Bets widget of that day is on the page; nothing asked again per card).
-- Works on every NBA Slate kind and in the game board header (GT-72). Football cards: not yet.
-If what bettracker gives the whiteboard does not say which game a bet is on, build nothing: leave a `Blocked:` note saying what bettracker must send.
-**Tests:** unit: bets matched to games (one game, two games, none, dutch, rollover). e2e (stand-in bets): the count on "⋯", the lines in the menu, the click, no change in card size; a day with no bets shows nothing new and makes no extra request per card.
-
 ### GT-72 — Game board: the game is a fixed header
 **In short:** On a game's own board, the game sits in a fixed bar at the top of every page, with more detail and with links to both teams' calendars, instead of being a card that floats on the page.
 **Batch:** C

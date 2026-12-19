@@ -8,6 +8,7 @@ import { SHEET } from "../../pages/sheet";
 import { useInExport } from "../../whiteboard/exportStyles";
 import type { CalendarData } from "../calendarkit";
 import { ScoreCovers, toggleScores } from "../hideScores";
+import { CardBetCounts } from "../CardBets";
 import { BoardButtons } from "../../games/BoardButtons";
 import { boardInfoOf } from "../../games/boardInfo";
 import { useNightCold, useSlateHover } from "../hover";
@@ -375,6 +376,7 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
       )}
       <ScoreCovers editor={editor} id={shape.id} root={content} hidden={hideScores} shown={shownScores} />
       <BoardButtons editor={editor} root={content} info={boardInfo} off={inExport || !games?.length} />
+      {nba && <CardBetCounts root={content} data={nbaReady} date={date} off={false} />}
       {lone && scale > 0 && <DateBar editor={editor} id={shape.id} unit="day" step={(dir) => stepSportSlate(editor, shape.id, dir)} scores={() => toggleScores(editor, shape.id)} notes={() => toggleSportSlateNotes(editor, shape.id)} columns={{ lastRowOpen }} />}
     </div>
   );

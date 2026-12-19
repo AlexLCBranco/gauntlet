@@ -134,9 +134,10 @@ export function leftoverWindows() {
   return left.size ? appWindows().filter((w) => left.has(w.pid)) : [];
 }
 
-/** Stops every test browser still running; returns what it found. */
+/** Stops the test browsers whose run has finished; returns what it found. Not those of a run still going: another
+    session's tests (any repo's) run on this PC at the same time, and lost their browsers to this (2026-12-19). */
 export function killLeftovers() {
-  const left = testBrowsers(processes());
+  const left = finishedRun(processes());
   for (const p of left) {
     if (process.platform === "win32") spawnSync("taskkill", ["/pid", String(p.pid), "/t", "/f"], { stdio: "ignore", windowsHide: true });
     else {

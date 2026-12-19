@@ -12,7 +12,7 @@ import { useLinkPress } from "../slate/linkPress";
 import { stepSlateDate } from "../slate/today";
 import { useInExport } from "../whiteboard/exportStyles";
 import { getBetKit, loadBetKit, subscribeBetKit, type BetKit } from "./betKit";
-import { refreshDay, refreshNow, showKept, useDay, watchBets } from "./betsData";
+import { askForWidget, refreshNow, useDay, watchBets } from "./betsData";
 import { dayMonthOf, dayResult, dayTitleOf, isBetsDay, MONEY_SIGN, signedMoney, usableDay, type DayCards, type MoneyKind } from "./betsDay";
 import { BETS_TYPE, type BetsLayout, type BetsShape } from "./BetsShape";
 import "./bets.css";
@@ -58,9 +58,8 @@ function LiveBets({ shape, kit, kitFailed, retryKit }: Shared) {
   const d = useDay(date);
   useEffect(() => {
     if (!kit) return;
-    showKept(kit, date);
     // GT-28: drawn (its page opened, or the widget placed): the day is asked, at most once every 30 seconds
-    refreshDay(kit, date);
+    askForWidget(kit, date);
   }, [kit, date]);
   useEffect(() => watchBets(), []);
   let view: BetsView;

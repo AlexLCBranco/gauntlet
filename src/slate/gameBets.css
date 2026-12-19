@@ -1,0 +1,74 @@
+/* GT-71: the bets on a game, on its "⋯" (CardBets.tsx). The number hangs off the button: it takes no room in the card. */
+.gs-slate .ck-game-menu[data-gs-bets] {
+  position: relative;
+  left: -7px; /* into the free space before it, so the number ends before the team's logo */
+  overflow: visible;
+  color: #8fc1ff;
+}
+.gs-slate .ck-game-menu[data-gs-bets]::after {
+  content: attr(data-gs-bets);
+  position: absolute;
+  left: 100%;
+  top: 0;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 18px;
+  color: #8fc1ff;
+}
+
+/* "Your bets", above the links in the "⋯" pop-up (the kit draws the host's own lines under its links). */
+.ck-game-links-pop:has(> .gs-game-bets) {
+  display: flex;
+  flex-direction: column;
+}
+.gs-game-bets {
+  order: -1;
+  max-width: 340px;
+  max-height: 260px;
+  overflow-y: auto;
+  margin-bottom: 6px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--ck-border);
+}
+.gs-game-bets-title {
+  padding: 0 4px 2px;
+  color: var(--ck-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+.gs-game-bet {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 3px 4px;
+  border-radius: 4px;
+  color: var(--ck-text);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.gs-game-bet:hover,
+.gs-game-bet:focus-visible {
+  background: var(--ck-surface-2);
+}
+.gs-game-bet-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gs-game-bet-odds {
+  font-weight: 600;
+}
+.gs-game-bet-stake,
+.gs-game-bet-result {
+  color: var(--ck-muted);
+}
+.gs-game-bet-result[data-tone="win"] {
+  color: #4ade80;
+}
+.gs-game-bet-result[data-tone="loss"] {
+  color: #f87171;
+}
+.gs-game-bet-result[data-tone="partial"] {
+  color: #fbbf24;
+}

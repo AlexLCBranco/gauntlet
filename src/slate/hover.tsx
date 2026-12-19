@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useSyncExternalStore, type MouseEvent as Re
 import { react, type Editor } from "tldraw";
 
 import type { CalendarData, NightCold, TeamLinks } from "./calendarkit";
+import { GameBetLines, useGameBets } from "./CardBets";
 import type { Kit } from "./kit";
 import { hideStripResults } from "./hideScores";
 import { noteField } from "./noteField";
@@ -67,7 +68,7 @@ type PinPress = { pin?: Element };
  * cards `teamLinks` (TeamLinkContext), render `node`. `date` is the night shown: a team link
  * opens that team's Calendar there.
  */
-export function useSlateHover(kit: Kit, editor: Editor, data: CalendarData | undefined, date: string, scores?: { hidden: boolean; shown: readonly string[] }) {
+export function useSlateHover(kit: Kit, editor: Editor, data: CalendarData | undefined, date: string, scores?: { hidden: boolean; shown: readonly string[] }, frozen = false) {
   // calendarkit's hooks, from the kit shown (a newer kit draws the widget
   // again from scratch: SlateWidget's key)
   // GT-13: the day strips' squares get their matchups ("vs NYK", the logo,
@@ -84,7 +85,9 @@ export function useSlateHover(kit: Kit, editor: Editor, data: CalendarData | und
   const streak = kit.useStreakPopup(data, { gameLink: kit.hoopsjunkieLink });
   const series = kit.useSeriesPopup(data, { gameLink: kit.hoopsjunkieLink });
   // GT-24: the game button ("⋯", "❄" on a cold game) opens calendarkit's own little window of links, as on its Slate page
-  const links = kit.useGameLinksPopup(data, { cold: kit.liveColdStore() });
+  // GT-71: with the owner's bets on that game above the links
+  const bets = useGameBets(date, frozen);
+  const links = kit.useGameLinksPopup(data, { cold: kit.liveColdStore(), extra: ({ gameId }) => <GameBetLines bets={bets} game={data?.games.find((g) => g.gameId === gameId)} date={date} /> });
   const all = [tooltip, streak, series, links];
   const allRef = useRef(all);
   allRef.current = all;

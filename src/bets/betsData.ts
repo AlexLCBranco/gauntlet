@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 import { checkBetKit, getBetKit, type BetKit } from "./betKit";
-import { dayCardsAddress, keepDay, keptDay, usableDay, type DayCards } from "./betsDay";
+import { dayCardsAddress, isBetsDay, keepDay, keptDay, usableDay, type DayCards } from "./betsDay";
 
 // GT-27: the days' bets the Bets widgets on screen draw. One entry per day, shared by every widget of that day:
 // it starts from the answer kept in this browser (betsDay.ts), so a widget draws at once, and bettracker is asked
@@ -28,6 +28,15 @@ export interface DayState {
 
 /** GT-28: the shortest time between two requests for the same day. */
 export const ASK_GAP_MS = 30_000;
+
+/** What asking a day needs of the kit. */
+export type BetsReader = Pick<BetKit, "dayCardsUrl" | "DAY_CARDS_API">;
+/** GT-71: how a Slate reads a day on a page with no betkit (it draws no cards, so it loads none): the kit's own address. */
+const PLAIN_READER: BetsReader = { DAY_CARDS_API: 1, dayCardsUrl: (date, _units, money = "real") => `/bets/api/cards?date=${encodeURIComponent(date)}${money === "real" ? "" : `&money=${money}`}` };
+const readerNow = (): BetsReader => {
+  const now = getBetKit();
+  return now.status === "ready" ? now.kit : PLAIN_READER;
+};
 
 const days = new Map<string, DayState>();
 const subs = new Map<string, Set<() => void>>();
@@ -66,7 +75,7 @@ export function useDay(date: string): DayState {
 export const dayNow = (date: string): DayCards | null => days.get(date)?.answer ?? null;
 
 /** The answer kept in this browser, shown until bettracker answers: read once per day, with the kit that draws it. */
-export function showKept(kit: BetKit, date: string): void {
+export function showKept(kit: BetsReader, date: string): void {
   if (kept.has(date)) return;
   kept.add(date);
   const cur = get(date);
@@ -84,8 +93,8 @@ const visible = () => document.visibilityState === "visible";
  * says it is `waiting`). Nothing while the tab is hidden: coming back asks. Every trigger goes through here: a
  * widget drawn (its page opened), the tab coming back, the refresh mark, "Try again".
  */
-export function refreshDay(kit: BetKit, date: string): void {
-  if (!visible() || asking.has(date) || later.has(date)) return;
+export function refreshDay(kit: BetsReader, date: string): void {
+  if (!visible() || !isBetsDay(date) || asking.has(date) || later.has(date)) return;
   const wait = (askedAt.get(date) ?? -Infinity) + ASK_GAP_MS - Date.now();
   if (wait <= 0) return void askDay(kit, date);
   set(date, { ...get(date), waiting: true });
@@ -95,19 +104,38 @@ export function refreshDay(kit: BetKit, date: string): void {
       later.delete(date);
       set(date, { ...get(date), waiting: false });
       // only for a day still on screen, with the kit of now
-      const now = getBetKit();
-      if (subs.get(date)?.size && now.status === "ready") refreshDay(now.kit, date);
+      if (subs.get(date)?.size) refreshDay(readerNow(), date);
     }, wait),
   );
 }
 
-// While any Bets widget is on screen: when the tab comes back, every day on screen is asked again (so the cards show
+/** Asked less than ASK_GAP_MS ago. */
+const justAsked = (date: string) => Date.now() - (askedAt.get(date) ?? -Infinity) < ASK_GAP_MS;
+/** The days a Slate asked, until a Bets widget has used the answer. */
+const bySlate = new Set<string>();
+
+/** GT-71: a Slate drawn: its day's bets, from this browser at once, then asked, unless they were asked a moment ago. */
+export function askForSlate(date: string): void {
+  const reader = readerNow();
+  showKept(reader, date);
+  if (justAsked(date) || asking.has(date) || !visible()) return;
+  bySlate.add(date);
+  refreshDay(reader, date);
+}
+
+/** A Bets widget drawn: its day asked (refreshDay), unless a Slate on the page has just got it (GT-71). */
+export function askForWidget(kit: BetKit, date: string): void {
+  showKept(kit, date);
+  if (bySlate.delete(date) && justAsked(date) && (asking.has(date) || get(date).status === "ready")) return;
+  refreshDay(kit, date);
+}
+
+// While any Bets widget (or a Slate with NBA games, GT-71) is on screen: when the tab comes back, every day on screen is asked again (so the cards show
 // after logging in to bettracker in another tab, or settling a bet there) and a newer kit is looked for.
 let watching = 0;
 function tabBack() {
-  const now = getBetKit();
-  if (!visible() || now.status !== "ready") return;
-  for (const [date, s] of subs) if (s.size) refreshDay(now.kit, date);
+  if (!visible()) return;
+  for (const [date, s] of subs) if (s.size) refreshDay(readerNow(), date);
   void checkBetKit();
 }
 /** Call while a live Bets widget is on screen (its effect); returns the stop. */
@@ -126,7 +154,7 @@ export function refreshNow(kit: BetKit, date: string): void {
 
 /** Asks bettracker for a day (refreshDay decides when), unless it is being asked now. An answer with the stamp of
     the one shown changes nothing on screen (the same object stays). */
-function askDay(kit: BetKit, date: string): Promise<void> {
+function askDay(kit: BetsReader, date: string): Promise<void> {
   const running = asking.get(date);
   if (running) return running;
   const cur = get(date);

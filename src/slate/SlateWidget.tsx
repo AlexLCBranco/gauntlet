@@ -16,6 +16,7 @@ import { SLATE_TYPE, type SlateShape } from "./SlateShape";
 import { DateBar } from "./DateBar";
 import { colsFor, lastRowCount, lastRowShift } from "./columns";
 import { ScoreCovers, toggleScores } from "./hideScores";
+import { CardBetCounts } from "./CardBets";
 import { BoardButtons } from "../games/BoardButtons";
 import { boardInfoOf } from "../games/boardInfo";
 import { useNightCold, useSlateHover } from "./hover";
@@ -267,7 +268,7 @@ function SlateView({ kit, shape, d, s, frozen: frozenKey }: { kit: Kit; shape: S
   // asked. Over: every game final, in the snapshot or by ESPN's finals
   // (GT-5, the odds answer); the odds stop refreshing then.
   const dayOdds = useNightOdds(kit, s, games, date);
-  const hover = useSlateHover(kit, editor, d.status === "ready" ? d.data : undefined, date, { hidden: hideScores, shown: shownScores });
+  const hover = useSlateHover(kit, editor, d.status === "ready" ? d.data : undefined, date, { hidden: hideScores, shown: shownScores }, frozenKey);
   // GT-24: the cards' game button is "❄" on a cold game (nothing asked for a Slate from an archive file)
   const cold = useNightCold(kit, date, frozenKey ? null : games);
   // The date bar (‹ date ›) and ← / →: while this widget alone is selected.
@@ -354,6 +355,7 @@ function SlateView({ kit, shape, d, s, frozen: frozenKey }: { kit: Kit; shape: S
       )}
       <ScoreCovers editor={editor} id={shape.id} root={content} hidden={hideScores} shown={shownScores} />
       <BoardButtons editor={editor} root={content} info={boardInfo} off={inExport || state !== "ready"} />
+      <CardBetCounts root={content} data={ready} date={date} off={frozenKey} />
       {hover.node}
       {lone && scale > 0 && (
         <DateBar
