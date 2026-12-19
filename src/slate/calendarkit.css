@@ -67,6 +67,16 @@
   pointer-events: auto;
 }
 
+/* GT-69: the "@" between the two teams opens both schedules (matchupAt.ts; marked when first pointed at, as `:has()` here costs while hovering), with calendarkit's own hover look. */
+.gs-slate .ck-slate-at[data-gs-at] {
+  cursor: pointer !important; /* over the move cursor hoverResize.ts sets on the element */
+}
+.gs-slate .ck-slate-at[data-gs-at]:hover {
+  color: var(--ck-accent);
+  background: rgb(78 161 255 / 0.16);
+  border-radius: 3px;
+}
+
 /* The popups' layer and the date bar: dateBar.css (GT-38). */
 
 /* GT-24, "Hide scores" (hideScores.tsx): on a Slate whose scores are hidden, every card's score, until that game's

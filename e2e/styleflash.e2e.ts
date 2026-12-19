@@ -4,9 +4,11 @@ import { answer, cardsOf, openBoard, place, standIn } from "./betsStandIn";
 import { box } from "./helpers";
 
 /**
- * GT-68: a click inside a widget (a Slate's card, note, chip, link; the Bets widget's cards) never draws the style
- * panel, not even for one frame (src/widgets/holdPick.ts); picking the widget on purpose (its header) still shows it,
- * and a drag from a card still moves the widget.
+ * GT-68: a click on what does something of its own in a widget (a Slate's note, chip, link; the Bets widget's links)
+ * never draws the style panel, not even for one frame (src/widgets/holdPick.ts); picking the widget (its header, a plain
+ * part of a card) shows it and it stays, and a drag from a card still moves the widget.
+ * 2026-12-18 (owner: "clicking stuff inside the gauntlet doesnt do anything"): a plain part of a card picks the Slate,
+ * and a click on a chip whose pointer slips 3 px still pins its pop-up.
  */
 
 const TZ = "America/Sao_Paulo";
@@ -87,12 +89,12 @@ async function click(page: Page, l: Locator) {
 const SHOWN = '[data-testid="style-panel"]';
 
 for (const kind of ["nba", "nba+football"] as const)
-  test(`GT-68: ${kind} Slate: a click on a card, a note, a chip or a link never shows the style panel; picking the Slate by its header does`, async ({ page }) => {
+  test(`GT-68: ${kind} Slate: a click on a note, a chip or a link never shows the style panel; picking the Slate by its header or a plain part of a card does`, async ({ page }) => {
     const date = await night(page);
     const w = await open(page, date, kind === "nba" ? undefined : kind);
     const card = w.locator(".ck-slate-card").first();
+    const plain = card.locator('[data-testid="slate-status"]').first();
     const what: Record<string, Locator> = {
-      card: card.locator('[data-testid="slate-status"]').first(),
       note: card.locator('[data-testid="note"]').first(),
       chip: card.locator("[data-tip]").first(),
       link: card.locator("a[href]").first(),
@@ -104,6 +106,35 @@ for (const kind of ["nba", "nba+football"] as const)
       expect(await click(page, l), `${k}: frames with the style panel`).toBe(0);
       expect(await sel(page), `${k}: nothing picked`).toEqual([]);
     }
+    // a plain part of a card: the Slate is picked, the panel and the date bar come and stay
+    await click(page, plain);
+    expect(await sel(page), "a plain part of a card picks the Slate").toEqual(["shape:s"]);
+    await expect(page.locator(SHOWN)).toBeVisible();
+    await expect(page.locator(".gs-slate-bar").first()).toBeVisible();
+    // a chip clicked by a hand that slips 3 px: its pop-up stays open, the Slate is not picked
+    await page.keyboard.press("Escape");
+    await page.evaluate(() => void (window as any).editor.selectNone());
+    const c = await box(card.locator("[data-streak]").first());
+    await page.mouse.move(c.x + 2, c.y + c.height / 2, { steps: 3 });
+    await page.waitForTimeout(200);
+    await page.mouse.down();
+    await page.mouse.move(c.x + 5, c.y + c.height / 2, { steps: 3 });
+    await page.mouse.up();
+    await page.waitForTimeout(300);
+    expect(await page.locator("[data-pinned]").count(), "the chip's pop-up is kept open").toBe(1);
+    expect(await sel(page), "a slipped click on a chip does not pick the Slate").toEqual([]);
+    await page.keyboard.press("Escape");
+    // a press on a chip held still past tldraw's long press (500 ms), then dragged: the Slate moves
+    // (not a double-click with the click before)
+    await page.waitForTimeout(700);
+    const x1 = await page.evaluate(() => (window as any).editor.getShape("shape:s").x);
+    await page.mouse.move(c.x + 2, c.y + c.height / 2, { steps: 3 });
+    await page.mouse.down();
+    await page.waitForTimeout(800);
+    expect(await sel(page), "a press held still picks nothing yet").toEqual([]);
+    await page.mouse.move(c.x + 62, c.y + c.height / 2, { steps: 8 });
+    await page.mouse.up();
+    expect(await page.evaluate(() => (window as any).editor.getShape("shape:s").x), "a drag after a long hold moves the Slate").toBeGreaterThan(x1 + 40);
     // the Slate's header (not a link): the Slate is picked and the panel shows
     const head = page.locator('[id="shape:s"] [data-testid="slate-header"] > :first-child, [id="shape:s"] [data-testid="sport-slate-header-label"]').first();
     await click(page, head);
@@ -113,7 +144,7 @@ for (const kind of ["nba", "nba+football"] as const)
     await page.keyboard.press("Escape");
     await page.evaluate(() => void (window as any).editor.selectNone());
     const x0 = await page.evaluate(() => (window as any).editor.getShape("shape:s").x);
-    const b = await box(what.card!);
+    const b = await box(plain);
     await page.mouse.move(b.x + 3, b.y + b.height / 2);
     await page.mouse.down();
     await page.mouse.move(b.x + 63, b.y + b.height / 2, { steps: 8 });

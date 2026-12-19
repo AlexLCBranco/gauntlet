@@ -7,6 +7,10 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-18
+- GT-69 — The "@" on a Slate card opens both schedules, as in calendarkit
+  Clicking the "@" between the two teams on any NBA card opens CalendarKit's "Both schedules" page for that game in a new tab, without picking or moving the Slate.
+- Clicks inside a Slate do something again
+  Clicking an empty part of a card picks the Slate again, so its day arrows, columns, resize and delete are back, and clicking a chip (record, streak, series, ⋯) opens its pop-up even when the mouse slips a little; holding the mouse still for a moment before dragging a card moves the Slate too.
 - GT-70 — No Countdown button on the whiteboard's Slates
   The "⏱ Countdown" button is gone from the top line of every Slate on the whiteboard (NBA, Football, NBA + Football, NBA + My Slate); the day, the kind and "Underdog ↗" stay, with no gap where it was.
 - GT-68 — A click inside a Slate no longer flashes the style box

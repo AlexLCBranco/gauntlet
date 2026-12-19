@@ -16,13 +16,6 @@ Dropped, never built, IDs not to be reused: GT-65 (2026-12-16, the "GAME Spurs @
 
 ## Ready
 
-### GT-69 — The "@" on a Slate card opens both schedules, as in calendarkit
-**In short:** Clicking the "@" between the two teams on a Slate on the whiteboard opens the same "both schedules" page that the "@" opens in calendarkit.
-**Batch:** A
-Owner, 2026-12-18: "the @ in the calendarkits slate gauntlet should direct me to the same thing that the @ directs me to on calendarkit". In calendarkit the "@" opens the matchup page (CK-62: the two teams' schedules side by side, tooltip "Both schedules"; `slate/matchupLink.tsx`). On the whiteboard it must open that same page for that game, in a new tab, with one click, without picking or moving the Slate (as the other links on a card do since GT-67). Every NBA Slate kind (NBA, NBA + Football, NBA + My Slate) and the game board's own card or header (GT-71). A neutral-court "N" behaves as it does in calendarkit. If the pinned calendarkit package does not give what is needed, move the pin; if calendarkit itself lacks it, leave a `Blocked:` note saying exactly what calendarkit must export.
-Blocked: waits for calendarkit CK-116 (2026-12-18: the "@" is a link only under calendarkit's `MatchupLinkContext`, and the Slate kit the whiteboard loads at run time does not export it, nor `matchupTarget`, `MATCHUP_TIP` or the matchup page's address; CK-116 asks calendarkit to export them)
-**Tests:** e2e: click "@" on a card at 100% and at a small widget size: a new tab opens calendarkit's matchup page for that game; the Slate is not picked.
-
 ### GT-71 — A game's bets on its Slate card
 **In short:** On a Slate on the whiteboard, a game you have bets on shows a small mark on its "⋯" button, and the "⋯" menu lists those bets.
 **Batch:** B

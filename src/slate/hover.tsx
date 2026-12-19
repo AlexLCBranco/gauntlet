@@ -7,7 +7,9 @@ import { hideStripResults } from "./hideScores";
 import { noteField } from "./noteField";
 import { onNoteScrollbar } from "./noteScroll";
 import { InLayer, popLayer } from "./popLayer";
+import { MATCHUP_TIP, matchupAt, matchupUrl } from "./matchupAt";
 import { installPopupAim } from "./popupAim";
+import { CLICK_SLOP } from "../widgets/holdPick";
 
 export { InLayer, popLayer };
 
@@ -54,14 +56,8 @@ export function useNightCold(kit: Kit, date: string, games: Parameters<ReturnTyp
     and the bar that styles the selected words (calendarkit CK-55, CK-56, CK-67). */
 export const OWN_NOTE = '[data-testid="note-text"][contenteditable="true"], textarea, [data-testid="note-switch"], [data-testid="marks-spot"], [data-testid="marks-menu"], [data-testid="style-bar"]';
 
-/** How far a press may move and still be a click on a link. */
-const CLICK_SLOP = 4;
-
 /** GT-63 (calendarkit CK-88): what a click pins the popup of: the record and fatigue tips, a streak, a season series, the game's "⋯". */
 export const PINS = "[data-tip], [data-streak], [data-series-game], [data-game-links]";
-/** How far a press on one of them may move before it is a drag: then the Slate is picked and moves, as before
-    (GT-68: the pick is held back by src/widgets/holdPick.ts, for every press on a card). */
-const PIN_SLOP = 2;
 
 /** The press a click would pin a popup with. */
 type PinPress = { pin?: Element };
@@ -146,7 +142,7 @@ export function useSlateHover(kit: Kit, editor: Editor, data: CalendarData | und
     // GT-63: a press on a chip that moves is a drag: the Slate is picked (holdPick.ts) and moves, popups close
     const move = (e: PointerEvent) => {
       const p = press.current;
-      if (!p?.pin || Math.hypot(e.clientX - p.x, e.clientY - p.y) <= PIN_SLOP) return;
+      if (!p?.pin || Math.hypot(e.clientX - p.x, e.clientY - p.y) <= CLICK_SLOP) return;
       p.pin = undefined;
       closePopupsNow(kit);
     };
@@ -181,7 +177,14 @@ export function useSlateHover(kit: Kit, editor: Editor, data: CalendarData | und
   const teamLinks = useMemo<TeamLinks>(() => ({ href: (teamId) => kit.teamCalendarUrl(teamId, date) }), [kit, date]);
 
   const handlers = {
-    onMouseOver: (e: SyntheticEvent) => hushed(e) || all.forEach((h) => h.handlers.onMouseOver(e)),
+    onMouseOver: (e: SyntheticEvent) => {
+      const at = matchupAt(e.target);
+      if (at && !at.el.hasAttribute("data-gs-at")) {
+        at.el.setAttribute("data-gs-at", "");
+        at.el.title ||= MATCHUP_TIP;
+      }
+      if (!hushed(e)) all.forEach((h) => h.handlers.onMouseOver(e));
+    },
     onFocus: (e: SyntheticEvent) => hushed(e) || all.forEach((h) => h.handlers.onFocus(e)),
     onMouseLeave: () => hideRef.current(),
     onBlur: tooltip.handlers.onBlur,
@@ -198,6 +201,9 @@ export function useSlateHover(kit: Kit, editor: Editor, data: CalendarData | und
       // GT-63: a plain press on a chip may be a click that pins its popup (the Slate is not picked by it: holdPick.ts)
       const pin = e.button === 0 && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && !t.closest?.(`a[href], ${OWN_NOTE}`) ? t.closest?.(PINS) : null;
       if (pin) press.current = { x: e.clientX, y: e.clientY, pin };
+      // GT-69: the "@" opens both teams' schedules
+      const at = e.button === 0 ? matchupAt(t) : undefined;
+      if (at) press.current = { x: e.clientX, y: e.clientY, href: matchupUrl(at.gameId) };
       const a = e.button === 0 ? (e.target as Element).closest?.<HTMLAnchorElement>("a[href]") : null;
       if (!a) return;
       const team = kit.teamLinkTarget(a);
