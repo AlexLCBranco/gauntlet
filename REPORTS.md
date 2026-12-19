@@ -3,6 +3,16 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-19 — Batch B: GT-71
+
+**Built:** GT-71. On every Slate with NBA games, a game you have bets on shows how many next to its "⋯", and no card changes size. The "⋯" menu starts with "Your bets": one line per bet with what it is, odds, stake, and Won / Lost / the cash-out once it is settled. A click opens that bet in bettracker in a new tab. The Slates and Bets widgets of one day share one request. Football cards: not yet, as written in the item.
+**Good to know:** a rollover shows only on the day bettracker lists it under, also when one of its games was on another day. If bettracker's money switch hides a bet (Real on, and the bet is hypothetical), the click opens the right day but the bet is not picked.
+**Found and not fixed:** the "Board" button can be missing on an NBA Slate added to a page when the games are already loaded. It was like this before GT-71.
+**Also changed (nothing on screen):** the local test run no longer stops the test browsers of another session.
+**Tests:** unit 361 ✓. New: gameBets.test.ts 8 ✓ and gamebets.e2e.ts 3 ✓. Full local e2e, in parts: 5 ✗ failed before this batch too (edges 191, slate 256 ×2, slatemenu 150, slateseries 39). popupclicks 164 fails now and then, on main too. slate 540 failed once and then passed 3 of 3. Perf: 8 ✓, 2 ✗ (63 and 429, as before).
+**Test by hand:** only whether the small number is easy enough to read on your screen. A test can't judge that.
+**Batches waiting:** C (GT-72, GT-73), D (GT-74), E (GT-75).
+
 ## 2026-12-18 — Batch A: GT-68, GT-70
 
 **Why the box flashed (tried on a local build):** a press anywhere on a Slate picked the whole Slate at once, so the box (Opacity, Layers, Actions) came up. Then the click did its own thing: a note opened for typing and the box hid for it, a link opened a tab, the Board button dropped the pick. That is the split-second box.
