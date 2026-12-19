@@ -1,7 +1,7 @@
 import { expect, test, type BrowserContext, type Locator, type Page } from "./test";
 
 import { box } from "./helpers";
-import { useTestFolder } from "./savedDays";
+import { openNewest, useTestFolder } from "./savedDays";
 
 /**
  * GT-62: the "Underdog ↗" link in a Slate's header line (calendarkit's, CK-73, in the NBA Slate; the gauntlet's own
@@ -147,7 +147,7 @@ test("GT-62: in a saved board (read-only) the NBA Slate's Underdog link still op
   const result = await page.evaluate(() => (window as any).gauntletLibrary.saveNow());
   expect(result.written).toContain(pageId);
 
-  await page.goto("/library/");
+  await openNewest(page);
   await expect(page.getByTestId("saved-board-view")).toHaveAttribute("data-file", `${pageId.replace(/^page:/, "")}.json`);
   const w = page.locator('[id="shape:ud"] [data-testid="slate-widget"]');
   await expect(w).toHaveAttribute("data-state", "ready", { timeout: 30_000 });

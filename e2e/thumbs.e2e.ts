@@ -171,7 +171,10 @@ test.describe("GT-44 a small picture of every saved board", () => {
 
     const net = watchRequests(page);
     await page.goto("/library/");
-    // The pictures are in the Pages panel.
+    // The pictures are on the page where you pick a board (GT-75), and in the Pages panel of a board.
+    const tile = page.locator(`[data-testid="pick-open"][data-file="${fileOf(one)}.json"]`);
+    await expect(tile.getByTestId("saved-board-picture")).toHaveAttribute("data-state", "picture", { timeout: 15_000 });
+    await tile.click();
     await page.getByTestId("day-picker-toggle").click();
     const item = page.locator(`[data-testid="pick-day"][data-file="${fileOf(one)}.json"]`);
     await expect(item.getByTestId("saved-board-picture")).toHaveAttribute("data-state", "picture", { timeout: 15_000 });

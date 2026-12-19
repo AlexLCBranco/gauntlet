@@ -1,4 +1,4 @@
-import { savedDays } from "./savedDays";
+import { openNewest, savedDays } from "./savedDays";
 import { expect, test, type Page } from "./test";
 
 /**
@@ -21,7 +21,7 @@ test.describe("Saved boards: the view stays on the page, as on the whiteboard", 
   test("a small board opens at 100% in the corner, and the wheel can't move it off the page", async ({ page }) => {
     test.setTimeout(90_000);
     await savedDays(page, [{ name: "Small", day: "2026-11-20" }]);
-    await page.goto("/library/");
+    await openNewest(page);
     await expect(page.getByTestId("canvas").getByText("board Small")).toBeVisible();
     await expect.poll(() => camera(page)).toEqual({ x: 0, y: 0, z: 1 });
     await wheel(page, 0, 800);
@@ -52,7 +52,7 @@ test.describe("Saved boards: the view stays on the page, as on the whiteboard", 
       .toBe(2600);
     await expect.poll(() => page.evaluate(async () => (await (window as any).gauntletLibrary.saveNow()).written.length), { timeout: 20_000 }).toBeGreaterThan(0);
     expect(await page.evaluate(() => (window as any).editor.getCurrentPageBounds().maxY)).toBe(2600);
-    await page.goto("/library/");
+    await openNewest(page);
     await expect(page.getByTestId("canvas").getByText("board Tall")).toBeVisible();
     await expect.poll(() => camera(page)).toEqual({ x: 0, y: 0, z: 1 });
     // Scroll down until the bottom of the view stops moving: it stops at the box's bottom (2600), not past it.

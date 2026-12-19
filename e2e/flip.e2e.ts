@@ -1,8 +1,8 @@
-import { savedDays } from "./savedDays";
+import { openNewest, savedDays } from "./savedDays";
 import { expect, test, type Page } from "./test";
 
 /**
- * GT-46: Saved boards opens on the newest board, filling the screen, and
+ * GT-46: in Saved boards a board fills the screen (here the newest, picked on the page before it, GT-75), and
  * flips day by day: ← → keys and the big arrows. The boards are pages of
  * this test's whiteboard, each with a day set by hand (GT-43), saved to a
  * folder in the browser's private file system (OPFS: the folder picker
@@ -27,10 +27,10 @@ async function showing(page: Page, name: string, day: string) {
 }
 
 test.describe("GT-46 Saved boards flips day by day", () => {
-  test("opens on the newest board; keys and arrows flip in day order, two pages on one day 1 of 2 then 2 of 2", async ({ page }) => {
+  test("the newest board, filling the screen; keys and arrows flip in day order, two pages on one day 1 of 2 then 2 of 2", async ({ page }) => {
     test.setTimeout(90_000);
     await savedDays(page, DAYS);
-    await page.goto("/library/");
+    await openNewest(page);
     await showing(page, "P20", "Fri 20 Nov 2026");
     await expect(page).toHaveTitle("Fri 20 Nov 2026 — Saved boards");
     // The newest: no arrow to the right.
@@ -68,7 +68,7 @@ test.describe("GT-46 Saved boards flips day by day", () => {
   test("← → move the cursor in a text being typed in Add changes, and don't flip", async ({ page }) => {
     test.setTimeout(90_000);
     await savedDays(page, DAYS.slice(0, 2));
-    await page.goto("/library/");
+    await openNewest(page);
     await showing(page, "P20", "Fri 20 Nov 2026");
     await page.getByTestId("saved-board-add-changes").click();
     await page.getByTestId("saved-board-pen-text").click();
@@ -93,7 +93,7 @@ test.describe("GT-46 Saved boards flips day by day", () => {
   test("flipping 5 boards asks the site for nothing more than one open board", async ({ page }) => {
     test.setTimeout(90_000);
     await savedDays(page, DAYS);
-    await page.goto("/library/");
+    await openNewest(page);
     await showing(page, "P20", "Fri 20 Nov 2026");
     await page.waitForLoadState("networkidle");
     const site = new URL(page.url()).origin;

@@ -1,7 +1,6 @@
 // Pure, no DOM, no tldraw; tested in flip.test.ts.
 //
-// GT-46 (owner, 2026-12-11): Saved boards opens on the newest board and ← →
-// flips day by day. The boards stand in a row, oldest first: by their day
+// GT-46 (owner, 2026-12-11): in Saved boards ← → flips day by day. The boards stand in a row, oldest first: by their day
 // (GT-43), then, on one day, in the whiteboard's page order, then by when
 // they were saved. "1 of 2" counts the pages of one day.
 
@@ -74,9 +73,10 @@ export function dayAddress(list: readonly Flippable[], i: number): string {
 
 /**
  * The board an address asks for, in a list in day order (oldest first): "?date=" (and "&page="), else "?open=<file>"
- * (older links), else the newest. A day with no board: the closest day (the older one on a tie), and a note.
+ * (older links). Neither, or a file that is gone: null, the page where you pick a board (GT-75). A day with no board:
+ * the closest day (the older one on a tie), and a note.
  */
-export function fromAddress<T extends Flippable & { readonly file: string }>(list: readonly T[], search: string): { index: number; note: string | null } {
+export function fromAddress<T extends Flippable & { readonly file: string }>(list: readonly T[], search: string): { index: number; note: string | null } | null {
   const newest = list.length - 1;
   const q = new URLSearchParams(search);
   const date = q.get("date");
@@ -102,5 +102,5 @@ export function fromAddress<T extends Flippable & { readonly file: string }>(lis
   }
   const open = q.get("open");
   const at = open ? list.findIndex((b) => b.file === open) : -1;
-  return { index: at >= 0 ? at : newest, note: null };
+  return at >= 0 ? { index: at, note: null } : null;
 }

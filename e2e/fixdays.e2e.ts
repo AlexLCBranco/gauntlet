@@ -85,7 +85,8 @@ test.describe("GT-45 Fix days", () => {
       "named.json": { ...oldCopy("named", "Board 20/11", "a4", []), day: "2026-11-20" },
     });
     await page.reload();
-    // GT-46: "Fix days" is in the ⚙ of Saved boards.
+    // GT-46: "Fix days" is in the ⚙ of a saved board.
+    await page.getByTestId("pick-open").last().click();
     await page.getByTestId("saved-boards-settings").click();
     await page.getByTestId("fix-days-open").click();
     const rows = page.getByTestId("fix-day");

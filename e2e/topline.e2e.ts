@@ -1,4 +1,4 @@
-import { savedDays } from "./savedDays";
+import { openNewest, savedDays } from "./savedDays";
 import { expect, test, type Page } from "./test";
 
 /**
@@ -117,7 +117,7 @@ test.describe("GT-74 Saved boards: the top line lies over the board and hides", 
         JSON.stringify({ "e2e-t1": { away: "Knicks", home: "Rockets", day: "2026-11-14", tip: null, openedAt: "2026-11-14T12:00:00.000Z" } }),
       ),
     );
-    await page.goto("/library/");
+    await openNewest(page);
     await expect(name(page)).toHaveText("P14");
     // "Game boards this day": inside the line, right after "Game boards ›".
     const day = line(page).getByTestId("day-game-boards");
@@ -186,7 +186,7 @@ test.describe("GT-74 Saved boards: the top line lies over the board and hides", 
       for (let i = 0; i < 12; i++) games[`e2e-n${i}`] = { away: "Trail Blazers", home: "Timberwolves", day: "2026-11-14", tip: null, openedAt: "2026-11-14T12:00:00.000Z" };
       localStorage.setItem("gauntlet:game-boards", JSON.stringify(games));
     });
-    await page.goto("/library/");
+    await openNewest(page);
     const links = line(page).getByTestId("day-game-board");
     await expect(links).toHaveCount(12);
     const cut = await links.evaluateAll((all) =>

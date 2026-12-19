@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "./test";
+import { openNewest } from "./savedDays";
 
 /**
  * GT-32 step 2: the "Saved boards" page (/library/). It lists every copy of
@@ -93,11 +94,11 @@ const whiteboardRecords = (page: Page) =>
   });
 
 test.describe("GT-32 Saved boards page", () => {
-  test("opens on the newest board, and ?open= opens a given one, with its pictures from the save folder", async ({ page }) => {
+  test("the newest board opens from the page where you pick one, and ?open= opens a given one, with its pictures from the save folder", async ({ page }) => {
     test.setTimeout(90_000);
     const { first, second } = await twoSavedPages(page);
-    // GT-46: no list: the newest board, filling the screen.
-    await page.goto("/library/");
+    // GT-75: the page where you pick a board; the newest is picked here, and fills the screen.
+    await openNewest(page);
     await expect(page.getByTestId("saved-board-view")).toHaveAttribute("data-file", fileOf(second));
     await expect(page.getByTestId("saved-board")).toHaveCount(0);
     await expect(page.getByTestId("canvas").getByText("saved board two")).toBeVisible();
@@ -180,7 +181,7 @@ test.describe("GT-32 Saved boards page", () => {
     const result = await page.evaluate(() => (window as any).gauntletLibrary.saveNow());
     expect(result.written).toContain(pageId);
 
-    await page.goto("/library/");
+    await openNewest(page);
     await expect(page.getByTestId("canvas").getByText("the next day")).toBeVisible();
     await page.keyboard.press("ArrowLeft");
     await expect(page.getByTestId("saved-board-view")).toHaveAttribute("data-file", fileOf(pageId));

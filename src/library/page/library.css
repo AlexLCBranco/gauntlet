@@ -299,3 +299,42 @@ body {
 .lib-pick-cell { display: flex; flex-direction: column; align-items: stretch; }
 .lib-games-section { margin-top: 24px; max-width: 520px; }
 .lib-games-section h2 { font-size: 16px; margin: 0 0 8px; }
+
+/* GT-75: "Pick a board": one month of big tiles, the whole window, nothing to scroll. */
+.lib-all { position: fixed; inset: 0; display: flex; flex-direction: column; box-sizing: border-box; padding: 10px 20px 14px; background: var(--lib-bg); color: var(--lib-text); font: 16px/1.5 system-ui, sans-serif; }
+.lib-all-head { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+.lib-all-head h1 { margin: 0; font-size: 22px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+.lib-all-month { display: flex; align-items: center; gap: 6px; margin: 0 auto; }
+.lib-all-month select { font: inherit; font-size: 24px; font-weight: 700; color: var(--lib-text); background: var(--lib-bg); border: 1px solid transparent; border-radius: 8px; padding: 2px 6px; cursor: pointer; }
+.lib-all-month select:hover, .lib-all-month select:focus-visible { border-color: var(--lib-accent); }
+.lib-all-month .lib-bar-add { margin-left: 8px; font-size: 16px; padding: 6px 14px; }
+.lib-flip:disabled { opacity: 0.25; cursor: default; border-color: var(--lib-line); background: none; }
+.lib-all-search { width: 280px; box-sizing: border-box; padding: 8px 12px; font: inherit; color: var(--lib-text); background: var(--lib-panel); border: 1px solid var(--lib-line); border-radius: 8px; }
+/* What the search found: a few rows, then its own scroll, so the month stays on screen. */
+.lib-all-hits { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; max-height: 72px; overflow-y: auto; margin-top: 8px; color: var(--lib-muted); }
+.lib-all-empty { flex: none; margin: 10px 0 0; text-align: center; color: var(--lib-muted); font-size: 18px; }
+.lib-all-week { flex: none; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin: 8px 0 4px; text-align: center; font-size: 14px; color: var(--lib-muted); }
+/* A week with boards is as tall as its pictures (320 x 200) ask at full width, and shorter when the window is. */
+.lib-all-grid { --lib-tile-h: calc((100vw - 88px) / 7 * 0.625 + 44px); flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; align-content: start; }
+.lib-tile { position: relative; min-height: 0; display: flex; flex-direction: column; }
+.lib-tile--empty { opacity: 0.3; }
+.lib-tile--empty .lib-tile-day { background: none; }
+.lib-tile[data-today] .lib-tile-day { color: var(--lib-accent); }
+.lib-tile--empty[data-today] { opacity: 0.8; }
+.lib-tile-boards { position: relative; flex: 0 1 calc((100vw - 88px) / 7 * 0.625); min-height: 0; display: grid; grid-auto-rows: minmax(0, 1fr); gap: 4px; }
+.lib-tile-open { position: relative; font: inherit; color: var(--lib-text); min-width: 0; min-height: 0; padding: 0; overflow: hidden; background: #101011; border: 2px solid var(--lib-line); border-radius: 8px; cursor: pointer; }
+.lib-tile-open:hover:enabled, .lib-tile-open:focus-visible { border-color: var(--lib-accent); }
+.lib-tile-open:disabled { opacity: 0.2; cursor: default; }
+.lib-tile-open[aria-current="true"] { border-color: #ffd166; }
+.lib-tile-open .lib-thumb { display: block; width: 100%; height: 100%; border-radius: 0; object-fit: cover; object-position: left top; }
+.lib-tile-open .lib-thumb--tile { display: flex; }
+.lib-tile-day { position: absolute; top: 2px; left: 2px; display: flex; align-items: baseline; gap: 6px; padding: 0 8px; font-size: 24px; font-weight: 700; line-height: 30px; color: #fff; background: rgb(16 16 17 / 80%); border-radius: 6px 0 8px 0; pointer-events: none; }
+.lib-tile-day small { font-size: 13px; }
+.lib-tile-seen { position: absolute; right: 0; bottom: 0; padding: 1px 8px; font-size: 13px; font-weight: 600; color: #16171d; background: #ffd166; border-radius: 6px 0 0 0; }
+.lib-tile-games { flex: none; display: flex; flex-direction: column; align-items: flex-start; font-size: 12px; line-height: 17px; }
+.lib-tile-games a, .lib-tile-all a { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--lib-accent); text-decoration: none; }
+.lib-tile-games a:hover, .lib-tile-all a:hover { text-decoration: underline; }
+.lib-tile-more { font: inherit; color: var(--lib-muted); background: none; border: 0; padding: 0; cursor: pointer; }
+.lib-tile-more:hover { color: var(--lib-text); text-decoration: underline; }
+.lib-tile-all { position: absolute; z-index: 5; left: 0; bottom: 18px; min-width: 100%; box-sizing: border-box; max-height: 190px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; font-size: 14px; line-height: 22px; background: var(--lib-panel); border: 1px solid var(--lib-accent); border-radius: 8px; box-shadow: 0 6px 24px rgb(0 0 0 / 50%); }
+.lib-tile-all a { max-width: none; flex: none; }

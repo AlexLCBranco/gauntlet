@@ -2,25 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 
 import { dayAndMonth } from "../flip";
 import { listedDay, type ListedBoard } from "../list";
+import { WEEK, addMonths, monthDays, monthName } from "../month";
 import { boardHas } from "../words";
-
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-const WEEK = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-
-/** "2026-11" moved by `by` months. */
-function addMonths(month: string, by: number): string {
-  const [y, m] = month.split("-").map(Number);
-  const d = new Date(Date.UTC(y!, m! - 1 + by, 1));
-  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
-}
-
-/** The days of a month's grid, Monday first ("" for the blanks before the 1st). */
-function monthDays(month: string): string[] {
-  const [y, m] = month.split("-").map(Number);
-  const first = (new Date(Date.UTC(y!, m! - 1, 1)).getUTCDay() + 6) % 7;
-  const n = new Date(Date.UTC(y!, m!, 0)).getUTCDate();
-  return [...Array<string>(first).fill(""), ...Array.from({ length: n }, (_, i) => `${month}-${String(i + 1).padStart(2, "0")}`)];
-}
 
 /**
  * GT-48 (owner, 2026-12-11): a click on the day at the top opens a month
@@ -57,7 +40,6 @@ export function Calendar({ boards, file, go, onClose }: { boards: readonly Liste
     go(f);
     onClose();
   };
-  const [y, m] = month.split("-").map(Number);
   const typed = search.trim() !== "";
 
   return (
@@ -82,9 +64,7 @@ export function Calendar({ boards, file, go, onClose }: { boards: readonly Liste
         <button type="button" data-testid="calendar-prev" aria-label="The month before" onClick={() => setMonth(addMonths(month, -1))}>
           ‹
         </button>
-        <span data-testid="calendar-month">
-          {MONTHS[m! - 1]} {y}
-        </span>
+        <span data-testid="calendar-month">{monthName(month)}</span>
         <button type="button" data-testid="calendar-next" aria-label="The month after" onClick={() => setMonth(addMonths(month, 1))}>
           ›
         </button>

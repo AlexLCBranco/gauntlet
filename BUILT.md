@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-19
+- GT-75 — Saved boards opens on a page to pick a board
+  Saved boards opens on "Pick a board": one month of big pictures, one per day, with that night's game boards under each, arrows to change month, "Today" and a search; a click opens the board, and "‹ All boards" comes back to the month with that board marked.
 - GT-74 — Saved boards: the top line lies over the board and can be hidden
   A saved board fills the window from the very top, as on the whiteboard; the top line lies over its top row, with that day's game boards in it, and "Hide" leaves only a small "Show" tab so you can see what is written under it.
 - GT-73 — Game board: clean-up list

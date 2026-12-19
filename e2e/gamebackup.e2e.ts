@@ -288,6 +288,9 @@ test("GT-61: Saved boards lists the game boards (with no save folder too), and a
   const saved = await page.evaluate(() => (window as any).gauntletLibrary.saveNow());
   expect(saved.failed).toEqual({});
   await page.goto("/library/");
+  // GT-75: under its picture on the page where you pick a board, then inside the board's top line
+  await expect(page.getByTestId("pick-board").getByTestId("day-game-board")).toHaveText(["Knicks @ Rockets"]);
+  await page.getByTestId("pick-open").click();
   await expect(page.getByTestId("saved-board-view")).toBeVisible({ timeout: 30_000 });
   const line = page.locator('[data-testid="day-game-boards"]:not(.compact)');
   await expect(line).toHaveAttribute("data-day", "2026-12-14");

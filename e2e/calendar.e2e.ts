@@ -1,4 +1,4 @@
-import { savedDays } from "./savedDays";
+import { openNewest, savedDays } from "./savedDays";
 import { expect, test, type Page } from "./test";
 
 /**
@@ -31,7 +31,7 @@ test.describe("GT-48 calendar and search to jump to any day", () => {
   test("the calendar lights exactly the days with boards; a click opens a day; arrows change month; Esc and its ✕ close it, a click on the board does not", async ({ page }) => {
     test.setTimeout(90_000);
     await savedDays(page, DAYS);
-    await page.goto("/library/");
+    await openNewest(page);
     await expect(page.getByTestId("saved-board-name")).toHaveText("P16");
     await openCalendar(page);
     await expect(page.getByTestId("calendar-month")).toHaveText("November 2026");
@@ -72,7 +72,7 @@ test.describe("GT-48 calendar and search to jump to any day", () => {
     test.setTimeout(90_000);
     await savedDays(page, DAYS);
     const site = new URL(page.url()).origin;
-    await page.goto("/library/");
+    await openNewest(page);
     await expect(page.getByTestId("saved-board-name")).toHaveText("P16");
     await page.waitForLoadState("networkidle");
     const asked: string[] = [];

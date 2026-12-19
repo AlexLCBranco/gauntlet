@@ -16,18 +16,6 @@ Dropped, never built, IDs not to be reused: GT-65 (2026-12-16, the "GAME Spurs @
 
 ## Ready
 
-### GT-75 — Saved boards opens on a page to pick a board
-**In short:** Saved boards no longer opens on the newest board: it opens on a page that shows your boards so you pick one.
-**Batch:** E
-Owner, 2026-12-18: "lets talk this page through again this isnt what i want still" and "i dont think that the library should start in the latest board i think it should be a library type page where i get to select a board in an insane way usability wise". The page below is Claude chat's proposal; he said go on 2026-12-18: "its a library so i guess that works lets see how it looks" (he will judge it live, so expect changes after). After GT-74.
-What to build:
-- Opening Saved boards shows "Pick a board": one month on screen as a grid of days, newest month first, no scrolling inside a month. Each day that has a board is a big tile with a small picture of the board, the day in large type, and under the picture the names of that night's game boards as their own small links. Days with nothing saved are faint and empty.
-- ‹ › and a month name to change month; a "Today" button; the search box (it is inside the calendar today) on top, searching what is written on the boards.
-- A click on a tile opens that board as today (look only, ← → flip days, top line of GT-74). The top line gets "‹ All boards" to come back to the same month, scrolled to nothing, with the board just seen marked.
-- Two pages on one day: the tile shows both pictures side by side.
-- The pictures are the small ones Saved boards already keeps (no new requests per tile beyond what the day strip makes today); the page must open as fast as the board does now.
-**Tests:** e2e: opens on the pick page; tile → board → "‹ All boards" returns to the same month; game board links; search; months with no boards.
-
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 ### GT-18 — Arrows attach to one card

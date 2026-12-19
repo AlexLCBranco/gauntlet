@@ -1,4 +1,4 @@
-import { savedDays } from "./savedDays";
+import { openNewest, savedDays } from "./savedDays";
 import { expect, test, type Page } from "./test";
 
 /**
@@ -33,7 +33,7 @@ test.describe("Saved boards: the Pages list", () => {
   test("the board fills the window, the bar over its top row: nothing along the bottom", async ({ page }) => {
     test.setTimeout(90_000);
     await savedDays(page, DAYS);
-    await page.goto("/library/");
+    await openNewest(page);
     await expect(page.getByTestId("saved-board-name")).toHaveText("P14");
     const canvas = (await page.getByTestId("canvas").boundingBox())!;
     const bar = (await page.locator(".lib-bar").boundingBox())!;
@@ -48,7 +48,7 @@ test.describe("Saved boards: the Pages list", () => {
     await savedDays(page, DAYS);
     // The whiteboard writes the pictures after its save: a picture read half written shows the tile (thumbs.e2e.ts).
     await page.evaluate(() => (window as any).gauntletLibrary.picturesDone());
-    await page.goto("/library/");
+    await openNewest(page);
     await expect(page.getByTestId("saved-board-name")).toHaveText("P14");
 
     const full = (await page.getByTestId("canvas").boundingBox())!;
@@ -84,7 +84,7 @@ test.describe("Saved boards: the Pages list", () => {
   test("Escape, the list's ✕ and the Pages button close it and open nothing; a click on the board leaves it open", async ({ page }) => {
     test.setTimeout(90_000);
     await savedDays(page, DAYS);
-    await page.goto("/library/");
+    await openNewest(page);
     await expect(page.getByTestId("saved-board-name")).toHaveText("P14");
     const toggle = page.getByTestId("day-picker-toggle");
 

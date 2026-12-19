@@ -41,7 +41,7 @@ describe("GT-49 a link for each day", () => {
   ]);
   const at = (search: string) => {
     const r = fromAddress(list, search);
-    return [list[r.index]!.file, r.note];
+    return r && [list[r.index]!.file, r.note];
   };
 
   it("writes the address of each board", () => {
@@ -52,9 +52,13 @@ describe("GT-49 a link for each day", () => {
     expect(at("?date=2026-11-13")).toEqual(["b1", null]);
     expect(at("?date=2026-11-13&page=2")).toEqual(["b2", null]);
     expect(at("?date=2026-11-13&page=9")).toEqual(["b2", null]);
-    expect(at("")).toEqual(["c", null]);
     expect(at("?open=a")).toEqual(["a", null]);
-    expect(at("?open=gone.json")).toEqual(["c", null]);
+  });
+
+  it("GT-75: with no board asked for (or one that is gone), no board: you pick one", () => {
+    expect(at("")).toBeNull();
+    expect(at("?month=2026-11")).toBeNull();
+    expect(at("?open=gone.json")).toBeNull();
   });
 
   it("a day with no board opens the closest day with a note (the older on a tie)", () => {

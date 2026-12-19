@@ -49,10 +49,15 @@ test.describe("GT-49 a link for each day", () => {
     // A bookmark of a day's second page opens it.
     await page.goto("/library/?date=2026-11-13&page=2");
     await expect(name(page)).toHaveText("P13b");
-    // Plain /library/ gets the newest board's day in its address.
+    // Plain /library/ opens the page where you pick a board (GT-75); the board picked gets its day in the address.
     await page.goto("/library/");
+    await expect(page.getByTestId("pick-board")).toBeVisible();
+    await expect(name(page)).toHaveCount(0);
+    await page.getByTestId("pick-open").last().click();
     await expect(name(page)).toHaveText("P16");
     await expect.poll(() => search(page)).toBe("?date=2026-11-16");
+    await page.goBack();
+    await expect(page.getByTestId("pick-board")).toBeVisible();
   });
 
   test("a day with no board shows the closest day with a note", async ({ page }) => {

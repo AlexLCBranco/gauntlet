@@ -58,3 +58,11 @@ export async function savedDays(page: Page, days: readonly { name: string; day: 
   expect(written.size).toBe(days.length);
 }
 
+
+/** Saved boards opens on the page where you pick a board (GT-75): opens the newest one there, with a click on its picture. */
+export async function openNewest(page: Page) {
+  await page.goto("/library/");
+  await expect(page.getByTestId("pick-board")).toBeVisible();
+  await page.getByTestId("pick-open").last().click();
+  await expect(page.getByTestId("saved-board-view")).toBeVisible({ timeout: 30_000 });
+}

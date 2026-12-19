@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "./test";
+import { openNewest } from "./savedDays";
 
 /**
  * GT-32 step 5 + GT-51: the whiteboard keeps its newest 7 pages (a setting
@@ -219,7 +220,7 @@ test.describe("GT-51 the whiteboard keeps 7 pages", () => {
     expect(names.slice(0, 2)).toEqual(["Page 1", "Page 3"]);
 
     // The setting: 5 on the Saved boards page (its ⚙, GT-46).
-    await page.goto("/library/");
+    await openNewest(page);
     await page.getByTestId("saved-boards-settings").click();
     const n = page.getByTestId("saved-boards-keep-number");
     await expect(n).toHaveValue("7");

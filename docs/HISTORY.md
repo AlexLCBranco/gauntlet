@@ -3,6 +3,10 @@
 Finished work, moved out of HANDOFF.md word for word (newest first).
 HANDOFF.md keeps only what is still open.
 
+## Moved 2026-12-19 (Batch E, GT-75)
+
+GT-66 BUILT (2026-12-17): src/slate/noteScroll.ts useNoteScroll (was SlateWidget useNoteWheel: focused field only) on both widgets' content: capture-phase wheel over a note that can scroll (noteScroller: box or field, whichever overflows) stopPropagation (tldraw never preventDefaults it; footykit's wheelPastNote on its unfocused field never runs), browser scrolls natively; ctrl/meta also preventDefault. Press on a note's scrollbar (onNoteScrollbar, scale-aware) stopPropagation (no tldraw pick/drag); hover.tsx and footyNotes.ts skip it (no open-for-typing, no mousedown preventDefault). e2e/notescroll.e2e.ts drops Playwright's --hide-scrollbars to drag the bar.
+
 ## Moved 2026-12-17 (Batch R, GT-66)
 
 SAVED BOARDS BOARD CLEAR (2026-12-13, owner: never cover the board): flip arrows in the bar (.lib-bar-middle, placeholder .lib-flip--none at the ends); SavedBoard state left = pages|calendar (one at a time, in .lib-stage before .lib-view); Calendar is an <aside> with ✕ (calendar-close), no outside-click close; Settings portals its panel into .lib-side-right (slot prop), ✕ saved-boards-settings-close; .lib-pens static row. Fix days is still a full-screen overlay. e2e/boardclear.e2e.ts.

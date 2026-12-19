@@ -31,7 +31,7 @@ import { SendToWhiteboard } from "./Send";
 import { Settings } from "./Settings";
 
 // GT-46 (owner, 2026-12-11): Saved boards is one board at a time, filling
-// the screen, newest first; ← → (keys or the big arrows) flip to the day
+// the screen (picked on the page before it, GT-75); ← → (keys or the big arrows) flip to the day
 // before or after. The board before and the board after are read from the
 // folder ahead of time, so a flip only swaps what one tldraw shows.
 //
@@ -122,10 +122,11 @@ export function typing(e: KeyboardEvent, editor: Editor | null): boolean {
 type MarksSave = "none" | "saving" | "saved" | { failed: string };
 
 /**
- * Every saved board, one at a time (`boards` in day order, oldest first; `file` the one shown). `go` shows another.
+ * Every saved board, one at a time (`boards` in day order, oldest first; `file` the one shown). `go` shows another; `all` goes back to the
+ * page where you pick a board (GT-75).
  * `reload` reads the folder again (after "Fix days"). `note`: the day asked for has no board (GT-49).
  */
-export default function SavedBoards({ boards, file, go, reload, unreadable, note }: { boards: readonly ListedBoard[]; file: string; go: (file: string) => void; reload: () => void; unreadable: number; note: string | null }) {
+export default function SavedBoards({ boards, file, go, all, reload, unreadable, note }: { boards: readonly ListedBoard[]; file: string; go: (file: string) => void; all: () => void; reload: () => void; unreadable: number; note: string | null }) {
   const at = Math.max(0, boards.findIndex((b) => b.file === file));
   const older = at > 0 ? boards[at - 1]!.file : null;
   const newer = at < boards.length - 1 ? boards[at + 1]!.file : null;
@@ -165,7 +166,7 @@ export default function SavedBoards({ boards, file, go, reload, unreadable, note
   const [broken, setBroken] = useState<string | null>(null);
 
   // Marks are written a moment after the last change, one write at a time, each to its own board's file.
-  const pending = useRef<{ timer?: ReturnType<typeof setTimeout>; next: Map<string, MarksFile>; writing: Promise<void> }>({ next: new Map(), writing: Promise.resolve() });
+  const pending = useRef<{ timer?: ReturnType<typeof setTimeout>; next: Map<string, MarksFile>; writing: Promise<void>; failed?: boolean }>({ next: new Map(), writing: Promise.resolve() });
   const writeNow = () => {
     const q = pending.current;
     clearTimeout(q.timer);
@@ -174,6 +175,7 @@ export default function SavedBoards({ boards, file, go, reload, unreadable, note
       q.next.clear();
       for (const [f, m] of all) {
         const problem = await writeMarks(f, m);
+        if (problem) q.failed = true;
         // Opened again later: read with these marks.
         cache.current.delete(f);
         if (!q.next.size) setSave(problem ? { failed: problem } : "saved");
@@ -194,6 +196,14 @@ export default function SavedBoards({ boards, file, go, reload, unreadable, note
       await pending.current.writing;
     }
     await pending.current.writing;
+  };
+  /** "‹ All boards": once the marks are written. Not written: stay here, where the line says so (a second click leaves). */
+  const leave = async () => {
+    const q = pending.current;
+    q.failed = false;
+    if (q.next.size) writeNow();
+    await q.writing;
+    if (!q.failed) all();
   };
   // For the e2e tests.
   (window as unknown as { gauntletMarksSaved: () => Promise<void> }).gauntletMarksSaved = marksWritten;
@@ -265,7 +275,10 @@ export default function SavedBoards({ boards, file, go, reload, unreadable, note
     () => () => {
       marking.current?.stop();
       marking.current = null;
+      // Left with the browser's Back: the last marks are written now.
+      if (pending.current.next.size) writeNow();
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   );
 
@@ -361,6 +374,9 @@ export default function SavedBoards({ boards, file, go, reload, unreadable, note
         <a className="lib-bar-back" href="/" data-testid="saved-boards-whiteboard">
           ← Whiteboard
         </a>
+        <button type="button" className="lib-bar-pages" data-testid="all-boards" title="Back to the month, to pick another board" onClick={() => void leave()}>
+          ‹ All boards
+        </button>
         <button type="button" className="lib-bar-pages" data-testid="day-picker-toggle" aria-expanded={picker} title={picker ? "Close the list of pages" : "See all your saved pages down the left side"} onClick={() => setPicker(!picker)}>
           {picker ? "‹ Pages" : "Pages ›"}
         </button>
