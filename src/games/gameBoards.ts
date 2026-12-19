@@ -30,6 +30,19 @@ export const gameDocKey = (id: string) => `gauntlet-game-${id}`;
 /** Where a game's board opens. */
 export const gameAddress = (id: string) => `/?${GAME_PARAM}=${encodeURIComponent(id)}`;
 
+/**
+ * GT-73: the way back from a game's board: the whiteboard, on the page of the game's day when it has one (dayLink.ts:
+ * `from=game` makes it say nothing when there is none).
+ */
+export const backAddress = (day: string | undefined) => (day ? `/?date=${encodeURIComponent(day)}&from=${GAME_PARAM}` : "/");
+
+/** GT-73: the board `step` places after this one among its night's (round and round), or null: the night has no other. */
+export function stepGame(night: readonly { id: string }[], id: string, step: 1 | -1): string | null {
+  const at = night.findIndex((g) => g.id === id);
+  if (at < 0 || night.length < 2) return null;
+  return night[(at + step + night.length) % night.length]!.id;
+}
+
 /** The game whose board this address opens, or null: the main whiteboard. */
 export function gameOfAddress(search: string): string | null {
   const id = new URLSearchParams(search).get(GAME_PARAM);

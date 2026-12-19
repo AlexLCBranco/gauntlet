@@ -16,19 +16,6 @@ Dropped, never built, IDs not to be reused: GT-65 (2026-12-16, the "GAME Spurs @
 
 ## Ready
 
-### GT-73 — Game board: clean-up list
-**In short:** A game's own board loses the things that make no sense there: no "Board" button that opens the board you are in, a way back to that day's page, and a way to step to that night's other game boards.
-**Batch:** C
-Owner, 2026-12-18 (screenshot: the "Board" button showing on the card inside that game's own board): "i cant have the option of opening that games board inside that games board u see shit like that is fucked on this page there are several no brainer improvements that u know that should be done man just make me a list save us both some time".
-The list, written in Claude chat from the owner's screenshots and this repo's code (not from the live page: check each against the live build first; one that is already so is skipped and named in the report). After GT-72.
-1. No "Board" button and no "has a board" mark for the game whose board is open.
-2. "‹ Back to whiteboard" goes to the whiteboard page of that game's day when the whiteboard has it; otherwise to the whiteboard as today (today it always opens "/").
-3. Next to the game's name: ‹ › to step to the other game boards of the same night, and a click on the name lists them (as Saved boards' "Game boards this day" does). Hidden when the night has no other board.
-4. The ☰ button sits on the same line and has the same height as the toolbar (in the screenshot it is lower).
-5. The page arrows ("1 / 1") and the Saved mark stay; a new page of a game board gets a clear "Add a page" way from there if it has none today.
-6. The browser tab's title stays "Gauntlet · Knicks @ Wizards · 18 Dec"; the bar says the day with its weekday ("Fri 18 Dec").
-**Tests:** e2e for each point built: no Board button inside the game's own board (still there on every other card); back lands on the day's page; ‹ › step between two boards of one night and hide with one; ☰ and toolbar share top and height.
-
 ### GT-74 — Saved boards: the top line lies over the board and can be hidden
 **In short:** In Saved boards the board is drawn exactly where it is on the whiteboard, the top line (Whiteboard, Pages, Game boards, the day, Add changes) lies over the board's top row where the toolbar is on the whiteboard, and one click hides it to show what is written under it.
 **Batch:** D

@@ -27,7 +27,11 @@ export function goNext(editor: Editor, create = true) {
   const ids = editor.getPages().map((p) => p.id);
   const next = nextPage(ids, editor.getCurrentPageId());
   if (next !== "create") return go(editor, next.go);
-  if (!create) return;
+  if (create) addPage(editor);
+}
+
+/** A new empty page after the last one, and on to it. */
+export function addPage(editor: Editor) {
   const id = PageRecordType.createId();
   editor.markHistoryStoppingPoint("new page");
   editor.createPage({ id, name: freshName(editor) });
@@ -165,6 +169,12 @@ export function PageArrows() {
       >
         ›
       </button>
+      {/* GT-73: on a game's board, a button that says it (the whiteboard's own days have their pages) */}
+      {CURRENT_GAME && (
+        <button type="button" className="gauntlet-pages__add" data-testid="add-page" title="Make a new empty page for this game" onPointerDown={keepFocus} onClick={click(() => addPage(editor))}>
+          + Add a page
+        </button>
+      )}
     </div>
   );
 }

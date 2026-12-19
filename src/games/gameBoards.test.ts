@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { boardInfoOf } from "./boardInfo";
-import { addGameBoard, GAME_BOARDS_KEY, gameAddress, gameBoardList, gameBoardsOfDay, gameDocKey, gameLabel, gameListLine, gameOfAddress, isGameId, setGameScores, longDay, readGameBoards, removeGameBoard, shortDay } from "./gameBoards";
+import { addGameBoard, GAME_BOARDS_KEY, gameAddress, gameBoardList, gameBoardsOfDay, gameDocKey, gameLabel, gameListLine, gameOfAddress, isGameId, setGameScores, longDay, readGameBoards, removeGameBoard, shortDay, backAddress, stepGame } from "./gameBoards";
 
 /** A browser's localStorage, as a plain map. */
 const storage = (start: Record<string, string> = {}) => {
@@ -56,6 +56,20 @@ describe("GT-60: a board for every NBA game", () => {
     expect(readGameBoards(storage({ [GAME_BOARDS_KEY]: "{oops" }))).toEqual({});
     expect(readGameBoards(storage({ [GAME_BOARDS_KEY]: "[1,2]" }))).toEqual({});
     expect(Object.keys(readGameBoards(storage({ [GAME_BOARDS_KEY]: JSON.stringify({ "a/b": { away: "x" }, ok: { away: "A", home: "B", day: "2026-12-14", made: 5 } }) })))).toEqual(["ok"]);
+  });
+});
+
+describe("GT-73: the way back and the night's other boards", () => {
+  it("back goes to the game's day, or just to the whiteboard", () => {
+    expect(backAddress("2026-12-18")).toBe("/?date=2026-12-18&from=game");
+    expect(backAddress("")).toBe("/");
+    expect(backAddress(undefined)).toBe("/");
+  });
+  it("‹ › go round the night's boards; a night with one board has none", () => {
+    const night = [{ id: "a" }, { id: "b" }, { id: "c" }];
+    expect([stepGame(night, "a", 1), stepGame(night, "c", 1), stepGame(night, "a", -1)]).toEqual(["b", "a", "c"]);
+    expect(stepGame([{ id: "a" }], "a", 1)).toBeNull();
+    expect(stepGame(night, "x", 1)).toBeNull();
   });
 });
 

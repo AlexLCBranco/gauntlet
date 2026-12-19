@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 
-import { addGameBoard, gameAddress, gameBoardIds, setGameScores, subscribeGameBoards, type GameBoard } from "./gameBoards";
+import { addGameBoard, CURRENT_GAME, gameAddress, gameBoardIds, setGameScores, subscribeGameBoards, type GameBoard } from "./gameBoards";
 import type { Editor } from "tldraw";
 import "./games.css";
 
@@ -56,7 +56,8 @@ export function BoardButtons({ editor, root, info, off }: { editor: Editor; root
       const next: Spot[] = [];
       for (const card of el.querySelectorAll(NBA_CARD)) {
         const id = card.getAttribute("data-game-id");
-        if (!id) continue;
+        // GT-73: never on the card of the game whose board this is
+        if (!id || id === CURRENT_GAME) continue;
         const r = card.getBoundingClientRect();
         next.push({ id, right: Math.round((r.right - box.left) * k), top: Math.round((r.top - box.top) * k) });
       }

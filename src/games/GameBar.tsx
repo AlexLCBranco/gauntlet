@@ -1,9 +1,10 @@
-import { lazy, Suspense, useSyncExternalStore } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import type { Editor } from "tldraw";
 
 import { kitReady } from "../slate/kit";
 import { WidgetBoundary } from "../widgets/WidgetBoundary";
-import { gameBoardIds, gameLabel, longDay, readGameBoards, setGameScores, subscribeGameBoards, type GameBoard } from "./gameBoards";
+import { backAddress, gameAddress, gameBoardIds, gameBoardsOfDay, gameLabel, longDay, readGameBoards, setGameScores, stepGame, subscribeGameBoards, type GameBoard } from "./gameBoards";
 import "./games.css";
 
 /** The game's card, calendarkit's own code: loaded once the bar is there. */
@@ -19,6 +20,70 @@ function useGameBoard(game: string): GameBoard | undefined {
   return readGameBoards()[game];
 }
 
+const teamsOf = (g: GameBoard | undefined) => (g ? `${g.away || "TBD"} @ ${g.home || "TBD"}` : "Game board");
+
+/**
+ * GT-73: the game's name. When its night has other game boards: ‹ › beside it step to them, and a click on it lists
+ * them. The list is outside the bar (the bar cuts what sticks out of it).
+ */
+function GameName({ game, g }: { game: string; g: GameBoard | undefined }) {
+  const [open, setOpen] = useState(false);
+  const name = useRef<HTMLButtonElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const night = g?.day ? gameBoardsOfDay(g.day) : [];
+  const [before, after] = [stepGame(night, game, -1), stepGame(night, game, 1)];
+  useEffect(() => {
+    if (!open) return;
+    const press = (e: PointerEvent) => {
+      const t = e.target as Node;
+      if (!list.current?.contains(t) && !name.current?.contains(t)) setOpen(false);
+    };
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.stopPropagation();
+      setOpen(false);
+    };
+    window.addEventListener("pointerdown", press, true);
+    window.addEventListener("keydown", key, true);
+    return () => {
+      window.removeEventListener("pointerdown", press, true);
+      window.removeEventListener("keydown", key, true);
+    };
+  }, [open]);
+  if (!before || !after)
+    return (
+      <span className="gs-game-title" data-testid="game-strip-title">
+        {teamsOf(g)}
+      </span>
+    );
+  return (
+    <span className="gs-bar-name">
+      <a href={gameAddress(before)} className="gs-bar-step" data-testid="game-bar-before" title="The game board before this one, same night" aria-label="The game board before this one, same night">
+        ‹
+      </a>
+      <button ref={name} type="button" className="gs-game-title" data-testid="game-strip-title" aria-expanded={open} title="See all game boards of this night" onClick={() => setOpen(!open)}>
+        {teamsOf(g)}
+      </button>
+      <a href={gameAddress(after)} className="gs-bar-step" data-testid="game-bar-after" title="The next game board, same night" aria-label="The next game board, same night">
+        ›
+      </a>
+      {open &&
+        createPortal(
+          <div ref={list} className="gs-bar-night" data-testid="game-bar-night">
+            <p>Game boards this day</p>
+            {night.map((o) => (
+              <a key={o.id} href={gameAddress(o.id)} data-game={o.id} aria-current={o.id === game ? "page" : undefined}>
+                {teamsOf(o)}
+                {o.id === game && <small> (you are here)</small>}
+              </a>
+            ))}
+          </div>,
+          document.body,
+        )}
+    </span>
+  );
+}
+
 /**
  * GT-72: the bar across the top of a game board, the same on every page of it (it replaces GT-60's thin strip): the way
  * back and which game and day it is, the game as its Slate card shows it but laid out wide, its notes, and the links to
@@ -30,12 +95,10 @@ export function GameBar({ game, editor }: { game: string; editor: Editor | null 
   return (
     <header className="gs-game-bar" data-testid="game-strip" data-game={game}>
       <div className="gs-bar-where">
-        <a href="/" data-testid="game-strip-back">
+        <a href={backAddress(g?.day)} data-testid="game-strip-back">
           ‹ Back to whiteboard
         </a>
-        <span className="gs-game-title" data-testid="game-strip-title">
-          {g ? `${g.away || "TBD"} @ ${g.home || "TBD"}` : "Game board"}
-        </span>
+        <GameName game={game} g={g} />
         <span className="gs-bar-day">
           {g?.day && <span data-testid="game-strip-day">{longDay(g.day)}</span>}
           <button type="button" data-testid="game-bar-scores" title={g?.hideScore ? "Show this game's score here" : "Hide this game's score here"} onClick={() => setGameScores(game, !g?.hideScore)}>

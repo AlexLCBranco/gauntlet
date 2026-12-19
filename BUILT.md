@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-19
+- GT-73 — Game board: clean-up list
+  Inside a game's own board its card has no "Board" button, "‹ Back to whiteboard" goes to that day's page, ‹ › and a click on the game's name go to the night's other game boards, the ☰ button is level with the toolbar, and "+ Add a page" sits by the page arrows.
 - GT-72 — Game board: the game is a fixed header
   On a game's own board the game sits in a fixed bar at the top of every page (time, teams, records, odds, bets, notes, the score, and links to both teams' calendars and to both schedules), the page starts under it, and the old card on page 1 is gone.
 - The "Board" and "Show score" buttons are no longer missing on a Slate

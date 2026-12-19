@@ -37,6 +37,7 @@
   line-height: 1;
   cursor: pointer;
 }
+.gauntlet-pages > button.gauntlet-pages__add { width: auto; padding: 0 10px; font: inherit; white-space: nowrap; }
 .gauntlet-pages > button:hover:not(:disabled) { background: #33333b; }
 .gauntlet-pages > button:disabled { opacity: 0.3; cursor: default; }
 .gauntlet-pages__where { position: relative; padding: 0 6px; white-space: nowrap; font-variant-numeric: tabular-nums; cursor: pointer; }

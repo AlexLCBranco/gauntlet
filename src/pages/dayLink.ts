@@ -144,6 +144,8 @@ const tell = (text: string, action?: NoteAction) => {
  * that day's page has left for Saved boards, `left`: then that day opens
  * there). Either way
  * "date" leaves the address without a reload, so a later reload is as ever.
+ * GT-73: "from=game" beside it is the way back from a game's board: the page the tab was on stays when it is of that
+ * day, and with no page of that day the whiteboard just opens as it was (no note, no Saved boards).
  */
 export function openDayLink(editor: Editor, dayOf: (id: TLPageId) => string | null = () => null, left: (iso: string) => Promise<boolean> = async () => false): void {
   let url: URL;
@@ -154,18 +156,22 @@ export function openDayLink(editor: Editor, dayOf: (id: TLPageId) => string | nu
   }
   const text = url.searchParams.get("date");
   if (text === null) return;
+  const back = url.searchParams.get("from") === "game";
   url.searchParams.delete("date");
+  url.searchParams.delete("from");
   try {
     history.replaceState(history.state, "", url.pathname + url.search + url.hash);
   } catch {
     // The address stays; the jump still happens.
   }
   const day = parseDay(text);
+  if (back && day && dayOf(editor.getCurrentPageId()) === isoDay(day)) return;
   const page = day && findPageForDay(editor.getPages().map((p) => ({ id: p.id, name: p.name, day: dayOf(p.id) })), day);
   if (page) {
     if (page.id !== editor.getCurrentPageId()) editor.setCurrentPage(page.id as TLPageId);
     return;
   }
+  if (back) return;
   const miss = () => tell(`No board for ${day ? showDay(day) : text.trim().slice(0, 40)}`);
   if (!day) return miss();
   // GT-49: that day's page has left the whiteboard: Saved boards opens that day.
