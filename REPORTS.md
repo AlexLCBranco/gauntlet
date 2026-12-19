@@ -3,6 +3,17 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-19 — Batch C: GT-72, GT-73
+
+**Built:** GT-72. On a game's own board the game is a fixed bar at the top of every page (72 px high). It shows the time, both teams, records, streaks, rest chips, odds, your bets, the note, the eyes and the score. It also links to both teams' calendars and "Both schedules". It can't be picked or moved, and the page starts under it. Old boards lose the card on page 1; drawings keep their places. A note shows 3 lines, then scrolls.
+**Built:** GT-73. No "Board" button or mark for the game whose board you are in. "‹ Back to whiteboard" opens that day's page. ‹ › beside the game's name go round that night's other game boards; a click on the name lists them. ☰ is level with the toolbar. "+ Add a page" sits by the page arrows.
+**Already so:** point 6's tab title. The page arrows and the Saved mark are unchanged.
+**My choices:** a "Hide score" button in the bar. A score hidden on the Slate you open the board from, or on the old card, starts hidden there. If the whiteboard page you came from is already of that day, Back returns to it, also when the day has two pages.
+**Good to know:** in a window narrower than about 1130 px (about 1300 on Cup nights) the bar scrolls sideways.
+**Tests:** unit 363 ✓. New: gamebar.e2e.ts 4 ✓, gameclean.e2e.ts 4 ✓. Full local e2e, in parts: 593 ✓, 5 ✗ that failed before this batch too (edges 191, slate 256 ×2, slatemenu 150, slateseries 39). Perf: 8 ✓, 2 ✗ (63 and 429, as before).
+**Test by hand:** only whether the bar is easy to read on your screen. A test can't judge that.
+**Batches waiting:** D (GT-74), E (GT-75).
+
 ## 2026-12-19 — Batch B: GT-71
 
 **Built:** GT-71. On every Slate with NBA games, a game you have bets on shows how many next to its "⋯", and no card changes size. The "⋯" menu starts with "Your bets": one line per bet with what it is, odds, stake, and Won / Lost / the cash-out once it is settled. A click opens that bet in bettracker in a new tab. The Slates and Bets widgets of one day share one request. Football cards: not yet, as written in the item.
