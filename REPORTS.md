@@ -3,6 +3,15 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-20 — Batch A: GT-76
+
+**Built:** GT-76 (unblocked: calendarkit CK-119 shipped, v1.170.0). On the whiteboard's Slate, a game you have bets on shows its menu button as a green box with the number of bets before the small arrow ("2⌄"). On a very cold night the number stands before the "❄". The game board's top bar has it too. Games with no bets look as before, and the pop-up is the same.
+**My choices:** a game after midnight ("00:00 (+1)") has less free space, and the green box lay over part of the "(+1)". There the box is a little tighter, and with 10 bets or more the "(+1)" is a little smaller. No card, row or logo moves.
+**Also changed:** the spare copy of calendarkit (used when its site can't be reached) is now v1.170.0, so it has the new button too. A test asks for this.
+**Tests:** unit 368 ✓ + 26 ✓. New in gamebets.e2e.ts: the green look, the cold game, and 1, 2 and 28 bets on every card. Full local e2e, in parts, run before the spare copy changed; after it, the 53 Slate and game bar tests that use it ✓. Still failing: edges 174 and 191, popupclicks 151 and 164 at size 1.6, slatemenu 150, slateseries 39, slate 256 ×2, perf 63 and 429. edges 174 and the two popupclicks are new since Batch E, but fail the same on the code before GT-76; the others were in earlier reports. One part hit the 10-minute limit (slate 256 takes 4 minutes each time it fails); its unfinished tests were run after. slate 909 failed once, then passed.
+**Test by hand:** nothing.
+**Batches waiting:** none. Ready is empty.
+
 ## 2026-12-19 — Batch E: GT-75
 
 **Built:** GT-75. Saved boards opens on "Pick a board". It shows one month at a time, newest month first, and nothing scrolls. Each day with a board is a big picture with the day in large type and that night's game boards as links under it. Two boards on one day stand side by side. Days with nothing saved are faint. ‹ ›, the month's name (a list of months) and "Today" change the month. The search box lights up only the boards with your words and lists them all, whatever their month. A click on a picture opens that board as before. "‹ All boards" in its top line comes back to the month, with "You were here" on the board you just saw.
