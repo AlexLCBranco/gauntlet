@@ -6,8 +6,8 @@ import { betsByGame, betsOn, betUrl, type DayGameBets, type GameBet } from "../b
 import type { CalendarData } from "./calendarkit";
 import "./gameBets.css";
 
-// GT-71: the owner's bets on a game, on its NBA card: how many, beside the "⋯" (all the time, with no room of its own),
-// and one line per bet in the "⋯" pop-up. The day's bets are the Bets widget's (../bets/betsData.ts): one request per
+// GT-71: the owner's bets on a game, on its NBA card: how many, in its menu button (GT-76: a green box, "2⌄"),
+// and one line per bet in the button's pop-up. The day's bets are the Bets widget's (../bets/betsData.ts): one request per
 // day for the whole page, however many Slates, cards and Bets widgets show it.
 
 const NO_BETS: DayGameBets = new Map();
@@ -28,7 +28,7 @@ const tricode = (t: { teamId?: number } | undefined) => (t?.teamId ? TEAM_BY_ID.
 type Game = CalendarData["games"][number];
 const betsOfGame = (bets: DayGameBets, g: Game | undefined): readonly GameBet[] => (g ? betsOn(bets, tricode(g.awayTeam), tricode(g.homeTeam)) : []);
 
-/** Puts each game's number of bets on its "⋯" (an attribute: gameBets.css draws it), again when the kit draws its cards again. */
+/** Puts each game's number of bets on its menu button (an attribute: gameBets.css draws it), again when the kit draws its cards again. */
 export function CardBetCounts({ root, data, date, off }: { root: RefObject<HTMLElement | null>; data: CalendarData | undefined; date: string; off: boolean }) {
   const bets = useGameBets(date, off);
   // not a layout effect: on a Slate drawn with everything already here, `root` is set only after those have run
@@ -41,6 +41,7 @@ export function CardBetCounts({ root, data, date, off }: { root: RefObject<HTMLE
         const n = betsOfGame(bets, games.get(b.getAttribute("data-game-links")!)).length;
         if (n) b.setAttribute("data-gs-bets", String(n));
         else b.removeAttribute("data-gs-bets");
+        b.toggleAttribute("data-gs-bets-wide", n > 9); // two digits
       }
     };
     mark();
@@ -48,13 +49,16 @@ export function CardBetCounts({ root, data, date, off }: { root: RefObject<HTMLE
     mo.observe(el, { childList: true, subtree: true, attributeFilter: ["data-game-links"] });
     return () => {
       mo.disconnect();
-      for (const b of el.querySelectorAll("[data-gs-bets]")) b.removeAttribute("data-gs-bets");
+      for (const b of el.querySelectorAll("[data-gs-bets]")) {
+        b.removeAttribute("data-gs-bets");
+        b.removeAttribute("data-gs-bets-wide");
+      }
     };
   }, [root, data, bets]);
   return null;
 }
 
-/** "Your bets" in a game's "⋯" pop-up; nothing for a game with none. */
+/** "Your bets" in a game's menu pop-up; nothing for a game with none. */
 export function GameBetLines({ bets, game, date }: { bets: DayGameBets; game: Game | undefined; date: string }) {
   const list = betsOfGame(bets, game);
   if (!list.length) return null;

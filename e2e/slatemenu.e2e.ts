@@ -1,7 +1,7 @@
 import { expect, test, type BrowserContext, type Locator, type Page } from "./test";
 
 /**
- * GT-24, the game's "⋯" button (calendarkit CK-47): every NBA card on the
+ * GT-24, the game's menu button, a small down arrow (calendarkit CK-47, CK-119): every NBA card on the
  * whiteboard has calendarkit's own game button, on the NBA Slate and on the
  * NBA + Football Slate (notes hidden or on show). Pointing at it opens
  * calendarkit's little window of links (player props, each team's injuries,
@@ -82,7 +82,7 @@ const shapeAt = (page: Page, id: string) => page.evaluate((id) => { const s = (w
 async function buttonWorks(page: Page, context: BrowserContext, card: Locator) {
   const button = card.getByTestId("game-menu");
   await expect(button).toHaveCount(1);
-  await expect(button).toHaveText("⋯");
+  await expect(button.getByTestId("game-menu-chevron")).toBeVisible();
   await hover(page, button);
   const pop = page.locator(POPUP);
   await expect(pop).toBeVisible();

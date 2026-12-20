@@ -3,6 +3,10 @@
 Finished work, moved out of HANDOFF.md word for word (newest first).
 HANDOFF.md keeps only what is still open.
 
+## Moved 2026-12-20 (Batch A, GT-76)
+
+GT-67 BUILT (2026-12-17): pop-ups' insides clickable on the whiteboard. Cause (probed, e2e at 0.6/1/1.6): football's were all fine; NBA: (1) calendarkit's day-strip tip ("4in6", .ck-tooltip-days) lets the pointer through all but its squares, so on the way to a square the pointer hovered chips under it and their tip replaced it (0.6); dateBar.css now gives that tip pointer-events (a plain tip still lets it through); (2) a diagonal trip into the streak pop-up's top link crossed the next chips (1, 1.6). src/slate/popupAim.ts installPopupAim (one set of window capture listeners, from useSlateHover + useFootyPopups): a trip starts on the last chip pointed at (or the pop-up) while an AIMED pop-up is open and lasts while each pointermove gets closer to it; mouseover/mouseout onto chips crossed are stopImmediatePropagation'd, then told (synthetic mouseout+mouseover) when the pointer turns away or rests AIM_MS 120. Bets/Stats: no pop-ups (native titles only). e2e/popupclicks.e2e.ts.
+
 ## Moved 2026-12-19 (Batch E, GT-75)
 
 GT-66 BUILT (2026-12-17): src/slate/noteScroll.ts useNoteScroll (was SlateWidget useNoteWheel: focused field only) on both widgets' content: capture-phase wheel over a note that can scroll (noteScroller: box or field, whichever overflows) stopPropagation (tldraw never preventDefaults it; footykit's wheelPastNote on its unfocused field never runs), browser scrolls natively; ctrl/meta also preventDefault. Press on a note's scrollbar (onNoteScrollbar, scale-aware) stopPropagation (no tldraw pick/drag); hover.tsx and footyNotes.ts skip it (no open-for-typing, no mousedown preventDefault). e2e/notescroll.e2e.ts drops Playwright's --hide-scrollbars to drag the bar.

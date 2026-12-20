@@ -220,7 +220,7 @@ test("GT-72: a board made before loses its card, and what was drawn stays in pla
   expect(await shapes(page)).toEqual(before);
 });
 
-test("GT-72: the bets on the game are in the bar: their number on the ⋯ and a line in its pop-up", async ({ page }) => {
+test("GT-72: the bets on the game are in the bar: their number in its menu button and a line in its pop-up", async ({ page }) => {
   const g = await aGame(page);
   const day = dayOf(g);
   const a = answer(day, 1);
@@ -228,6 +228,8 @@ test("GT-72: the bets on the game are in the bar: their number on the ⋯ and a 
   await openBoard(page, g);
   const menu = card(page).locator("[data-game-links]");
   await expect(menu).toHaveAttribute("data-gs-bets", "1");
+  // GT-76: inside the button's green box
+  expect(await menu.evaluate((el) => [getComputedStyle(el, "::before").content, getComputedStyle(el).backgroundColor])).toEqual(['"1"', "rgb(18, 53, 42)"]);
   await menu.hover();
   await expect(pops(page).getByTestId("game-bet")).toHaveCount(1);
 });

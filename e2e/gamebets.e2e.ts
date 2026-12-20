@@ -2,8 +2,8 @@ import { answer, openBoard, place, standIn, type Answer } from "./betsStandIn";
 import { expect, test, type Locator, type Page } from "./test";
 
 /**
- * GT-71: the owner's bets on a game, on its NBA card of a Slate: their number beside the "⋯" all the time, and a
- * "Your bets" part above the links in the "⋯" pop-up, one line per bet; a click opens that bet in bettracker. One
+ * GT-71: the owner's bets on a game, on its NBA card of a Slate: their number in its menu button all the time (GT-76:
+ * a green box, "2⌄"), and a "Your bets" part above the links in the button's pop-up, one line per bet; a click opens that bet in bettracker. One
  * request per day, shared with a Bets widget; a day with no bets shows nothing new. bettracker is a stand-in.
  */
 
@@ -41,20 +41,39 @@ async function slates(page: Page, date: string, mixProps: object = {}) {
   for (const w of [NBA, MIX]) await expect(page.locator(w)).toHaveAttribute("data-state", "ready", { timeout: 30_000 });
 }
 const menuOf = (page: Page, w: string, id: string) => page.locator(`${w} [data-game-links="${id}"]`);
-const count = (l: Locator) => l.evaluate((el) => [el.getAttribute("data-gs-bets"), getComputedStyle(el, "::after").content]);
+/** GT-76: how the button looks: the number in it, its colours, its arrow, and whether all of it is inside the box. */
+const look = (l: Locator) =>
+  l.evaluate((el) => {
+    const s = getComputedStyle(el);
+    const n = getComputedStyle(el, "::before");
+    const icon = el.querySelector("svg");
+    const b = el.getBoundingClientRect();
+    const i = icon?.getBoundingClientRect();
+    return {
+      number: n.content,
+      outside: getComputedStyle(el, "::after").content,
+      numberLook: n.content === "none" ? "" : `${n.position} ${n.fontSize} ${n.fontWeight} ${n.color}`,
+      border: s.borderTopColor,
+      fill: s.backgroundColor,
+      arrow: icon ? getComputedStyle(icon).color : el.textContent,
+      fits: el.scrollWidth <= el.clientWidth && (!i || (i.left > b.left && i.right < b.right)),
+    };
+  });
+const GREEN = { outside: "none", numberLook: "static 12px 600 rgb(93, 202, 165)", border: "rgb(29, 158, 117)", fill: "rgb(18, 53, 42)", arrow: "rgb(93, 202, 165)", fits: true };
+/** Where every logo of the NBA cards is. */
+const logos = (page: Page) =>
+  page.evaluate(() => [...document.querySelectorAll(".ck-slate-card img")].map((el) => el.getBoundingClientRect()).map((r) => [r.x, r.y, r.width, r.height].map((v) => Math.round(v * 10) / 10).join(" ")));
 /** Every NBA card's size, and the two Slates' own. */
 const sizes = (page: Page) =>
   page.evaluate(() => [...document.querySelectorAll('.ck-slate-card, [data-testid="slate-widget"], [data-testid="sport-slate-widget"], .ck-slate-name')].map((el) => `${(el as HTMLElement).offsetWidth}x${(el as HTMLElement).offsetHeight}`));
 
-/** What of the card the "⋯" with its number lies over (the logo, the time, ...): nothing is right. */
+/** What of the card the button with its number lies over (the logo, the time, ...): nothing is right. */
 const clear = (l: Locator) =>
   l.evaluate((el) => {
     const b = el.getBoundingClientRect();
-    const k = b.width / (el as HTMLElement).offsetWidth;
-    const right = b.right + parseFloat(getComputedStyle(el, "::after").width) * k;
     const words = document.createRange();
     const out: string[] = [];
-    const hit = (r: DOMRect, what: string) => r.width > 0 && r.left < right - 0.5 && r.right > b.left + 0.5 && r.top < b.bottom - 1 && r.bottom > b.top + 1 && out.push(what);
+    const hit = (r: DOMRect, what: string) => r.width > 0 && r.left < b.right - 0.5 && r.right > b.left + 0.5 && r.top < b.bottom - 1 && r.bottom > b.top + 1 && out.push(what);
     const walk = document.createTreeWalker(el.closest(".ck-slate-card")!, NodeFilter.SHOW_ALL);
     for (let n = walk.nextNode(); n; n = walk.nextNode()) {
       if (el.contains(n)) continue;
@@ -72,15 +91,26 @@ async function ready(page: Page) {
   await page.route("**/calendar/api/odds**", (r) => r.fulfill({ status: 404, body: "" }));
 }
 
-test("a game's bets: their number on its ⋯ on every NBA Slate kind, the lines in the pop-up, a click opens the bet; no card changes size", async ({ page, context }) => {
+/** The weather service's answer: −20 °C at every arena, every hour of the three days asked for. */
+const coldEverywhere = (page: Page) =>
+  page.route("https://api.open-meteo.com/**", (r) => {
+    const u = new URL(r.request().url());
+    const start = Date.parse(`${u.searchParams.get("start_date")}T00:00:00Z`);
+    const time = Array.from({ length: 72 }, (_, i) => new Date(start + i * 3_600_000).toISOString().slice(0, 16));
+    const all = u.searchParams.get("latitude")!.split(",").map(() => ({ hourly: { time, apparent_temperature: time.map(() => -20) } }));
+    return r.fulfill({ contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(all.length === 1 ? all[0] : all) });
+  });
+
+test("a game's bets: their number in its green menu button on every NBA Slate kind, the lines in the pop-up, a click opens the bet; no card or logo moves", async ({ page, context }) => {
   const { date, games } = await aNight(page);
   const name = (g: RawGame) => `${g.awayTeam.teamTricode} @ ${g.homeTeam.teamTricode}`;
-  const [a, b, c] = games as [RawGame, RawGame, RawGame];
+  const [a, b, c, d] = games as [RawGame, RawGame, RawGame, RawGame];
   const card = (key: string, game: string, more: object) => ({ key, kind: "bet", title: key, game, odds: "1.90", stake: "R$ 100,00", money: "real", pill: { label: "Pending", tone: "pending" }, settled: false, net: 0, label: "", lines: [], ...more });
   const cards = [
     card("bet:one", name(a), { title: "Tatum 25+ pts", settled: true, pill: { label: "Won", tone: "win" } }),
     card("dutch:two", `${name(a)} · ${name(b)}`, { kind: "dutch", title: "Night dutch", odds: "1.75", stake: "H$ 50,00", money: "hypothetical" }),
     card("bet:far", "Flamengo x Palmeiras", {}),
+    ...Array.from({ length: 12 }, (_, i) => card(`bet:many${i}`, name(d), {})),
   ];
   const s = await standIn(page);
   await ready(page);
@@ -88,7 +118,12 @@ test("a game's bets: their number on its ⋯ on every NBA Slate kind, the lines 
   // first a day with no bets on it: the same cards, their size taken
   await slates(page, date);
   await expect.poll(() => s.asked).toEqual([date]);
+  for (const w of [NBA, MIX]) await expect(menuOf(page, w, a.gameId)).toBeVisible();
   const before = await sizes(page);
+  const logosBefore = await logos(page);
+  expect(logosBefore.length).toBeGreaterThanOrEqual(games.length * 4);
+  const plain = await look(menuOf(page, NBA, a.gameId));
+  expect(plain).toMatchObject({ number: "none", outside: "none", fits: true });
   expect(await page.locator("[data-gs-bets]").count()).toBe(0);
 
   s.days[date] = { ...answer(date, 0), cards, stamp: "with-bets" } as unknown as Answer;
@@ -96,12 +131,18 @@ test("a game's bets: their number on its ⋯ on every NBA Slate kind, the lines 
   await page.waitForFunction(() => "editor" in window);
   for (const w of [NBA, MIX]) {
     await expect(menuOf(page, w, a.gameId)).toHaveAttribute("data-gs-bets", "2", { timeout: 30_000 });
-    expect(await count(menuOf(page, w, a.gameId))).toEqual(["2", '"2"']);
+    expect(await look(menuOf(page, w, a.gameId))).toEqual({ ...GREEN, number: '"2"' });
     await expect(menuOf(page, w, b.gameId)).toHaveAttribute("data-gs-bets", "1");
-    expect((await count(menuOf(page, w, c.gameId)))[0]).toBeNull();
-    expect(await clear(menuOf(page, w, a.gameId)), "the number covers nothing").toEqual([]);
+    await expect(menuOf(page, w, d.gameId)).toHaveAttribute("data-gs-bets", "12");
+    expect(await look(menuOf(page, w, d.gameId))).toEqual({ ...GREEN, number: '"12"' });
+    // a game with no bets: the kit's own button, untouched
+    await expect(menuOf(page, w, c.gameId)).not.toHaveAttribute("data-gs-bets", /.*/);
+    expect(await look(menuOf(page, w, c.gameId))).toEqual(plain);
+    await expect(menuOf(page, w, c.gameId).getByTestId("game-menu-chevron")).toBeVisible();
+    for (const g of [a, d]) expect(await clear(menuOf(page, w, g.gameId)), "the button covers nothing").toEqual([]);
   }
   expect(await sizes(page)).toEqual(before);
+  expect(await logos(page)).toEqual(logosBefore);
   // two Slates, one request; the betkit is not loaded for them
   expect(s.asked).toEqual([date, date]);
   expect(s.requests.filter((r) => r.includes("betkit"))).toEqual([]);
@@ -135,6 +176,66 @@ test("a game's bets: their number on its ⋯ on every NBA Slate kind, the lines 
   await expect(page.locator(`${MIX} .ck-gnote`).first()).toBeVisible();
   await expect(menuOf(page, MIX, a.gameId)).toHaveAttribute("data-gs-bets", "2");
   expect(await page.evaluate(() => (window as any).editor.getSelectedShapeIds())).toEqual([]);
+});
+
+test("GT-76: with 1, 2 and 2-digit numbers of bets the box covers nothing on any card, a game after midnight (\"(+1)\") too, and no logo moves; warm and very cold", async ({ page }) => {
+  const { date, games } = await aNight(page);
+  const s = await standIn(page);
+  await ready(page);
+  await coldEverywhere(page);
+  const one = answer(date, 1).cards[0]!;
+  // at noon three weeks before, no weather is known yet (the arrow); on the day, −20 °C everywhere (the "❄")
+  for (const [icon, now] of [["", Date.parse(`${date}T15:00:00Z`) - 21 * 86_400_000], ["❄", Date.parse(`${date}T15:00:00Z`)]] as const) {
+    if (icon) await page.clock.setFixedTime(now);
+    else await page.clock.install({ time: now });
+    let still: string[] | undefined;
+    for (const n of [0, 1, 2, 28]) {
+      const cards = games.flatMap((g) => Array.from({ length: n }, (_, i) => ({ ...one, key: `${g.gameId}-${i}`, game: `${g.awayTeam.teamTricode} @ ${g.homeTeam.teamTricode}` })));
+      s.days[date] = { ...answer(date, 0), cards, stamp: `${icon}${n}` } as unknown as Answer;
+      if (!icon && !n) {
+        await openBoard(page);
+        await slates(page, date);
+      } else {
+        await page.reload();
+        await page.waitForFunction(() => "editor" in window);
+      }
+      for (const w of [NBA, MIX]) {
+        await expect(page.locator(`${w} .ck-dayoff`).first(), "a game after midnight").toBeVisible({ timeout: 30_000 });
+        for (const g of games) {
+          const menu = menuOf(page, w, g.gameId);
+          await expect(menu).toHaveText(icon);
+          if (!n) continue;
+          await expect(menu).toHaveAttribute("data-gs-bets", String(n));
+          expect.soft(await clear(menu), `${n} bets ${icon} on ${g.gameId}, ${w}`).toEqual([]);
+          expect.soft((await look(menu)).fits).toBe(true);
+        }
+      }
+      still ??= await logos(page);
+      expect(await logos(page)).toEqual(still);
+    }
+  }
+});
+
+test("GT-76: a very cold game with bets: the number, then the ❄ in its own colour, in the green box", async ({ page }) => {
+  const { date, games } = await aNight(page);
+  const [a, b] = games as [RawGame, RawGame];
+  const one = answer(date, 1).cards[0]!;
+  await standIn(page, { [date]: { ...answer(date, 1), cards: [{ ...one, game: `${a.awayTeam.teamTricode} @ ${a.homeTeam.teamTricode}` }] } as unknown as Answer });
+  await ready(page);
+  await coldEverywhere(page);
+  await page.clock.install({ time: new Date(`${date}T15:00:00Z`) }); // the weather is asked only for nights near today
+  await openBoard(page);
+  await slates(page, date);
+  for (const w of [NBA, MIX]) {
+    const menu = menuOf(page, w, a.gameId);
+    await expect(menu).toHaveText("❄", { timeout: 30_000 });
+    await expect(menu).toHaveAttribute("data-gs-bets", "1");
+    expect(await look(menu)).toEqual({ ...GREEN, number: '"1"', arrow: "❄" });
+    const colour = (l: Locator) => l.evaluate((el) => getComputedStyle(el).color);
+    await expect(menuOf(page, w, b.gameId)).toHaveText("❄");
+    expect(await colour(menu)).toBe(await colour(menuOf(page, w, b.gameId)));
+    expect(await clear(menu)).toEqual([]);
+  }
 });
 
 test("a Slate added when the games and the bets are already here shows the numbers too", async ({ page }) => {

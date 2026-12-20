@@ -6,6 +6,10 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
+## 2026-12-20
+- GT-76 — Slate: a game with bets shows a green count on its menu button
+  On the whiteboard's Slate and a game board's top bar, a game you have bets on shows its menu button in green with the number of bets before the small arrow ("2⌄"); on a very cold night the number stands before the "❄".
+
 ## 2026-12-19
 - GT-75 — Saved boards opens on a page to pick a board
   Saved boards opens on "Pick a board": one month of big pictures, one per day, with that night's game boards under each, arrows to change month, "Today" and a search; a click opens the board, and "‹ All boards" comes back to the month with that board marked.

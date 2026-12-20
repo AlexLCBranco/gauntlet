@@ -16,17 +16,6 @@ Dropped, never built, IDs not to be reused: GT-65 (2026-12-16, the "GAME Spurs @
 
 ## Ready
 
-### GT-76 — Slate: a game with bets shows a green count on its menu button
-**In short:** On the whiteboard's Slate, a game you have bets on shows its menu button in green with the number of bets before the small arrow ("2⌄"), instead of a blue number hanging off three dots.
-**Batch:** A
-Blocked: waits for calendarkit CK-119
-Owner, 2026-12-19, on the "⋯2" of GT-71: "the button design aint it", "im fine with the popup"; he picked option A drawn in Claude chat. src/slate/gameBets.css and CardBets.tsx only; the pop-up ("Your bets" above the links) is unchanged.
-- After CK-119 the kit's button is a chevron in a thin box. With bets (`data-gs-bets`): the count sits inside the box, before the chevron, 12px, weight 600; the box gets a green border (#1D9E75), a dark green fill (#12352a) and green text and chevron (#5DCAA5). No blue, no number outside the box.
-- The box grows only into the free space left of the team's logo: no card, row or logo moves, with 1 and with 2 digits.
-- A cold game with bets: the count, then the "❄" in its cold colour, in the green box.
-- No bets: the kit's button untouched.
-**Tests:** e2e: a game with 2 bets shows "2" inside the button's box and the green look; one without shows the plain chevron; the card's size and the logo's position are the same with and without bets; the pop-up still lists the bets.
-
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 ### GT-18 — Arrows attach to one card
