@@ -108,6 +108,25 @@ function grabPoint(b: B, h: Handle, vw: number, vh: number, wm: B | null) {
   return { x: Math.min(x, vw - 1), y: Math.min(y, vh - 1) };
 }
 
+/** A button or link inside a widget is the widget's own control: a press there is a click on it, never a resize
+    (src/whiteboard/hoverResize.ts, CONTROLS). The Slate shows the real night, so where its buttons sit changes from
+    day to day: a side's grab point on one steps along that side, up to 48 px, to a spot with none. */
+const CONTROLS = "button, input, textarea, select, a, [contenteditable='true'], [data-add], [data-control]";
+async function offControls(page: Page, p: { x: number; y: number }, h: Handle, b: B, vw: number, vh: number) {
+  const [fx, fy] = SIDES[h];
+  const side = fx === 0.5 || fy === 0.5;
+  for (const d of [0, 8, -8, 16, -16, 24, -24, 32, -32, 40, -40, 48, -48]) {
+    if (d && !side) break;
+    const q = fx === 0.5 ? { x: p.x + d, y: p.y } : fy === 0.5 ? { x: p.x, y: p.y + d } : p;
+    // (along the side only, and not into its corners)
+    if (fx === 0.5 && (q.x < Math.max(b.x, 0) + 12 || q.x > Math.min(b.x + b.w, vw - 1) - 12)) continue;
+    if (fy === 0.5 && (q.y < Math.max(b.y, 0) + 12 || q.y > Math.min(b.y + b.h, vh - 1) - 12)) continue;
+    const onControl = await page.evaluate(({ q, c }) => !!document.elementFromPoint(q.x, q.y)?.closest(c)?.closest(".tl-shape"), { q, c: CONTROLS });
+    if (!onControl) return q;
+  }
+  return p;
+}
+
 /** Grabs `item` at handle `h` 3 px inside its border and drags 24 px
     towards its middle; the item must have been resized from that handle
     (the opposite side or corner stays, the grabbed one moves in), not
@@ -115,11 +134,12 @@ function grabPoint(b: B, h: Handle, vw: number, vh: number, wm: B | null) {
 async function resizeFrom(page: Page, item: Item, h: Handle, selected: boolean, vw: number, vh: number) {
   const before = await pageBox(page, item.id);
   const sb = await screenBox(page, item.id);
-  const p = grabPoint(sb, h, vw, vh, await watermark(page));
-  if (!p) return false;
+  const at = grabPoint(sb, h, vw, vh, await watermark(page));
+  if (!at) return false;
   const snap = await ed(page, (e, id: string) => JSON.stringify(e.getShape(id)), item.id);
   if (selected) await ed(page, (e, id: string) => e.select(id), item.id);
   else await ed(page, (e) => e.selectNone());
+  const p = await offControls(page, at, h, sb, vw, vh);
   await page.mouse.move(p.x + 1, p.y + 1);
   await page.mouse.move(p.x, p.y, { steps: 2 });
   const [fx, fy] = SIDES[h];

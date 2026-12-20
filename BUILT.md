@@ -13,6 +13,7 @@ No version numbers here: gauntlet's package.json stays 0.1.0, so entries go unde
 ### Internal
 - The spare copy of calendarkit (used when its site can't be reached) is v1.170.0, with the new menu button
 - Security update of Vite, the tool that builds the app (8.3.4 to 8.4.4)
+- Tests: the edges test grabs a Slate's side beside its buttons, and the pop-up tests move the Slate so the chip is on screen (both broke as the real nights changed)
 
 ## 2026-12-19
 - GT-75 — Saved boards opens on a page to pick a board

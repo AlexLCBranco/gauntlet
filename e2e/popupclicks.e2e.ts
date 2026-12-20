@@ -90,12 +90,38 @@ const shapeState = (page: Page) =>
   });
 
 /**
+ * The Slate moved so `chip` is in the middle of the window, when it is not inside it (the page itself can't pan at 100%). The test's night is the newest
+ * one that fits, so its game's card can be in the right-hand column: at size 1.6 (or the page zoomed to 1.6) that chip
+ * starts past the window's right edge.
+ */
+async function intoView(page: Page, chip: Locator) {
+  const c = await box(chip);
+  const vw = page.viewportSize()!.width;
+  const vh = page.viewportSize()!.height;
+  if (c.x >= 0 && c.y >= 0 && c.x + c.width <= vw && c.y + c.height <= vh) return;
+  await page.evaluate(
+    ({ dx, dy }) => {
+      const e = (window as any).editor;
+      const s = e.getShape("shape:s");
+      const z = e.getZoomLevel();
+      e.updateShape({ id: s.id, type: s.type, x: s.x + dx / z, y: s.y + dy / z });
+      e.selectNone();
+    },
+    { dx: vw / 2 - (c.x + c.width / 2), dy: vh / 2 - (c.y + c.height / 2) },
+  );
+  await page.waitForTimeout(250);
+  const d = await box(chip);
+  expect(d.x >= 0 && d.x + d.width <= vw && d.y >= 0 && d.y + d.height <= vh, "the chip is inside the window").toBe(true);
+}
+
+/**
  * Pointer onto `chip`, then straight to `target` (in the pop-up `pop`) in 10 steps; after 500 ms the pop-up and the
  * target are still there; a click asks for one new tab, with `href`; the Slate is not picked or moved, nothing drawn.
  */
 async function clickInPopup(page: Page, chip: Locator, pop: Locator, target: Locator, href: (t: Locator) => Promise<string>, what: string) {
   await page.mouse.move(EMPTY.x, EMPTY.y, { steps: 2 });
   await page.waitForTimeout(250);
+  await intoView(page, chip);
   const before = await shapeState(page);
   const c = await box(chip);
   await page.mouse.move(c.x + c.width / 2, c.y + c.height / 2, { steps: 4 });
