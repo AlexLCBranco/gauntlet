@@ -16,6 +16,38 @@ Dropped, never built, IDs not to be reused: GT-65 (2026-12-16, the "GAME Spurs @
 
 ## Ready
 
+### GT-77 — Bets widget: rows, with LIVE and PRE
+**In short:** The Bets widget shows a day's bets as even rows in one list, each saying LIVE or PRE, instead of cards of different sizes.
+**Batch:** A
+**Why (owner, 2026-12-21):** "bets widget on the whiteboard sucks maybe instead of cards just use actual consistent in size lines and like rows and add live and pregame labels here very important".
+**What:** the widget draws bettracker's new "Rows" look (BT-144) and that is how every Bets widget shows, old ones on saved pages too. The widget's choice of cards side by side / stacked (GT-53) becomes "Rows / Cards", Rows first. The day's +/- (GT-53), the date switch (GT-38) and all kinds of money (GT-37) stay. A new widget arrives at a width where no row wraps on a normal day, and is as tall as its rows: no scroll bar inside it (GT-66's trouble).
+Blocked: waits for bettracker BT-144
+**Tests:** e2e with a throwaway day: rows of one height, LIVE/PRE on each, no inner scroll bar; an old widget on a saved page opens as rows.
+
+### GT-78 — "Your bets" on a game: "Banked win", rollovers stand out and start with this game's bet
+**In short:** In a game's bets list, a banked win says "Banked win", and a rollover is highlighted and starts with the bet that is on this game.
+**Batch:** A
+**Why (owner, 2026-12-21, with a picture of the list on Suns @ Grizzlies: "Blazers ML + Coward 4 4q pts … Won"):** "banked wins should say banked win or something here and if its a rollover highlight it and start the text with the bet that involves the game".
+**What:** in the pop-up's "Your bets" (src/slate/CardBets.tsx, src/bets/gameBets.ts):
+- A won bet that is banked says "Banked win" where it now says "Won". A plain win still says "Won".
+- A rollover's line has a small ROLLOVER tag (bettracker's own colour for it) and a tinted background, so it is told apart from a single bet at a glance.
+- Its text starts with the piece on this game, then the others: on Suns @ Grizzlies, "Coward 4 4q pts + Blazers ML". More than one piece on this game: those first, in their own order.
+- The same for a dutch with pieces on more than one game.
+Blocked: waits for bettracker BT-145
+**Tests:** unit (gameBets.test.ts): the Suns @ Grizzlies example gives "Coward 4 4q pts + Blazers ML"; banked win text; plain win unchanged. e2e: the tag and tint show.
+
+### GT-79 — Ladder widget
+**In short:** A ladder from bettracker can be put on the whiteboard as a small live widget: how far it is, its rungs, what is next.
+**Batch:** B
+**Why (owner, 2026-12-21):** "ladders should get their own widget inside the gauntlet".
+**What:** Claude chat's proposal for the details. A new widget next to Bets in the toolbar's widgets, drawn with bettracker's kit (BT-147), loaded and kept the way the Bets widget's kit is (GT-27, GT-28): one request per ladder for the whole page, refreshed with the Bets widgets, never on a timer.
+- Adding it: a list of the open ladders by name; one click puts that ladder on the page. A finished ladder stays as it ended (a saved page keeps showing it).
+- Size: narrow by default, as tall as its rows, no scroll bar inside. Scales from the corners like every widget.
+- Clicking the name opens that ladder in bettracker in a new tab.
+- Not signed in to bettracker: the same message as the Bets widget.
+Blocked: waits for bettracker BT-147
+**Tests:** e2e with a throwaway ladder: add from the list, rows and amounts show, it survives a reload, a deleted ladder says so in plain words.
+
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 ### GT-18 — Arrows attach to one card
@@ -31,3 +63,17 @@ the card, its list or its board moves, and when the card changes list. Deleting 
 attach to map boxes, or do boxes also become objects picked with one click, like cards? If the owner says "go" before
 answering, don't build: put a `Blocked:` note with this question.
 **Tests:** e2e: attach; edit the map so the box moves; move/scale the map; delete the box.
+
+### GT-80 — Injuries widget: a short live list instead of screenshots
+**In short:** A small list on the whiteboard of who is out or doubtful for the day's games, with the players you are watching on top.
+**Why (owner, 2026-12-21, with a picture of a board holding two pasted Underdog tweets, "Joel Embiid (ankle) doesn't practice Sunday" and "Jalen Brunson (wrist) ruled out for Monday"):** "i need like an injury watchlist as a widget cause im fucking putting dead screenshots into the board what do u suggest i wanna look at like a list type thing for injuries but it has to be done very smoothly here it cant be really big on the whiteboard".
+**What (Claude chat's suggestion, 2026-12-21; the owner has not said "go"):**
+- One line per player, all the same height: team, player, status (Out / Doubtful / Questionable / Probable), the reason in two or three words ("wrist"), and when it last changed ("2 h ago"). Status is a coloured word, not an icon to learn.
+- It follows a day, like the Slate: only the teams playing that day, in tip-off order, a thin line between games.
+- Watching: a star on any line. Watched players sit on top. A "Watched only" switch makes the widget a handful of lines: that is the small version for a crowded board. A player can also be added by name before he is on any report.
+- "New" mark on a line whose status changed since the board was last opened; a player who came OFF the report stays one day as "Back".
+- No scroll bar inside: the widget is as tall as its lines.
+**Open, before this can be Ready:**
+- Blocked: where do the numbers come from for free? Not checked yet. The team injury pages the game menu already links to are ESPN's (calendarkit src/slate/gameLinks.tsx), and the stats card reads ESPN (GT-35); whether ESPN gives injuries as data, and how fresh, has to be read and shown to the owner first. The NBA's official report is a PDF. Tweets like "doesn't practice" are reporters' news, not an injury report: no free feed for those is known, so the widget may not replace every screenshot.
+- The owner's injury site (backlogkit UNASSIGNED_IDEAS U-4) is the big version of this; the widget should read the same data once that exists.
+**Tests:** to be written with the spec once the source is known.
