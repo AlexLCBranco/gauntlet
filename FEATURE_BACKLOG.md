@@ -48,6 +48,22 @@ Blocked: waits for bettracker BT-145
 Blocked: waits for bettracker BT-147
 **Tests:** e2e with a throwaway ladder: add from the list, rows and amounts show, it survives a reload, a deleted ladder says so in plain words.
 
+### GT-80 — Injuries widget: a short live list instead of screenshots
+**In short:** A small list on the whiteboard of who is out or doubtful for the day's games, with the players you are watching on top.
+**Batch:** C
+**Why (owner, 2026-12-21, with a picture of a board holding two pasted Underdog tweets, "Joel Embiid (ankle) doesn't practice Sunday" and "Jalen Brunson (wrist) ruled out for Monday"):** "i need like an injury watchlist as a widget cause im fucking putting dead screenshots into the board what do u suggest i wanna look at like a list type thing for injuries but it has to be done very smoothly here it cant be really big on the whiteboard".
+**What (Claude chat's suggestion; owner, 2026-12-21: "im fine with ur suggestions for 6 i just need a live version for me to feel it out"):** a first live version for him to judge by using it; expect changes after.
+- One line per player, all the same height: team, player, status (Out / Doubtful / Questionable / Probable), the reason in two or three words ("wrist"), and when it last changed ("2 h ago"). Status is a coloured word, not an icon to learn.
+- It follows a day, like the Slate: only the teams playing that day, in tip-off order, a thin line between games.
+- Watching: a star on any line. Watched players sit on top. A "Watched only" switch makes the widget a handful of lines: that is the small version for a crowded board. A player can also be added by name before he is on any report.
+- "New" mark on a line whose status changed since the board was last opened; a player who came OFF the report stays one day as "Back".
+- No scroll bar inside: the widget is as tall as its lines.
+- The line's "when it last changed" and the reason come from the source below; the expected return date, when the source has one, shows at the end of the line ("back ~Jan 10").
+**Where the numbers come from (read by Claude chat, 2026-12-21):** ESPN's free injuries list, `https://site.api.espn.com/apis/site/v2/sports/basketball/nba/injuries`, the same ESPN the game menu's injury links open (calendarkit src/slate/gameLinks.tsx) and the stats card reads (GT-35). It is JSON: a list of teams, each with its players' `status` ("Out"), `date` (when it changed), `shortComment`, and `details` (`type` like "Achilles", `side`, `returnDate`). Only the first 100,000 of its 1.3 million characters were read: before building, read a whole answer and check every field used, never guess one. It is big, so the whiteboard never reads it straight: one small server answer (like api/unfurl.js) keeps only the lines needed, is kept for a few minutes, and is asked once per day for the whole page however many widgets show it, refreshed when the tab comes back or the refresh mark is clicked, never on a timer (Vercel budget). The widget says "Injuries from ESPN" in small print.
+**Not in it:** reporters' news that is not on an injury list ("doesn't practice Sunday"): no free feed for those is known, so some screenshots will still be needed. The owner's injury site (backlogkit UNASSIGNED_IDEAS U-4) is the big version; nothing here waits for it.
+**Tests:** unit: the server answer turns a saved copy of ESPN's list into the short lines (status, reason, changed, return); watched players sort on top; "New" and "Back" marks from two saved copies. e2e with a saved copy, never the live feed: add the widget, star a player, "Watched only", reload keeps it, no inner scroll bar; ESPN unreachable says so in plain words and keeps the last list.
+
+
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 ### GT-18 — Arrows attach to one card
@@ -63,17 +79,3 @@ the card, its list or its board moves, and when the card changes list. Deleting 
 attach to map boxes, or do boxes also become objects picked with one click, like cards? If the owner says "go" before
 answering, don't build: put a `Blocked:` note with this question.
 **Tests:** e2e: attach; edit the map so the box moves; move/scale the map; delete the box.
-
-### GT-80 — Injuries widget: a short live list instead of screenshots
-**In short:** A small list on the whiteboard of who is out or doubtful for the day's games, with the players you are watching on top.
-**Why (owner, 2026-12-21, with a picture of a board holding two pasted Underdog tweets, "Joel Embiid (ankle) doesn't practice Sunday" and "Jalen Brunson (wrist) ruled out for Monday"):** "i need like an injury watchlist as a widget cause im fucking putting dead screenshots into the board what do u suggest i wanna look at like a list type thing for injuries but it has to be done very smoothly here it cant be really big on the whiteboard".
-**What (Claude chat's suggestion, 2026-12-21; the owner has not said "go"):**
-- One line per player, all the same height: team, player, status (Out / Doubtful / Questionable / Probable), the reason in two or three words ("wrist"), and when it last changed ("2 h ago"). Status is a coloured word, not an icon to learn.
-- It follows a day, like the Slate: only the teams playing that day, in tip-off order, a thin line between games.
-- Watching: a star on any line. Watched players sit on top. A "Watched only" switch makes the widget a handful of lines: that is the small version for a crowded board. A player can also be added by name before he is on any report.
-- "New" mark on a line whose status changed since the board was last opened; a player who came OFF the report stays one day as "Back".
-- No scroll bar inside: the widget is as tall as its lines.
-**Open, before this can be Ready:**
-- Blocked: where do the numbers come from for free? Not checked yet. The team injury pages the game menu already links to are ESPN's (calendarkit src/slate/gameLinks.tsx), and the stats card reads ESPN (GT-35); whether ESPN gives injuries as data, and how fresh, has to be read and shown to the owner first. The NBA's official report is a PDF. Tweets like "doesn't practice" are reporters' news, not an injury report: no free feed for those is known, so the widget may not replace every screenshot.
-- The owner's injury site (backlogkit UNASSIGNED_IDEAS U-4) is the big version of this; the widget should read the same data once that exists.
-**Tests:** to be written with the spec once the source is known.
