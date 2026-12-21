@@ -46,7 +46,7 @@ test("the Bets button, next to Slate, puts today's bets on the page as bettracke
   expect(await titles(page, id)).toEqual(["Bet 1", "Bet 2", "Bet 3", "Bet 4", "Bet 5", "Bet 6"]);
   // the kit's stylesheet is in the page, and reaches the cards
   await expect(page.locator("link[data-betkit]")).toHaveAttribute("href", "/bets/betkit/fixture-kit-A.css");
-  expect(await cardsOf(page, id).first().evaluate((el) => (el as HTMLElement).offsetWidth)).toBe(280);
+  expect(await cardsOf(page, id).first().evaluate((el) => getComputedStyle(el).display)).toBe("grid");
   expect(s.asked).toEqual(["2026-12-08"]);
 
   // only the day and the size are stored, never the bets
@@ -168,7 +168,7 @@ test("bettracker not answering: with no cards kept the widget says so and \"Try 
   await page.waitForFunction(() => "editor" in window);
   await expect(widget(page)).toHaveAttribute("data-state", "old", { timeout: 20_000 });
   expect(await titles(page)).toEqual(["Kept 1", "Kept 2", "Kept 3", "Kept 4", "Kept 5"]);
-  expect(await cardsOf(page).first().evaluate((el) => (el as HTMLElement).offsetWidth)).toBe(280);
+  expect(await cardsOf(page).first().evaluate((el) => getComputedStyle(el).display)).toBe("grid");
   await expect(widget(page).getByTestId("bets-old")).toBeVisible();
 
   // a day with nothing kept, bettracker still down: it says so, and works once bettracker is back
@@ -340,8 +340,8 @@ test("it is a whiteboard item like the others: copy and paste, delete, undo, the
   expect(now.w).toBeLessThan(was.w * 0.9);
   expect(now.w / now.h).toBeCloseTo(was.w / was.h, 1);
   expect(now.scale / was.scale).toBeCloseTo(now.w / was.w, 2);
-  const cardW = (await cardsOf(page).first().boundingBox())!.width;
-  expect(cardW).toBeCloseTo(280 * now.scale, 0);
+  const row = await cardsOf(page).first().evaluate((el) => ({ drawn: el.getBoundingClientRect().width, own: (el as HTMLElement).offsetWidth }));
+  expect(row.drawn).toBeCloseTo(row.own * now.scale, 0);
 
   // kept with the page: there after a reload, the same day and size
   await whiteboardSaved(page);
@@ -451,12 +451,12 @@ test("with the real bettracker at /bets: its own kit draws its own card; not log
     await expect(widget(page)).toHaveAttribute("data-state", "ready", { timeout: 20_000 });
     await expect(widget(page)).toHaveAttribute("data-kit-version", manifest.version);
     await expect(page.locator("link[data-betkit]")).toHaveAttribute("href", manifest.css);
-    // bettracker's own card, at its own width, with its own look (a dark card, not unstyled text)
-    const card = cardsOf(page).first();
-    await expect(card).toBeVisible();
-    await expect(card).toContainText("@ 2");
-    const look = await card.evaluate((el) => ({ w: (el as HTMLElement).offsetWidth, bg: getComputedStyle(el).backgroundColor, radius: getComputedStyle(el).borderTopLeftRadius }));
-    expect(look.w).toBe(280);
+    // bettracker's own list of rows, with its own look (a dark list, not unstyled text)
+    const row = cardsOf(page).first();
+    await expect(row).toBeVisible();
+    await expect(row).toContainText("Gauntlet widget e2e");
+    const look = await widget(page).getByTestId("bet-rows").evaluate((el) => ({ w: (el as HTMLElement).offsetWidth, bg: getComputedStyle(el).backgroundColor, radius: getComputedStyle(el).borderTopLeftRadius }));
+    expect(look.w).toBeGreaterThan(900);
     expect(look.bg).not.toBe("rgba(0, 0, 0, 0)");
     expect(look.radius).not.toBe("0px");
   } finally {

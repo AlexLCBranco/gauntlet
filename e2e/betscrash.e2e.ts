@@ -1,4 +1,4 @@
-import { answer, openBoard, place, standIn, titles, widget, type Answer } from "./betsStandIn";
+import { answer, cardsOf, openBoard, place, standIn, titles, widget, type Answer } from "./betsStandIn";
 import { bet, realBets } from "./betsReal";
 import { whiteboardSaved } from "./helpers";
 import { expect, test, type Page } from "./test";
@@ -46,7 +46,7 @@ test("days of every kind from the real bettracker: none crashes the widget", asy
       const w = widget(page, `shape:${kind}`);
       await expect(w, kind).toHaveAttribute("data-state", kind === "none" ? "empty" : "ready", { timeout: 20_000 });
       if (kind === "none") await expect(w.getByTestId("bets-message")).toHaveText("No bets on 01/02");
-      else await expect(w.getByTestId("bet-card").first(), kind).toBeVisible();
+      else await expect(cardsOf(page, `shape:${kind}`).first(), kind).toBeVisible();
       await expect(w.locator("[data-broken]"), kind).toHaveCount(0);
     }
     await expect(widget(page, "shape:dutch")).toContainText("E2E dutch label", { ignoreCase: true });

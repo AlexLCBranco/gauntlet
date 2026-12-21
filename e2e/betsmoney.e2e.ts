@@ -1,4 +1,4 @@
-import { openBoard, place, widget } from "./betsStandIn";
+import { cardsOf, openBoard, place, widget } from "./betsStandIn";
 import { bet, realBets } from "./betsReal";
 import { expect, test } from "./test";
 
@@ -10,7 +10,7 @@ import { expect, test } from "./test";
 
 test.use({ viewport: { width: 1600, height: 1000 } });
 
-test("a day with a real, a bonus and a hypothetical bet shows three cards, each saying its money; a day with none says No bets", async ({ page }) => {
+test("a day with a real, a bonus and a hypothetical bet shows three bets, each saying its money; a day with none says No bets", async ({ page }) => {
   test.skip(!process.env.BETS_PASSWORD, "needs the local bettracker's test password (npm run e2e)");
   const DAY = "2000-03-01";
   const NONE = "2000-03-02";
@@ -27,7 +27,7 @@ test("a day with a real, a bonus and a hypothetical bet shows three cards, each 
     await place(page, DAY);
     const w = widget(page);
     await expect(w).toHaveAttribute("data-state", "ready", { timeout: 20_000 });
-    const cards = w.getByTestId("bet-card");
+    const cards = cardsOf(page);
     await expect(cards).toHaveCount(3);
     const text = (await cards.allTextContents()).join(" | ");
     expect(text).toContain("R$ 11,00");

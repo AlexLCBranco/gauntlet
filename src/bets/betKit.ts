@@ -5,6 +5,7 @@ import type { ComponentType } from "react";
 
 import { manifestKey, usableManifest, type Manifest } from "../slate/manifest";
 import type { DayCards } from "./betsDay";
+import type { BetsLayout } from "./BetsShape";
 
 // GT-27: bettracker's betkit, loaded at run time, the way calendarkit's and footykit's Slate kits are (../slate/kit.ts,
 // GT-5). The Bets widget draws its cards with bettracker's own code, from bettracker's site (/bets/betkit/, its
@@ -30,8 +31,9 @@ export interface BetKitModule {
   readonly BETKIT_API: number;
   /** The `api` of a day's answer this kit draws. */
   readonly DAY_CARDS_API: number;
-  /** A day's cards side by side, as bettracker's "Copy cards" draws them. */
-  readonly BetCards: ComponentType<{ day: DayCards }>;
+  /** A day's bets: rows in one list (bettracker BT-144), or, with look "cards", its cards side by side as "Copy
+      cards" draws them. A kit kept from before BT-144 draws the cards whatever it is asked. */
+  readonly BetCards: ComponentType<{ day: DayCards; look?: BetsLayout }>;
   /** Where a day's cards are read: "/bets/api/cards?date=2026-12-07"; with money "both" (GT-37), every bet of the day. */
   readonly dayCardsUrl: (date: string, unitsView?: boolean, money?: "real" | "bonus" | "hypothetical" | "both") => string;
 }

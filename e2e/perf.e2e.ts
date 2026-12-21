@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "./test";
 
 import { box, seedBoard, openBoardList, openMapList, whiteboardSaved } from "./helpers";
-import { answer, standIn } from "./betsStandIn";
+import { answer, BET, standIn } from "./betsStandIn";
 
 /**
  * Speed checks. They measure frame times, so they run alone: Playwright
@@ -602,7 +602,7 @@ test("Bets widgets: a page with 3 of them (20 cards each) and a board zooms, pan
     const editor = (window as any).editor;
     days.forEach((date: string, i: number) => editor.createShape({ id: `shape:bets${i}`, type: "bets-day", x: 100, y: 100, props: { date } }));
   }, days);
-  await expect(page.locator('[data-testid="bets-widget"] [data-testid="bet-card"]')).toHaveCount(60);
+  await expect(page.getByTestId("bets-widget").locator(BET)).toHaveCount(60);
   await expect.poll(() => page.evaluate(() => (window as any).editor.getCurrentPageShapes().filter((s: any) => s.type === "bets-day").every((s: any) => s.props.scale > 0))).toBe(true);
   // Side by side, each a third of the page wide (set up), and a board.
   await page.evaluate(() => {
@@ -640,7 +640,7 @@ test("Bets widgets: a page with 3 of them (20 cards each) and a board zooms, pan
         editor.setCamera({ x: 0, y: 0, z: 1 });
       }, pages[v]);
       await page.waitForTimeout(400);
-      if (v === "with") await expect(page.locator('[data-testid="bets-widget"] [data-testid="bet-card"]')).toHaveCount(60);
+      if (v === "with") await expect(page.getByTestId("bets-widget").locator(BET)).toHaveCount(60);
       runs[v].zoom.push(
         await measureFrames(page, async () => {
           await page.mouse.move(800, 500);
@@ -704,7 +704,7 @@ test("Bets widgets: a file with one on each of 30 pages opens about as fast as t
       },
       { bets, DAY },
     );
-    if (bets) await expect(page.locator('[data-testid="bets-widget"] [data-testid="bet-card"]')).toHaveCount(20);
+    if (bets) await expect(page.getByTestId("bets-widget").locator(BET)).toHaveCount(20);
     await whiteboardSaved(page);
     return { ctx, page, s };
   };

@@ -1,4 +1,4 @@
-import { answer, openBoard, place, standIn, type Answer } from "./betsStandIn";
+import { answer, cardsOf, openBoard, place, standIn, type Answer } from "./betsStandIn";
 import { expect, test, type Locator, type Page } from "./test";
 
 /**
@@ -263,7 +263,7 @@ test("one request for a day, shared by its Slates and a Bets widget placed besid
   await slates(page, date);
   await expect.poll(() => s.asked).toEqual([date]);
   await place(page, date, "shape:bets", { x: 400, y: 700 });
-  await expect(page.locator('[id="shape:bets"] [data-testid="bet-card"]')).toHaveCount(2);
+  await expect(cardsOf(page)).toHaveCount(2);
   await page.waitForTimeout(500);
   expect(s.asked).toEqual([date]);
   await expect(page.locator('[id="shape:bets"] [data-testid="bets-widget"]')).not.toHaveAttribute("data-waiting", /.*/);

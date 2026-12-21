@@ -1,7 +1,7 @@
 import { writeFile } from "node:fs/promises";
 
 import { expect, test, type APIRequestContext, type Page, type TestInfo } from "./test";
-import { answer, standIn } from "./betsStandIn";
+import { answer, cardsOf, standIn } from "./betsStandIn";
 
 import { openBoardList, openMapList, seedBoard, seedMap } from "./helpers";
 
@@ -194,7 +194,7 @@ test("GT-27: a Bets widget is exported to PNG exactly as the screen shows it (ti
   await page.waitForFunction(() => "editor" in window);
   await expect(page.getByTestId("sheet")).toBeVisible();
   await page.evaluate((date) => void (window as any).editor.createShape({ id: "shape:bets", type: "bets-day", x: 40, y: 120, props: { date } }), DAY);
-  await expect(page.locator('[id="shape:bets"] [data-testid="bet-card"]')).toHaveCount(6);
+  await expect(cardsOf(page)).toHaveCount(6);
   await expect.poll(() => page.evaluate(() => (window as any).editor.getShape("shape:bets").props.scale)).toBeGreaterThan(0);
   const at = await page.evaluate(() => {
     const editor = (window as any).editor;

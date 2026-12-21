@@ -16,14 +16,6 @@ Dropped, never built, IDs not to be reused: GT-65 (2026-12-16, the "GAME Spurs @
 
 ## Ready
 
-### GT-77 — Bets widget: rows, with LIVE and PRE
-**In short:** The Bets widget shows a day's bets as even rows in one list, each saying LIVE or PRE, instead of cards of different sizes.
-**Batch:** A
-**Why (owner, 2026-12-21):** "bets widget on the whiteboard sucks maybe instead of cards just use actual consistent in size lines and like rows and add live and pregame labels here very important".
-**What:** the widget draws bettracker's new "Rows" look (BT-144) and that is how every Bets widget shows, old ones on saved pages too. The widget's choice of cards side by side / stacked (GT-53) becomes "Rows / Cards", Rows first. The day's +/- (GT-53), the date switch (GT-38) and all kinds of money (GT-37) stay. A new widget arrives at a width where no row wraps on a normal day, and is as tall as its rows: no scroll bar inside it (GT-66's trouble).
-Blocked: waits for bettracker BT-144
-**Tests:** e2e with a throwaway day: rows of one height, LIVE/PRE on each, no inner scroll bar; an old widget on a saved page opens as rows.
-
 ### GT-78 — "Your bets" on a game: "Banked win", rollovers stand out and start with this game's bet
 **In short:** In a game's bets list, a banked win says "Banked win", and a rollover is highlighted and starts with the bet that is on this game.
 **Batch:** A

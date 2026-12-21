@@ -18,8 +18,8 @@ import { BETS_TYPE, type BetsLayout, type BetsShape } from "./BetsShape";
 import "./bets.css";
 
 // The Bets widget's content (GT-27): loaded (lazily, by BetsShape.tsx) with the first one a page shows, and with it
-// bettracker's betkit (betKit.ts) and the day's bets (betsData.ts). The cards are bettracker's own, the whole day
-// drawn by the kit's `BetCards` as its "Copy cards" draws them, under a title line (the day) that opens bettracker.
+// bettracker's betkit (betKit.ts) and the day's bets (betsData.ts). The whole day is drawn by the kit's `BetCards`: one list of
+// even rows, each saying LIVE or PRE (GT-77), or bettracker's cards; over it a title line (the day) that opens bettracker.
 // Read only: nothing is settled or edited from the whiteboard.
 //
 // Never an empty box: no bets that day, bettracker wanting its password, and bettracker not answering each say so;
@@ -143,8 +143,8 @@ function Bets({
   const cards = useMemo(() => {
     if (!kit || !answer?.cards.length) return null;
     const { BetCards } = kit;
-    return <BetCards day={answer} />;
-  }, [kit, answer]);
+    return <BetCards day={answer} look={layout} />;
+  }, [kit, answer, layout]);
   // GT-53: the day's plus / minus beside the title, over the cards shown (none while they are not)
   const result = useMemo(() => (cards ? dayResult(answer!.cards) : null), [cards, answer]);
   const own = (e: { stopPropagation: () => void }) => {
@@ -166,7 +166,7 @@ function Bets({
       data-state={view}
       data-kit-version={kit?.kitVersion}
       data-stamp={answer?.stamp}
-      data-layout={layout === "column" ? "column" : "row"}
+      data-layout={layout}
       data-waiting={waiting || undefined}
       style={{ transform: `scale(${z})`, visibility: scale ? "visible" : "hidden" }}
       {...links}
@@ -221,7 +221,7 @@ function Bets({
         </div>
       )}
       {live && lone && scale > 0 && !inExport && (
-        <DateBar editor={editor} id={shape.id} unit="day" step={(dir) => stepBets(editor, shape.id, dir)} cardLayout={{ value: layout === "column" ? "column" : "row", set: (v) => setBetsLayout(editor, shape.id, v) }} />
+        <DateBar editor={editor} id={shape.id} unit="day" step={(dir) => stepBets(editor, shape.id, dir)} betsLayout={{ value: layout, set: (v) => setBetsLayout(editor, shape.id, v) }} />
       )}
       {view === "failed" && (
         <div className="gb-msg" data-testid="bets-message">
@@ -265,7 +265,7 @@ function DayTotal({ result }: { result: NonNullable<ReturnType<typeof dayResult>
   );
 }
 
-/** GT-53: the cards in a row or a column: one undo step; kept with the widget (copy, saved boards). */
+/** GT-77: the bets as rows or as cards: one undo step; kept with the widget (copy, saved boards). */
 export function setBetsLayout(editor: Editor, id: BetsShape["id"], layout: BetsLayout) {
   const cur = editor.getShape<BetsShape>(id);
   if (!cur || cur.props.layout === layout) return;

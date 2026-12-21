@@ -18,7 +18,7 @@ declare module "tldraw" {
       h: number;
       /** How much the cards are scaled; 0 until first sized. */
       scale: number;
-      /** GT-53: the cards side by side ("row", as bettracker draws them) or one under the other ("column"). */
+      /** GT-77: one list of even rows ("rows") or bettracker's cards side by side ("cards"). */
       layout: BetsLayout;
     };
   }
@@ -26,12 +26,13 @@ declare module "tldraw" {
 
 export type BetsShape = TLShape<typeof BETS_TYPE>;
 
-/** GT-53: how the cards are laid out. */
-export const BETS_LAYOUTS = ["row", "column"] as const;
+/** GT-77: how the day's bets are drawn. */
+export const BETS_LAYOUTS = ["rows", "cards"] as const;
 export type BetsLayout = (typeof BETS_LAYOUTS)[number];
 
-const versions = createShapePropsMigrationIds(BETS_TYPE, { Layout: 1 });
-/** GT-53: Bets widgets already on a board (and in saved boards, backups) keep their cards in a row. */
+const versions = createShapePropsMigrationIds(BETS_TYPE, { Layout: 1, Rows: 2 });
+/** Bets widgets already on a board (and in saved boards, backups): GT-53 gave them a layout (cards in a row or a
+    column); GT-77: they all show as rows. */
 export const betsMigrations = createShapePropsMigrationSequence({
   sequence: [
     {
@@ -41,6 +42,15 @@ export const betsMigrations = createShapePropsMigrationSequence({
       },
       down(props: Record<string, unknown>) {
         delete props.layout;
+      },
+    },
+    {
+      id: versions.Rows,
+      up(props: Record<string, unknown>) {
+        props.layout = "rows";
+      },
+      down(props: Record<string, unknown>) {
+        props.layout = "row";
       },
     },
   ],
@@ -58,7 +68,7 @@ function startOver() {
 }
 
 /**
- * GT-27: one day's bets from bettracker as its own cards, a widget on the whiteboard next to the Slates. It sits on
+ * GT-27: one day's bets from bettracker as it draws them (GT-77: rows, or its cards), a widget on the whiteboard next to the Slates. It sits on
  * the page as a Slate does: select, move, drag a corner to scale it, cards and all, and its box follows its content.
  * The shape stores its day and size, never the bets: those come from bettracker (BetsWidget.tsx). Read only.
  */
@@ -74,7 +84,7 @@ export class BetsShapeUtil extends BaseBoxShapeUtil<BetsShape> {
   static override migrations = betsMigrations;
 
   override getDefaultProps(): BetsShape["props"] {
-    return { date: "", w: 420, h: 120, scale: 0, layout: "row" };
+    return { date: "", w: 420, h: 120, scale: 0, layout: "rows" };
   }
   override canEdit() {
     return false;

@@ -6,9 +6,28 @@ export const BETKIT_API = 1;
 export const DAY_CARDS_API = 1;
 export const dayCardsUrl = (date) => `/bets/api/cards?date=${encodeURIComponent(date)}`;
 
-/** A day's cards side by side. Every draw is counted (window.__betkitDraws), for "nothing is drawn again". */
-export function BetCards({ day }) {
+const Row = ({ of, kind, tag }) =>
+  jsxs("div", {
+    className: "fx-row",
+    "data-testid": "bet-row",
+    "data-kind": kind,
+    children: [jsx("i", { className: "fx-when", children: of.situation === "live" ? "LIVE" : "PRE" }), jsx(tag, { children: of.title ?? of.text }), jsx("span", { children: `@ ${of.odds} · ${of.stake}` }), jsx("i", { className: "fx-pill", children: of.pill.label })],
+  });
+
+/** A day's bets: rows in one list, or with look "cards" its cards side by side. Every draw is counted (window.__betkitDraws), for "nothing is drawn again". */
+export function BetCards({ day, look = "rows" }) {
   globalThis.__betkitDraws = (globalThis.__betkitDraws ?? 0) + 1;
+  if (look === "rows")
+    return jsx("div", {
+      className: "betkit",
+      "data-betkit": "",
+      "data-kit-mark": "__MARK__",
+      children: jsx("div", {
+        className: "fx-list",
+        "data-testid": "bet-rows",
+        children: day.cards.flatMap((c) => [jsx(Row, { of: c, kind: "bet", tag: "b" }, c.key), ...c.lines.map((l, i) => jsx(Row, { of: l, kind: "piece", tag: "span" }, `${c.key}:${i}`))]),
+      }),
+    });
   return jsx("div", {
     className: "betkit",
     "data-betkit": "",

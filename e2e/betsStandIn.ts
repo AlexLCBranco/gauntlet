@@ -69,7 +69,9 @@ export async function openBoard(page: Page) {
 }
 
 export const widget = (page: Page, id = "shape:bets") => page.locator(`[id="${id}"] [data-testid="bets-widget"]`);
-export const cardsOf = (page: Page, id = "shape:bets") => widget(page, id).getByTestId("bet-card");
+/** One per bet, whichever way they show (GT-77): its row (a dutch's or a rollover's pieces have rows of their own: not these) or its card. */
+export const BET = '[data-testid="bet-row"]:not([data-kind="piece"]), [data-testid="bet-card"]';
+export const cardsOf = (page: Page, id = "shape:bets") => widget(page, id).locator(BET);
 export const titles = (page: Page, id = "shape:bets") => cardsOf(page, id).locator("b").allTextContents();
 
 /** A Bets widget for `date` on the page, drawn (anything but "Getting the bets…"). */
