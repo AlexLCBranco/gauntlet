@@ -47,6 +47,33 @@ describe("betsByGame", () => {
     // an answer from before bettracker said `settled`
     expect(of({ settled: undefined }).result).toBe("");
   });
+  // GT-78: bettracker's BT-145 answer: each piece with its game, and which wins are banked
+  const piece = (text: string, game: string) => ({ text, game, situation: "pregame", odds: "1.50", stake: "R$ 10,00", pill: { label: "Won", tone: "win" }, actual: "" });
+  const textOn = (c: unknown, away: string, home: string) => betsOn(betsByGame([c]), away, home)[0]!.text;
+  it("a rollover over two games starts with the piece on this game", () => {
+    const c = card("rollover:r", "Blazers @ Kings · Suns @ Grizzlies", { kind: "rollover", title: "Blazers ML + Coward 4 4q pts", lines: [piece("Blazers ML", "Blazers @ Kings"), piece("Coward 4 4q pts", "Suns @ Grizzlies")] });
+    expect(textOn(c, "PHX", "MEM")).toBe("Coward 4 4q pts + Blazers ML");
+    expect(textOn(c, "POR", "SAC")).toBe("Blazers ML + Coward 4 4q pts");
+    expect(betsOn(betsByGame([c]), "PHX", "MEM")[0]!.rollover).toBe(true);
+  });
+  it("more than one piece on this game: those first, in their own order", () => {
+    const c = card("rollover:r", "Blazers @ Kings · Suns @ Grizzlies", { kind: "rollover", title: "x", lines: [piece("Blazers ML", "Blazers @ Kings"), piece("Coward 4", "Suns @ Grizzlies"), piece("Fox 20", "Blazers @ Kings"), piece("Booker 25", "Suns @ Grizzlies")] });
+    expect(textOn(c, "PHX", "MEM")).toBe("Coward 4 + Booker 25 + Blazers ML + Fox 20");
+  });
+  it("a dutch over two games too (its pieces are one or the other); on one game it keeps its name", () => {
+    const over = (g2: string) => card("dutch:d", `Celtics @ Warriors · ${g2}`, { kind: "dutch", title: "Curry 30 / Jokic 10", lines: [piece("Curry 30", "Celtics @ Warriors"), piece("Jokic 10", g2)] });
+    expect(textOn(over("Nuggets @ Bulls"), "DEN", "CHI")).toBe("Jokic 10 / Curry 30");
+    expect(textOn(over("Celtics @ Warriors"), "BOS", "GSW")).toBe("Curry 30 / Jokic 10");
+    expect(betsOn(betsByGame([over("Nuggets @ Bulls")]), "DEN", "CHI")[0]!.rollover).toBe(false);
+  });
+  it("a banked win says so, also a rollover bettracker counts as still open; a plain win, a loss and an open bet do not", () => {
+    const of = (more: object) => betsOn(betsByGame([card("b", "Celtics @ Warriors", more)]), "BOS", "GSW")[0]!;
+    expect(of({ pill: { label: "Won", tone: "win" }, settled: true, banked: true })).toMatchObject({ result: "Banked win", tone: "win" });
+    expect(of({ kind: "rollover", pill: { label: "Open", tone: "pending" }, settled: false, banked: true })).toMatchObject({ result: "Banked win", tone: "win" });
+    expect(of({ pill: { label: "Won", tone: "win" }, settled: true, banked: false }).result).toBe("Won");
+    expect(of({ pill: { label: "Lost", tone: "loss" }, settled: true, banked: false }).result).toBe("Lost");
+    expect(of({ banked: false }).result).toBe("");
+  });
   it("says the label when a bet has no text", () => {
     expect(betsOn(betsByGame([card("b", "Celtics @ Warriors", { title: "", label: "buzzer beater" })]), "BOS", "GSW")[0]!.text).toBe("buzzer beater");
   });

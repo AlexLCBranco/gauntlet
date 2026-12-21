@@ -178,6 +178,41 @@ test("a game's bets: their number in its green menu button on every NBA Slate ki
   expect(await page.evaluate(() => (window as any).editor.getSelectedShapeIds())).toEqual([]);
 });
 
+test("GT-78: a rollover in \"Your bets\" has its tag and a tint and starts with the piece on this game; a banked win says so; nothing is cut", async ({ page }, info) => {
+  const { date, games } = await aNight(page);
+  const name = (g: RawGame) => `${g.awayTeam.teamTricode} @ ${g.homeTeam.teamTricode}`;
+  const [a, b] = games as [RawGame, RawGame];
+  const card = (key: string, game: string, more: object) => ({ key, kind: "bet", title: key, game, odds: "1.90", stake: "R$ 100,00", money: "real", pill: { label: "Won", tone: "win" }, settled: true, net: 0, banked: false, label: "", lines: [], ...more });
+  const piece = (text: string, game: string) => ({ text, game, situation: "live", odds: "1.50", stake: "R$ 100,00", pill: { label: "Won", tone: "win" }, actual: "" });
+  const cards = [
+    card("bet:one", name(b), { title: "Tatum 25+ pts" }),
+    card("rollover:r", `${name(a)} · ${name(b)}`, { kind: "rollover", title: "Blazers ML + Coward 4 4q pts", pill: { label: "Open", tone: "pending" }, settled: false, banked: true, lines: [piece("Blazers ML", name(a)), piece("Coward 4 4q pts", name(b))] }),
+  ];
+  await standIn(page, { [date]: { ...answer(date, 0), cards, stamp: "banked" } as unknown as Answer });
+  await ready(page);
+  await openBoard(page);
+  await slates(page, date);
+  for (const w of [NBA, MIX]) {
+    await expect(menuOf(page, w, b.gameId)).toHaveAttribute("data-gs-bets", "2");
+    await page.mouse.move(960, 1000);
+    await menuOf(page, w, b.gameId).hover();
+    const lines = page.locator(POPUP).getByTestId("game-bet");
+    await expect(lines).toHaveCount(2);
+    expect((await lines.allInnerTexts()).map((t) => t.split(/\n+/))).toEqual([["Tatum 25+ pts", "1.90", "R$ 100,00", "Won"], ["ROLLOVER", "Coward 4 4q pts + Blazers ML", "1.90", "R$ 100,00", "Banked win"]]);
+    await expect(lines.nth(0).getByTestId("game-bet-rollover")).toHaveCount(0);
+    const tag = lines.nth(1).getByTestId("game-bet-rollover");
+    expect(await tag.evaluate((el) => getComputedStyle(el).color)).toBe("rgb(125, 211, 252)");
+    const fill = (l: Locator) => l.evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(await fill(lines.nth(0))).toBe("rgba(0, 0, 0, 0)");
+    expect(await fill(lines.nth(1))).toBe("rgba(56, 189, 248, 0.1)");
+    expect(await lines.nth(1).locator(".gs-game-bet-result").evaluate((el) => getComputedStyle(el).color)).toBe("rgb(74, 222, 128)");
+    expect(await lines.locator(".gs-game-bet-text").evaluateAll((els) => els.filter((el) => el.scrollWidth > el.clientWidth).map((el) => el.textContent))).toEqual([]);
+    const box = (await page.locator(POPUP).boundingBox())!;
+    expect(box.x >= 0 && box.x + box.width <= 1920, JSON.stringify(box)).toBe(true);
+    await page.screenshot({ path: info.outputPath(`popup-${w === NBA ? "nba" : "mix"}.png`) });
+  }
+});
+
 test("GT-76: with 1, 2 and 2-digit numbers of bets the box covers nothing on any card, a game after midnight (\"(+1)\") too, and no logo moves; warm and very cold", async ({ page }) => {
   const { date, games } = await aNight(page);
   const s = await standIn(page);

@@ -72,11 +72,13 @@ function pairsOf(game: string): Set<string> {
 export interface GameBet {
   /** The card's key in bettracker ("bet:<id>", "dutch:<id>", "rollover:<id>"). */
   readonly key: string;
-  /** What was bet; a dutch's or a rollover's name. */
+  /** What was bet; a dutch's or a rollover's name, or, with pieces on other games too, its pieces: this game's first (GT-78). */
   readonly text: string;
+  /** GT-78: a rollover (tagged and tinted). */
+  readonly rollover: boolean;
   readonly odds: string;
   readonly stake: string;
-  /** How it came out ("Won", "Lost", "Cashed out R$ 85,00"); "" while it is still open. */
+  /** How it came out ("Won", "Banked win", "Lost", "Cashed out R$ 85,00"); "" while it is still open. */
   readonly result: string;
   /** bettracker's colour for it: "win", "loss", "partial", "neutral", "pending". */
   readonly tone: string;
@@ -85,16 +87,33 @@ export interface GameBet {
 const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 const obj = (v: unknown) => (v && typeof v === "object" ? (v as Record<string, unknown>) : {});
 
-function lineOf(c: Record<string, unknown>): GameBet {
+/**
+ * GT-78: what the line says on the game `on` (a `pair`). A rollover or a dutch with pieces on more than one game:
+ * its pieces, the ones on this game first, each part in its own order, joined as bettracker joins them (" + " for a
+ * rollover, " / " for a dutch, whose pieces are one or the other). Anything else: its name.
+ */
+function textOf(c: Record<string, unknown>, on: string): string {
+  const name = str(c.title) || str(c.label) || "Bet";
+  if ((c.kind !== "rollover" && c.kind !== "dutch") || !Array.isArray(c.lines)) return name;
+  const pieces = c.lines.map(obj).filter((l) => str(l.text));
+  const here = pieces.filter((l) => pairsOf(str(l.game)).has(on));
+  if (!here.length || here.length === pieces.length) return name;
+  return [...here, ...pieces.filter((l) => !here.includes(l))].map((l) => str(l.text)).join(c.kind === "dutch" ? " / " : " + ");
+}
+
+function lineOf(c: Record<string, unknown>, on: string): GameBet {
   const pill = obj(c.pill);
-  const open = typeof c.settled === "boolean" ? !c.settled : /^(pending|open)$/i.test(str(pill.label));
+  // GT-78: won, its money waiting for the next bet (bettracker BT-145). bettracker counts such a rollover as still open.
+  const banked = c.banked === true;
+  const open = !banked && (typeof c.settled === "boolean" ? !c.settled : /^(pending|open)$/i.test(str(pill.label)));
   return {
     key: str(c.key),
-    text: str(c.title) || str(c.label) || "Bet",
+    text: textOf(c, on),
+    rollover: c.kind === "rollover",
     odds: str(c.odds),
     stake: str(c.stake),
-    result: open ? "" : str(obj(c.cashout).text) || str(pill.label),
-    tone: open ? "pending" : str(pill.tone),
+    result: banked ? "Banked win" : open ? "" : str(obj(c.cashout).text) || str(pill.label),
+    tone: banked ? "win" : open ? "pending" : str(pill.tone),
   };
 }
 
@@ -108,8 +127,8 @@ export function betsByGame(cards: readonly unknown[]): DayGameBets {
     if (!str(c.key)) continue;
     for (const p of pairsOf(str(c.game))) {
       const list = out.get(p);
-      if (list) list.push(lineOf(c));
-      else out.set(p, [lineOf(c)]);
+      if (list) list.push(lineOf(c, p));
+      else out.set(p, [lineOf(c, p)]);
     }
   }
   return out;

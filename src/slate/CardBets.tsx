@@ -66,7 +66,12 @@ export function GameBetLines({ bets, game, date }: { bets: DayGameBets; game: Ga
     <div className="gs-game-bets" data-testid="game-bets">
       <div className="gs-game-bets-title">Your bets</div>
       {list.map((b) => (
-        <a key={b.key} className="gs-game-bet" data-testid="game-bet" href={betUrl(date, b.key)} target="_blank" rel="noopener" title={`${b.text}\nOpen this bet in bettracker`}>
+        <a key={b.key} className="gs-game-bet" data-testid="game-bet" data-rollover={b.rollover || undefined} href={betUrl(date, b.key)} target="_blank" rel="noopener" title={`${b.text}\nOpen this bet in bettracker`}>
+          {b.rollover && (
+            <span className="gs-game-bet-tag" data-testid="game-bet-rollover">
+              Rollover
+            </span>
+          )}
           <span className="gs-game-bet-text">{b.text}</span>
           <span className="gs-game-bet-odds">{b.odds}</span>
           <span className="gs-game-bet-stake">{b.stake}</span>
