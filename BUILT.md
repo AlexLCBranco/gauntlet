@@ -12,6 +12,9 @@ No version numbers here: gauntlet's package.json stays 0.1.0, so entries go unde
 - GT-77 — Bets widget: rows, with LIVE and PRE
   The Bets widget shows a day as one list of even rows, each saying LIVE or PRE, also the ones already on your pages; "Show as: Rows · Cards" in its bar brings the cards back.
 
+### Internal
+- Test: the Bets widget's saved picture is lined up with the screen before the two are compared (it sits 1 pixel higher)
+
 ## 2026-12-20
 - GT-76 — Slate: a game with bets shows a green count on its menu button
   On the whiteboard's Slate and a game board's top bar, a game you have bets on shows its menu button in green with the number of bets before the small arrow ("2⌄"); on a very cold night the number stands before the "❄".

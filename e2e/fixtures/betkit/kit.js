@@ -11,7 +11,7 @@ const Row = ({ of, kind, tag }) =>
     className: "fx-row",
     "data-testid": "bet-row",
     "data-kind": kind,
-    children: [jsx("i", { className: "fx-when", children: of.situation === "live" ? "LIVE" : "PRE" }), jsx(tag, { children: of.title ?? of.text }), jsx("span", { children: `@ ${of.odds} · ${of.stake}` }), jsx("i", { className: "fx-pill", children: of.pill.label })],
+    children: [jsx("span", { className: "fx-when", children: of.situation === "live" ? "LIVE" : "PRE" }), jsx(tag, { children: of.title ?? of.text }), jsx("span", { children: `@ ${of.odds} · ${of.stake}` }), jsx("span", { className: "fx-pill", children: of.pill.label })],
   });
 
 /** A day's bets: rows in one list, or with look "cards" its cards side by side. Every draw is counted (window.__betkitDraws), for "nothing is drawn again". */

@@ -3,6 +3,16 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-21 — Batch A: GT-77, GT-78
+
+**Built:** GT-77 (unblocked: bettracker BT-144 shipped, v0.202.0). The Bets widget shows a day as one list of even rows, each saying LIVE or PRE. Bets widgets already on your pages show rows too. "Show as: Rows · Cards" in the widget's bar brings the cards back. The day's plus / minus, the day arrows and all kinds of money are as before.
+GT-78 (unblocked: bettracker BT-145 shipped, v0.203.0). In a game's bets list, a banked win says "Banked win". A rollover has a blue ROLLOVER tag and background, and starts with the bet on this game. A dutch over more than one game starts with this game's bet too.
+**My choices:** "Cards" means side by side; the old "one under the other" choice is gone, as rows took its place. bettracker calls a banked rollover "Open"; here it says "Banked win". A rollover or dutch over more than one game shows its bets there, not a name you typed for it. A dutch keeps " / " between its bets, as only one of them has to win. A ladder looks as before. The bets list can be a bit wider, so nothing is cut.
+**Tests:** unit 373 ✓ + 26 ✓. New: rows with the real bettracker, old widgets opening as rows, the rollover and banked lines. Full local e2e, in parts: two parts and the speed tests hit the 10-minute limit while a bettracker session was testing on this PC, and one part did not start; everything unfinished was run after. Still failing: edges 211, slatemenu 150, slateseries 39 (the same on the code before this batch), slate 256 ×2, perf 63 and 429 (in earlier reports). slate 988 fails because calendarkit is now v1.184.0 and the spare copy here is v1.170.0. Failed, then passed: betswidget 85, cardwords 137, footyglitch 204, links 306, perf 128 and perf-save 275.
+**Test changed:** the check that a Bets widget saved as a picture looks like the screen. The picture sits 1 pixel higher, as it did before this batch; with rows that went over the limit. The test now lines the two up first (1.5% off, limit still 2%).
+**Test by hand:** nothing.
+**Batches waiting:** B (GT-79), C (GT-80), D (GT-81, 82, 83), E (GT-84, 85), F (GT-86, 87), G (GT-88, 89, 90), H (GT-91, 92, 93).
+
 ## 2026-12-20 — Batch A: GT-76
 
 **Built:** GT-76 (unblocked: calendarkit CK-119 shipped, v1.170.0). On the whiteboard's Slate, a game you have bets on shows its menu button as a green box with the number of bets before the small arrow ("2⌄"). On a very cold night the number stands before the "❄". The game board's top bar has it too. Games with no bets look as before, and the pop-up is the same.
