@@ -16,21 +16,6 @@ Dropped, never built, IDs not to be reused: GT-65 (2026-12-16, the "GAME Spurs @
 
 ## Ready
 
-### GT-87 — Game board: "Past boards" for the same teams, and a fact sheet saved with every game board
-**In short:** A game board lists your earlier boards with the same teams, and each board quietly keeps the game's facts so boards can be searched by situation later.
-**Batch:** F
-**Why (owner, 2026-12-21):** "if i had board access for a longer time i would get the option of getting to look at past boards like what did the past version of myself do in a similar or relevant situation". Asked whether the search by similar situation goes to ideas, with only the same-teams list and the fact sheet built now: "ideas" (it is I-15).
-**What:**
-- "Past boards" in the game bar (by the calendar links). A click opens a list, newest first, in three short groups:
-  - these two teams' earlier games this season: the game board when there is one, or else that day's page in Saved boards when there is one (the day link GT-73 uses), or else the plain line "7 Nov · no board";
-  - other game boards with the away team;
-  - other game boards with the home team.
-  At most 10 lines a group. A click opens that board to look at, as "Game boards" does (GT-61). No boards = "No past boards yet."
-- The earlier games come from Hoop Rotations' team file (the server answer of GT-81), not from a guess. Checked on 2026-12-21: Knicks and Cavaliers met on 7, 11 and 25 Nov.
-- The fact sheet: the first time a game board is open after its game is final, save with the board: the two teams, the day, the final score, the rest marks the bar showed (B2B, 3in4 and so on), the odds the bar showed, and, from a Rosters widget on that board if there is one, who was Out and who was Questionable on each side and which marks were the owner's. Saved once, never rewritten, and inside every backup like the board itself (GT-61).
-- Nothing new shows on screen from the fact sheet: it is there for I-15.
-**Tests:** unit: the three groups from a saved list of boards and a saved team file; the fact sheet from a saved final game. e2e: the list on a board with and without past boards; open one; the fact sheet is written once at final and survives a backup and restore.
-
 ### GT-88 — Lines widget: lines typed by hand, each with its time and a "why"
 **In short:** A small list where you type the lines you want to remember; each one shows the time you typed it and, under it, why you care.
 **Batch:** G

@@ -41,6 +41,18 @@ test("the saved Knicks and Cavaliers: 17 and 19 players, Brunson on top with 35.
   assert.ok(nyk.some((p) => p.full === "Pacôme Dadiet"));
 });
 
+test("GT-87: the team's games go with it: day, away and home team; no preseason", () => {
+  const nyk = rosterAnswer(saved.teams.NYK, saved.players, "2026-27", "NYK").games;
+  assert.equal(nyk.length, 29);
+  assert.deepEqual(
+    nyk.filter((g) => g.includes("CLE")).map((g) => g[1]),
+    ["2026-11-07", "2026-11-11", "2026-11-25", "2026-12-21"],
+  );
+  assert.deepEqual(nyk.at(-1), ["0022600411", "2026-12-21", "NYK", "CLE"]);
+  const pre = { id: "0012600001", date: "2026-10-05", away: { tri: "NYK" }, home: { tri: "CLE" }, players: [] };
+  assert.deepEqual(rosterAnswer([pre, { id: "0022600009", players: [] }], [], "2026-27", "NYK").games, []);
+});
+
 const ask = async (url, fetchImpl) => {
   const r = { headers: {}, setHeader: (k, v) => void (r.headers[k] = v), end: (b) => void (r.body = JSON.parse(b)) };
   await handleRoster({ url }, r, { fetchImpl });

@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-22
+- GT-87 — Game board: "Past boards" for the same teams, and a fact sheet saved with every game board
+  "Past boards" beside the calendar links on a game board lists these two teams' earlier games this season and your other boards with each team, and a click opens one; the board also quietly keeps the game's facts once it is over.
 - GT-86 — A status changed on the Rosters shows on the Injuries widget, and back
   Mark a player Out or Questionable on a game's roster and he is on that day's Injuries list with the yellow dot; a click on a status there changes it on the roster too, and the dot goes back to what ESPN says in both.
 - GT-85 — Right-click on the Slate, Bets, stat card and Injuries

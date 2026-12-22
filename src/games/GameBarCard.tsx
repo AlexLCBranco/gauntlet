@@ -11,7 +11,9 @@ import { POP_SCALE_VAR } from "../slate/popScale";
 import { copyCardWidth, retrySlateData, storesOf, useNightOdds, useSlateData, watch } from "../slate/SlateWidget";
 import { SLATE_TIME_ZONE } from "../slate/today";
 import { boardInfoOf } from "./boardInfo";
+import { useFactSheet } from "./factSheetLive";
 import { setGameScores } from "./gameBoards";
+import { PastBoards } from "./PastBoards";
 
 // GT-72: the game in the bar on top of its board: calendarkit's own card of that one game (its kit's SlateCopy, as the
 // Slate widget draws it, with the same hover pop-ups, links, notes, odds and bets), only laid out wide by games.css.
@@ -42,6 +44,11 @@ function Card({ kit, game, day, hideScore, editor }: Props & { kit: Kit }) {
   const { SlateCopy, TeamLinkContext } = kit;
   const g = games?.[0];
   const names = g ? boardInfoOf(g) : { away: "", home: "" };
+  // the game as the bar shows it: a game just over is final before the schedule says so
+  const now = useMemo(() => (games?.length ? kit.withFinals(games, odds)[0] : undefined), [kit, games, odds]);
+  useFactSheet(editor, root, now, names, odds);
+  const [awayTri, homeTri] = [g?.awayTeam.teamTricode ?? "", g?.homeTeam.teamTricode ?? ""];
+  const past = useMemo(() => ({ id: game, day: date, away: names.away, home: names.home, awayTri, homeTri }), [game, date, names.away, names.home, awayTri, homeTri]);
   // made again only when what it shows changes, never by a pop-up opening (as SlateWidget.tsx)
   const card = useMemo(
     () =>
@@ -82,7 +89,7 @@ function Card({ kit, game, day, hideScore, editor }: Props & { kit: Kit }) {
       {hover.node}
     </div>
     {g && (
-      <nav className="gs-bar-links" aria-label="CalendarKit pages">
+      <nav className="gs-bar-links" aria-label="CalendarKit pages and past boards">
         {([["away", g.awayTeam.teamId], ["home", g.homeTeam.teamId]] as const).map(
           ([side, id]) =>
             !!id && (
@@ -94,6 +101,7 @@ function Card({ kit, game, day, hideScore, editor }: Props & { kit: Kit }) {
         <a href={matchupUrl(game)} target="_blank" rel="noopener" data-testid="game-bar-both">
           Both schedules ↗
         </a>
+        <PastBoards editor={editor} game={past} />
       </nav>
     )}
     </>

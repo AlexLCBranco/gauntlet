@@ -23,7 +23,12 @@ export interface Roster {
   readonly stamp: string;
   /** Most minutes a game first. */
   readonly players: readonly Player[];
+  /** GT-87: the team's games played this season, oldest first. Missing in an answer kept from before. */
+  readonly games?: readonly PlayedGame[];
 }
+/** A game played: its id, its day, and the NBA's short names of the away and the home team. */
+export type PlayedGame = readonly [id: string, day: string, away: string, home: string];
+const isPlayed = (v: unknown): v is PlayedGame => Array.isArray(v) && v.length === 4 && v.every((x) => typeof x === "string");
 
 const isPlayer = (v: unknown): v is Player => {
   const p = v as Record<string, unknown> | null;
@@ -35,7 +40,7 @@ export const isRosterKey = (key: string) => /^\d{4}-\d{2}\/[A-Z]{3}$/.test(key);
 /** The site's answer when it is that team's roster, else null. */
 export function usableRoster(v: unknown, key: string): Roster | null {
   const r = v as Partial<Roster> | null;
-  return r && r.api === 1 && typeof r.stamp === "string" && rosterKey(String(r.season), String(r.team)) === key && Array.isArray(r.players) && r.players.every(isPlayer) ? (r as Roster) : null;
+  return r && r.api === 1 && typeof r.stamp === "string" && rosterKey(String(r.season), String(r.team)) === key && Array.isArray(r.players) && r.players.every(isPlayer) && (r.games === undefined || (Array.isArray(r.games) && r.games.every(isPlayed))) ? (r as Roster) : null;
 }
 
 /** "2026-27" for the game "0022600411": digits 4 and 5 of an NBA game id are its season. "" when it is no such id. */

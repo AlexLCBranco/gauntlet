@@ -76,6 +76,12 @@ export function teamRoster(games, team, teamsOf) {
     .map((p) => ({ ...p, min: Math.round(p.min * 1000) / 1000 }));
 }
 
+/** GT-87: the team's games played this season (not the preseason), oldest first: [id, day, away team, home team]. */
+const playedGames = (games) =>
+  games
+    .filter((g) => !String(g.id).startsWith("001") && [g.id, g.date, g.away?.tri, g.home?.tri].every((x) => typeof x === "string" && x))
+    .map((g) => [g.id, g.date, g.away.tri, g.home.tri]);
+
 /** The two files as the widget's short lines, or null when they are not what Hoop Rotations makes. Pure. */
 export function rosterAnswer(games, index, season, team) {
   const isPlayer = (p) => p && typeof p.id === "number" && typeof p.name === "string";
@@ -83,7 +89,8 @@ export function rosterAnswer(games, index, season, team) {
   if (!Array.isArray(index) || !index.every((e) => Array.isArray(e) && Array.isArray(e[2]))) return null;
   const teams = new Map(index.map((e) => [e[0], e[2]]));
   const players = teamRoster(games, team, (id) => teams.get(id) ?? []);
-  return { api: 1, season, team, stamp: createHash("sha1").update(JSON.stringify(players)).digest("hex").slice(0, 16), players };
+  const played = playedGames(games);
+  return { api: 1, season, team, stamp: createHash("sha1").update(JSON.stringify([players, played])).digest("hex").slice(0, 16), players, games: played };
 }
 
 /** Answers `GET /api/roster?season=2026-27&team=NYK` on a Node request/response pair. */
