@@ -15,7 +15,7 @@ test.use({ timezoneId: TZ, viewport: { width: 1920, height: 1080 } });
 const addDays = (date: string, n: number) => new Date(Date.parse(`${date}T12:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 
 /** A night past the season's first two weeks whose week before is all final, with a team playing its 3rd game in
-    4 days: the night, that game. */
+    4 days: the night, that game, that team's side of it. */
 async function stretchNight(request: APIRequestContext) {
   const raw = (await (await request.get("/calendar/data/schedule.json")).json()) as {
     leagueSchedule: { gameDates: { games: { gameId: string; gameDateEst: string; gameStatus: number; homeTeam: { teamTricode: string }; awayTeam: { teamTricode: string } }[] }[] };
@@ -28,13 +28,14 @@ async function stretchNight(request: APIRequestContext) {
     if (![0, 1, 2, 3, 4, 5, 6].every((n) => final(addDays(date, -n)) || !dates.includes(addDays(date, -n)))) continue;
     for (const g of games.filter((x) => x.gameDateEst.startsWith(date)))
       for (const tri of [g.awayTeam.teamTricode, g.homeTeam.teamTricode])
-        if ([1, 2, 3].filter((n) => plays(tri, addDays(date, -n))).length >= 2) return { date, gameId: g.gameId };
+        if ([1, 2, 3].filter((n) => plays(tri, addDays(date, -n))).length >= 2) return { date, gameId: g.gameId, side: tri === g.homeTeam.teamTricode ? "home" : "away" };
   }
   throw new Error("no night with a 3-in-4 stretch in the schedule");
 }
 
 const widget = (page: Page) => page.locator('[id="shape:s"] [data-testid="slate-widget"]');
-const chip = (page: Page, gameId: string) => widget(page).locator(`[data-game-id="${gameId}"] [data-testid="fatigue"][data-tip-days]`).first();
+/** That team's chip: the other team can have one too, for games mostly still to come (no results in its squares). */
+const chip = (page: Page, n: { gameId: string; side: string }) => widget(page).locator(`[data-game-id="${n.gameId}"] [data-side="${n.side}"] [data-testid="fatigue"][data-tip-days]`);
 
 /** Opens the stretch pop-up from the chip (from an empty corner, as a hand would) and reads its squares: the days
     with a result and each square's background colour. */
@@ -66,7 +67,7 @@ test("GT-59: Hide scores → the stretch pop-up has no green or red square; Show
   await expect(widget(page)).toHaveAttribute("data-state", "ready", { timeout: 30_000 });
 
   // scores on show: the finished games are green or red, tonight's among them
-  const before = await squares(page, chip(page, n.gameId));
+  const before = await squares(page, chip(page, n));
   const played = before.filter((s) => s.result);
   expect(played.length, "squares with a result").toBeGreaterThanOrEqual(3);
   expect(played.map((s) => s.date)).toContain(n.date);
@@ -76,7 +77,7 @@ test("GT-59: Hide scores → the stretch pop-up has no green or red square; Show
   const setProps = (p: object) => page.evaluate((p) => void (window as any).editor.updateShape({ id: "shape:s", type: "calendarkit-slate", props: p }), p);
   await setProps({ hideScores: true, shownScores: [] });
   await expect(widget(page)).toHaveAttribute("data-scores", "hidden");
-  const hidden = await squares(page, chip(page, n.gameId));
+  const hidden = await squares(page, chip(page, n));
   expect(hidden.filter((s) => s.result)).toEqual([]);
   expect(hidden.map((s) => s.date)).toEqual(before.map((s) => s.date));
   const colours = new Set(hidden.filter((s) => s.kind !== "rest").map((s) => s.bg));
@@ -91,11 +92,11 @@ test("GT-59: Hide scores → the stretch pop-up has no green or red square; Show
   await page.mouse.click(c.x + c.width / 2, c.y + c.height / 2);
   await expect.poll(() => page.evaluate(() => (window as any).editor.getShape("shape:s").props.shownScores)).toEqual([`nba:${n.gameId}`]);
   await page.evaluate(() => void (window as any).editor.selectNone());
-  const one = await squares(page, chip(page, n.gameId));
+  const one = await squares(page, chip(page, n));
   expect(one.filter((s) => s.result).map((s) => s.date)).toEqual([n.date]);
   expect(one.find((s) => s.date === n.date)!.bg).toBe(before.find((s) => s.date === n.date)!.bg);
 
   // "Show scores": every colour is back
   await setProps({ hideScores: false, shownScores: [] });
-  expect(await squares(page, chip(page, n.gameId))).toEqual(before);
+  expect(await squares(page, chip(page, n))).toEqual(before);
 });

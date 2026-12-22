@@ -23,6 +23,7 @@ No version numbers here: gauntlet's package.json stays 0.1.0, so entries go unde
   A "Ladder" button next to Bets (key J) lists your open ladders in bettracker; a click puts one on the page as a small live widget with its goal bar, its rungs and what is next.
 
 ### Internal
+- Tests: the Slate pop-up tests scroll to the chip they need, and the stretch pop-up test opens the right team's chip (they broke when the newest night changed)
 - Saving the backlog, ideas and reports no longer uses up one of Vercel's 100 deployments a day (backlogkit BL-74)
   Checked live: the push with this change made exactly one deployment; this line was then saved in a push of its own, to check that it makes none.
 - Tests: the check for test browsers left open works again while a program with an odd sign in its command line is running

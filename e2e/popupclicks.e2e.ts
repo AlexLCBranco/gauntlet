@@ -68,16 +68,32 @@ async function open(page: Page, date: string, scale: number, sports?: string, zo
   const w = page.locator(`[id="shape:s"] [data-testid="${sports ? "sport-slate-widget" : "slate-widget"}"]`);
   await expect(w).toHaveAttribute("data-state", "ready", { timeout: 30_000 });
   await expect.poll(() => page.evaluate(() => (window as any).editor.getShape("shape:s").props.scale > 0)).toBe(true);
+  // A Slate bigger than the window comes from a bigger window (a corner stops at the page's edge): sized in one that
+  // holds it, then the window is made smaller. The page stays as big as the Slate, so the view can scroll to all of it.
+  const { width, height } = page.viewportSize()!;
+  const size = await page.evaluate((scale) => {
+    const { w, h, scale: was } = (window as any).editor.getShape("shape:s").props;
+    return { w: (w / was) * scale, h: (h / was) * scale };
+  }, scale);
+  const pageWidth = () => page.evaluate(() => (window as any).editor.getCameraOptions().constraints.bounds.w as number);
+  const big = { width: Math.max(width, Math.ceil(size.w) + 80), height: Math.max(height, Math.ceil(size.h) + 80) };
+  await page.setViewportSize(big);
+  await expect.poll(pageWidth).toBeGreaterThanOrEqual(big.width);
   await page.evaluate(
-    ({ scale, zoom }) => {
+    ({ scale, size }) => {
       const e = (window as any).editor;
       const s = e.getShape("shape:s");
-      e.updateShape({ id: s.id, type: s.type, props: { scale, w: (s.props.w / s.props.scale) * scale, h: (s.props.h / s.props.scale) * scale } });
-      e.setCamera({ x: 0, y: 0, z: zoom });
-      e.selectNone();
+      e.updateShape({ id: s.id, type: s.type, props: { scale, ...size } });
     },
-    { scale, zoom },
+    { scale, size },
   );
+  await page.setViewportSize({ width, height });
+  await expect.poll(() => page.evaluate(() => (window as any).editor.getViewportScreenBounds().w as number)).toBe(width);
+  await page.evaluate((zoom) => {
+    const e = (window as any).editor;
+    e.setCamera({ x: 0, y: 0, z: zoom });
+    e.selectNone();
+  }, zoom);
   await page.waitForTimeout(400);
   return w;
 }
@@ -90,9 +106,9 @@ const shapeState = (page: Page) =>
   });
 
 /**
- * The Slate moved so `chip` is in the middle of the window, when it is not inside it (the page itself can't pan at 100%). The test's night is the newest
+ * The view scrolled so `chip` is inside the window, when it is not, as a person would. The test's night is the newest
  * one that fits, so its game's card can be in the right-hand column: at size 1.6 (or the page zoomed to 1.6) that chip
- * starts past the window's right edge.
+ * starts past the window's right edge. (Not by moving the Slate: keepInside.ts puts it back on the page.)
  */
 async function intoView(page: Page, chip: Locator) {
   const c = await box(chip);
@@ -102,10 +118,8 @@ async function intoView(page: Page, chip: Locator) {
   await page.evaluate(
     ({ dx, dy }) => {
       const e = (window as any).editor;
-      const s = e.getShape("shape:s");
-      const z = e.getZoomLevel();
-      e.updateShape({ id: s.id, type: s.type, x: s.x + dx / z, y: s.y + dy / z });
-      e.selectNone();
+      const c = e.getCamera();
+      e.setCamera({ x: c.x + dx / c.z, y: c.y + dy / c.z, z: c.z });
     },
     { dx: vw / 2 - (c.x + c.width / 2), dy: vh / 2 - (c.y + c.height / 2) },
   );
