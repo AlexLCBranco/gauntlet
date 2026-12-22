@@ -23,6 +23,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { handleInjuries } from "../api/_lib/injuries.js";
+import { handleRoster } from "../api/_lib/roster.js";
 import { handleUnfurl } from "../api/_lib/unfurl.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -180,6 +181,10 @@ export function start({ port = Number(process.env.PORT ?? 3000), targets = local
     }
     if (pathname === "/api/injuries") {
       handleInjuries(req, res);
+      return;
+    }
+    if (pathname === "/api/roster") {
+      handleRoster(req, res);
       return;
     }
     const file = staticFile(root, pathname);

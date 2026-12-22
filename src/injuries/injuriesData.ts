@@ -1,7 +1,8 @@
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect } from "react";
 
 import { askStore, visible } from "../bets/askStore";
 import { keepAnswer, keptAnswer } from "../bets/keptAnswers";
+import { read, shared, write } from "../widgets/shared";
 import { listed, NO_MARKS, opened, usableInjuries, type Injuries, type Marks, type Watched } from "./injuries";
 
 // GT-80: ESPN's injury list for the Injuries widgets on screen: one list for the whole page, asked once however many
@@ -13,40 +14,6 @@ const KEY = "now";
 const KEPT = "gauntlet:injuries:list:";
 const MARKS = "gauntlet:injuries:marks";
 const WATCHED = "gauntlet:injuries:watched";
-
-function read<T>(key: string, or: T): T {
-  try {
-    return (JSON.parse(localStorage.getItem(key) ?? "null") as T | null) ?? or;
-  } catch {
-    return or;
-  }
-}
-function write(key: string, v: unknown) {
-  try {
-    localStorage.setItem(key, JSON.stringify(v));
-  } catch {
-    // Storage full: kept for this visit only.
-  }
-}
-
-/** A value shared by every widget on the page. */
-function shared<T>(first: () => T) {
-  let v: T | undefined;
-  const subs = new Set<() => void>();
-  const get = (): T => (v ??= first());
-  return {
-    get,
-    set(next: T) {
-      v = next;
-      subs.forEach((f) => f());
-    },
-    use: () =>
-      useSyncExternalStore((f) => {
-        subs.add(f);
-        return () => void subs.delete(f);
-      }, get),
-  };
-}
 
 const marks = shared<Marks>(() => opened(read(MARKS, NO_MARKS), Date.now()));
 const setMarks = (m: Marks) => {

@@ -36,6 +36,7 @@ import { MapParts } from "../maps/linkkit";
 import { betsToolItem } from "../bets/AddBets";
 import { LadderPicker, ladderToolItem } from "../bets/AddLadder";
 import { injuriesToolItem } from "../injuries/AddInjuries";
+import { RostersPicker, rostersToolItem } from "../rosters/AddRosters";
 import { pasteStats, StatsDialog, statsToolItem } from "../stats/AddStats";
 import { slateToolItem } from "../slate/AddSlate";
 import { SlateKindPicker, toggleSlateKinds } from "../slate/SlateKinds";
@@ -150,6 +151,8 @@ const overrides: TLUiOverrides = {
     tools.ladder = ladderToolItem();
     // GT-80: the Injuries button, next to Ladder: who is hurt in the page's day's games (src/injuries/).
     tools.injuries = injuriesToolItem(editor);
+    // GT-81: the Rosters button, next to Injuries: both teams of a game and who is out (src/rosters/).
+    tools.rosters = rostersToolItem(editor);
     // GT-35: the Stats button, next to Bets: a player's last games from ESPN as a small table (src/stats/).
     tools.stats = statsToolItem(() => helpers.addDialog({ component: StatsDialog }));
     for (const [id, { kbd }] of Object.entries(KEYS)) if (tools[id]) tools[id] = { ...tools[id], kbd };
@@ -181,7 +184,7 @@ const overrides: TLUiOverrides = {
     if (actions["edit-link"]) actions["edit-link"] = { ...actions["edit-link"], kbd: "cmd+k,ctrl+k", onSelect: () => editSelectedLink(editor) };
     return actions;
   },
-  translations: { en: { "tool.lasso": "Lasso select", "tool.widgets": "Add widget", "tool.stamps": "Stamps","tool.board": "Board", "tool.map": "Map", "tool.slate": "Slate", "tool.bets": "Bets", "tool.ladder": "Ladder", "tool.injuries": "Injuries", "tool.stats": "Stats", "tool.markup": "Markup", ...LINK_TRANSLATIONS } },
+  translations: { en: { "tool.lasso": "Lasso select", "tool.widgets": "Add widget", "tool.stamps": "Stamps","tool.board": "Board", "tool.map": "Map", "tool.slate": "Slate", "tool.bets": "Bets", "tool.ladder": "Ladder", "tool.injuries": "Injuries", "tool.rosters": "Rosters", "tool.stats": "Stats", "tool.markup": "Markup", ...LINK_TRANSLATIONS } },
 };
 
 /** tldraw's selection handles, with grab zones that work at the page's edge. */
@@ -208,6 +211,7 @@ function InFront() {
       <WidgetPicker />
       <SlateKindPicker />
       <LadderPicker />
+      <RostersPicker />
       <StampsTray />
       <ImportNotice />
       <BoardFileNotice />

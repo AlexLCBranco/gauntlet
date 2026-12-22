@@ -1,0 +1,285 @@
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEditor, useValue } from "tldraw";
+
+import { fitWidget } from "../bets/fitWidget";
+import { shortDay } from "../games/gameBoards";
+import { STATUS } from "../injuries/injuries";
+import { refreshInjuries, useInjuries } from "../injuries/injuriesData";
+import { getKit, kitReady, subscribeKit } from "../slate/kit";
+import { retrySlateData, useSlateData } from "../slate/SlateWidget";
+import { slateDayOf } from "../slate/today";
+import { useInExport } from "../whiteboard/exportStyles";
+import { setMark, useDayMarks } from "./marks";
+import { useButtonPress } from "./press";
+import { askRoster, useRoster } from "./rosterData";
+import { asOf, nextMark, nickname, rosterKey, seasonOf, teamColor, teamLines, type Line } from "./rosters";
+import { ROSTERS_TYPE, type RostersShape } from "./RostersShape";
+import "./rosters.css";
+
+// GT-81: the Rosters widget's content. Live until the game starts: the teams and the start are the schedule's, the
+// players Hoop Rotations' (rosterData.ts), the statuses ESPN's as the Injuries widget has them, under the owner's own
+// marks (marks.ts). From the start on it is drawn from the lines it kept and asks nothing.
+
+/** Whether `tip` has passed; turns true by itself when it does. */
+function usePassed(tip: number): boolean {
+  const [, look] = useState(0);
+  const passed = tip > 0 && Date.now() >= tip;
+  useEffect(() => {
+    if (!tip || passed) return;
+    let t: ReturnType<typeof setTimeout>;
+    // a timer can't wait longer than about 24 days
+    const wait = () => (t = setTimeout(() => (Date.now() >= tip ? look((n) => n + 1) : wait()), Math.min(tip - Date.now(), 86_400_000)));
+    wait();
+    // a sleeping computer's timers are late
+    const seen = () => Date.now() >= tip && look((n) => n + 1);
+    document.addEventListener("visibilitychange", seen);
+    return () => {
+      clearTimeout(t);
+      document.removeEventListener("visibilitychange", seen);
+    };
+  }, [tip, passed]);
+  return passed;
+}
+
+export default function RostersWidget({ shape }: { shape: RostersShape }) {
+  const editor = useEditor();
+  const readonly = useValue("readonly", () => editor.getIsReadonly(), [editor]);
+  const { tip, day, kept } = shape.props;
+  const started = usePassed(tip) || (!tip && !!day && day < slateDayOf());
+  if (readonly || (started && kept)) return <KeptRosters shape={shape} readonly={readonly} />;
+  return <LiveRosters shape={shape} started={started} />;
+}
+
+function KeptRosters({ shape, readonly }: { shape: RostersShape; readonly: boolean }) {
+  const { kept, day, tip } = shape.props;
+  return <Rosters shape={shape} readonly={readonly} away={kept?.away} home={kept?.home} message={kept ? "" : "This roster was not loaded when the board was saved."} note={kept ? asOf(kept, { day, tip }, slateDayOf, shortDay) : ""} />;
+}
+
+function LiveRosters({ shape, started }: { shape: RostersShape; started: boolean }) {
+  const editor = useEditor();
+  const inExport = useInExport();
+  const p = shape.props;
+  const kit = useSyncExternalStore(subscribeKit, getKit);
+  useEffect(() => void kitReady(), []);
+  const schedule = useSlateData(kit);
+  const game = useMemo(() => (schedule.status === "ready" ? (schedule.data.games.find((g) => g.gameId === p.game) ?? null) : undefined), [schedule, p.game]);
+
+  // the game's day, start and teams, as the schedule has them now
+  const away = game?.awayTeam.teamTricode || p.away;
+  const home = game?.homeTeam.teamTricode || p.home;
+  const day = game?.dateEt ?? p.day;
+  const tip = game ? (game.startTimeUtc ? Date.parse(game.startTimeUtc) : 0) : p.tip;
+  useEffect(() => {
+    if (inExport || (away === p.away && home === p.home && day === p.day && tip === p.tip)) return;
+    editor.run(() => editor.updateShape<RostersShape>({ id: shape.id, type: ROSTERS_TYPE, props: { away, home, day, tip } }), { history: "ignore" });
+  }, [editor, shape.id, inExport, away, home, day, tip, p.away, p.home, p.day, p.tip]);
+
+  const season = seasonOf(p.game);
+  const [keyA, keyH] = [rosterKey(season, away), rosterKey(season, home)];
+  const [a, h] = [useRoster(keyA), useRoster(keyH)];
+  const hurt = useInjuries();
+  const marks = useDayMarks(day);
+  const lines = useMemo(() => {
+    if (!a.answer || !h.answer) return null;
+    const list = hurt.answer?.players ?? [];
+    return { away: teamLines(a.answer, list, marks), home: teamLines(h.answer, list, marks) };
+  }, [a.answer, h.answer, hurt.answer, marks]);
+
+  // What is drawn is kept with the widget (never an undo step), for when the game has started. A game first seen after
+  // its start keeps the first whole answer; a start that is not read from the schedule yet keeps nothing.
+  const fresh = a.status === "ready" && h.status === "ready" && hurt.status === "ready";
+  const known = tip === p.tip && day === p.day && (tip > 0 || game !== undefined);
+  useEffect(() => {
+    if (!lines || !hurt.answer || inExport || !known || (started && !fresh)) return;
+    const was = p.kept;
+    const at = Date.now();
+    const same = !!was && JSON.stringify([was.away, was.home]) === JSON.stringify([lines.away, lines.home]);
+    // the same lines, seen again on a later day: only the day changes
+    if (same && (!fresh || slateDayOf(was.at) === slateDayOf(at))) return;
+    const kept = { at, late: started, ...lines };
+    editor.run(() => editor.updateShape<RostersShape>({ id: shape.id, type: ROSTERS_TYPE, props: { kept } }), { history: "ignore" });
+  }, [editor, shape.id, p.kept, lines, hurt.answer, fresh, known, started, inExport]);
+
+  const down = a.status === "failed" || h.status === "failed";
+  const waiting = !!a.waiting || !!h.waiting || !!hurt.waiting;
+  const retry = () => {
+    if (schedule.status === "failed" && kit) retrySlateData(kit);
+    if (a.status === "failed") askRoster(keyA);
+    if (h.status === "failed") askRoster(keyH);
+    if (hurt.status === "failed") refreshInjuries();
+  };
+
+  let message = "";
+  let failed = false;
+  if (!lines) {
+    if (!away || !home) {
+      failed = schedule.status === "failed";
+      message = failed ? "The list of games did not load." : game === null ? "This game is not in the NBA schedule now." : "Getting the rosters…";
+    } else {
+      failed = down;
+      message = down ? "Hoop Rotations did not answer, so there is no roster yet." : "Getting the rosters…";
+    }
+  }
+  let trouble = "";
+  if (lines && down) trouble = "Hoop Rotations did not answer. This is the last roster it gave.";
+  else if (lines && hurt.status === "failed") trouble = hurt.answer ? "ESPN did not answer. Who is out is from its last list." : "ESPN did not answer, so nobody is marked Out yet.";
+  return <Rosters shape={shape} teams={[away, home]} away={lines?.away} home={lines?.home} message={message} trouble={trouble} retry={failed || trouble ? retry : undefined} waiting={waiting} markDay={day} />;
+}
+
+function Rosters({
+  shape,
+  teams = [shape.props.away, shape.props.home],
+  away,
+  home,
+  message,
+  note = "",
+  trouble = "",
+  retry,
+  waiting,
+  markDay,
+  readonly,
+}: {
+  shape: RostersShape;
+  teams?: readonly [string, string];
+  away?: readonly Line[];
+  home?: readonly Line[];
+  /** Said instead of the lines. */
+  message: string;
+  /** When a roster that has stopped is from. */
+  note?: string;
+  /** Said under the lines, when something did not answer. */
+  trouble?: string;
+  retry?: () => void;
+  waiting?: boolean;
+  /** The day a click on a status marks; none: the statuses can't be changed. */
+  markDay?: string;
+  readonly?: boolean;
+}) {
+  const editor = useEditor();
+  const inExport = useInExport();
+  const content = useRef<HTMLDivElement>(null);
+  const { scale, full } = shape.props;
+  const drawn = !!away || (!!message && !message.endsWith("…"));
+
+  // Keep the box the size of what is drawn: the first time (scale 0) it is fitted to the window.
+  useLayoutEffect(() => {
+    const el = content.current;
+    if (!drawn || !el || inExport || readonly) return;
+    const measure = () => fitWidget(editor, shape.id, el);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [editor, shape.id, drawn, inExport, readonly]);
+
+  const sides = [
+    { side: "away", team: teams[0], lines: away ?? [] },
+    { side: "home", team: teams[1], lines: home ?? [] },
+  ];
+  const handlers = useButtonPress(editor, (what, button) => {
+    if (what === "size") {
+      editor.markHistoryStoppingPoint("roster size");
+      editor.updateShape<RostersShape>({ id: shape.id, type: ROSTERS_TYPE, props: { full: !full } });
+      return;
+    }
+    if (what === "retry") return retry?.();
+    const at = button.closest<HTMLElement>("[data-player]");
+    const s = sides.find((x) => x.side === at?.dataset.side);
+    const line = s?.lines.find((l) => String(l.id) === at?.dataset.player);
+    if (!s || !line || !markDay) return;
+    if (what === "mark") setMark(markDay, s.team, line, nextMark(line.status));
+    if (what === "unmark") setMark(markDay, s.team, line, null);
+  });
+
+  return (
+    <div
+      ref={content}
+      className="gro"
+      data-testid="rosters-widget"
+      data-game={shape.props.game}
+      data-state={message ? "message" : note ? "kept" : "live"}
+      data-size={full ? "full" : "small"}
+      style={{ transform: `scale(${scale || 1})`, visibility: scale || !drawn ? "visible" : "hidden" }}
+      {...handlers}
+    >
+      {message ? (
+        <div className="gro-msg" data-testid="rosters-message">
+          {message}
+        </div>
+      ) : (
+        <div className="gro-teams">
+          {sides.map((s) => (
+            <div key={s.side} className="gro-team" data-testid={`rosters-${s.side}`}>
+              <b style={{ borderColor: teamColor(s.team) }}>{nickname(s.team)}</b>
+              {!s.lines.length && <div className="gro-msg">No games played yet this season.</div>}
+              {s.lines.map((l, i) => (
+                <PlayerLine key={l.id} line={l} side={s.side} full={full} cut={l.status === "out" && i > 0 && s.lines[i - 1]!.status !== "out"} canMark={!!markDay} />
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
+      <div className="gro-foot">
+        <span className={trouble ? "gro-trouble" : undefined} data-testid="rosters-foot">
+          {trouble || note}
+        </span>
+        {retry && !inExport && (
+          <button type="button" data-do="retry" data-testid="rosters-retry" disabled={waiting}>
+            {waiting ? "Trying again in a few seconds…" : "Try again"}
+          </button>
+        )}
+        {!message && !readonly && !inExport && (
+          <button type="button" className="gro-size" data-do="size" data-testid="rosters-size" title={full ? "Last names only" : "Full names, games played, and why someone is out"}>
+            {full ? "Small" : "Full"}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+const TIP: Record<"playing" | "questionable" | "out", string> = { playing: "that he plays", questionable: "him Questionable", out: "him Out" };
+
+function PlayerLine({ line: l, side, full, cut, canMark }: { line: Line; side: string; full: boolean; cut: boolean; canMark: boolean }) {
+  const word = l.status ? STATUS[l.status].word : "Playing";
+  const tip = l.status ? STATUS[l.status].tip : "He plays.";
+  const pill = (
+    <span className="gro-pill">
+      {word}
+      {full && l.status && l.why ? ` · ${l.why}` : ""}
+    </span>
+  );
+  return (
+    <>
+      {cut && <div className="gro-cut" data-testid="rosters-cut" />}
+      <div className="gro-row" data-testid="rosters-line" data-side={side} data-player={l.id} data-status={l.status || "playing"} data-mine={l.mine || undefined}>
+        <span className="gro-name" title={l.full}>
+          {full ? l.full : l.name}
+        </span>
+        <span className="gro-status">
+          {l.mine &&
+            (canMark ? (
+              <button type="button" className="gro-dot" data-do="unmark" data-testid="rosters-dot" title="You set this. Click to go back to what ESPN says." aria-label={`Go back to what ESPN says about ${l.full}`} />
+            ) : (
+              <span className="gro-dot" data-testid="rosters-dot" title="You set this." />
+            ))}
+          {canMark ? (
+            <button type="button" className="gro-mark" data-do="mark" data-testid="rosters-status" title={`${tip} Click to mark ${TIP[nextMark(l.status)]}.`} aria-label={`${l.full}: ${word}`}>
+              {pill}
+            </button>
+          ) : (
+            l.status && (
+              <span className="gro-mark" data-testid="rosters-status" title={tip}>
+                {pill}
+              </span>
+            )
+          )}
+        </span>
+        {full && <span className="gro-num">{l.gp === 1 ? "1 game" : `${l.gp} games`}</span>}
+        <span className="gro-num" title={l.gp ? `He plays ${l.min.toFixed(1)} minutes a game` : "He has not played this season"}>
+          {l.gp ? (full ? `${l.min.toFixed(1)} min` : Math.round(l.min)) : "–"}
+        </span>
+      </div>
+    </>
+  );
+}

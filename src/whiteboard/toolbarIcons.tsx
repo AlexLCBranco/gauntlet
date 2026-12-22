@@ -175,6 +175,14 @@ const injuries = icon(
 );
 
 /** Stats (GT-35): a small table, a header line over three rows of numbers. */
+/** Rosters (GT-81): two short lists side by side. */
+const rosters = icon(
+  <g strokeWidth="1.25">
+    <path d="M2.5 4.5h6M2.5 8.167h6M2.5 11.833h6M2.5 15.5h3.5M11.5 4.5h6M11.5 8.167h6M11.5 11.833h6M11.5 15.5h3.5" />
+  </g>,
+  modifiedTabler,
+);
+
 const stats = icon(
   <g strokeWidth="1.25">
     <rect x="2.5" y="3.333" width="15" height="13.333" rx="1.5" />
@@ -203,6 +211,7 @@ export const TOOL_ICONS: Readonly<Record<string, ReactElement>> = {
   bets,
   ladder,
   injuries,
+  rosters,
   stats,
   asset: image,
   embed,

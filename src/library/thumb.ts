@@ -70,6 +70,7 @@ const WIDGETS: Record<string, { label: string; tint: string }> = {
   "bets-day": { label: "Bets", tint: "#7a4a12" },
   "bets-ladder": { label: "Ladder", tint: "#7a4a12" },
   injuries: { label: "Injuries", tint: "#7a2430" },
+  rosters: { label: "Rosters", tint: "#24507a" },
   "boardkit-board": { label: "Board", tint: "#3d3d70" },
   "boardkit-card": { label: "", tint: "#4a4a58" },
   "boardkit-free-card": { label: "Card", tint: "#4a4a58" },

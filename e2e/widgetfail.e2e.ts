@@ -17,6 +17,7 @@ const KINDS = [
   { kind: "bets", type: "bets-day", props: { w: 400, h: 200, date: "2026-12-07" } },
   { kind: "ladder", type: "bets-ladder", props: { w: 400, h: 200, ladder: "l1", name: "Ladder" } },
   { kind: "injuries", type: "injuries", props: { w: 400, h: 200, date: "2026-12-07" } },
+  { kind: "rosters", type: "rosters", props: { w: 340, h: 440, game: "0022600411", day: "2026-12-21" } },
   { kind: "embed", type: "web-embed", props: { w: 400, h: 260, url: "https://example.com/" } },
 ] as const;
 

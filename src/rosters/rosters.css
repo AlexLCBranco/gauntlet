@@ -1,0 +1,158 @@
+/* GT-81: the Rosters widget (RostersWidget.tsx), in the Injuries widget's dark look. Scaled as a whole, like a picture;
+   as tall as its lines, never a scroll bar. Colour is only for the statuses, the owner's dot and the teams' lines. */
+.gro {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: max-content;
+  min-width: 340px;
+  box-sizing: border-box;
+  transform-origin: 0 0;
+  padding: 7px 10px 5px;
+  border: 1px solid #2a2f3a;
+  border-radius: 10px;
+  background: #151821;
+  font: 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: #e6e8ec;
+  text-align: left;
+}
+.gro-teams {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  column-gap: 18px;
+}
+.gro-team {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  column-gap: 5px;
+}
+.gro[data-size="full"] .gro-team {
+  grid-template-columns: auto 1fr auto auto;
+  column-gap: 10px;
+}
+.gro-team > b {
+  grid-column: 1 / -1;
+  margin-bottom: 3px;
+  padding-bottom: 2px;
+  border-bottom: 2px solid;
+  font-size: 14px;
+}
+.gro-row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  height: 20px;
+  white-space: nowrap;
+}
+.gro-row[data-status="out"] .gro-name {
+  color: #7d8595;
+}
+.gro-row > span,
+.gro button {
+  pointer-events: auto;
+}
+.gro-cut {
+  grid-column: 1 / -1;
+  height: 1px;
+  margin: 3px 0;
+  background: #2a2f3a;
+}
+.gro-num {
+  color: #9aa3b2;
+  font-size: 12px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.gro-status {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: 20px;
+}
+.gro button {
+  margin: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.gro-status .gro-mark {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: flex-end;
+  height: 20px;
+  padding: 0;
+}
+.gro-pill {
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #f0c95a;
+  color: #14161c;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 15px;
+}
+.gro-row[data-status="out"] .gro-pill {
+  background: #dc2626;
+  color: #fff;
+}
+/* nothing wrong with him: no mark, only a grey word under the pointer, where a click changes it */
+.gro-row[data-status="playing"] .gro-pill {
+  padding: 0;
+  background: none;
+  color: #9aa3b2;
+  font-weight: 400;
+  opacity: 0;
+}
+.gro-row[data-status="playing"] button.gro-mark:is(:hover, :focus-visible) .gro-pill {
+  opacity: 1;
+}
+.gro-status .gro-dot {
+  flex: none;
+  width: 14px;
+  height: 20px;
+  padding: 0;
+  background: radial-gradient(circle, #f0c95a 3px, transparent 3.5px);
+}
+.gro-msg {
+  grid-column: 1 / -1;
+  max-width: 300px;
+  margin: 4px 0;
+  color: #9aa3b2;
+}
+.gro-foot {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 3px;
+  color: #9aa3b2;
+  font-size: 11px;
+}
+.gro-foot > span {
+  flex: 1;
+}
+.gro-trouble {
+  max-width: 260px;
+  color: #f0c95a;
+}
+.gro .gro-foot button {
+  padding: 0 4px;
+  border-radius: 4px;
+  font-size: 11px;
+}
+.gro .gro-foot button:hover {
+  background: #2a2f3a;
+  color: #e6e8ec;
+}
+.gro .gro-foot button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+/* the owner's dot stands right before the mark */
+.gro-status .gro-dot + .gro-mark {
+  flex: none;
+}

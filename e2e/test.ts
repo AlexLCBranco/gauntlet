@@ -30,6 +30,8 @@ export const test = base.extend({
     await context.route(/^https:\/\/site\.(web\.)?api\.espn\.com\//, (r) => r.fulfill({ status: 503, body: "" }));
     // GT-80: the Injuries widget's list is ESPN's too (through this site's own function)
     await context.route(/\/api\/injuries$/, (r) => r.fulfill({ status: 502, json: { error: "ESPN did not answer" } }));
+    // GT-81: the Rosters widget's teams are Hoop Rotations' (through this site's own function)
+    await context.route(/\/api\/roster\?/, (r) => r.fulfill({ status: 502, json: { error: "Hoop Rotations did not answer" } }));
     context.on("response", (r) => {
       if (r.request().resourceType() === "document" && isCheckpoint(site, r.url(), r.status())) {
         fs.mkdirSync(path.dirname(CHECKPOINT_FILE), { recursive: true });
