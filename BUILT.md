@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-22
+- GT-91 — Halftime page on a game board
+  A "Halftime page" button next to "+ Add a page" makes one page with a list for the halftime lines (ready to type in), your bets on the game with their notes, and links to the box score on Hoops Junkie and the game on NBA.com; after that the button goes to it.
 - GT-90 — A bet's Pre and Post notes can be written on the game board
   On a game board click a bet's note (or "Write why", and after the game "Write what happened"), type and click away: it is saved in bettracker too; if bettracker does not answer your words stay and are sent when you come back to the tab, and a note changed there meanwhile is never written over.
 - GT-89 — This game's bets on its board, with each bet's Pre note always open

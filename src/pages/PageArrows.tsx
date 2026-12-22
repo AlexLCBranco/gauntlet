@@ -5,6 +5,7 @@ import { DefaultPageMenu, PageRecordType, useEditor, useValue, type Editor, type
 import { showPageStart } from "./keepFilled";
 import { DayButton } from "./DayButton";
 import { CURRENT_GAME } from "../games/gameBoards";
+import { HalftimeButton } from "../games/HalftimeButton";
 import { nextPage, previousPage } from "./sheet";
 import "./pages.css";
 
@@ -175,6 +176,8 @@ export function PageArrows() {
           + Add a page
         </button>
       )}
+      {/* GT-91 */}
+      {CURRENT_GAME && <HalftimeButton go={(id) => go(editor, id)} keepFocus={keepFocus} />}
     </div>
   );
 }

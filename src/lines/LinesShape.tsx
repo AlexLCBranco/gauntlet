@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { BaseBoxShapeUtil, HTMLContainer, T, resizeBox, type RecordProps, type TLResizeInfo, type TLShape } from "tldraw";
+import { BaseBoxShapeUtil, HTMLContainer, T, createShapePropsMigrationIds, createShapePropsMigrationSequence, resizeBox, type RecordProps, type TLResizeInfo, type TLShape, type TLShapeId } from "tldraw";
 
 import { ExportStyles } from "../whiteboard/exportStyles";
 import { retryableLazy } from "../widgets/lazyWidget";
@@ -13,6 +13,8 @@ declare module "tldraw" {
     [LINES_TYPE]: {
       /** The lines, in the order they were typed: all the widget has, so saves, backups and copies carry them. */
       lines: TypedLine[];
+      /** GT-91: what it says on top ("Halftime lines"); "" = "Lines". */
+      title: string;
       /** The box on the page: natural size x `scale` (boards/fit.ts). */
       w: number;
       h: number;
@@ -24,6 +26,24 @@ declare module "tldraw" {
 
 export type LinesShape = TLShape<typeof LINES_TYPE>;
 
+const versions = createShapePropsMigrationIds(LINES_TYPE, { Title: 1 });
+const linesMigrations = createShapePropsMigrationSequence({
+  sequence: [
+    {
+      id: versions.Title,
+      up(props: Record<string, unknown>) {
+        props.title = "";
+      },
+      down(props: Record<string, unknown>) {
+        delete props.title;
+      },
+    },
+  ],
+});
+
+/** GT-91: the widgets just made whose first line opens for typing as soon as they are drawn. */
+export const typeFirstLine = new Set<TLShapeId>();
+
 const linesWidget = retryableLazy(() => import("./LinesWidget"));
 
 /**
@@ -34,13 +54,16 @@ export class LinesShapeUtil extends BaseBoxShapeUtil<LinesShape> {
   static override type = LINES_TYPE;
   static override props: RecordProps<LinesShape> = {
     lines: T.arrayOf(T.object({ id: T.string, text: T.string, why: T.string, at: T.number })),
+    title: T.string,
     w: T.number,
     h: T.number,
     scale: T.number,
   };
 
+  static override migrations = linesMigrations;
+
   override getDefaultProps(): LinesShape["props"] {
-    return { lines: [], w: 360, h: 90, scale: 0 };
+    return { lines: [], title: "", w: 360, h: 90, scale: 0 };
   }
   override canEdit() {
     return false;

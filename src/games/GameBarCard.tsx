@@ -47,13 +47,13 @@ function Card({ kit, game, day, hideScore, editor }: Props & { kit: Kit }) {
   const names = g ? boardInfoOf(g) : { away: "", home: "" };
   // the game as the bar shows it: a game just over is final before the schedule says so
   const now = useMemo(() => (games?.length ? kit.withFinals(games, odds)[0] : undefined), [kit, games, odds]);
+  const [awayTri, homeTri] = [g?.awayTeam.teamTricode ?? "", g?.homeTeam.teamTricode ?? ""];
   // GT-89: for the widgets on the board
   const over = now?.status === "final";
   useEffect(() => {
-    if (data) barGame.set({ day: date, over });
-  }, [data, date, over]);
+    if (data) barGame.set({ day: date, over, away: awayTri, home: homeTri });
+  }, [data, date, over, awayTri, homeTri]);
   useFactSheet(editor, root, now, names, odds);
-  const [awayTri, homeTri] = [g?.awayTeam.teamTricode ?? "", g?.homeTeam.teamTricode ?? ""];
   const past = useMemo(() => ({ id: game, day: date, away: names.away, home: names.home, awayTri, homeTri }), [game, date, names.away, names.home, awayTri, homeTri]);
   // made again only when what it shows changes, never by a pop-up opening (as SlateWidget.tsx)
   const card = useMemo(

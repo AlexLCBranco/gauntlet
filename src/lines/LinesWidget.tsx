@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createShapeId, useEditor, useValue } from "tldraw";
 
 import { betsDayFor } from "../bets/AddBets";
@@ -8,7 +8,7 @@ import { useButtonPress } from "../rosters/press";
 import { useInExport } from "../whiteboard/exportStyles";
 import { doneTyping, TypeField } from "../widgets/TypeField";
 import { typed, typedAt, typingOver, type Part, type TypedLine } from "./lines";
-import { LINES_TYPE, type LinesShape } from "./LinesShape";
+import { LINES_TYPE, typeFirstLine, type LinesShape } from "./LinesShape";
 import "./lines.css";
 
 // GT-88: the Lines widget's content. The words are kept in the shape on every key typed, all of one typing as one
@@ -42,6 +42,10 @@ export default function LinesWidget({ shape }: { shape: LinesShape }) {
     if (JSON.stringify(next) !== JSON.stringify(was)) editor.updateShape<LinesShape>({ id: shape.id, type: LINES_TYPE, props: { lines: next } });
   };
   const newLine = () => setOpen({ line: createShapeId().slice("shape:".length), part: "text" });
+  // GT-91: once it has its size (until then it is not visible, and nothing in it can be typed in)
+  useEffect(() => {
+    if (scale && still && typeFirstLine.delete(shape.id)) newLine();
+  }, [scale, still, shape.id]);
 
   const presses = useButtonPress(editor, (what, button) => {
     if (!still) return;
@@ -83,7 +87,9 @@ export default function LinesWidget({ shape }: { shape: LinesShape }) {
   const isOpen = (l: TypedLine, part: Part) => still && open?.line === l.id && open.part === part;
   return (
     <div ref={content} className="gli" data-testid="lines-widget" style={{ transform: `scale(${scale || 1})`, visibility: scale ? "visible" : "hidden" }} {...presses}>
-      <b className="gli-head">Lines</b>
+      <b className="gli-head" data-testid="lines-title">
+        {shape.props.title || "Lines"}
+      </b>
       {drawn.map((l) => (
         <div key={l.id} className="gli-line" data-testid="lines-line" data-line={l.id}>
           <div className="gli-row">

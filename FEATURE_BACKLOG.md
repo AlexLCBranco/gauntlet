@@ -16,18 +16,6 @@ Dropped, never built, IDs not to be reused: GT-65 (2026-12-16, the "GAME Spurs @
 
 ## Ready
 
-### GT-91 — Halftime page on a game board
-**In short:** One button adds a page already set up for halftime: a list for the halftime lines, your bets on the game, and links to the box score.
-**Batch:** H
-Blocked: waits for gauntlet GT-88
-**Why (owner, 2026-12-21):** "i think i would add a halftime lines page if the game is promissing and im watching it its only 15 minutes". On first-half numbers: "the hoops junkie link and the nba.com link work i dont think i can place every stat i would want inside the board at this point".
-**What:**
-- On a game board, a "Halftime page" button next to "+ Add a page". It adds one page named "Halftime", already laid out, and goes to it. A board has one halftime page: after that the button goes to it.
-- On the page, top to bottom at the left: a Lines widget (GT-88) headed "Halftime lines", its first line open for typing; this game's bets with their notes (GT-89) when that is built, else nothing in its place; two links, "Box score on Hoops Junkie" and "Game on NBA.com". The rest of the page is empty for writing.
-- The Hoops Junkie address is built the way Hoop Rotations builds its "Box score" button (rotationkit `src/app/gameLinks.ts`, `https://hoopsjunkie.io`): read it there. The NBA.com address: use one the owner's apps already build for a game (look in calendarkit's game links and rotationkit); if none of them builds one, do not make one up: leave that link out and put a `Blocked:` note asking the owner for the address he uses.
-- No timer here (the halftime timer is I-18).
-**Tests:** e2e: the button adds the page with the three things in place and the cursor in the first line; a second press goes to the same page; both links carry this game's id (caught, not followed); the page is in the board's backup.
-
 ### GT-92 — Play check: every assist (or rebound, steal, block) of one player in a game, to tick off
 **In short:** Pick a player and a stat, and the board lists each play that counted, with its time, so you can mark the ones you trust.
 **Batch:** H
