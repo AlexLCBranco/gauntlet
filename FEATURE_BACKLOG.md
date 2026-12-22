@@ -210,6 +210,23 @@ Blocked: waits for gauntlet GT-88
 **Tests:** unit: the address for a saved game equals what bettracker's builder gives for the same game. e2e: the link is in the bar of a game board and carries that address.
 
 
+### GT-102 — The text bar stays out of the way while selecting text
+**In short:** The small format bar (bold, italic, link, ...) never sits on the text you are selecting: it waits until the mouse is released and then sits outside the text box.
+**Batch:** I
+**Why (owner, 2026-12-22):** "this fucking box is popping up while im trying to write on the text box i cant really get around it like if i want to select a portion of the text to delete or highlight im screwed it goes away if i just click on it normally selecting stuff is the problem". His picture: the bar lying across the middle of a selected paragraph.
+**What:** the bar is `src/text/TextBar.tsx` (tldraw's rich-text toolbar, 5.5.2: read its source for how it is placed).
+- While the mouse button is down in the text (a drag-select, a double or triple click still held, Shift + click), the bar is not shown and nothing of it takes the pointer.
+- Once the selection is made, the bar shows above the whole text box (the shape's top edge), never over any line of its text; if there is no room above, below the box. It does not jump while the selection grows with Shift + arrows.
+- Selecting with the keyboard, typing, Delete and the highlight button work with the bar there.
+**Tests:** e2e: drag-select the second line of a three-line text: during the drag the bar is not in the page; after it, the bar's box does not overlap the text box; a second drag starting where the bar used to appear selects text; Bold and Highlight still apply to the selection.
+
+### GT-103 — Slate widget: the game menu's new links
+**In short:** The Slate widget's little game menu shows calendarkit's new links (Hoop Rotations, StatsHub, NBA.com).
+**Batch:** I
+Blocked: waits for calendarkit CK-165
+**What:** take the calendarkit build that has CK-165 (the pinned package in `package.json`); `e2e/slatemenu.e2e.ts` names the old links ("Official NBA injury report"): change it to the new ones. GT-85's right-click entries for a Slate game follow the same list.
+**Tests:** the e2e above, on the new labels.
+
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 ### GT-18 — Arrows attach to one card
