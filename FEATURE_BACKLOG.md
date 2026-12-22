@@ -16,19 +16,6 @@ Dropped, never built, IDs not to be reused: GT-65 (2026-12-16, the "GAME Spurs @
 
 ## Ready
 
-### GT-89 — This game's bets on its board, with each bet's Pre note always open
-**In short:** On a game board the Bets widget can show only that game's bets, each with what you wrote before the game under it.
-**Batch:** G
-Blocked: waits for bettracker BT-158, gauntlet GT-77
-**Why (owner, 2026-12-21):** "bets i have for this game" and "i think the bets widget and the relevant lines being with a fixed decsription here would help me go on tangents and research more stuff cause i currently have cavs ML and im like: knicks without brunson cant fucking generate 2s ...". A confidence level per bet: "confidence number would work yeah".
-**What:**
-- The Bets widget (rows, GT-77) gets one more choice, "This game only", offered on a game board and on by default there: only the bets that are on that board's game, matched as "Your bets" in the game bar already matches them (`src/bets/gameBets.ts`).
-- Under each bet row, the bet's Pre note in full, always open, no hover and no scroll bar. After the game, its Post note under that, with the word "After" in front. A bet with no note shows nothing extra.
-- The confidence the bet has in bettracker (BT-157), when it has one, at the end of the row as "3/5".
-- A game with no bets: "No bets on this game."
-- The notes and the confidence come with the day's cards (BT-158). Nothing is written from here (GT-90 does that).
-**Tests:** e2e with a saved day of cards: only the game's bets show; a long Pre note is fully visible and the widget grows; Post shows after it; "3/5" shows; the empty line; the main whiteboard's Bets widget is unchanged unless the choice is picked.
-
 ### GT-90 — A bet's Pre and Post notes can be written on the game board
 **In short:** Click a bet's note on the game board, type, click away: it is saved in bettracker too.
 **Batch:** G

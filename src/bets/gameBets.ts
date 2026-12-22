@@ -58,7 +58,7 @@ for (const [tri, city, name, ...short] of TEAMS) {
 const pair = (a: string, b: string) => [a, b].sort().join("|");
 
 /** The NBA games (as `pair`s) a card's game text names. */
-function pairsOf(game: string): Set<string> {
+export function pairsOf(game: string): Set<string> {
   const out = new Set<string>();
   for (const one of game.split(/\s+·\s+|\s*[/;,]\s*/)) {
     const sides = one.split(/\s*@\s*|\s+(?:vs?\.?|x)\s+/i).map((s) => INDEX.get(key(s)));
@@ -84,8 +84,8 @@ export interface GameBet {
   readonly tone: string;
 }
 
-const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
-const obj = (v: unknown) => (v && typeof v === "object" ? (v as Record<string, unknown>) : {});
+export const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
+export const obj = (v: unknown) => (v && typeof v === "object" ? (v as Record<string, unknown>) : {});
 
 /**
  * GT-78: what the line says on the game `on` (a `pair`). A rollover or a dutch with pieces on more than one game:

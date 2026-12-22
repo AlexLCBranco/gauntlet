@@ -46,8 +46,8 @@ export function DateBar({
   id: TLShapeId;
   /** What one step is: a night (the NBA Slate) or a day (GT-14: the sport Slates; GT-38: the Bets widget). */
   unit: "night" | "day";
-  /** Moves the widget's day one back or forward: one undo step. */
-  step: (dir: -1 | 1) => void;
+  /** Moves the widget's day one back or forward: one undo step. Without it (GT-89: a widget of one game) the day stays. */
+  step?: (dir: -1 | 1) => void;
   /** GT-24: "Hide scores / Show scores"; without it, no such button. */
   scores?: () => void;
   /** GT-7 / GT-24: "Hide notes / Show notes"; without it, no such button. */
@@ -91,7 +91,7 @@ export function DateBar({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.key !== "ArrowLeft" && e.key !== "ArrowRight") || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey) return;
-      if (typing(e.target) || inMenu(e.target) || editor.getOnlySelectedShapeId() !== id) return;
+      if (!stepRef.current || typing(e.target) || inMenu(e.target) || editor.getOnlySelectedShapeId() !== id) return;
       e.preventDefault();
       e.stopPropagation();
       stepRef.current(e.key === "ArrowLeft" ? -1 : 1);
@@ -109,19 +109,19 @@ export function DateBar({
     editor.focus();
   };
   const step = (dir: -1 | 1) => {
-    stepBy(dir);
+    stepBy?.(dir);
     back();
   };
   return (
     <InLayer>
       <div ref={bar} className="gs-slate-bar" data-testid="slate-date-bar" onPointerDown={keepFocus}>
-        <button type="button" aria-label={`Previous ${unit}`} title={`Previous ${unit} (←)`} data-testid="slate-prev" onClick={() => step(-1)}>
+        {stepBy && <button type="button" aria-label={`Previous ${unit}`} title={`Previous ${unit} (←)`} data-testid="slate-prev" onClick={() => step(-1)}>
           ‹
-        </button>
+        </button>}
         <span data-testid="slate-date">{slateDateLabel(date)}</span>
-        <button type="button" aria-label={`Next ${unit}`} title={`Next ${unit} (→)`} data-testid="slate-next" onClick={() => step(1)}>
+        {stepBy && <button type="button" aria-label={`Next ${unit}`} title={`Next ${unit} (→)`} data-testid="slate-next" onClick={() => step(1)}>
           ›
-        </button>
+        </button>}
         {children}
         {scores && <button
           type="button"

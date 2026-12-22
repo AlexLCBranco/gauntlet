@@ -262,7 +262,7 @@ test("an old Bets widget on a saved board opens as rows, whatever it was before;
         bets: { [D]: a },
       });
       const files = {
-        "newbets.json": copy("newbets", [shape("shape:new", { date: D, w: 900, h: 200, scale: 1, layout: "cards" }, "page:newbets")], schema),
+        "newbets.json": copy("newbets", [shape("shape:new", { date: D, w: 900, h: 200, scale: 1, layout: "cards", only: "" }, "page:newbets")], schema),
         "colbets.json": copy("colbets", [shape("shape:col", { date: D, w: 300, h: 600, scale: 1, layout: "column" }, "page:colbets")], at(1)),
         "oldbets.json": copy("oldbets", [shape("shape:old", { date: D, w: 900, h: 200, scale: 1 }, "page:oldbets")], at(0)),
       };

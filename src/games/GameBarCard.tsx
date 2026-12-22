@@ -10,6 +10,7 @@ import { useNoteScroll } from "../slate/noteScroll";
 import { POP_SCALE_VAR } from "../slate/popScale";
 import { copyCardWidth, retrySlateData, storesOf, useNightOdds, useSlateData, watch } from "../slate/SlateWidget";
 import { SLATE_TIME_ZONE } from "../slate/today";
+import { barGame } from "./barGame";
 import { boardInfoOf } from "./boardInfo";
 import { useFactSheet } from "./factSheetLive";
 import { setGameScores } from "./gameBoards";
@@ -46,6 +47,11 @@ function Card({ kit, game, day, hideScore, editor }: Props & { kit: Kit }) {
   const names = g ? boardInfoOf(g) : { away: "", home: "" };
   // the game as the bar shows it: a game just over is final before the schedule says so
   const now = useMemo(() => (games?.length ? kit.withFinals(games, odds)[0] : undefined), [kit, games, odds]);
+  // GT-89: for the widgets on the board
+  const over = now?.status === "final";
+  useEffect(() => {
+    if (data) barGame.set({ day: date, over });
+  }, [data, date, over]);
   useFactSheet(editor, root, now, names, odds);
   const [awayTri, homeTri] = [g?.awayTeam.teamTricode ?? "", g?.homeTeam.teamTricode ?? ""];
   const past = useMemo(() => ({ id: game, day: date, away: names.away, home: names.home, awayTri, homeTri }), [game, date, names.away, names.home, awayTri, homeTri]);

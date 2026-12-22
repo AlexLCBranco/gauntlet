@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-22
+- GT-89 — This game's bets on its board, with each bet's Pre note always open
+  On a game board a new Bets widget shows only that game's bets: under each one what you wrote before the game (and after it, with "After" in front), and how sure you were ("3/5") at the end of its row; "This game only" in its bar turns it off and on.
 - GT-88 — Lines widget: lines typed by hand, each with its time and a "why"
   A "Lines" button next to Rosters (key D) puts a small list on the page: type the lines you want to remember; each shows the time you typed it and, under it, why you care.
 - GT-87 — Game board: "Past boards" for the same teams, and a fact sheet saved with every game board

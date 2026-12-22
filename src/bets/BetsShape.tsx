@@ -20,6 +20,8 @@ declare module "tldraw" {
       scale: number;
       /** GT-77: one list of even rows ("rows") or bettracker's cards side by side ("cards"). */
       layout: BetsLayout;
+      /** GT-89: only the bets on this game ("Knicks @ Cavaliers"), each with its notes; "" = every bet of the day. */
+      only: string;
     };
   }
 }
@@ -30,9 +32,9 @@ export type BetsShape = TLShape<typeof BETS_TYPE>;
 export const BETS_LAYOUTS = ["rows", "cards"] as const;
 export type BetsLayout = (typeof BETS_LAYOUTS)[number];
 
-const versions = createShapePropsMigrationIds(BETS_TYPE, { Layout: 1, Rows: 2 });
+const versions = createShapePropsMigrationIds(BETS_TYPE, { Layout: 1, Rows: 2, Only: 3 });
 /** Bets widgets already on a board (and in saved boards, backups): GT-53 gave them a layout (cards in a row or a
-    column); GT-77: they all show as rows. */
+    column); GT-77: they all show as rows; GT-89: with every bet of their day, as before. */
 export const betsMigrations = createShapePropsMigrationSequence({
   sequence: [
     {
@@ -51,6 +53,15 @@ export const betsMigrations = createShapePropsMigrationSequence({
       },
       down(props: Record<string, unknown>) {
         props.layout = "row";
+      },
+    },
+    {
+      id: versions.Only,
+      up(props: Record<string, unknown>) {
+        props.only = "";
+      },
+      down(props: Record<string, unknown>) {
+        delete props.only;
       },
     },
   ],
@@ -80,11 +91,12 @@ export class BetsShapeUtil extends BaseBoxShapeUtil<BetsShape> {
     h: T.number,
     scale: T.number,
     layout: T.literalEnum(...BETS_LAYOUTS),
+    only: T.string,
   };
   static override migrations = betsMigrations;
 
   override getDefaultProps(): BetsShape["props"] {
-    return { date: "", w: 420, h: 120, scale: 0, layout: "rows" };
+    return { date: "", w: 420, h: 120, scale: 0, layout: "rows", only: "" };
   }
   override canEdit() {
     return false;

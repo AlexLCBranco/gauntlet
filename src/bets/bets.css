@@ -132,3 +132,46 @@
   pointer-events: auto;
   cursor: pointer;
 }
+/* GT-89: one game's bets only: each bet, its notes in full under it, "3/5" at the end of its row */
+.gb-game {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-right: 34px;
+}
+.gb-one-bet {
+  position: relative;
+  width: max-content;
+}
+.gb-sure {
+  position: absolute;
+  left: calc(100% + 8px);
+  transform: translateY(-50%);
+  color: #b4bcc9;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* as wide as the bet, however long the text: it wraps, and the widget grows down */
+.gb-notes {
+  box-sizing: border-box;
+  width: 0;
+  min-width: 100%;
+  padding: 6px 12px 0;
+  font-size: 14px;
+}
+.gb-note {
+  color: #cdd3dd;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.gb-note + .gb-note {
+  margin-top: 4px;
+}
+.gb-note b {
+  color: #9aa3b2;
+}
+.gb-about {
+  color: #9aa3b2;
+  font-size: 12px;
+}

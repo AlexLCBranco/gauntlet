@@ -3,6 +3,7 @@ import { useEditor, useValue, type Editor } from "tldraw";
 
 import { frozenMark } from "../archive/format";
 import { getBundle } from "../archive/store";
+import { boardGame } from "../games/barGame";
 import { DateBar } from "../slate/DateBar";
 import { useLinkPress } from "../slate/linkPress";
 import { stepSlateDate } from "../slate/today";
@@ -14,6 +15,8 @@ import { dayMonthOf, dayResult, dayTitleOf, isBetsDay, MONEY_SIGN, signedMoney, 
 import { BETS_TYPE, type BetsLayout, type BetsShape } from "./BetsShape";
 import { DrawBoundary } from "./DrawBoundary";
 import { fitWidget } from "./fitWidget";
+import { OneGameBets } from "./OneGameBets";
+import { cardsOnGame } from "./gameNotes";
 import { BETS_LOGIN_URL, BETS_URL } from "./urls";
 import "./bets.css";
 
@@ -118,7 +121,7 @@ function Bets({
   const editor = useEditor();
   const content = useRef<HTMLDivElement>(null);
   const inExport = useInExport();
-  const { date, scale, layout } = shape.props;
+  const { date, scale, layout, only } = shape.props;
   const links = useLinkPress("a.gb-title, a.gb-link");
   const drawn = view !== "loading";
   // GT-38: the Slate's date bar (‹ day ›) and ← / →, while this widget alone is selected (as a Slate's)
@@ -135,19 +138,26 @@ function Bets({
     return () => ro.disconnect();
   }, [editor, shape.id, drawn, inExport]);
 
+  // GT-89: only one game's bets
+  const onGame = useMemo(() => (only && answer ? cardsOnGame(answer.cards, only) : null), [only, answer]);
   // The same answer (its stamp unchanged) and kit: the cards are not drawn again.
   const cards = useMemo(() => {
     if (!kit || !answer?.cards.length) return null;
+    if (onGame) return onGame.length ? <OneGameBets kit={kit} answer={answer} cards={onGame} layout={layout} /> : null;
     const { BetCards } = kit;
     return <BetCards day={answer} look={layout} />;
-  }, [kit, answer, layout]);
+  }, [kit, answer, layout, onGame]);
   // GT-53: the day's plus / minus beside the title, over the cards shown (none while they are not)
-  const result = useMemo(() => (cards ? dayResult(answer!.cards) : null), [cards, answer]);
+  const result = useMemo(() => (cards ? dayResult(onGame ? onGame.map((c) => c.card) : answer!.cards) : null), [cards, answer, onGame]);
+  // GT-89: "This game only": offered on a game's board, and to a widget that has it (a copy on the whiteboard)
+  const canChoose = !!live && (!!only || !!boardGame());
+  const toggleOnly = () => setBetsOnly(editor, shape.id, !only);
   // GT-85: the widget's own right-click items. A bet has no menu: a click on one does nothing.
   useRightClick(shape.id, !inExport, {
     widget: () => {
       const items: MenuItem[] = [];
       if (live) items.push({ id: "layout", label: layout === "rows" ? "Show as cards" : "Show as rows", run: () => setBetsLayout(editor, shape.id, layout === "rows" ? "cards" : "rows") });
+      if (canChoose) items.push({ id: "only", label: only ? "Show every bet of the day" : "This game only", run: toggleOnly });
       if (refresh && !waiting) items.push({ id: "refresh", label: "Get the bets again", run: refresh });
       items.push({ id: "open", label: "Open bettracker", href: BETS_URL });
       return items;
@@ -174,13 +184,14 @@ function Bets({
       data-kit-version={kit?.kitVersion}
       data-stamp={answer?.stamp}
       data-layout={layout}
+      data-only={only || undefined}
       data-waiting={waiting || undefined}
       style={{ transform: `scale(${z})`, visibility: scale ? "visible" : "hidden" }}
       {...links}
     >
       <div className="gb-head">
         <a className="gb-title" href={BETS_URL} target="_blank" rel="noopener" draggable={false} title="Open bettracker in a new tab" data-testid="bets-title">
-          Bets · {dayTitleOf(date)}
+          Bets · {only || dayTitleOf(date)}
         </a>
         {result && <DayTotal result={result} />}
         {refresh && !inExport && (
@@ -214,9 +225,9 @@ function Bets({
           Getting the bets…
         </div>
       )}
-      {(view === "empty" || (view === "old" && !cards)) && (
+      {(view === "empty" || ((view === "old" || (onGame && view === "ready")) && !cards)) && (
         <div className="gb-msg" data-testid="bets-message">
-          No bets on {dayMonthOf(date)}
+          {only ? "No bets on this game." : `No bets on ${dayMonthOf(date)}`}
         </div>
       )}
       {view === "login" && (
@@ -228,7 +239,25 @@ function Bets({
         </div>
       )}
       {live && lone && scale > 0 && !inExport && (
-        <DateBar editor={editor} id={shape.id} unit="day" step={(dir) => stepBets(editor, shape.id, dir)} betsLayout={{ value: layout, set: (v) => setBetsLayout(editor, shape.id, v) }} />
+        <DateBar editor={editor} id={shape.id} unit="day" step={only ? undefined : (dir) => stepBets(editor, shape.id, dir)} betsLayout={{ value: layout, set: (v) => setBetsLayout(editor, shape.id, v) }}>
+          {canChoose && (
+            <span className="gs-slate-choice">
+            <button
+              type="button"
+              aria-pressed={!!only}
+              title={only ? "Show every bet of the day" : "Show only the bets on this board's game, with your notes"}
+              data-testid="bets-only"
+              onClick={() => {
+                toggleOnly();
+                editor.getContainer().focus({ preventScroll: true });
+                editor.focus();
+              }}
+            >
+              This game only
+            </button>
+            </span>
+          )}
+        </DateBar>
       )}
       {view === "failed" && (
         <div className="gb-msg" data-testid="bets-message">
@@ -278,6 +307,14 @@ export function setBetsLayout(editor: Editor, id: BetsShape["id"], layout: BetsL
   if (!cur || cur.props.layout === layout) return;
   editor.markHistoryStoppingPoint("bets layout");
   editor.updateShape<BetsShape>({ id, type: BETS_TYPE, props: { layout } });
+}
+
+/** GT-89: only the bets on this board's game, or every bet of the day again: one undo step. */
+export function setBetsOnly(editor: Editor, id: BetsShape["id"], on: boolean) {
+  const game = boardGame();
+  if (on && !game) return;
+  editor.markHistoryStoppingPoint("bets this game only");
+  editor.updateShape<BetsShape>({ id, type: BETS_TYPE, props: on ? { only: game!.game, date: game!.day } : { only: "" } });
 }
 
 /** GT-38: the day before or after, one undo step (as a Slate's). Every calendar day, with no end: bettracker has no
