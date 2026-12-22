@@ -112,3 +112,27 @@
   text-align: center;
 }
 .gs-kind { flex: none; width: 100%; }
+
+/* GT-88, GT-90: typing in a widget's own text (TypeField.tsx): the text's own letters and place, no scroll bar. */
+.gw-type {
+  pointer-events: auto;
+  display: block;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  outline: 1px solid #4ea1ff;
+  outline-offset: 2px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  text-align: left;
+  resize: none;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.gw-type::placeholder {
+  color: #7d8696;
+}

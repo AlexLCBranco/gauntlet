@@ -6,12 +6,13 @@ import { pageBox } from "../pages/keepFilled";
 import { SHEET } from "../pages/sheet";
 import type { BetsShape } from "./BetsShape";
 import type { InjuriesShape } from "../injuries/InjuriesShape";
+import type { LinesShape } from "../lines/LinesShape";
 import type { RostersShape } from "../rosters/RostersShape";
 import type { LadderShape } from "./LadderShape";
 
-type Fitted = BetsShape | LadderShape | InjuriesShape | RostersShape;
+type Fitted = BetsShape | LadderShape | InjuriesShape | RostersShape | LinesShape;
 
-/** Keeps a Bets, Ladder, Injuries or Rosters widget's box the size of what is drawn (`el`), never an undo step. */
+/** Keeps a Bets, Ladder, Injuries, Rosters or Lines widget's box the size of what is drawn (`el`), never an undo step. */
 export function fitWidget(editor: Editor, id: Fitted["id"], el: HTMLElement) {
   const cur = editor.getShape<Fitted>(id);
   if (!cur || el.offsetWidth === 0) return;

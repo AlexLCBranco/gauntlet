@@ -13,7 +13,7 @@ export function pullInside(editor: Editor): number {
     const b = shape && editor.getShapePageBounds(shape);
     if (!shape || !b) continue;
     const d = insideDelta({ x: b.x, y: b.y, w: b.w, h: b.h }, page);
-    if (d.x !== 0 || d.y !== 0) updates.push({ id, type: shape.type, x: shape.x + d.x, y: shape.y + d.y });
+    if (d.x !== 0 || d.y !== 0) updates.push({ id, type: shape.type, x: shape.x + d.x, y: shape.y + d.y } as TLShapePartial);
   }
   if (updates.length > 0) editor.updateShapes(updates);
   return updates.length;

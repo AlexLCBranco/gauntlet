@@ -174,7 +174,15 @@ const injuries = icon(
   modifiedTabler,
 );
 
-/** Stats (GT-35): a small table, a header line over three rows of numbers. */
+/** Lines (GT-88): three typed lines with a pencil. */
+const lines = icon(
+  <g strokeWidth="1.25">
+    <path d="M2.5 5h15M2.5 10h7.5M2.5 15h5" />
+    <path d="m10.833 16.667.417-2.5 4.583-4.584 2.084 2.084-4.584 4.583-2.5.417Z" />
+  </g>,
+  modifiedTabler,
+);
+
 /** Rosters (GT-81): two short lists side by side. */
 const rosters = icon(
   <g strokeWidth="1.25">
@@ -183,6 +191,7 @@ const rosters = icon(
   modifiedTabler,
 );
 
+/** Stats (GT-35): a small table, a header line over three rows of numbers. */
 const stats = icon(
   <g strokeWidth="1.25">
     <rect x="2.5" y="3.333" width="15" height="13.333" rx="1.5" />
@@ -212,6 +221,7 @@ export const TOOL_ICONS: Readonly<Record<string, ReactElement>> = {
   ladder,
   injuries,
   rosters,
+  lines,
   stats,
   asset: image,
   embed,

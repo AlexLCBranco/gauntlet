@@ -40,7 +40,7 @@ function slideInside(editor: Editor, ids: TLShapeId[]) {
     const at = shape && editor.getShapePageTransform(id)?.point();
     if (!shape || !at) continue;
     const local = editor.getPointInParentSpace(shape, { x: at.x + d.x, y: at.y + d.y });
-    updates.push({ id, type: shape.type, x: local.x, y: local.y });
+    updates.push({ id, type: shape.type, x: local.x, y: local.y } as TLShapePartial);
   }
   editor.updateShapes(updates);
 }

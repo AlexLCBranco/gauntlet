@@ -16,18 +16,6 @@ Dropped, never built, IDs not to be reused: GT-65 (2026-12-16, the "GAME Spurs @
 
 ## Ready
 
-### GT-88 — Lines widget: lines typed by hand, each with its time and a "why"
-**In short:** A small list where you type the lines you want to remember; each one shows the time you typed it and, under it, why you care.
-**Batch:** G
-**Why (owner, 2026-12-21):** among what he wants on a game's board: "main lines that i would like to remember"; asked where they come from: "initially imma just type them in"; and "i think the bets widget and the relevant lines being with a fixed decsription here would help me go on tangents and research more stuff".
-**What:**
-- A new widget, "Lines". One line of text each ("Cavs ML 1.80"). Under it, in smaller text, an optional "why", always open: no hover, no scroll bar.
-- Typing: a click on "+ line" (or Enter on the last line) starts the next one. Enter or a click away saves; nothing is ever lost by clicking away (the owner's rule for every widget).
-- Each line shows, small and grey, the time it was first typed ("15:09"; with the day when it is not the board's day). Changing the text later keeps the first time.
-- Lines can be deleted; no other controls in this first version.
-- It scales from a corner; as tall as its lines.
-**Tests:** e2e: type three lines with and without a "why"; click-away saves; the time shows and does not change on an edit; delete; reload keeps everything; no inner scroll bar.
-
 ### GT-89 — This game's bets on its board, with each bet's Pre note always open
 **In short:** On a game board the Bets widget can show only that game's bets, each with what you wrote before the game under it.
 **Batch:** G

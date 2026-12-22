@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-22
+- GT-88 — Lines widget: lines typed by hand, each with its time and a "why"
+  A "Lines" button next to Rosters (key D) puts a small list on the page: type the lines you want to remember; each shows the time you typed it and, under it, why you care.
 - GT-87 — Game board: "Past boards" for the same teams, and a fact sheet saved with every game board
   "Past boards" beside the calendar links on a game board lists these two teams' earlier games this season and your other boards with each team, and a click opens one; the board also quietly keeps the game's facts once it is over.
 - GT-86 — A status changed on the Rosters shows on the Injuries widget, and back

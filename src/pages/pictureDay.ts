@@ -1,4 +1,4 @@
-import type { Editor, TLShape, TLShapeId } from "tldraw";
+import type { Editor, TLShape, TLShapeId, TLShapePartial } from "tldraw";
 import { readGauntletDay } from "calendarkit/src/data/gauntletDay";
 
 import { isIsoDay } from "./pageDay";
@@ -32,7 +32,7 @@ const fresh = (p: Paste | undefined): p is Paste => !!p && Date.now() - p.at < P
 function stamp(editor: Editor, paste: Paste): void {
   if (!paste.picture || !paste.day) return;
   const shape = editor.getShape(paste.picture);
-  if (shape && shape.meta?.day !== paste.day) editor.updateShape({ id: shape.id, type: shape.type, meta: { ...shape.meta, day: paste.day } });
+  if (shape && shape.meta?.day !== paste.day) editor.updateShape({ id: shape.id, type: shape.type, meta: { ...shape.meta, day: paste.day } } as TLShapePartial);
 }
 
 /**

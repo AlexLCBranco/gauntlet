@@ -30,6 +30,7 @@ const CONTENT: Record<string, string> = {
   "bets-ladder": "a[href], button",
   injuries: "button",
   rosters: "a[href], button",
+  lines: "button, textarea",
   "player-stats": "a[href], button",
 };
 

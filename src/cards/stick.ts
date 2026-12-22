@@ -7,7 +7,7 @@ import { followTo, KEY, NEAR, stuckAt, stuckOn, type CardFrame, type StuckOn } f
 import "./cards.css";
 
 /** The whiteboard's big widgets and its arrows never stick to a card. */
-const NEVER = new Set(["boardkit-board", "boardkit-card", "boardkit-free-card", "linkkit-map", "calendarkit-slate", "sport-slate", "bets-day", "bets-ladder", "injuries", "rosters", "player-stats", "web-embed", "arrow", "frame"]);
+const NEVER = new Set(["boardkit-board", "boardkit-card", "boardkit-free-card", "linkkit-map", "calendarkit-slate", "sport-slate", "bets-day", "bets-ladder", "injuries", "rosters", "lines", "player-stats", "web-embed", "arrow", "frame"]);
 /** What can stick to a card: text, shapes, pictures, drawings, notes...
     that sit on the page itself (not inside a group or a frame). */
 export const canStick = (shape: TLShape | undefined | null): shape is TLShape => !!shape && !NEVER.has(shape.type) && isPageId(shape.parentId);
@@ -137,7 +137,7 @@ export function keepThingsOnCards(editor: Editor): () => void {
 
   const withMeta = (thing: TLShape, on: StuckOn | null): TLShapePartial => {
     // tldraw lays a partial's meta over the old one: a key is taken away by null.
-    return { id: thing.id, type: thing.type, meta: { ...(thing.meta as JsonObject), [KEY]: on ? { ...on } : null } };
+    return { id: thing.id, type: thing.type, meta: { ...(thing.meta as JsonObject), [KEY]: on ? { ...on } : null } } as TLShapePartial;
   };
   const same = (a: StuckOn | null, b: StuckOn | null) => a === b || (!!a && !!b && a.card === b.card && Math.abs(a.dx - b.dx) < NEAR && Math.abs(a.dy - b.dy) < NEAR && Math.abs(a.s - b.s) < 1e-6);
   /** Over its card's board (or card), so it is never hidden under it. */
