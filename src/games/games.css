@@ -255,7 +255,7 @@
 }
 .gs-bar-links {
   flex: none;
-  /* three links, then "Past boards" beside them: the bar has room for three lines */
+  /* three links, then "Past boards" and "SelfChat" beside them: the bar has room for three lines */
   display: grid;
   grid-template-rows: repeat(3, auto);
   grid-auto-flow: column;

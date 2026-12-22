@@ -54,6 +54,9 @@ for (const [tri, city, name, ...short] of TEAMS) {
   for (const alias of [tri, name, `${city} ${name}`, ...cities, ...short]) INDEX.set(key(alias), tri);
 }
 
+/** A team as bettracker writes it ("Trail Blazers"), from its tricode; "" when it is none of the 30. */
+export const teamName = (tri: string) => TEAMS.find(([t]) => t === tri)?.[2] ?? "";
+
 /** Two teams in either order, as one key. */
 const pair = (a: string, b: string) => [a, b].sort().join("|");
 

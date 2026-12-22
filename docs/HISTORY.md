@@ -5,6 +5,7 @@ HANDOFF.md keeps only what is still open.
 
 ## Moved 2026-12-22 (Batch H, GT-91 and GT-93)
 
+GT-84 BUILT (2026-12-22): src/widgets/rightClick.tsx is the one right-click piece. A widget calls useRightClick(shape.id, !inExport, { thing(el), widget() }): plain items (label, href or run, on, tip, apart), asked only on a right-click. rightClicks (Whiteboard.tsx) notes the element on the press and lets tldraw have it (a right-drag still pans), then takes over tldraw's own untrusted `contextmenu` event of the release and drops the pick in the same event, so the style panel never draws; picked something else = it lies over the widget: tldraw's menu. ThingMenu draws the one open menu (an atom). The widget's items are WidgetMenuItems on top of ContextMenu.tsx (tldraw hides greyed-out items: leave them out). widgets/Pop.tsx + pop.css came out of RosterMenus. A line must take the pointer as a whole (.gro-row). e2e/rightClick.ts rules() = the list for every widget; rightclick.e2e.ts.
 GT-83 BUILT (2026-12-22): src/rosters/hidden.ts (localStorage gauntlet:rosters:hidden = {team: [NBA player ids]}, for every board). The shape's `kept.hidden` is who was hidden when the roster stopped. WidgetMenu ("⋯") is where GT-84's right-click menu can take its items from. "Stats without…" and "X without Y" leave hidden players out.
 
 ## Moved 2026-12-22 (Batch E, GT-84 and GT-85)

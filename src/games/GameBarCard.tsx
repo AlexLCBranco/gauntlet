@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useSyncExternalStore, type CSSProperties } from "react";
 import type { Editor } from "tldraw";
 
+import { useDay } from "../bets/betsData";
 import { CardBetCounts } from "../slate/CardBets";
 import { ScoreCovers } from "../slate/hideScores";
 import { useNightCold, useSlateHover } from "../slate/hover";
@@ -9,11 +10,12 @@ import { matchupUrl } from "../slate/matchupAt";
 import { useNoteScroll } from "../slate/noteScroll";
 import { POP_SCALE_VAR } from "../slate/popScale";
 import { copyCardWidth, retrySlateData, storesOf, useNightOdds, useSlateData, watch } from "../slate/SlateWidget";
-import { SLATE_TIME_ZONE } from "../slate/today";
+import { slateDayOf, SLATE_TIME_ZONE } from "../slate/today";
 import { barGame } from "./barGame";
 import { boardInfoOf } from "./boardInfo";
 import { useFactSheet } from "./factSheetLive";
 import { setGameScores } from "./gameBoards";
+import { selfChatUrl } from "./gameLinks";
 import { PastBoards } from "./PastBoards";
 
 // GT-72: the game in the bar on top of its board: calendarkit's own card of that one game (its kit's SlateCopy, as the
@@ -54,6 +56,9 @@ function Card({ kit, game, day, hideScore, editor }: Props & { kit: Kit }) {
     if (data) barGame.set({ day: date, over, away: awayTri, home: homeTri });
   }, [data, date, over, awayTri, homeTri]);
   useFactSheet(editor, root, now, names, odds);
+  // GT-93: bettracker's day of the game (it runs until 5:00); the day's bets are asked by CardBetCounts below
+  const bets = useDay(date);
+  const selfChat = selfChatUrl({ day: g?.startTimeUtc ? slateDayOf(Date.parse(g.startTimeUtc)) : date, away: awayTri, home: homeTri }, (bets.status !== "login" && bets.answer?.cards) || []);
   const past = useMemo(() => ({ id: game, day: date, away: names.away, home: names.home, awayTri, homeTri }), [game, date, names.away, names.home, awayTri, homeTri]);
   // made again only when what it shows changes, never by a pop-up opening (as SlateWidget.tsx)
   const card = useMemo(
@@ -95,7 +100,7 @@ function Card({ kit, game, day, hideScore, editor }: Props & { kit: Kit }) {
       {hover.node}
     </div>
     {g && (
-      <nav className="gs-bar-links" aria-label="CalendarKit pages and past boards">
+      <nav className="gs-bar-links" aria-label="CalendarKit pages, past boards and SelfChat">
         {([["away", g.awayTeam.teamId], ["home", g.homeTeam.teamId]] as const).map(
           ([side, id]) =>
             !!id && (
@@ -108,6 +113,11 @@ function Card({ kit, game, day, hideScore, editor }: Props & { kit: Kit }) {
           Both schedules ↗
         </a>
         <PastBoards editor={editor} game={past} />
+        {selfChat && (
+          <a href={selfChat} target="_blank" rel="noopener" data-testid="game-bar-selfchat" title="Write about this game in SelfChat">
+            SelfChat ↗
+          </a>
+        )}
       </nav>
     )}
     </>

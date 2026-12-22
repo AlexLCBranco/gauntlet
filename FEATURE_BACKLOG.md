@@ -19,6 +19,7 @@ Dropped, never built, IDs not to be reused: GT-65 (2026-12-16, the "GAME Spurs @
 ### GT-92 — Play check: every assist (or rebound, steal, block) of one player in a game, to tick off
 **In short:** Pick a player and a stat, and the board lists each play that counted, with its time, so you can mark the ones you trust.
 **Batch:** H
+Blocked: (2026-12-22) the NBA's play-by-play file did not open. A plain request from this PC was refused (error 403). Hoop Rotations' scripts read it by sending a browser's name and nba.com as the page they come from; Claude Code's safety check stopped a test read done that way, so it is not known if it can be read during a game, from the site's server, or how late it runs. May the whiteboard's server ask the NBA the same way Hoop Rotations' scripts do, or should the plays come from somewhere else?
 **Why (owner, 2026-12-21):** "lets say brunson has 6 assists at ht and the line is 3 more in the 2h -> u would think they would just count the assists that he gets in the second half ... BUT NO IT GOES TO THE WHOLE FUCKING NUMBER -> so i gotta guarantee that all his assists arent gonna be discounted so i gotta go back into the game and find every assist and watch that play with my own eyes so there should be a widget on this situation where i would say WAS AN ASSIST or something like that". And: "most of the games in a slate im not watching right i can only watch one so i gotta still live with some box score assumptions".
 **What:**
 - A new widget, "Play check". On a game board it is for that game; elsewhere it asks which game of the day. Then pick a player of either team and a stat: Assists, Rebounds, Steals or Blocks.
@@ -32,17 +33,6 @@ Dropped, never built, IDs not to be reused: GT-65 (2026-12-16, the "GAME Spurs @
 - Each action also has an `edited` time. Look at two saved copies of one game taken apart in time: if `edited` changes when the scorers revise a play, mark such a line "Changed"; if it does not tell that, leave the mark out and say so in the report.
 - There is no video address in the file: no "watch" link in this version.
 **Tests:** unit from the saved file: Embiid's assists of that game listed in order with clock and total; steals, blocks and rebounds of one player; a play missing from a second copy becomes "Taken away". e2e with saved copies, never the live feed: pick player and stat; mark Good and Shaky and see the count; reload keeps marks; final game reads no more; the feed unreachable says so in plain words and keeps the list.
-
-### GT-93 — SelfChat link on the game board
-**In short:** A "SelfChat" link in the game bar opens SelfChat on that game, where you ramble during it.
-**Batch:** H
-**Why (owner, 2026-12-21):** "selfchat link initially cause i still gotta figure out a consistent note/rambling system im varying between selfchat and betracker live/post descriptions and the gauntlet slate one imma figure that out eventually" and "ill ramble on selfchat mid game".
-**What:**
-- One more link in the game bar, with the calendar links: "SelfChat ↗", opening in a new tab.
-- SelfChat (https://selfchat.alexlcb.workers.dev) already opens on one game from an address: `?ramble=game:<date>:<game key>` (selfchat `app-core.js`, `parseRambleAddress`; made for bettracker's links). Build it exactly as bettracker does (`rambleGameUrl(date, key)` in bettracker `src/lib/ramble.ts`, used in `BetTable.tsx`): read both to get the date and the game key right for a game with no bet on it (SelfChat lists every NBA game of the day since SC-43).
-- If the key cannot be made from what the game bar knows, do not guess: leave the item with a `Blocked:` note saying what is missing. Nothing is built in SelfChat by this item.
-**Tests:** unit: the address for a saved game equals what bettracker's builder gives for the same game. e2e: the link is in the bar of a game board and carries that address.
-
 
 ### GT-102 — The text bar stays out of the way while selecting text
 **In short:** The small format bar (bold, italic, link, ...) never sits on the text you are selecting: it waits until the mouse is released and then sits outside the text box.
