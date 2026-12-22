@@ -9,10 +9,14 @@ export interface Note {
   /** bettracker's mark of the note as it is now: sent back with a save. */
   readonly stamp: string;
 }
+export interface NoteOwner {
+  readonly kind: string;
+  readonly id: string;
+}
 /** The notes of one bet, or of a dutch as a whole. */
 export interface BetNotes {
   /** Whose they are, as bettracker gave it. */
-  readonly of: { readonly kind: string; readonly id: string };
+  readonly of: NoteOwner;
   /** The piece they are about, on a card with more than one with notes of its own (a rollover); "" = the whole card. */
   readonly about: string;
   readonly pre: Note;
@@ -47,6 +51,20 @@ const sureOf = (v: unknown) => {
   const c = obj(v).confidence;
   return typeof c === "number" && c >= 1 && c <= 5 ? `${c}/5` : "";
 };
+
+/** GT-90: the day's cards with this one note saying something else, wherever it stands (a card's, or a piece's). */
+export function withNote(cards: readonly unknown[], of: NoteOwner, slot: Slot, note: Note): unknown[] {
+  const at = (v: unknown): unknown => {
+    const n = obj(obj(v).notes);
+    const o = obj(n.of);
+    return o.kind === of.kind && o.id === of.id ? { ...obj(v), notes: { ...n, [slot]: note } } : v;
+  };
+  return cards.map((c) => {
+    const card = at(c);
+    const lines = obj(card).lines;
+    return Array.isArray(lines) ? { ...obj(card), lines: lines.map(at) } : card;
+  });
+}
 
 /** The day's cards on this game, matched as "Your bets" in the game bar matches them (gameBets.ts), in their order. */
 export function cardsOnGame(cards: readonly unknown[], game: string): GameCard[] {

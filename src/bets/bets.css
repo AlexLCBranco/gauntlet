@@ -175,3 +175,47 @@
   color: #9aa3b2;
   font-size: 12px;
 }
+/* GT-90: a note is typed in where it stands */
+.gb-note button {
+  pointer-events: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.gb-note .gb-write {
+  display: block;
+  width: 100%;
+  cursor: text;
+}
+.gb-note .gb-none {
+  color: #7d8696;
+}
+.gb-note .gb-none:hover {
+  color: #e6e8ec;
+}
+.gb-type {
+  width: 100%;
+}
+.gb-trouble {
+  margin-top: 2px;
+  color: #f0c95a;
+  font-size: 12px;
+}
+.gb-mine {
+  color: #cdd3dd;
+}
+.gb-note .gb-ok {
+  margin-top: 2px;
+  padding: 0 8px;
+  border: 1px solid #2a2f3a;
+  border-radius: 6px;
+  background: #1d212c;
+  color: #e6e8ec;
+  cursor: pointer;
+}

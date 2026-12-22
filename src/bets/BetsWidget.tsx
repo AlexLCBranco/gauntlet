@@ -3,10 +3,10 @@ import { useEditor, useValue, type Editor } from "tldraw";
 
 import { frozenMark } from "../archive/format";
 import { getBundle } from "../archive/store";
-import { boardGame } from "../games/barGame";
+import { barGame, boardGame } from "../games/barGame";
 import { DateBar } from "../slate/DateBar";
 import { useLinkPress } from "../slate/linkPress";
-import { stepSlateDate } from "../slate/today";
+import { slateDayOf, stepSlateDate } from "../slate/today";
 import { useInExport } from "../whiteboard/exportStyles";
 import { useRightClick, type MenuItem } from "../widgets/rightClick";
 import { getBetKit, loadBetKit, subscribeBetKit, type BetKit } from "./betKit";
@@ -23,7 +23,7 @@ import "./bets.css";
 // The Bets widget's content (GT-27): loaded (lazily, by BetsShape.tsx) with the first one a page shows, and with it
 // bettracker's betkit (betKit.ts) and the day's bets (betsData.ts). The whole day is drawn by the kit's `BetCards`: one list of
 // even rows, each saying LIVE or PRE (GT-77), or bettracker's cards; over it a title line (the day) that opens bettracker.
-// Read only: nothing is settled or edited from the whiteboard.
+// Nothing is settled or edited from the whiteboard but, on a game's board, a bet's Pre and Post notes (GT-90, noteSave.ts).
 //
 // Never an empty box: no bets that day, bettracker wanting its password, and bettracker not answering each say so;
 // when bettracker does not answer, the last cards it gave are shown, marked as old.
@@ -138,15 +138,20 @@ function Bets({
     return () => ro.disconnect();
   }, [editor, shape.id, drawn, inExport]);
 
+  // GT-90: the notes are written here; the Post one once the game is over
+  const readonly = useValue("readonly", () => editor.getIsReadonly(), [editor]);
+  const edit = !!live && !readonly && !inExport;
+  const bar = barGame.use();
+  const over = date < slateDayOf() || (!!bar?.over && boardGame()?.game === only);
   // GT-89: only one game's bets
   const onGame = useMemo(() => (only && answer ? cardsOnGame(answer.cards, only) : null), [only, answer]);
   // The same answer (its stamp unchanged) and kit: the cards are not drawn again.
   const cards = useMemo(() => {
     if (!kit || !answer?.cards.length) return null;
-    if (onGame) return onGame.length ? <OneGameBets kit={kit} answer={answer} cards={onGame} layout={layout} /> : null;
+    if (onGame) return onGame.length ? <OneGameBets kit={kit} answer={answer} cards={onGame} layout={layout} date={date} edit={edit} over={over} /> : null;
     const { BetCards } = kit;
     return <BetCards day={answer} look={layout} />;
-  }, [kit, answer, layout, onGame]);
+  }, [kit, answer, layout, onGame, date, edit, over]);
   // GT-53: the day's plus / minus beside the title, over the cards shown (none while they are not)
   const result = useMemo(() => (cards ? dayResult(onGame ? onGame.map((c) => c.card) : answer!.cards) : null), [cards, answer, onGame]);
   // GT-89: "This game only": offered on a game's board, and to a widget that has it (a copy on the whiteboard)
@@ -216,7 +221,7 @@ function Bets({
         )}
       </div>
       {cards && (
-        <DrawBoundary key={`${kit?.kitKey} ${answer?.stamp}`} what={`The bets of ${dayMonthOf(date)}`} log={`The bets widget could not draw the bets of ${date}`} retry={retry} waiting={waiting} own={own}>
+        <DrawBoundary key={kit?.kitKey} version={answer?.stamp} what={`The bets of ${dayMonthOf(date)}`} log={`The bets widget could not draw the bets of ${date}`} retry={retry} waiting={waiting} own={own}>
           {cards}
         </DrawBoundary>
       )}

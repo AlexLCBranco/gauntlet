@@ -35,6 +35,12 @@ export const useDay = days.use;
 /** What a day has now, without asking (the archive file keeps it: ../archive/archive.ts). */
 export const dayNow = days.now;
 
+/** GT-90: a note saved in bettracker, in the day's cards at once. */
+export const patchDay = (date: string, change: (cards: readonly unknown[]) => readonly unknown[]): void => days.patch(date, (d) => ({ ...d, cards: change(d.cards) }));
+
+/** Called with the days asked again (the tab back, ⟳): the notes that wait (noteSave.ts). */
+export const askedAgain = new Set<() => void>();
+
 /** The days a Slate asked, until a Bets widget has used the answer. */
 const bySlate = new Set<string>();
 
@@ -60,6 +66,7 @@ export function askForWidget(kit: BetKit, date: string): void {
 let watching = 0;
 function tabBack() {
   if (!visible()) return;
+  askedAgain.forEach((f) => f());
   days.refreshShown();
   refreshLaddersShown();
   void checkBetKit();
@@ -74,6 +81,7 @@ export function watchBets(): () => void {
 
 /** The refresh mark: the day asked again, the ladders on screen with it (GT-79), and a newer kit looked for. */
 export function refreshNow(kit: BetKit, date: string): void {
+  askedAgain.forEach((f) => f());
   days.refresh(kit, date);
   refreshLaddersShown();
   void checkBetKit();

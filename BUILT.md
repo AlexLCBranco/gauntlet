@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-22
+- GT-90 — A bet's Pre and Post notes can be written on the game board
+  On a game board click a bet's note (or "Write why", and after the game "Write what happened"), type and click away: it is saved in bettracker too; if bettracker does not answer your words stay and are sent when you come back to the tab, and a note changed there meanwhile is never written over.
 - GT-89 — This game's bets on its board, with each bet's Pre note always open
   On a game board a new Bets widget shows only that game's bets: under each one what you wrote before the game (and after it, with "After" in front), and how sure you were ("3/5") at the end of its row; "This game only" in its bar turns it off and on.
 - GT-88 — Lines widget: lines typed by hand, each with its time and a "why"

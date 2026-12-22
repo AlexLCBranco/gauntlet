@@ -26,7 +26,8 @@ const CONTENT: Record<string, string> = {
   "sport-slate": SLATE_CONTENT,
   // the Bets widget and the Stats card: their links and buttons (the title, ⟳, a game's row). The rest of them takes
   // no presses of its own (a press there is on the widget itself, and picks it, as a press on a picture does)
-  "bets-day": "a[href], button",
+  // (GT-90: and a note being typed in)
+  "bets-day": "a[href], button, textarea",
   "bets-ladder": "a[href], button",
   injuries: "button",
   rosters: "a[href], button",

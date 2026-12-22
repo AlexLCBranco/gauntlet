@@ -52,6 +52,8 @@ export function askStore<A extends { readonly stamp: string }, R>(o: AskOptions<
   /** The kept answer waits for the kit (its `api` says whether it can be drawn): read when first asked for with one. */
   const keptRead = new Set<string>();
   const askedAt = new Map<string, number>();
+  /** GT-90: how often an answer was changed here: one asked before the change does not know it. */
+  const patched = new Map<string, number>();
   const later = new Map<string, ReturnType<typeof setTimeout>>();
 
   function get(key: string): State {
@@ -109,6 +111,7 @@ export function askStore<A extends { readonly stamp: string }, R>(o: AskOptions<
   function ask(reader: R, key: string): void {
     const cur = get(key);
     askedAt.set(key, Date.now());
+    const before = patched.get(key);
     // What is on screen stays as it is while bettracker is asked again; without any, the widget says it is waiting.
     if (cur.status === "idle" || !cur.answer) set(key, { ...cur, status: "loading" });
     const p = (async () => {
@@ -124,7 +127,10 @@ export function askStore<A extends { readonly stamp: string }, R>(o: AskOptions<
         } else if (!r.ok) next = { answer: was, status: "failed" };
         else {
           const answer = o.usable(await r.json(), key, reader);
-          if (!answer) next = { answer: was, status: "failed" };
+          if (answer && patched.get(key) !== before) {
+            next = { answer: was, status: "ready" };
+            setTimeout(() => refresh(reader, key));
+          } else if (!answer) next = { answer: was, status: "failed" };
           else {
             if (answer.stamp !== was?.stamp) o.keep(key, answer);
             next = { answer: was && answer.stamp === was.stamp ? was : answer, status: "ready" };
@@ -140,6 +146,16 @@ export function askStore<A extends { readonly stamp: string }, R>(o: AskOptions<
 
   return {
     get,
+    /** GT-90: the answer with something in it that was just saved, until bettracker is asked again (its stamp is then another). */
+    patch(key: string, change: (was: A) => A): void {
+      const cur = get(key);
+      if (!cur.answer) return;
+      const n = (patched.get(key) ?? 0) + 1;
+      patched.set(key, n);
+      const answer = { ...change(cur.answer), stamp: `${cur.answer.stamp}+${n}` };
+      o.keep(key, answer);
+      set(key, { ...cur, answer });
+    },
     /** An entry's state, for a widget that shows it. */
     use: (key: string): State =>
       useSyncExternalStore(

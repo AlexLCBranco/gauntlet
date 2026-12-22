@@ -5,10 +5,14 @@ import { Component, type ReactNode } from "react";
  * says so (`what`: "The bets of 07/12"; `log`: the console's line), keeps its title (and ⟳), and "Try again" asks bettracker again and draws
  * again. A new answer or a new kit (the key) draws again by itself.
  */
-export class DrawBoundary extends Component<{ what: string; log: string; retry?: () => void; waiting?: boolean; own: (e: { stopPropagation: () => void }) => void; children: ReactNode }, { failed: boolean }> {
+export class DrawBoundary extends Component<{ what: string; log: string; retry?: () => void; waiting?: boolean; own: (e: { stopPropagation: () => void }) => void; version?: string; children: ReactNode }, { failed: boolean }> {
   override state = { failed: false };
   static getDerivedStateFromError() {
     return { failed: true };
+  }
+  /** GT-90: a new answer (`version`) is tried again, without drawing what works from scratch: a note may be typed in there. */
+  override componentDidUpdate(before: { version?: string }) {
+    if (this.state.failed && before.version !== this.props.version) this.setState({ failed: false });
   }
   override componentDidCatch(error: unknown) {
     console.error(`[gauntlet] ${this.props.log}:`, error);

@@ -16,18 +16,6 @@ Dropped, never built, IDs not to be reused: GT-65 (2026-12-16, the "GAME Spurs @
 
 ## Ready
 
-### GT-90 — A bet's Pre and Post notes can be written on the game board
-**In short:** Click a bet's note on the game board, type, click away: it is saved in bettracker too.
-**Batch:** G
-Blocked: waits for bettracker BT-159
-**Why (owner, 2026-12-21):** "im assuming that this will be the main place for notes pregame/postgame and ill ramble on selfchat mid game". He writes about a game in three places today (SelfChat, bettracker's notes, the Slate note); the board is to be the home for before and after, so its text and bettracker's must be one text.
-**What:** after GT-89 in this batch; if GT-89 is still blocked, this one is not built either.
-- In GT-89's widget a click on a bet's Pre note (or on a faint "Write why" where there is none) edits it in place. A click away or Enter on an empty line saves. After the game the same for the Post note ("Write what happened").
-- Saving sends it to bettracker (BT-159). While it is being sent the text stays as typed; if bettracker does not answer, a plain line says "Not saved in bettracker yet. Trying again." and it is tried again when the tab comes back, never dropped.
-- The Live note is not shown or edited here (mid-game is SelfChat).
-- bettracker changed the same note meanwhile (its stamp differs): show bettracker's text and say "This note was changed in bettracker.", never overwrite it silently.
-**Tests:** e2e with a pretend bettracker: write a Pre note, reload, still there; bettracker down then up: saved on return; a changed stamp shows the other text and the line; Live is never touched.
-
 ### GT-91 — Halftime page on a game board
 **In short:** One button adds a page already set up for halftime: a list for the halftime lines, your bets on the game, and links to the box score.
 **Batch:** H
