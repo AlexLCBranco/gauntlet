@@ -6,6 +6,7 @@ import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
 
 import { forward, localTargets, readRedirects, readRewrites, redirect, rewrite, toLocal } from "./scripts/dev-proxy.mjs";
+import { handleInjuries } from "./api/_lib/injuries.js";
 import { handleUnfurl } from "./api/_lib/unfurl.js";
 
 /**
@@ -37,6 +38,7 @@ function apps(mode: string): Plugin {
         }
         // The site's own function (api/unfurl.js on Vercel).
         if (pathname === "/api/unfurl") return void handleUnfurl(req, res, { allowPrivate: true });
+        if (pathname === "/api/injuries") return void handleInjuries(req, res);
         const dest = rewrite(rewrites, pathname, search);
         if (!dest) return next();
         forward(req, res, targets ? toLocal(dest, targets) : dest);

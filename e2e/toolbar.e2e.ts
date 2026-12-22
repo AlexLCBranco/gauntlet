@@ -8,7 +8,7 @@ import { expect, test, type Page } from "./test";
  * no button, menu item or key anywhere.
  */
 
-const BAR = ["select", "rectangle", "arrow", "line", "|", "widgets", "board", "map", "slate", "bets", "ladder", "stats", "stamps", "more"];
+const BAR = ["select", "rectangle", "arrow", "line", "|", "widgets", "board", "map", "slate", "bets", "ladder", "injuries", "stats", "stamps", "more"];
 const MORE = ["asset", "embed", "lasso", "markup", "text", "draw"];
 const MORE_LABELS = ["Insert image", "Web embed", "Lasso selection", "Markup", "Text", "Draw"];
 const REMOVED = ["hand", "diamond", "ellipse", "eraser", "highlight", "laser", "note", "frame"];
@@ -33,8 +33,8 @@ const shown = (page: Page) =>
   );
 
 for (const size of [
-  // 660 since the Ladder button (GT-79; 640 before): narrower, the last tools wait in the ⋮ menu
-  { width: 660, height: 480 },
+  // 700 since the Injuries button (GT-80; 660 before): narrower, the last tools wait in the ⋮ menu
+  { width: 700, height: 480 },
   { width: 1920, height: 1080 },
 ]) {
   test(`at ${size.width} x ${size.height} the bar shows exactly its tools, nothing more, inside the window`, async ({ page }) => {
@@ -299,6 +299,7 @@ test("every key hint shown works: it picks its tool (Board and Map make one), an
     ["slate", "S"],
     ["bets", "G"],
     ["ladder", "J"],
+    ["injuries", "U"],
     ["stats", "N"],
     ["stamps", "Y"],
   ]);
@@ -336,6 +337,11 @@ test("every key hint shown works: it picks its tool (Board and Map make one), an
   await expect(page.getByTestId("tools.ladder")).toHaveAttribute("title", "Ladder — J");
   await page.keyboard.press("Escape");
   await expect(page.getByTestId("ladder-picker")).toHaveCount(0);
+  // GT-80: U puts an Injuries widget on the page
+  await page.keyboard.press("u");
+  await expect.poll(() => shapeTypes(page)).toEqual(["boardkit-board", "linkkit-map", "calendarkit-slate", "bets-day", "injuries"]);
+  await expect(page.getByTestId("tools.injuries")).toHaveAttribute("title", "Injuries — U");
+  await page.keyboard.press("Escape");
   // GT-35: N asks which player's stats
   await page.keyboard.press("n");
   await expect(page.getByTestId("stats-picker")).toBeVisible();
@@ -432,7 +438,7 @@ test("pin: a tool dragged from the open ⋮ menu onto the bar lands where it's d
     await expect(page.getByTestId("toolbar-drop-mark")).toBeVisible();
   });
   await expect(page.getByTestId("tools.more")).toBeVisible();
-  expect(await barOrder(page)).toEqual(["select", "rectangle", "lasso", "arrow", "line", "|", "widgets", "board", "map", "slate", "bets", "ladder", "stats", "stamps", "more"]);
+  expect(await barOrder(page)).toEqual(["select", "rectangle", "lasso", "arrow", "line", "|", "widgets", "board", "map", "slate", "bets", "ladder", "injuries", "stats", "stamps", "more"]);
   expect(await menuOrder(page)).toEqual(["asset", "embed", "markup", "text", "draw"]);
   expect(await tool(page)).toBe("select");
   // On the bar it's a bar button: its key hint shows, and the key works.
@@ -443,7 +449,7 @@ test("pin: a tool dragged from the open ⋮ menu onto the bar lands where it's d
   await page.keyboard.press("v");
   await page.reload();
   await page.waitForFunction(() => "editor" in window);
-  expect(await barOrder(page)).toEqual(["select", "rectangle", "lasso", "arrow", "line", "|", "widgets", "board", "map", "slate", "bets", "ladder", "stats", "stamps", "more"]);
+  expect(await barOrder(page)).toEqual(["select", "rectangle", "lasso", "arrow", "line", "|", "widgets", "board", "map", "slate", "bets", "ladder", "injuries", "stats", "stamps", "more"]);
 });
 
 test("unpin: a bar tool dropped into the open menu goes there; dropped on ⋮ while the menu is shut, the menu opens and takes it; both survive a reload", async ({ page }) => {
@@ -452,7 +458,7 @@ test("unpin: a bar tool dropped into the open menu goes there; dropped on ⋮ wh
   const first = (await page.getByTestId("tools.more.asset").boundingBox())!;
   await dragTo(page, '[data-testid="tools.line"]', { x: first.x + 40, y: first.y + 4 });
   expect(await menuOrder(page)).toEqual(["line", "asset", "embed", "lasso", "markup", "text", "draw"]);
-  expect(await barOrder(page)).toEqual(["select", "rectangle", "arrow", "|", "widgets", "board", "map", "slate", "bets", "ladder", "stats", "stamps", "more"]);
+  expect(await barOrder(page)).toEqual(["select", "rectangle", "arrow", "|", "widgets", "board", "map", "slate", "bets", "ladder", "injuries", "stats", "stamps", "more"]);
   await page.keyboard.press("Escape");
   await expect(page.getByTestId("tools.more")).toHaveCount(0);
   // Onto ⋮ with the menu shut: it opens, and the tool goes to its end.
@@ -466,12 +472,12 @@ test("unpin: a bar tool dropped into the open menu goes there; dropped on ⋮ wh
   await page.mouse.move(box.x + 60, box.y + box.height - 50, { steps: 10 });
   await page.mouse.up();
   expect(await menuOrder(page)).toContain("map");
-  expect(await barOrder(page)).toEqual(["select", "rectangle", "arrow", "|", "widgets", "board", "slate", "bets", "ladder", "stats", "stamps", "more"]);
+  expect(await barOrder(page)).toEqual(["select", "rectangle", "arrow", "|", "widgets", "board", "slate", "bets", "ladder", "injuries", "stats", "stamps", "more"]);
   await page.reload();
   await page.waitForFunction(() => "editor" in window);
-  expect(await barOrder(page)).toEqual(["select", "rectangle", "arrow", "|", "widgets", "board", "slate", "bets", "ladder", "stats", "stamps", "more"]);
+  expect(await barOrder(page)).toEqual(["select", "rectangle", "arrow", "|", "widgets", "board", "slate", "bets", "ladder", "injuries", "stats", "stamps", "more"]);
   // With Add widget, Board and Slate gone too, the separator would be last: it isn't shown.
-  for (const id of ["widgets", "stamps", "bets", "ladder", "stats"]) {
+  for (const id of ["widgets", "stamps", "bets", "ladder", "injuries", "stats"]) {
     await dragTo(page, `[data-testid="tools.${id}"]`, await centre(page, '[data-testid="tools.more-button"]'));
     await page.keyboard.press("Escape");
   }
@@ -488,16 +494,16 @@ test("unpin: a bar tool dropped into the open menu goes there; dropped on ⋮ wh
 test("reorder: tools move within the bar, and within the menu", async ({ page }) => {
   await open(page);
   await dragTo(page, '[data-testid="tools.map"]', await before(page, "select"));
-  expect(await barOrder(page)).toEqual(["map", "select", "rectangle", "arrow", "line", "|", "widgets", "board", "slate", "bets", "ladder", "stats", "stamps", "more"]);
+  expect(await barOrder(page)).toEqual(["map", "select", "rectangle", "arrow", "line", "|", "widgets", "board", "slate", "bets", "ladder", "injuries", "stats", "stamps", "more"]);
   const end = (await page.getByTestId("tools.line").boundingBox())!;
   await dragTo(page, '[data-testid="tools.map"]', { x: end.x + end.width - 2, y: end.y + end.height / 2 });
-  expect(await barOrder(page)).toEqual(["select", "rectangle", "arrow", "line", "map", "|", "widgets", "board", "slate", "bets", "ladder", "stats", "stamps", "more"]);
+  expect(await barOrder(page)).toEqual(["select", "rectangle", "arrow", "line", "map", "|", "widgets", "board", "slate", "bets", "ladder", "injuries", "stats", "stamps", "more"]);
   await page.getByTestId("tools.more-button").click();
   const top = (await page.getByTestId("tools.more.asset").boundingBox())!;
   await dragTo(page, '[data-testid="tools.more.draw"]', { x: top.x + 40, y: top.y + 4 });
   expect(await menuOrder(page)).toEqual(["draw", "asset", "embed", "lasso", "markup", "text"]);
   expect(JSON.parse((await stored(page))!)).toEqual({
-    bar: ["select", "rectangle", "arrow", "line", "map", "|", "widgets", "board", "slate", "bets", "ladder", "stats", "stamps"],
+    bar: ["select", "rectangle", "arrow", "line", "map", "|", "widgets", "board", "slate", "bets", "ladder", "injuries", "stats", "stamps"],
     more: ["draw", "asset", "embed", "lasso", "markup", "text"],
   });
 });
@@ -559,7 +565,7 @@ for (const scale of [1, 1.25, 1.5]) {
     test.use({ deviceScaleFactor: scale });
     for (const size of [
       // 680, not 640, since the Stats button (GT-35): at 640 the default bar is full, so it has no room for a drop.
-      { width: 720, height: 480 },
+      { width: 760, height: 480 },
       { width: 1920, height: 1080 },
     ]) {
       test(`at ${size.width} x ${size.height}, the dragged icon stays under the pointer, from the ⋮ menu and from the bar`, async ({ page }) => {
@@ -602,7 +608,7 @@ for (const scale of [1, 1.25, 1.5]) {
 }
 
 // The bar never overflows, whatever is pinned (owner, 2026-10-22).
-const EVERYTHING = { bar: ["select", "rectangle", "arrow", "line", "|", "widgets", "board", "map", "slate", "bets", "ladder", "stats", "stamps", "asset", "embed", "lasso", "markup", "text", "draw"], more: [] as string[] };
+const EVERYTHING = { bar: ["select", "rectangle", "arrow", "line", "|", "widgets", "board", "map", "slate", "bets", "ladder", "injuries", "stats", "stamps", "asset", "embed", "lasso", "markup", "text", "draw"], more: [] as string[] };
 const withLayout = (page: Page, layout: unknown) => page.addInitScript((l) => localStorage.setItem("gauntlet:toolbar", JSON.stringify(l)), layout);
 
 /** Nothing on the bar clipped, scrolled or wrapped, all inside the window and clear of the main menu. */
@@ -622,10 +628,10 @@ async function barIsWhole(page: Page, width: number) {
   }
 }
 
-// Everything pinned is 773 px since the Ladder button (GT-79, 2026-12-22; 733 px since the Stats button, GT-35; 693 px since the Bets button, GT-27; 653 px
-// since the Add widget and Stamps buttons, 2026-11-05): it fits from about 870 px windows (830 before).
+// Everything pinned is 813 px since the Injuries button (GT-80, 2026-12-22; 773 px since the Ladder button, GT-79; 733 px since the Stats button, GT-35; 693 px since the Bets button, GT-27; 653 px
+// since the Add widget and Stamps buttons, 2026-11-05): it fits from about 910 px windows (870 before).
 for (const size of [
-  { width: 900, height: 480 },
+  { width: 940, height: 480 },
   { width: 1920, height: 1080 },
 ]) {
   test(`at ${size.width} x ${size.height} with every tool pinned, all of them are on the bar, nothing clipped, scrolled or wrapped`, async ({ page }) => {
@@ -660,9 +666,9 @@ test("narrower than everything pinned: the last ones wait in the ⋮ menu, the s
 });
 
 test("a full bar refuses another pin, with a short message; the layout doesn't change", async ({ page }) => {
-  // At 860 px everything but Lasso fits; Lasso too wouldn't (820 before the Ladder button, GT-79; 780 before the Stats button, GT-35; 740 before the Bets button, GT-27; 720 before GT-17: the
+  // At 900 px everything but Lasso fits; Lasso too wouldn't (860 before the Injuries button, GT-80; 820 before the Ladder button, GT-79; 780 before the Stats button, GT-35; 740 before the Bets button, GT-27; 720 before GT-17: the
   // ☰ box is 10 px wider, and the centred bar keeps clear of it on both sides).
-  await page.setViewportSize({ width: 860, height: 480 });
+  await page.setViewportSize({ width: 900, height: 480 });
   const allButLasso = { bar: EVERYTHING.bar.filter((id) => id !== "lasso"), more: ["lasso"] };
   await withLayout(page, allButLasso);
   await open(page);
@@ -675,7 +681,7 @@ test("a full bar refuses another pin, with a short message; the layout doesn't c
   expect(await barOrder(page)).toEqual([...allButLasso.bar, "more"]);
   expect(await menuOrder(page)).toEqual(["lasso"]);
   expect(JSON.parse((await stored(page))!)).toEqual(allButLasso);
-  await barIsWhole(page, 860);
+  await barIsWhole(page, 900);
   // The message goes away by itself.
   await expect(page.getByTestId("toolbar-full")).toHaveCount(0, { timeout: 5000 });
 });

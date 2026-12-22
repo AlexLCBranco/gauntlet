@@ -22,6 +22,7 @@ import https from "node:https";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
+import { handleInjuries } from "../api/_lib/injuries.js";
 import { handleUnfurl } from "../api/_lib/unfurl.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -175,6 +176,10 @@ export function start({ port = Number(process.env.PORT ?? 3000), targets = local
     // allowed here: the tests' own pages are on localhost.
     if (pathname === "/api/unfurl") {
       handleUnfurl(req, res, { allowPrivate: true });
+      return;
+    }
+    if (pathname === "/api/injuries") {
+      handleInjuries(req, res);
       return;
     }
     const file = staticFile(root, pathname);

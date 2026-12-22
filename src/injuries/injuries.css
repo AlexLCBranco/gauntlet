@@ -1,0 +1,190 @@
+/* GT-80: the Injuries widget (InjuriesWidget.tsx), in the Stats widget's dark look. Scaled as a whole, like a picture;
+   as tall as its lines, never a scroll bar. */
+.gin {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: max-content;
+  min-width: 260px;
+  box-sizing: border-box;
+  transform-origin: 0 0;
+  padding: 8px 10px;
+  border: 1px solid #2a2f3a;
+  border-radius: 10px;
+  background: #151821;
+  font: 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: #e6e8ec;
+  text-align: left;
+}
+.gin-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+}
+.gin-day,
+.gin-at,
+.gin-foot {
+  color: #9aa3b2;
+  font-size: 12px;
+}
+.gin-refresh,
+.gin-star {
+  pointer-events: auto;
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #9aa3b2;
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  cursor: pointer;
+}
+.gin-refresh {
+  margin-left: auto;
+}
+.gin-refresh:hover,
+.gin-star:hover {
+  color: #e6e8ec;
+}
+.gin-refresh[data-waiting] {
+  opacity: 0.45;
+}
+.gin-star[aria-pressed="true"] {
+  color: #f0c95a;
+}
+.gin-star:disabled {
+  cursor: default;
+}
+.gin-table {
+  display: grid;
+  grid-template-columns: repeat(7, auto);
+  column-gap: 8px;
+  margin-top: 4px;
+}
+.gin-row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  height: 22px;
+  white-space: nowrap;
+}
+.gin-row > span {
+  pointer-events: auto;
+}
+.gin-cut {
+  grid-column: 1 / -1;
+  height: 1px;
+  margin: 3px 0;
+  background: #2a2f3a;
+}
+.gin-team {
+  color: #9aa3b2;
+  font-size: 11px;
+}
+.gin-name {
+  font-weight: 600;
+}
+.gin-new {
+  margin-left: 6px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #4ea1ff;
+  color: #0b0d12;
+  font-size: 10px;
+  font-weight: 700;
+}
+.gin-status {
+  color: #9aa3b2;
+  font-weight: 600;
+}
+.gin-row[data-status="out"] .gin-status {
+  color: #f87171;
+}
+.gin-row[data-status="doubtful"] .gin-status {
+  color: #fb923c;
+}
+.gin-row[data-status="questionable"] .gin-status,
+.gin-row[data-status="maybe"] .gin-status {
+  color: #f0c95a;
+}
+.gin-row[data-status="probable"] .gin-status {
+  color: #a3e635;
+}
+.gin-row[data-status="back"] .gin-status {
+  color: #4ade80;
+}
+.gin-msg {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 280px;
+  margin: 6px 0;
+}
+.gin-retry {
+  pointer-events: auto;
+  padding: 4px 10px;
+  border: 1px solid #2a2f3a;
+  border-radius: 7px;
+  background: #1d212c;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.gin-retry:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.gin-foot {
+  margin-top: 4px;
+  font-size: 11px;
+}
+.gin-old {
+  color: #f0c95a;
+}
+
+/* "+ Watch a player" in the widget's bar (WatchPlayer.tsx) */
+.gin-watch {
+  position: relative;
+}
+.gin-watch-box {
+  position: absolute;
+  top: 30px;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  width: 230px;
+  padding: 6px;
+  border: 1px solid #2a2f3a;
+  border-radius: 7px;
+  background: #171a21;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.35);
+  font-size: 13px;
+  white-space: normal;
+}
+.gin-watch-box input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 5px 8px;
+  border: 1px solid #2a2f3a;
+  border-radius: 5px;
+  background: #0f1117;
+  color: #e6e8ec;
+  font: inherit;
+}
+.gs-slate-bar .gin-watch-box button {
+  width: 100%;
+  height: auto;
+  padding: 6px 8px;
+  font-size: 13px;
+  text-align: left;
+}
+.gin-watch-box div {
+  padding: 6px 8px 2px;
+  color: #9aa3b2;
+}

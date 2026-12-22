@@ -165,6 +165,15 @@ const ladder = icon(
   modifiedTabler,
 );
 
+/** Injuries (GT-80): a first-aid cross in a rounded box. */
+const injuries = icon(
+  <g strokeWidth="1.25">
+    <rect x="2.5" y="2.5" width="15" height="15" rx="3.5" />
+    <path d="M10 6.25v7.5M6.25 10h7.5" />
+  </g>,
+  modifiedTabler,
+);
+
 /** Stats (GT-35): a small table, a header line over three rows of numbers. */
 const stats = icon(
   <g strokeWidth="1.25">
@@ -193,6 +202,7 @@ export const TOOL_ICONS: Readonly<Record<string, ReactElement>> = {
   slate,
   bets,
   ladder,
+  injuries,
   stats,
   asset: image,
   embed,

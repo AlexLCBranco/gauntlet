@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { useValue, type Editor, type TLShapeId } from "tldraw";
 
 import { CONTROLS } from "../pages/edges";
@@ -40,6 +40,7 @@ export function DateBar({
   notes,
   columns,
   betsLayout,
+  children,
 }: {
   editor: Editor;
   id: TLShapeId;
@@ -56,6 +57,8 @@ export function DateBar({
   columns?: { lastRowOpen: boolean };
   /** GT-77 (the Bets widget): "Show as: Rows · Cards", the one chosen and its setter; without it, no such choice. */
   betsLayout?: { value: "rows" | "cards"; set: (v: "rows" | "cards") => void };
+  /** GT-80 (the Injuries widget): its own buttons, after the arrows. */
+  children?: ReactNode;
 }) {
   const propsOf = () => editor.getShape(id)?.props as { date?: string; hideNotes?: boolean; hideScores?: boolean; cols?: number; lastRow?: string } | undefined;
   const date = useValue("slate date", () => propsOf()?.date ?? "", [editor, id]);
@@ -119,6 +122,7 @@ export function DateBar({
         <button type="button" aria-label={`Next ${unit}`} title={`Next ${unit} (→)`} data-testid="slate-next" onClick={() => step(1)}>
           ›
         </button>
+        {children}
         {scores && <button
           type="button"
           className="gs-slate-scores"

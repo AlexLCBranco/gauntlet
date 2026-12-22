@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-22
+- GT-80 — Injuries widget
+  An "Injuries" button next to Ladder (key U) puts a small live list on the page: who is out or doubtful in the day's games, from ESPN; a star puts a player on top, and "Watched only" shows just those.
 - Stats button: a whole team, and "without" a player
   The Stats button (N) can now show a team's games or a team's players (each one's averages), and any of its tables can count only the games one player missed ("Wizards players without Anthony Davis"); a click opens the game or the player on ESPN.
 - Stats: a lost game's score starts with the player's own team

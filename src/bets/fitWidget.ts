@@ -5,11 +5,14 @@ import { arrivalRoom, arriveDeltaNow } from "../pages/arrive";
 import { pageBox } from "../pages/keepFilled";
 import { SHEET } from "../pages/sheet";
 import type { BetsShape } from "./BetsShape";
+import type { InjuriesShape } from "../injuries/InjuriesShape";
 import type { LadderShape } from "./LadderShape";
 
-/** Keeps a Bets or Ladder widget's box the size of what is drawn (`el`), never an undo step. */
-export function fitWidget(editor: Editor, id: (BetsShape | LadderShape)["id"], el: HTMLElement) {
-  const cur = editor.getShape<BetsShape | LadderShape>(id);
+type Fitted = BetsShape | LadderShape | InjuriesShape;
+
+/** Keeps a Bets, Ladder or Injuries widget's box the size of what is drawn (`el`), never an undo step. */
+export function fitWidget(editor: Editor, id: Fitted["id"], el: HTMLElement) {
+  const cur = editor.getShape<Fitted>(id);
   if (!cur || el.offsetWidth === 0) return;
   const p = cur.props;
   const page = pageBox.get() ?? SHEET;

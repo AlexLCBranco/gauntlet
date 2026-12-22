@@ -28,6 +28,8 @@ export const test = base.extend({
     await context.route("https://api.open-meteo.com/**", (r) => r.fulfill({ status: 404, body: "" }));
     // GT-35: the Stats widget asks ESPN; no test reaches it (a test that needs an answer gives a saved one: e2e/espnStandIn.ts)
     await context.route(/^https:\/\/site\.(web\.)?api\.espn\.com\//, (r) => r.fulfill({ status: 503, body: "" }));
+    // GT-80: the Injuries widget's list is ESPN's too (through this site's own function)
+    await context.route(/\/api\/injuries$/, (r) => r.fulfill({ status: 502, json: { error: "ESPN did not answer" } }));
     context.on("response", (r) => {
       if (r.request().resourceType() === "document" && isCheckpoint(site, r.url(), r.status())) {
         fs.mkdirSync(path.dirname(CHECKPOINT_FILE), { recursive: true });

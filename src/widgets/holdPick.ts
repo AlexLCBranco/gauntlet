@@ -28,6 +28,7 @@ const CONTENT: Record<string, string> = {
   // no presses of its own (a press there is on the widget itself, and picks it, as a press on a picture does)
   "bets-day": "a[href], button",
   "bets-ladder": "a[href], button",
+  injuries: "button",
   "player-stats": "a[href], button",
 };
 

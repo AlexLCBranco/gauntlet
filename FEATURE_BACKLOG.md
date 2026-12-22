@@ -16,21 +16,6 @@ Dropped, never built, IDs not to be reused: GT-65 (2026-12-16, the "GAME Spurs @
 
 ## Ready
 
-### GT-80 — Injuries widget: a short live list instead of screenshots
-**In short:** A small list on the whiteboard of who is out or doubtful for the day's games, with the players you are watching on top.
-**Batch:** C
-**Why (owner, 2026-12-21, with a picture of a board holding two pasted Underdog tweets, "Joel Embiid (ankle) doesn't practice Sunday" and "Jalen Brunson (wrist) ruled out for Monday"):** "i need like an injury watchlist as a widget cause im fucking putting dead screenshots into the board what do u suggest i wanna look at like a list type thing for injuries but it has to be done very smoothly here it cant be really big on the whiteboard".
-**What (Claude chat's suggestion; owner, 2026-12-21: "im fine with ur suggestions for 6 i just need a live version for me to feel it out"):** a first live version for him to judge by using it; expect changes after.
-- One line per player, all the same height: team, player, status (Out / Doubtful / Questionable / Probable), the reason in two or three words ("wrist"), and when it last changed ("2 h ago"). Status is a coloured word, not an icon to learn.
-- It follows a day, like the Slate: only the teams playing that day, in tip-off order, a thin line between games.
-- Watching: a star on any line. Watched players sit on top. A "Watched only" switch makes the widget a handful of lines: that is the small version for a crowded board. A player can also be added by name before he is on any report.
-- "New" mark on a line whose status changed since the board was last opened; a player who came OFF the report stays one day as "Back".
-- No scroll bar inside: the widget is as tall as its lines.
-- The line's "when it last changed" and the reason come from the source below; the expected return date, when the source has one, shows at the end of the line ("back ~Jan 10").
-**Where the numbers come from (read by Claude chat, 2026-12-21):** ESPN's free injuries list, `https://site.api.espn.com/apis/site/v2/sports/basketball/nba/injuries`, the same ESPN the game menu's injury links open (calendarkit src/slate/gameLinks.tsx) and the stats card reads (GT-35). It is JSON: a list of teams, each with its players' `status` ("Out"), `date` (when it changed), `shortComment`, and `details` (`type` like "Achilles", `side`, `returnDate`). Only the first 100,000 of its 1.3 million characters were read: before building, read a whole answer and check every field used, never guess one. It is big, so the whiteboard never reads it straight: one small server answer (like api/unfurl.js) keeps only the lines needed, is kept for a few minutes, and is asked once per day for the whole page however many widgets show it, refreshed when the tab comes back or the refresh mark is clicked, never on a timer (Vercel budget). The widget says "Injuries from ESPN" in small print.
-**Not in it:** reporters' news that is not on an injury list ("doesn't practice Sunday"): no free feed for those is known, so some screenshots will still be needed. The owner's injury site (backlogkit UNASSIGNED_IDEAS U-4) is the big version; nothing here waits for it.
-**Tests:** unit: the server answer turns a saved copy of ESPN's list into the short lines (status, reason, changed, return); watched players sort on top; "New" and "Back" marks from two saved copies. e2e with a saved copy, never the live feed: add the widget, star a player, "Watched only", reload keeps it, no inner scroll bar; ESPN unreachable says so in plain words and keeps the last list.
-
 ### GT-81 — Rosters widget: both teams of a game, in minutes order, with who is out
 **In short:** A small widget lists both teams' players, the ones who play most on top, with "Out" and "Questionable" marks you can change with a click.
 **Batch:** D
