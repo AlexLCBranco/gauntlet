@@ -68,6 +68,7 @@ const WIDGETS: Record<string, { label: string; tint: string }> = {
   "calendarkit-slate": { label: "Slate", tint: "#1f4d8f" },
   "sport-slate": { label: "Slate", tint: "#1d6b48" },
   "bets-day": { label: "Bets", tint: "#7a4a12" },
+  "bets-ladder": { label: "Ladder", tint: "#7a4a12" },
   "boardkit-board": { label: "Board", tint: "#3d3d70" },
   "boardkit-card": { label: "", tint: "#4a4a58" },
   "boardkit-free-card": { label: "Card", tint: "#4a4a58" },

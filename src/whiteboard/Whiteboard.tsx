@@ -34,6 +34,7 @@ import { takeBackEmptyNewMaps } from "../maps/emptyNewMaps";
 import { keepCopiesIndependent } from "../widgets/copies";
 import { MapParts } from "../maps/linkkit";
 import { betsToolItem } from "../bets/AddBets";
+import { LadderPicker, ladderToolItem } from "../bets/AddLadder";
 import { pasteStats, StatsDialog, statsToolItem } from "../stats/AddStats";
 import { slateToolItem } from "../slate/AddSlate";
 import { SlateKindPicker, toggleSlateKinds } from "../slate/SlateKinds";
@@ -144,6 +145,8 @@ const overrides: TLUiOverrides = {
     tools.slate = { ...slateToolItem(editor), onSelect: () => toggleSlateKinds(editor) };
     // GT-27: the Bets button, next to Slate: a day's bets from bettracker (src/bets/).
     tools.bets = betsToolItem(editor);
+    // GT-79: the Ladder button, next to Bets: a list of the open ladders in bettracker, one click puts one on the page.
+    tools.ladder = ladderToolItem();
     // GT-35: the Stats button, next to Bets: a player's last games from ESPN as a small table (src/stats/).
     tools.stats = statsToolItem(() => helpers.addDialog({ component: StatsDialog }));
     for (const [id, { kbd }] of Object.entries(KEYS)) if (tools[id]) tools[id] = { ...tools[id], kbd };
@@ -175,7 +178,7 @@ const overrides: TLUiOverrides = {
     if (actions["edit-link"]) actions["edit-link"] = { ...actions["edit-link"], kbd: "cmd+k,ctrl+k", onSelect: () => editSelectedLink(editor) };
     return actions;
   },
-  translations: { en: { "tool.lasso": "Lasso select", "tool.widgets": "Add widget", "tool.stamps": "Stamps","tool.board": "Board", "tool.map": "Map", "tool.slate": "Slate", "tool.bets": "Bets", "tool.stats": "Stats", "tool.markup": "Markup", ...LINK_TRANSLATIONS } },
+  translations: { en: { "tool.lasso": "Lasso select", "tool.widgets": "Add widget", "tool.stamps": "Stamps","tool.board": "Board", "tool.map": "Map", "tool.slate": "Slate", "tool.bets": "Bets", "tool.ladder": "Ladder", "tool.stats": "Stats", "tool.markup": "Markup", ...LINK_TRANSLATIONS } },
 };
 
 /** tldraw's selection handles, with grab zones that work at the page's edge. */
@@ -201,6 +204,7 @@ function InFront() {
       <MapPicker />
       <WidgetPicker />
       <SlateKindPicker />
+      <LadderPicker />
       <StampsTray />
       <ImportNotice />
       <BoardFileNotice />

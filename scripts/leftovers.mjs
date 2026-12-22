@@ -34,10 +34,13 @@ export function processes() {
   if (process.platform === "win32") {
     // Once in a while the list doesn't read as JSON (a process that came
     // and went with an odd command line, 2026-10-22): asked again.
+    // Written as UTF-8: in this PC's own code page a sign like the Mac's
+    // command key came out as a control character, and the list never read
+    // as JSON while a program with one ran (2026-12-22).
     for (let tries = 1; ; tries++) {
       const ps = spawnSync(
         "powershell",
-        ["-NoProfile", "-Command", "Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId,Name,CommandLine,CreationDate| ConvertTo-Json -Compress"],
+        ["-NoProfile", "-Command", "[Console]::OutputEncoding = [Text.Encoding]::UTF8; Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId,Name,CommandLine,CreationDate| ConvertTo-Json -Compress"],
         { encoding: "utf-8", windowsHide: true, maxBuffer: 64 * 1024 * 1024 },
       );
       try {

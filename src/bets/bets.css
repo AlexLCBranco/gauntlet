@@ -127,3 +127,8 @@
   color: #9aa3b2;
   font-size: 13px;
 }
+/* GT-79: the Ladder widget: the ladder's name in bettracker's card is a link */
+.gb-ladder .betkit a[href] {
+  pointer-events: auto;
+  cursor: pointer;
+}

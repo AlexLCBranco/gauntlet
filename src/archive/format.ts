@@ -10,6 +10,7 @@
 // - a Slate: the schedule snapshot it was drawn from, that night's odds and
 //   ESPN finals, and the night's notes (one bundle per snapshot);
 // - a Bets widget (GT-27): its day's cards as bettracker last gave them;
+// - a Ladder widget (GT-79): its ladder, the same way;
 // - a web embed: its link (it is in the shape already).
 // "Open board file…" adds it as a NEW PAGE; its widgets are frozen copies
 // (Boardkit and Linkkit list theirs as "Name (archive d/m)"), edited there
@@ -21,12 +22,12 @@ export const ARCHIVE_VERSION = 1;
 /** On a frozen widget (shape meta `frozen`): where its data came from. */
 export interface Frozen {
   /** The widget's kind. */
-  readonly kind: "board" | "map" | "slate" | "bets";
+  readonly kind: "board" | "map" | "slate" | "bets" | "ladder";
   /** When the file was saved (ISO). */
   readonly savedAt: string;
   /** Board and map: the live board's or map's id at save time, for "Go live". */
   readonly liveId?: string;
-  /** Slate: its bundle (archive store key: schedule, odds, notes). Bets (GT-27): its day's cards, the same way. */
+  /** Slate: its bundle (archive store key: schedule, odds, notes). Bets (GT-27) and Ladder (GT-79): the day's cards or the ladder, the same way. */
   readonly bundle?: string;
 }
 
@@ -57,7 +58,7 @@ export interface ArchiveFile {
   readonly maps: Readonly<Record<string, unknown>>;
   /** Slate bundles by key (a frozen Slate's `bundle`, "live" for Slates live at save time). */
   readonly slates: Readonly<Record<string, SlateBundle>>;
-  /** GT-27: the Bets widgets' days by key (a frozen Bets widget's `bundle`): bettracker's answer for that day at save time. Not in older files. */
+  /** GT-27: the Bets widgets' days by key (a frozen Bets widget's `bundle`): bettracker's answer for that day at save time. GT-79: the Ladder widgets' ladders too ("ladder-<id>"). Not in older files. */
   readonly bets?: Readonly<Record<string, unknown>>;
 }
 

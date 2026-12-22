@@ -15,6 +15,7 @@ const KINDS = [
   { kind: "map", type: "linkkit-map", props: { w: 400, h: 260 } },
   { kind: "slate", type: "calendarkit-slate", props: { w: 400, h: 200, date: "2026-11-04" } },
   { kind: "bets", type: "bets-day", props: { w: 400, h: 200, date: "2026-12-07" } },
+  { kind: "ladder", type: "bets-ladder", props: { w: 400, h: 200, ladder: "l1", name: "Ladder" } },
   { kind: "embed", type: "web-embed", props: { w: 400, h: 260, url: "https://example.com/" } },
 ] as const;
 

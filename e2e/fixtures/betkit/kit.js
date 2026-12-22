@@ -4,6 +4,21 @@ const { jsx, jsxs } = globalThis.__betkitHost.jsxRuntime;
 
 export const BETKIT_API = 1;
 export const DAY_CARDS_API = 1;
+export const LADDER_API = 1;
+export const ladderUrl = (id) => `/bets/api/ladders?id=${encodeURIComponent(id)}`;
+export const LadderCard = ({ ladder: { ladder: l } }) =>
+  jsx("div", {
+    className: "betkit",
+    children: jsxs("div", {
+      className: "fx-list",
+      "data-testid": "ladder-card",
+      children: [
+        jsx("a", { href: l.url, "data-testid": "ladder-name", children: l.title }),
+        ...l.rows.map((r) => jsxs("div", { className: "fx-row", "data-testid": "ladder-row", children: [jsx("i", { children: r.number }), jsx("b", { children: r.text }), jsx("span", { children: r.stake })] }, r.text)),
+        jsx("p", { "data-testid": "ladder-next", children: l.line }),
+      ],
+    }),
+  });
 export const dayCardsUrl = (date) => `/bets/api/cards?date=${encodeURIComponent(date)}`;
 
 const Row = ({ of, kind, tag }) =>

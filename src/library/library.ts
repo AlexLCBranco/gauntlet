@@ -5,6 +5,9 @@ import { frozenMark, type SlateBundle } from "../archive/format";
 import { BETS_TYPE } from "../bets/BetsShape";
 import { dayNow } from "../bets/betsData";
 import { keptDay } from "../bets/betsDay";
+import { keptLadder } from "../bets/ladder";
+import { ladderNow } from "../bets/ladderData";
+import { LADDER_TYPE } from "../bets/LadderShape";
 import { readWhiteboardBoard } from "../boards/boardkit";
 import { BOARD_TYPE } from "../boards/BoardShape";
 import { backupFolder, FOLDER_CHANGED, locked, permission, picturesDir, writeFile, type Folder } from "../backup/folder";
@@ -24,7 +27,7 @@ import { copyProblem, copyUpToDate, LIBRARY_DIR, LIBRARY_FORMAT, LIBRARY_NOTE, L
 
 // GT-32 step 1: every page saves itself to the library (format.ts says what
 // a copy holds and why). A page is written again when it changed: its own
-// records (any tab), or a board, map or Bets day shown on it. Each copy is
+// records (any tab), or a board, map, Bets day or ladder shown on it. Each copy is
 // read back from the folder at once and checked whole; this browser keeps
 // the outcome (localStorage LIBRARY_NOTE). Nothing is written without a
 // picked save folder the browser lets this page write to: the save status
@@ -131,6 +134,11 @@ export function gather(editor: Editor, pageId: TLPageId): Gathered | null {
       const date = (s.props as { date: string }).date;
       const answer = bets[date] ?? dayNow(date) ?? keptDay(date);
       if (answer && typeof answer === "object") bets[date] = answer;
+    } else if (s.type === LADDER_TYPE) {
+      // GT-79: a ladder's rungs, beside the days
+      const id = (s.props as { ladder: string }).ladder;
+      const answer = ladderNow(id) ?? keptLadder(id);
+      if (answer && typeof answer === "object") bets[`ladder:${id}`] = answer;
     }
   }
   const day = pageDayOf(editor, pageId) ?? { day: localDay(new Date()), from: "saved" as const };
@@ -311,7 +319,7 @@ export function keepLibrary(editor: Editor, docDb: string): () => void {
         if (todo.includes(p)) continue;
         for (const id of editor.getPageShapeIds(p)) {
           const t = editor.getShape(id)?.type;
-          if (t === BOARD_TYPE || t === MAP_TYPE || t === BETS_TYPE) {
+          if (t === BOARD_TYPE || t === MAP_TYPE || t === BETS_TYPE || t === LADDER_TYPE) {
             todo.push(p);
             break;
           }

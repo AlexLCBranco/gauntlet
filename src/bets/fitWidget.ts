@@ -1,0 +1,30 @@
+import type { Editor, TLShapePartial } from "tldraw";
+
+import { fitBoard } from "../boards/fit";
+import { arrivalRoom, arriveDeltaNow } from "../pages/arrive";
+import { pageBox } from "../pages/keepFilled";
+import { SHEET } from "../pages/sheet";
+import type { BetsShape } from "./BetsShape";
+import type { LadderShape } from "./LadderShape";
+
+/** Keeps a Bets or Ladder widget's box the size of what is drawn (`el`), never an undo step. */
+export function fitWidget(editor: Editor, id: (BetsShape | LadderShape)["id"], el: HTMLElement) {
+  const cur = editor.getShape<BetsShape | LadderShape>(id);
+  if (!cur || el.offsetWidth === 0) return;
+  const p = cur.props;
+  const page = pageBox.get() ?? SHEET;
+  const natural = { w: el.offsetWidth, h: el.offsetHeight };
+  const update = (part: object) => editor.run(() => editor.updateShape({ id, type: cur.type, ...part } as TLShapePartial), { history: "ignore" });
+  if (!(p.scale > 0)) {
+    // First sizing: bettracker's own size, or smaller when it would not fit in the window; it grows from where it was
+    // put, kept inside the window.
+    const next = fitBoard(natural, 0, page, arrivalRoom(editor));
+    const at = { x: cur.x + (p.w - next.w) / 2, y: cur.y + (p.h - next.h) / 2 };
+    const d = arriveDeltaNow(editor, { ...at, w: next.w, h: next.h });
+    update({ x: at.x + d.x, y: at.y + d.y, props: next });
+    return;
+  }
+  const f = fitBoard(natural, p.scale, page);
+  if (Math.abs(f.w - p.w) < 0.5 && Math.abs(f.h - p.h) < 0.5 && f.scale === p.scale) return;
+  update({ props: f });
+}

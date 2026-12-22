@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -99,6 +99,16 @@ test("a hidden window of a test browser whose run is still going is seen but not
     assert.deepEqual(leftoverWindows().filter((w) => ours().has(w.pid)), []);
   } finally {
     await browser.close();
+  }
+});
+
+test("a running program with an odd sign in its command line does not break the process list (2026-12-22)", { skip: process.platform !== "win32" }, async () => {
+  const odd = spawn(process.execPath, ["-e", "setTimeout(() => {}, 60000)", "\u2318 \u2192 gt79"], { stdio: "ignore", windowsHide: true });
+  try {
+    const seen = await waitUntil(() => processes().find((p) => p.pid === odd.pid));
+    assert.match(seen.cmd, /\u2318 \u2192 gt79/);
+  } finally {
+    odd.kill();
   }
 });
 

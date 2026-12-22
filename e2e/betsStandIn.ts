@@ -20,7 +20,20 @@ export function answer(date: string, n: number, name = "Bet", stamp = `${date}-$
   return { api: 1, date, unitsView: false, money: "real", cards, labelTones: {}, stamp };
 }
 
+/** A ladder as bettracker answers it (GT-79): `n` rungs named "${title} rung 1..n". */
+export function ladder(id: string, title: string, n = 2, stamp = `${id}-${title}-${n}`) {
+  const rows = Array.from({ length: n }, (_, i) => ({ kind: "rung", number: String(i + 1), text: `${title} rung ${i + 1}`, odds: "1.90", stake: `R$ ${10 * (i + 1)},00`, note: "", actual: "", pill: { label: "Won", tone: "won" } }));
+  return { api: 1, ladder: { id, title, picks: rows.map((r) => r.text).join(" → "), state: "open", money: "real", line: "next: R$ 40,00 @ 1.90", url: `/bets/ladders?sel=rollover%3A${id}`, bars: [], rows }, labelTones: {}, stamp };
+}
+export type LadderIn = ReturnType<typeof ladder>;
+
 export interface StandIn {
+  /** GT-79: the ladders by id: the answer, or a status (404: deleted). Every one but a status is in the list of open ones. */
+  ladders: Record<string, LadderIn | number>;
+  /** What the list answers instead (401, 500); 0: the list. */
+  ladderList: number;
+  /** Every ladder asked, in order. */
+  askedLadders: string[];
   /** What bettracker answers for a day: its cards, or a status (401: not logged in; 500: broken); unset: no bets. */
   days: Record<string, Answer | number>;
   /** Every day asked, in order. */
@@ -36,7 +49,7 @@ export interface StandIn {
 }
 
 export async function standIn(page: Page, days: Record<string, Answer | number> = {}): Promise<StandIn> {
-  const s: StandIn = { days, asked: [], requests: [], down: false, hold: null, kit: { version: "9.9.9", file: "fixture-kit-A", mark: "A" } };
+  const s: StandIn = { ladders: {}, ladderList: 0, askedLadders: [], days, asked: [], requests: [], down: false, hold: null, kit: { version: "9.9.9", file: "fixture-kit-A", mark: "A" } };
   const [js, css] = await Promise.all([readFile(path.join(FIXTURES, "kit.js"), "utf8"), readFile(path.join(FIXTURES, "kit.css"), "utf8")]);
   await page.context().route(/\/bets(\/|$|\?)/, async (route) => {
     const url = new URL(route.request().url());
@@ -55,6 +68,17 @@ export async function standIn(page: Page, days: Record<string, Answer | number> 
       const a = s.days[date] ?? answer(date, 0);
       if (typeof a === "number") return route.fulfill({ status: a, json: { error: a === 401 ? "Not logged in" : "Broken" } });
       return route.fulfill({ json: a, headers: { ETag: `"${a.stamp}"`, "Cache-Control": "private, no-cache" } });
+    }
+    if (url.pathname === "/bets/api/ladders") {
+      const id = url.searchParams.get("id");
+      if (id === null) {
+        if (s.ladderList) return route.fulfill({ status: s.ladderList, json: { error: "No" } });
+        return route.fulfill({ json: { api: 1, ladders: Object.values(s.ladders).flatMap((l) => (typeof l === "number" ? [] : [l.ladder])), stamp: "list" } });
+      }
+      s.askedLadders.push(id);
+      const l = s.ladders[id] ?? 404;
+      if (typeof l === "number") return route.fulfill({ status: l, json: { error: "This ladder is not in bettracker any more" } });
+      return route.fulfill({ json: l });
     }
     // bettracker's own pages (the title's and the login link's new tabs)
     return route.fulfill({ contentType: "text/html", body: `<html><body><h1>bettracker stand-in</h1><p>${url.pathname}</p></body></html>` });

@@ -157,6 +157,14 @@ const bets = icon(
   modifiedTabler,
 );
 
+/** Ladder (GT-79): two rails and four rungs. */
+const ladder = icon(
+  <g strokeWidth="1.25">
+    <path d="M6.25 2.5v15M13.75 2.5v15M6.25 5h7.5M6.25 8.333h7.5M6.25 11.667h7.5M6.25 15h7.5" />
+  </g>,
+  modifiedTabler,
+);
+
 /** Stats (GT-35): a small table, a header line over three rows of numbers. */
 const stats = icon(
   <g strokeWidth="1.25">
@@ -184,6 +192,7 @@ export const TOOL_ICONS: Readonly<Record<string, ReactElement>> = {
   map,
   slate,
   bets,
+  ladder,
   stats,
   asset: image,
   embed,

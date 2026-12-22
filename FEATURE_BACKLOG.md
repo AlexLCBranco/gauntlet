@@ -16,18 +16,6 @@ Dropped, never built, IDs not to be reused: GT-65 (2026-12-16, the "GAME Spurs @
 
 ## Ready
 
-### GT-79 — Ladder widget
-**In short:** A ladder from bettracker can be put on the whiteboard as a small live widget: how far it is, its rungs, what is next.
-**Batch:** B
-**Why (owner, 2026-12-21):** "ladders should get their own widget inside the gauntlet".
-**What:** Claude chat's proposal for the details. A new widget next to Bets in the toolbar's widgets, drawn with bettracker's kit (BT-147), loaded and kept the way the Bets widget's kit is (GT-27, GT-28): one request per ladder for the whole page, refreshed with the Bets widgets, never on a timer.
-- Adding it: a list of the open ladders by name; one click puts that ladder on the page. A finished ladder stays as it ended (a saved page keeps showing it).
-- Size: narrow by default, as tall as its rows, no scroll bar inside. Scales from the corners like every widget.
-- Clicking the name opens that ladder in bettracker in a new tab.
-- Not signed in to bettracker: the same message as the Bets widget.
-Blocked: waits for bettracker BT-147
-**Tests:** e2e with a throwaway ladder: add from the list, rows and amounts show, it survives a reload, a deleted ladder says so in plain words.
-
 ### GT-80 — Injuries widget: a short live list instead of screenshots
 **In short:** A small list on the whiteboard of who is out or doubtful for the day's games, with the players you are watching on top.
 **Batch:** C

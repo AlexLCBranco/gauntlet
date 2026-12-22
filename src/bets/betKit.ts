@@ -6,6 +6,7 @@ import type { ComponentType } from "react";
 import { manifestKey, usableManifest, type Manifest } from "../slate/manifest";
 import type { DayCards } from "./betsDay";
 import type { BetsLayout } from "./BetsShape";
+import type { LadderAnswer } from "./ladder";
 
 // GT-27: bettracker's betkit, loaded at run time, the way calendarkit's and footykit's Slate kits are (../slate/kit.ts,
 // GT-5). The Bets widget draws its cards with bettracker's own code, from bettracker's site (/bets/betkit/, its
@@ -36,6 +37,11 @@ export interface BetKitModule {
   readonly BetCards: ComponentType<{ day: DayCards; look?: BetsLayout }>;
   /** Where a day's cards are read: "/bets/api/cards?date=2026-12-07"; with money "both" (GT-37), every bet of the day. */
   readonly dayCardsUrl: (date: string, unitsView?: boolean, money?: "real" | "bonus" | "hypothetical" | "both") => string;
+  /** GT-79, from bettracker BT-147 on (a kit kept from before has none of the three): the `api` of a ladder's answer
+      this kit draws, the ladder drawn, and where one is read by its id. */
+  readonly LADDER_API?: number;
+  readonly LadderCard?: ComponentType<{ ladder: LadderAnswer }>;
+  readonly ladderUrl?: (id: string) => string;
 }
 export interface BetKit extends BetKitModule {
   /** The kit's bettracker version ("0.122.0"). */
@@ -168,7 +174,7 @@ async function loadLive(m: Manifest): Promise<BetKit> {
   if (mod.BETKIT_API !== BETKIT_API || typeof mod.BetCards !== "function" || typeof mod.dayCardsUrl !== "function" || typeof mod.DAY_CARDS_API !== "number") throw new Error("betkit: not the expected kit");
   if (m.css) await useStyle(m.css);
   void keepFiles(m);
-  return { BETKIT_API: mod.BETKIT_API, DAY_CARDS_API: mod.DAY_CARDS_API, BetCards: mod.BetCards, dayCardsUrl: mod.dayCardsUrl, kitVersion: m.version, kitKey: manifestKey(m) };
+  return { BETKIT_API: mod.BETKIT_API, DAY_CARDS_API: mod.DAY_CARDS_API, BetCards: mod.BetCards, dayCardsUrl: mod.dayCardsUrl, LADDER_API: mod.LADDER_API, LadderCard: mod.LadderCard, ladderUrl: mod.ladderUrl, kitVersion: m.version, kitKey: manifestKey(m) };
 }
 
 /** Loads the manifest's kit when it is not the one shown. True when the kit shown is now the manifest's. */
@@ -213,7 +219,7 @@ let loading: Promise<void> | null = null;
  * one bettracker serves now when it names other files. "failed" only when neither gave a kit.
  */
 export function loadBetKit(): Promise<void> {
-  if (state.status === "ready") return Promise.resolve();
+  if (state.status === "ready" && !loading) return Promise.resolve();
   loading ??= (async () => {
     if (state.status !== "loading") set({ status: "loading" });
     checkedAt = Date.now();

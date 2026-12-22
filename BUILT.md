@@ -6,6 +6,13 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
+## 2026-12-22
+- GT-79 — Ladder widget
+  A "Ladder" button next to Bets (key J) lists your open ladders in bettracker; a click puts one on the page as a small live widget with its goal bar, its rungs and what is next.
+
+### Internal
+- Tests: the check for test browsers left open works again while a program with an odd sign in its command line is running
+
 ## 2026-12-21
 - GT-78 — "Your bets" on a game: "Banked win", and rollovers stand out
   In a game's bets list a banked win says "Banked win", and a rollover has a blue ROLLOVER tag and background and starts with the bet that is on this game.

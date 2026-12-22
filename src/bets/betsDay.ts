@@ -1,3 +1,5 @@
+import { keepAnswer, keptAnswer } from "./keptAnswers";
+
 // Pure but for localStorage; tested in betsDay.test.ts. GT-27: one day's bets as bettracker answers them
 // (GET /bets/api/cards?date=, its BT-81), and the last answer of each day kept in this browser, so a Bets widget
 // draws at once, before bettracker has answered, and still has cards to show when bettracker does not answer.
@@ -49,38 +51,10 @@ const PREFIX = "gauntlet:bets-day:";
 export const KEPT_DAYS = 60;
 
 /** The last answer kept for this day, whatever its `api` (usableDay decides), or null. */
-export function keptDay(date: string, storage: Pick<Storage, "getItem"> = localStorage): unknown {
-  try {
-    const v = JSON.parse(storage.getItem(PREFIX + date) ?? "null") as { answer?: unknown } | null;
-    return v && typeof v === "object" ? (v.answer ?? null) : null;
-  } catch {
-    return null;
-  }
-}
+export const keptDay = (date: string, storage?: Pick<Storage, "getItem">): unknown => keptAnswer(PREFIX, date, storage);
 
 /** Keeps a day's answer; past KEPT_DAYS days, the ones kept longest ago are dropped. */
-export function keepDay(answer: DayCards, now: number = Date.now(), storage: Storage = localStorage): void {
-  try {
-    storage.setItem(PREFIX + answer.date, JSON.stringify({ at: now, answer }));
-    const keys: string[] = [];
-    for (let i = 0; i < storage.length; i++) {
-      const k = storage.key(i);
-      if (k?.startsWith(PREFIX)) keys.push(k);
-    }
-    if (keys.length <= KEPT_DAYS) return;
-    const at = (k: string) => {
-      try {
-        return Number((JSON.parse(storage.getItem(k) ?? "{}") as { at?: number }).at) || 0;
-      } catch {
-        return 0;
-      }
-    };
-    const oldest = keys.map((k) => ({ k, at: at(k) })).sort((a, b) => a.at - b.at);
-    for (const { k } of oldest.slice(0, keys.length - KEPT_DAYS)) storage.removeItem(k);
-  } catch {
-    // Storage full: the day just isn't kept.
-  }
-}
+export const keepDay = (answer: DayCards, now?: number, storage?: Storage): void => keepAnswer(PREFIX, answer.date, answer, KEPT_DAYS, now, storage);
 
 /** GT-53: the kinds of money a card's stake and `net` are in (GT-37), in the order the title shows them. */
 export const MONEY_KINDS = ["real", "bonus", "hypothetical"] as const;

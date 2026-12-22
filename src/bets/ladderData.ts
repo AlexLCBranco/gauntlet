@@ -1,0 +1,55 @@
+import { askStore } from "./askStore";
+import { checkBetKit, getBetKit, type BetKit } from "./betKit";
+import { forgetLadder, keepLadder, keptLadder, LADDERS_URL, openLadders, usableLadder, type LadderAnswer, type OpenLadder } from "./ladder";
+
+// GT-79: the ladders the Ladder widgets on screen draw (askStore.ts: one request per ladder for the whole page, at most
+// every 30 seconds, never on a timer), and the list of open ones the Ladder button shows.
+
+/** A kit that can draw a ladder (bettracker from v0.205.0). */
+export type LadderKit = BetKit & Required<Pick<BetKit, "LADDER_API" | "LadderCard" | "ladderUrl">>;
+export const drawsLadders = (kit: BetKit | null): kit is LadderKit => !!kit?.LadderCard && !!kit.ladderUrl && kit.LADDER_API !== undefined;
+
+const ladders = askStore<LadderAnswer, LadderKit>({
+  valid: (id) => id !== "",
+  address: (kit, id) => kit.ladderUrl(id),
+  usable: (v, id, kit) => usableLadder(v, id, kit.LADDER_API),
+  kept: (id) => keptLadder(id),
+  keep: (_id, answer) => keepLadder(answer),
+  forget: (id) => forgetLadder(id),
+  readerNow: () => {
+    const now = getBetKit();
+    return now.status === "ready" && drawsLadders(now.kit) ? now.kit : null;
+  },
+});
+
+/** A ladder's state, for a widget of that ladder. */
+export const useLadder = ladders.use;
+/** What a ladder has now, without asking (board files and saved boards keep it). */
+export const ladderNow = ladders.now;
+/** Every ladder on screen asked again (with the Bets widgets: betsData.ts). */
+export const refreshLaddersShown = ladders.refreshShown;
+
+/** A Ladder widget drawn: the answer kept in this browser at once, then bettracker asked, unless another widget of the
+    same ladder has just got it. */
+export function askForLadder(kit: LadderKit, id: string): void {
+  ladders.showKept(kit, id);
+  if (ladders.justAsked(id) && (ladders.isAsking(id) || ladders.get(id).status === "ready")) return;
+  ladders.refresh(kit, id);
+}
+
+/** The refresh mark: the ladder asked again, and a newer kit looked for. */
+export function refreshLadder(kit: LadderKit, id: string): void {
+  ladders.refresh(kit, id);
+  void checkBetKit();
+}
+
+/** The open ladders, asked now (the Ladder button's list, on a click only). */
+export async function listLadders(): Promise<readonly OpenLadder[] | "login" | "failed"> {
+  try {
+    const r = await fetch(LADDERS_URL, { cache: "no-cache", credentials: "same-origin" });
+    if (r.status === 401) return "login";
+    return (r.ok ? openLadders(await r.json()) : null) ?? "failed";
+  } catch {
+    return "failed";
+  }
+}

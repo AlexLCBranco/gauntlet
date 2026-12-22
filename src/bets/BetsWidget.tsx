@@ -1,12 +1,8 @@
-import { Component, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useEditor, useValue, type Editor } from "tldraw";
 
 import { frozenMark } from "../archive/format";
 import { getBundle } from "../archive/store";
-import { fitBoard } from "../boards/fit";
-import { arrivalRoom, arriveDeltaNow } from "../pages/arrive";
-import { pageBox } from "../pages/keepFilled";
-import { SHEET } from "../pages/sheet";
 import { DateBar } from "../slate/DateBar";
 import { useLinkPress } from "../slate/linkPress";
 import { stepSlateDate } from "../slate/today";
@@ -15,6 +11,9 @@ import { getBetKit, loadBetKit, subscribeBetKit, type BetKit } from "./betKit";
 import { askForWidget, refreshNow, useDay, watchBets } from "./betsData";
 import { dayMonthOf, dayResult, dayTitleOf, isBetsDay, MONEY_SIGN, signedMoney, usableDay, type DayCards, type MoneyKind } from "./betsDay";
 import { BETS_TYPE, type BetsLayout, type BetsShape } from "./BetsShape";
+import { DrawBoundary } from "./DrawBoundary";
+import { fitWidget } from "./fitWidget";
+import { BETS_LOGIN_URL, BETS_URL } from "./urls";
 import "./bets.css";
 
 // The Bets widget's content (GT-27): loaded (lazily, by BetsShape.tsx) with the first one a page shows, and with it
@@ -24,10 +23,6 @@ import "./bets.css";
 //
 // Never an empty box: no bets that day, bettracker wanting its password, and bettracker not answering each say so;
 // when bettracker does not answer, the last cards it gave are shown, marked as old.
-
-/** bettracker itself, and its login page (through this site's /bets: vercel.json). */
-export const BETS_URL = "/bets";
-export const BETS_LOGIN_URL = "/bets/login";
 
 /** What the widget shows (its `data-state`). */
 export type BetsView = "loading" | "ready" | "empty" | "old" | "login" | "failed";
@@ -132,7 +127,7 @@ function Bets({
   useLayoutEffect(() => {
     const el = content.current;
     if (!drawn || !el || inExport) return;
-    const measure = () => fit(editor, shape.id, el);
+    const measure = () => fitWidget(editor, shape.id, el);
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
@@ -198,9 +193,9 @@ function Bets({
         )}
       </div>
       {cards && (
-        <CardsBoundary key={`${kit?.kitKey} ${answer?.stamp}`} date={date} retry={retry} waiting={waiting} own={own}>
+        <DrawBoundary key={`${kit?.kitKey} ${answer?.stamp}`} what={`The bets of ${dayMonthOf(date)}`} log={`The bets widget could not draw the bets of ${date}`} retry={retry} waiting={waiting} own={own}>
           {cards}
-        </CardsBoundary>
+        </DrawBoundary>
       )}
       {view === "loading" && (
         <div className="gb-msg" data-testid="bets-message">
@@ -280,65 +275,4 @@ export function stepBets(editor: Editor, id: BetsShape["id"], dir: -1 | 1) {
   if (!cur || !isBetsDay(cur.props.date)) return;
   editor.markHistoryStoppingPoint("bets date");
   editor.updateShape<BetsShape>({ id, type: BETS_TYPE, props: { date: stepSlateDate(cur.props.date, dir) } });
-}
-
-/**
- * GT-36: whatever bettracker's answer or kit holds, the widget never crashes: when the kit cannot draw the day's
- * cards, the widget says so with the day, keeps its title (and ⟳), and "Try again" asks bettracker again and
- * draws again. A new answer or a new kit (the key) draws again by itself.
- */
-class CardsBoundary extends Component<{ date: string; retry?: () => void; waiting?: boolean; own: (e: { stopPropagation: () => void }) => void; children: ReactNode }, { failed: boolean }> {
-  override state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  override componentDidCatch(error: unknown) {
-    console.error(`[gauntlet] The bets widget could not draw the bets of ${this.props.date}:`, error);
-  }
-  override render() {
-    if (!this.state.failed) return this.props.children;
-    const { date, retry, waiting, own } = this.props;
-    return (
-      <div className="gb-msg" data-testid="bets-message" data-broken="">
-        The bets of {dayMonthOf(date)} could not be drawn.
-        <span>bettracker sent something this page cannot show.</span>
-        {retry && (
-          <button
-            type="button"
-            className="gb-retry"
-            data-testid="bets-retry"
-            disabled={waiting}
-            onPointerDown={own}
-            onPointerUp={own}
-            onClick={() => {
-              retry();
-              this.setState({ failed: false });
-            }}
-          >
-            {waiting ? "Trying again in a few seconds…" : "Try again"}
-          </button>
-        )}
-      </div>
-    );
-  }
-}
-
-function fit(editor: Editor, id: BetsShape["id"], el: HTMLElement) {
-  const cur = editor.getShape<BetsShape>(id);
-  if (!cur || el.offsetWidth === 0) return;
-  const p = cur.props;
-  const page = pageBox.get() ?? SHEET;
-  const natural = { w: el.offsetWidth, h: el.offsetHeight };
-  if (!(p.scale > 0)) {
-    // First sizing: bettracker's own size, or smaller when the day would not fit in the window; it grows from
-    // where it was put, kept inside the window.
-    const next = fitBoard(natural, 0, page, arrivalRoom(editor));
-    const at = { x: cur.x + (p.w - next.w) / 2, y: cur.y + (p.h - next.h) / 2 };
-    const d = arriveDeltaNow(editor, { ...at, w: next.w, h: next.h });
-    editor.run(() => editor.updateShape<BetsShape>({ id, type: BETS_TYPE, x: at.x + d.x, y: at.y + d.y, props: next }), { history: "ignore" });
-    return;
-  }
-  const f = fitBoard(natural, p.scale, page);
-  if (Math.abs(f.w - p.w) < 0.5 && Math.abs(f.h - p.h) < 0.5 && f.scale === p.scale) return;
-  editor.run(() => editor.updateShape<BetsShape>({ id, type: BETS_TYPE, props: f }), { history: "ignore" });
 }
