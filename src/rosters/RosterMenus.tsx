@@ -1,67 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { react, type Editor } from "tldraw";
+import { useState } from "react";
 
-import { InLayer } from "../slate/popLayer";
 import { MAX_WITHOUT, missing, playerLinks, SEASONS, statmuseUrl, tickedFirst, type Season } from "./links";
 import { nickname, STATUS_WORD, UNDER_MIN, type Line } from "./rosters";
 
-// GT-82: the Rosters widget's small menus, in the layer above the whiteboard, beside the button that opened them.
-
-/** A box under (or above) `button`; it goes away on a press anywhere else, Escape, and when the page moves under it. */
-export function Pop({ editor, button, close, label, testid, children }: { editor: Editor; button: HTMLElement; close: () => void; label: string; testid: string; children: ReactNode }) {
-  const box = useRef<HTMLDivElement>(null);
-  const closeNow = useRef(close);
-  closeNow.current = close;
-  useLayoutEffect(() => {
-    const el = box.current;
-    if (!el) return;
-    const place = () => {
-      const b = button.getBoundingClientRect();
-      const [w, h] = [el.offsetWidth, el.offsetHeight];
-      const under = b.bottom + 4;
-      el.style.left = `${Math.max(8, Math.min(b.left, document.documentElement.clientWidth - w - 8))}px`;
-      el.style.top = `${Math.max(8, under + h > window.innerHeight - 8 ? b.top - h - 4 : under)}px`;
-    };
-    place();
-    const ro = new ResizeObserver(place);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [button]);
-  useEffect(() => {
-    const press = (e: PointerEvent) => {
-      const t = e.target as Node;
-      // the button that opened it closes it itself, on its click
-      if (!box.current?.contains(t) && !button.contains(t)) closeNow.current();
-    };
-    const key = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      e.preventDefault();
-      e.stopPropagation();
-      closeNow.current();
-    };
-    let first = true;
-    const stop = react("roster menu goes when the page moves", () => {
-      editor.getCamera();
-      editor.getCurrentPageId();
-      if (!first) closeNow.current();
-      first = false;
-    });
-    window.addEventListener("pointerdown", press, true);
-    window.addEventListener("keydown", key, true);
-    return () => {
-      stop();
-      window.removeEventListener("pointerdown", press, true);
-      window.removeEventListener("keydown", key, true);
-    };
-  }, [editor, button]);
-  return (
-    <InLayer>
-      <div ref={box} className="gro-pop" role="menu" aria-label={label} data-testid={testid}>
-        {children}
-      </div>
-    </InLayer>
-  );
-}
+// GT-82: the Rosters widget's small menus, in the layer above the whiteboard, beside the button that opened them
+// (../widgets/Pop.tsx).
 
 /** What a click on a player's name offers; `hide`: GT-83, takes him off the list (none: he can't be hidden here). */
 export function PlayerMenu({ line, team, lines, close, hide }: { line: Line; team: string; lines: readonly Line[]; close: () => void; hide?: () => void }) {
@@ -115,11 +58,11 @@ export function WithoutMenu({ team, lines, close }: { team: string; lines: reado
         </label>
       ))}
       {full && (
-        <div className="gro-pop-note" data-testid="rosters-without-full">
+        <div className="gw-pop-note" data-testid="rosters-without-full">
           StatMuse builder takes {MAX_WITHOUT} names.
         </div>
       )}
-      <div className="gro-pop-row" role="group" aria-label="Which season">
+      <div className="gw-pop-row" role="group" aria-label="Which season">
         {SEASONS.map((s) => (
           <button key={s.value} type="button" aria-pressed={season === s.value} data-testid={`rosters-without-${s.value.split(" ")[0]}`} onClick={() => setSeason(s.value)}>
             {s.label}
@@ -127,11 +70,11 @@ export function WithoutMenu({ team, lines, close }: { team: string; lines: reado
         ))}
       </div>
       {chosen.length ? (
-        <a className="gro-pop-go" href={statmuseUrl(nickname(team), chosen.map((l) => l.full), season)} target="_blank" rel="noopener" data-testid="rosters-without-go" onClick={close}>
+        <a className="gw-pop-go" href={statmuseUrl(nickname(team), chosen.map((l) => l.full), season)} target="_blank" rel="noopener" data-testid="rosters-without-go" onClick={close}>
           Go ↗
         </a>
       ) : (
-        <div className="gro-pop-note">Tick a player first.</div>
+        <div className="gw-pop-note">Tick a player first.</div>
       )}
     </>
   );

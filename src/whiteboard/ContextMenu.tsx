@@ -2,6 +2,7 @@ import { DefaultContextMenu, DefaultContextMenuContent, GroupMenuItem, TldrawUiM
 
 import { LinkMenuItems } from "../links/LinkMenuItems";
 import { addSelection } from "../stamps/store";
+import { WidgetMenuItems } from "../widgets/rightClick";
 
 /** "Add to tray" (the stamps tray, Edges round item 6): what is selected
     becomes a sticker. */
@@ -19,10 +20,12 @@ function TrayMenuItem() {
 /** tldraw's right-click menu with Group and Ungroup first, as in
     Excalidraw (owner, toolbar rework step 4): tldraw has them only inside
     its Edit submenu. Each shows only when it applies. Then the item's link
-    (src/links/; owner, 2026-10-23). */
+    (src/links/; owner, 2026-10-23). A live widget's own items stand on top
+    (GT-84, src/widgets/rightClick.tsx). */
 export function ContextMenu(props: TLUiContextMenuProps) {
   return (
     <DefaultContextMenu {...props}>
+      <WidgetMenuItems />
       <TldrawUiMenuGroup id="gauntlet-group">
         <GroupMenuItem />
         <UngroupMenuItem />

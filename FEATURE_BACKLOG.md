@@ -16,21 +16,6 @@ Dropped, never built, IDs not to be reused: GT-65 (2026-12-16, the "GAME Spurs @
 
 ## Ready
 
-### GT-84 — Right-click menus inside live widgets, built once (the Rosters first)
-**In short:** A right-click on a player in the Rosters opens that player's own menu, and nothing else on the whiteboard reacts.
-**Batch:** E
-**Why (owner, 2026-12-21):** "right click while hovering on these widgets would help a lot"; all live widgets: "all live widgets would be cool"; and "as long as the right click doesnt glitch everything". The whiteboard has clashed with widgets before (GT-68: the style box flashed on a click inside a Slate; GT-30: a glitchy hover).
-**What:**
-- One shared right-click menu piece that every live widget uses, so there is one place to get right. Read first what reacts to a right-click today: the whiteboard's own menu (`src/whiteboard/ContextMenu.tsx`), the boards' and maps' own handling (`src/boards/BoardShape.tsx`, `src/maps/MapView.tsx`), the Slate pop-ups that swallow it (`src/slate/popLayer.tsx`) and `src/links/opener.ts`.
-- The rule, the same in every widget:
-  - Right-click a thing inside a widget = that thing's menu.
-  - Right-click the widget's title or edge = the widget's own menu, with the whiteboard's usual items (copy, paste, layers) under it.
-  - Right-click empty page = the whiteboard's menu, as today.
-- Only one thing answers: inside a widget the whiteboard's menu does not open, the widget is not selected or moved, and the style box does not show.
-- It always goes away: a click anywhere else, Escape, a page change or a scroll closes it. Never two menus at once, never one left on another page.
-- Switched on for the Rosters only in this item. A player's menu: GT-82's links, then "Playing / Questionable / Out" (and "Back to the list's" when the status is his), then "Hide". The widget's menu: Small / Full, "Hide under 10 min", "Show hidden". The left-click on a name keeps working.
-**Tests:** e2e on the Rosters: the player's menu opens at the pointer and the whiteboard's menu does not; the widget is not selected and has not moved; the style box is not in the page; closes on click-away, Escape, page change and scroll; right-click on empty page still gives the whiteboard's menu; right-click on the widget's edge gives its menu with copy and paste. Speed: with the full test board, dragging is no slower with the piece in (the repo's perf check).
-
 ### GT-85 — Right-click on the Slate, Bets, stat card and Injuries
 **In short:** The same right-click menus work on a game of the Slate, a bet, the stat card and a line of the Injuries widget.
 **Batch:** E

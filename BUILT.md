@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-22
+- GT-84 — Right-click menus inside live widgets (the Rosters first)
+  Right-click a player in the Rosters for his own menu (his links, Playing / Questionable / Out, Hide) and nothing else on the whiteboard reacts; right-click the widget's title for Small / Full, "Hide under 10 min" and "Show hidden", with copy and paste under them.
 - GT-83 — Rosters: hide the players who do not matter
   "Hide" in a player's menu, or "Hide under 10 min" in the widget's "⋯" menu, takes players off that team's rosters on every board; "5 hidden" at the bottom shows them again, each with "Show" to bring him back.
 - GT-82 — Rosters: a player's links, and "Stats without…"

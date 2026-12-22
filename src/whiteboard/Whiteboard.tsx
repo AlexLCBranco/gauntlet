@@ -87,6 +87,7 @@ import { ZoomUndo } from "./ZoomUndo";
 import { ShapeFailed } from "../widgets/WidgetBoundary";
 import { hideStylePanelForEditing } from "../style/hideForEditing";
 import { holdWidgetPicks } from "../widgets/holdPick";
+import { rightClicks, ThingMenu } from "../widgets/rightClick";
 import "./whiteboard.css";
 import { dayLeft } from "../library/dayGone";
 import { CURRENT_GAME, gameDocKey } from "../games/gameBoards";
@@ -220,6 +221,7 @@ function InFront() {
       {/* Each linked item's link icon, and the link field (src/links/). */}
       <LinkBadges />
       <LinkPrompt />
+      <ThingMenu />
     </>
   );
 }
@@ -346,6 +348,8 @@ function setUp(editor: Editor) {
   const stopHideForEditing = hideStylePanelForEditing(editor);
   // GT-68: a click on a widget's card, note, chip or link does not pick the widget (no style panel flash).
   const stopHoldPicks = holdWidgetPicks(editor);
+  // GT-84: a right-click on a thing inside a live widget opens that thing's menu, not the whiteboard's.
+  const stopRightClicks = rightClicks(editor);
   // Lines and arrows drawn nearly level or upright come out straight.
   const stopStraight = straightLines(editor);
   // GT-40: coloured words follow dark / light mode (src/text/colorVars.ts).
@@ -433,6 +437,7 @@ function setUp(editor: Editor) {
     stopYield();
     stopHideForEditing();
     stopHoldPicks();
+    stopRightClicks();
     stopStraight();
     stopTextColors();
     stopEmbeds();

@@ -3,6 +3,10 @@
 Finished work, moved out of HANDOFF.md word for word (newest first).
 HANDOFF.md keeps only what is still open.
 
+## Moved 2026-12-22 (Batch E, GT-84 and GT-85)
+
+GT-76 BUILT (2026-12-20; CK-119 shipped in calendarkit v1.170.0): gameBets.css draws the number as the kit button's ::before, box green; CardBets.tsx also sets data-gs-bets-wide (10+ bets). A game after midnight ("(+1)", .ck-dayoff) leaves only ~24 px: the box is tighter there, and with 10+ bets its "(+1)" is 9px. calendarkit pin 76ab5fb (v1.170.0): the fallback kit has the new button too. e2e/gamebets.e2e.ts checks 1, 2 and 28 bets on every card.
+
 ## Moved 2026-12-21 (Batch A, GT-77 and GT-78)
 
 NEW TABS (2026-12-19, owner: "nothing here is clickable"): found in his own Chrome: every `window.open` is refused (null, also from a bare button with user activation; it was his AdBlock extension: paused on the site, the tabs open), a link's click is not. src/links/newTab.ts installNewTabs (main.tsx) makes window.open(url, "_blank", "noopener") click a link, so tldraw and the kits are covered too. e2e/newtab.e2e.ts refuses window.open as his Chrome does. GT-70 BUILT (2026-12-18): calendarkit pin 45b3c02 (v1.166.0; CK-114 took its Countdown out of the kit). Gone: sport/countdown.ts (+test), CountdownButton and starters in SportSlateWidget, .gs-sport-countdown (Underdog's pill is now .gs-sport-underdog), .ck-slate-countdown-link rule, calendarkit.ts countdownName, e2e/slatecountdown.e2e.ts. e2e/nocountdown.e2e.ts. GT-69 BUILT (2026-12-18) without CK-116: src/slate/matchupAt.ts finds the "@" (home row's .ck-slate-at) and writes the matchup address itself; hover.tsx opens it, holdPick holds the pick; e2e/matchupat.e2e.ts. CK-116 is no longer needed.

@@ -9,13 +9,15 @@ import { getKit, kitReady, subscribeKit } from "../slate/kit";
 import { retrySlateData, useSlateData } from "../slate/SlateWidget";
 import { slateDayOf } from "../slate/today";
 import { useInExport } from "../whiteboard/exportStyles";
+import { Pop } from "../widgets/Pop";
+import { useRightClick, type MenuItem } from "../widgets/rightClick";
 import { setMark, useDayMarks } from "./marks";
 import { useButtonPress } from "./press";
 import { askRoster, useRoster } from "./rosterData";
 import { setHidden, useHidden } from "./hidden";
-import { missing } from "./links";
-import { PlayerMenu, Pop, WidgetMenu, WithoutMenu } from "./RosterMenus";
-import { asOf, nextMark, nickname, rosterKey, seasonOf, STATUS_WORD, teamColor, teamLines, underMin, type Line } from "./rosters";
+import { missing, playerLinks } from "./links";
+import { PlayerMenu, WidgetMenu, WithoutMenu } from "./RosterMenus";
+import { asOf, nextMark, nickname, rosterKey, seasonOf, STATUS_WORD, teamColor, teamLines, UNDER_MIN, underMin, type Line } from "./rosters";
 import { ROSTERS_TYPE, type RostersShape } from "./RostersShape";
 import "./rosters.css";
 
@@ -187,12 +189,41 @@ function Rosters({
   const [open, setOpen] = useState<readonly string[]>([]);
   const sideOf = (side: "away" | "home", team: string, all: readonly Line[]) => ({ side, team, all, lines: all.filter((l) => !hidden.includes(l.id)), off: all.filter((l) => hidden.includes(l.id)) });
   const sides = [sideOf("away", teams[0], away ?? []), sideOf("home", teams[1], home ?? [])];
+  const resize = () => {
+    editor.markHistoryStoppingPoint("roster size");
+    editor.updateShape<RostersShape>({ id: shape.id, type: ROSTERS_TYPE, props: { full: !full } });
+  };
+  const underLeft = sides.reduce((n, s) => n + underMin(s.lines).length, 0);
+  const hideUnder = () => sides.forEach((s) => setHidden(s.team, underMin(s.lines).map((l) => l.id), true));
+
+  // GT-84: a player's own right-click menu, and the widget's
+  useRightClick(shape.id, !inExport, {
+    thing: (el) => {
+      const row = el.closest<HTMLElement>("[data-player]");
+      const s = sides.find((x) => x.side === row?.dataset.side);
+      const l = s?.all.find((x) => String(x.id) === row!.dataset.player);
+      if (!s || !l) return null;
+      const items: MenuItem[] = playerLinks(l, s.team, s.lines).map((x) => ({ id: x.id, label: x.label, href: x.url }));
+      if (markDay && s.off.includes(l)) items.push({ id: "show", label: "Show", tip: `Put ${l.name} back on the list`, apart: true, run: () => setHidden(s.team, [l.id], false) });
+      else if (markDay) {
+        MARKS.forEach((m, i) => items.push({ id: m, label: STATUS_WORD(m === "playing" ? "" : m), tip: `Mark ${TIP[m]}`, on: (l.status || "playing") === m, apart: !i, run: () => setMark(markDay, s.team, l, m) }));
+        if (l.mine) items.push({ id: "unmark", label: "Back to the list's", tip: "Go back to what ESPN says", run: () => setMark(markDay, s.team, l, null) });
+        items.push({ id: "hide", label: "Hide", tip: `Take ${l.name} off every ${nickname(s.team)} roster until you bring him back`, apart: true, run: () => setHidden(s.team, [l.id], true) });
+      }
+      return { title: l.full, items };
+    },
+    widget: () => {
+      if (message) return [];
+      const items: MenuItem[] = [{ id: "size", label: full ? "Small" : "Full", run: resize }];
+      if (markDay && underLeft) items.push({ id: "hide-under", label: `Hide under ${UNDER_MIN} min`, run: hideUnder });
+      const folded = sides.filter((s) => s.off.length && !open.includes(s.side));
+      if (folded.length) items.push({ id: "show-hidden", label: "Show hidden", run: () => setOpen([...open, ...folded.map((s) => s.side)]) });
+      return items;
+    },
+  });
+
   const handlers = useButtonPress(editor, (what, button) => {
-    if (what === "size") {
-      editor.markHistoryStoppingPoint("roster size");
-      editor.updateShape<RostersShape>({ id: shape.id, type: ROSTERS_TYPE, props: { full: !full } });
-      return;
-    }
+    if (what === "size") return resize();
     if (what === "retry") return retry?.();
     if (what === "widget") return setMenu(menu?.button === button ? null : { kind: "widget", button });
     const at = button.closest<HTMLElement>("[data-player]");
@@ -272,7 +303,7 @@ function Rosters({
       </div>
       {menu?.kind === "widget" && !inExport && (
         <Pop editor={editor} button={menu.button} close={close} label="More" testid="rosters-menu-widget">
-          <WidgetMenu left={sides.reduce((n, s) => n + underMin(s.lines).length, 0)} hideUnder={() => sides.forEach((s) => setHidden(s.team, underMin(s.lines).map((l) => l.id), true))} close={close} />
+          <WidgetMenu left={underLeft} hideUnder={hideUnder} close={close} />
         </Pop>
       )}
       {menu && menuSide && !inExport && (menu.kind === "without" || menuLine) && (
@@ -284,7 +315,8 @@ function Rosters({
   );
 }
 
-const TIP: Record<"playing" | "questionable" | "out", string> = { playing: "that he plays", questionable: "him Questionable", out: "him Out" };
+const MARKS = ["playing", "questionable", "out"] as const;
+const TIP: Record<(typeof MARKS)[number], string> = { playing: "that he plays", questionable: "him Questionable", out: "him Out" };
 
 function PlayerLine({ line: l, side, full, cut, canMark, hidden }: { line: Line; side: string; full: boolean; cut: boolean; canMark: boolean; hidden?: boolean }) {
   const word = STATUS_WORD(l.status);
