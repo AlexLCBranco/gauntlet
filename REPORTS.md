@@ -12,7 +12,7 @@ ideas"), so the owner's Claude chat can read it without a paste.
 - New on the failing list, and the same on the code before this batch: popupclicks 177 and 190 (a pop-up's day square is outside the window), stripscores 57 (finds 1 square with a result, needs 3). Cause not looked for. flip 68 fails now and then (2 of 6 runs; 2 of 15 before this batch). betswidget 85 failed once, then passed 10 of 10.
 - Slips in testing: the first full run used a wrong build of calendarkit (its public site, without the Slate kit), so every test that uses the Slate was run again with the right one. The first two browser runs also rebuilt the shared calendarkit/dist (last at 11:48) while another session tested from it: a stray calendarkit failure around then may come from that.
 - Blocked: none. Ideas added: none. To judge by hand: whether the widget feels right in size and wording.
-- Batches still waiting: E (GT-84, 85), F (GT-86, 87), G (GT-88, 89, 90), H (GT-91, 92, 93), I (GT-102, 103).
+- Batches still waiting: E (GT-84, 85), F (GT-86, 87), G (GT-88, 89, 90), H (GT-91, 92, 93), I (GT-102, 103), J (GT-104, 105, 106), K (GT-107, 108, 109, 110).
 
 ## 2026-12-22 — Batch C: GT-80
 
