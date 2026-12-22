@@ -7,9 +7,10 @@ import { pageBox } from "../pages/keepFilled";
 import { SHEET } from "../pages/sheet";
 import { useLinkPress } from "../slate/linkPress";
 import { useInExport } from "../whiteboard/exportStyles";
-import { averageRow, boxScoreUrl, STAT_NAMES, statmuseQuestion, statmuseUrl, teamOf, type StatGame } from "./espn";
-import { getGames, MAX_SEASONS } from "./getGames";
+import { averageRow, boxScoreUrl, questionWords, STAT_NAMES, statmuseUrl, teamOf, type StatGame } from "./espn";
+import { getStats, MAX_SEASONS } from "./getGames";
 import { STATS_TYPE, type StatsShape } from "./StatsShape";
+import { playerUrl, seasonName, type PlayerLine } from "./teamStats";
 import "./stats.css";
 
 // GT-35: the Stats widget's table. ESPN is asked only when the widget is made (no numbers yet) and on ⟳; otherwise
@@ -31,20 +32,22 @@ export function StatsWidget({ shape }: { shape: StatsShape }) {
   const content = useRef<HTMLDivElement>(null);
   const inExport = useInExport();
   const readonly = useValue("readonly", () => editor.getIsReadonly(), [editor]);
-  const { espn, player, opp, last, stats, games, asOf, scale } = shape.props;
+  const { kind, team, out, lines, season, espn, player, opp, last, games, asOf, scale } = shape.props;
+  // a team's minutes are the same every game: no column
+  const stats = kind === "games" ? shape.props.stats.filter((l) => l !== "MIN") : shape.props.stats;
   const [asking, setAsking] = useState(false);
   const [failed, setFailed] = useState(false);
   const links = useLinkPress("a.gst-link");
 
   const ask = useCallback(() => {
-    if (!espn) return;
+    if (kind === "player" ? !espn : !team) return;
     setAsking(true);
-    getGames(espn, opp, last).then(
+    getStats({ kind, team, out, espn, player, opp, last }).then(
       (got) => {
         setAsking(false);
         setFailed(false);
         if (!editor.getShape(shape.id)) return;
-        editor.run(() => editor.updateShape<StatsShape>({ id: shape.id, type: STATS_TYPE, props: { games: got, asOf: new Date().toISOString() } }), { history: "ignore" });
+        editor.run(() => editor.updateShape<StatsShape>({ id: shape.id, type: STATS_TYPE, props: { ...got, asOf: new Date().toISOString() } }), { history: "ignore" });
       },
       (e) => {
         console.warn("[gauntlet] ESPN did not answer:", e);
@@ -52,7 +55,7 @@ export function StatsWidget({ shape }: { shape: StatsShape }) {
         setFailed(true);
       },
     );
-  }, [editor, shape.id, espn, opp, last]);
+  }, [editor, shape.id, kind, team, out, espn, player, opp, last]);
 
   // Made just now (no numbers yet): ESPN is asked once.
   const askedOnce = useRef(false);
@@ -83,8 +86,13 @@ export function StatsWidget({ shape }: { shape: StatsShape }) {
     e.stopPropagation();
     editor.markEventAsHandled(e as never);
   };
-  const team = opp ? (teamOf(opp)?.short ?? opp) : "";
-  const question = statmuseQuestion(player, opp, last);
+  const against = opp ? (teamOf(opp)?.short ?? opp) : "";
+  const teamName = teamOf(team)?.short ?? team;
+  const who = kind === "player" ? player : teamName;
+  const without = out.map((o) => o.name).join(" and ");
+  const oneSeason = kind !== "player" || out.length > 0 || last === 0;
+  const count = `${games.length} ${games.length === 1 ? "game" : "games"}`;
+  const question = questionWords({ kind, player, team, opp, last, out });
   const statmuse = shape.props.statmuse || statmuseUrl(question);
   const avg = averageRow(games, stats);
   const z = scale || 1;
@@ -101,11 +109,13 @@ export function StatsWidget({ shape }: { shape: StatsShape }) {
     >
       <div className="gst-head">
         <a className="gst-title gst-link" href={statmuse} target="_blank" rel="noopener" draggable={false} title={`Open "${question}" on StatMuse`} data-testid="stats-title">
-          {player}
-          {team && <span className="gst-vs"> vs {team}</span>}
+          {who}
+          {kind === "players" && " players"}
+          {against && <span className="gst-vs"> vs {against}</span>}
+          {without && <span className="gst-vs"> without {without}</span>}
         </a>
         <span className="gst-chip" data-testid="stats-chip">
-          Last {last} {last === 1 ? "game" : "games"}
+          {last > 0 ? `Last ${last} ${last === 1 ? "game" : "games"}` : season ? `${seasonName(season)} season` : "This season"}
         </span>
         <span className="gst-gap" />
         {!inExport && !readonly && (
@@ -127,7 +137,23 @@ export function StatsWidget({ shape }: { shape: StatsShape }) {
           StatMuse ↗
         </a>
       </div>
-      {games.length > 0 && (
+      {kind === "players" && lines.length > 0 && (
+        <div className="gst-table" style={{ gridTemplateColumns: `repeat(${2 + stats.length}, auto)` }} data-testid="stats-table">
+          <div className="gst-row gst-labels">
+            <span>Player</span>
+            <span className="gst-num">Games</span>
+            {stats.map((l) => (
+              <span key={l} className="gst-num" title={`${STAT_NAMES[l]}, average a game`}>
+                {l}
+              </span>
+            ))}
+          </div>
+          {lines.map((p) => (
+            <PlayerRow key={p.id} p={p} stats={stats} />
+          ))}
+        </div>
+      )}
+      {kind !== "players" && games.length > 0 && (
         <div className="gst-table" style={{ gridTemplateColumns: cols }} data-testid="stats-table">
           <div className="gst-row gst-labels">
             <span>Day</span>
@@ -144,7 +170,7 @@ export function StatsWidget({ shape }: { shape: StatsShape }) {
             <GameRow key={g.id} g={g} stats={stats} />
           ))}
           <div className="gst-row gst-avg" data-testid="stats-average">
-            <span style={{ gridColumn: `span ${LEAD}` }}>Average of {games.length} {games.length === 1 ? "game" : "games"}</span>
+            <span style={{ gridColumn: `span ${LEAD}` }}>Average of {count}</span>
             {stats.map((l) => (
               <span key={l} className="gst-num">
                 {avg[l]}
@@ -160,7 +186,8 @@ export function StatsWidget({ shape }: { shape: StatsShape }) {
       )}
       {view === "empty" && (
         <div className="gst-msg" data-testid="stats-message">
-          {team ? `${player} has no games against the ${team} in the last ${MAX_SEASONS} seasons.` : `${player} has no games in the last ${MAX_SEASONS} seasons.`}
+          {kind === "player" ? player : `The ${teamName}`} {kind === "player" ? "has" : "have"} no games{against && ` against the ${against}`}
+          {without && ` without ${without}`} {oneSeason ? "this season" : `in the last ${MAX_SEASONS} seasons`}.
         </div>
       )}
       {view === "failed" && (
@@ -175,7 +202,17 @@ export function StatsWidget({ shape }: { shape: StatsShape }) {
       )}
       {games.length > 0 && (
         <div className="gst-foot">
-          <span>Click a game to see its full box score on ESPN.</span>
+          {kind === "players" ? (
+            <>
+              <span data-testid="stats-count">
+                Average a game, over {count}
+                {without && ` that ${without} did not play`}.
+              </span>
+              <span>Click a player to see his page on ESPN.</span>
+            </>
+          ) : (
+            <span>Click a game to see its full box score on ESPN.</span>
+          )}
         </div>
       )}
       {asOf && (
@@ -184,6 +221,20 @@ export function StatsWidget({ shape }: { shape: StatsShape }) {
         </div>
       )}
     </div>
+  );
+}
+
+function PlayerRow({ p, stats }: { p: PlayerLine; stats: string[] }) {
+  return (
+    <a className="gst-row gst-game gst-link" href={playerUrl(p.id)} target="_blank" rel="noopener" draggable={false} title="Open this player's page on ESPN" data-testid="stats-line" data-player={p.id}>
+      <span>{p.name}</span>
+      <span className="gst-num">{p.games}</span>
+      {stats.map((l) => (
+        <span key={l} className="gst-num">
+          {p.s[l] ?? ""}
+        </span>
+      ))}
+    </a>
   );
 }
 

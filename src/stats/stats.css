@@ -190,6 +190,19 @@
   font: inherit;
   font-size: 14px;
 }
+.gst-pick .gst-pick-tick {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+.gst-pick .gst-pick-tick input {
+  width: 16px;
+  height: 16px;
+}
+.gst-pick input:disabled,
+.gst-pick select:disabled {
+  opacity: 0.5;
+}
 .gst-pick-results {
   display: flex;
   flex-direction: column;

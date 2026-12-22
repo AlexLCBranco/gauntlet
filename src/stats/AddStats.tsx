@@ -17,8 +17,8 @@ import { pageBox } from "../pages/keepFilled";
 import { insideDelta, SHEET } from "../pages/sheet";
 import { placed } from "../slate/AddSlate";
 import { cursorOnPage } from "../widgets/WidgetPicker";
-import { DEFAULT_STATS, MAX_GAMES, readStatsPaste, STAT_LABELS, STAT_NAMES, TEAMS, type StatsQuestion } from "./espn";
-import { searchPlayers } from "./getGames";
+import { DEFAULT_STATS, MAX_GAMES, readStatsPaste, STAT_LABELS, STAT_NAMES, TEAMS, type OutPlayer, type StatsKind, type StatsQuestion } from "./espn";
+import { getRoster, getTeamOf, searchPlayers } from "./getGames";
 import { STATS_TYPE, type StatsShape } from "./StatsShape";
 import "./stats.css";
 
@@ -41,7 +41,7 @@ export function insertStats(editor: Editor, q: StatsQuestion, corner?: { x: numb
     type: STATS_TYPE,
     x: at.x + d.x,
     y: at.y + d.y,
-    props: { espn: q.espn, player: q.player, opp: q.opp, last: q.last, stats: [...q.stats], statmuse: q.statmuse ?? "" },
+    props: { kind: q.kind ?? "player", team: q.team ?? "", out: [...(q.out ?? [])], espn: q.espn, player: q.player, opp: q.opp, last: q.last, stats: [...q.stats], statmuse: q.statmuse ?? "" },
   });
   return placed(editor, id);
 }
@@ -62,6 +62,12 @@ export function pasteStats(editor: Editor): () => void {
   return () => window.removeEventListener("paste", paste, true);
 }
 
+const KINDS: readonly { readonly kind: StatsKind; readonly name: string }[] = [
+  { kind: "player", name: "One player's games" },
+  { kind: "games", name: "A team's games" },
+  { kind: "players", name: "A team's players" },
+];
+
 /** The picker the Stats button opens. */
 export function StatsDialog({ onClose }: { onClose: () => void }) {
   const editor = useEditor();
@@ -69,6 +75,15 @@ export function StatsDialog({ onClose }: { onClose: () => void }) {
   const [found, setFound] = useState<{ espn: string; name: string }[]>([]);
   const [searching, setSearching] = useState<"idle" | "busy" | "failed">("idle");
   const [player, setPlayer] = useState<{ espn: string; name: string } | null>(null);
+  const [kind, setKind] = useState<StatsKind>("player");
+  const [team, setTeam] = useState("");
+  /** The picked player's own team: its players are the ones who can be missing. */
+  const [hisTeam, setHisTeam] = useState<string | null>(null);
+  const [roster, setRoster] = useState<OutPlayer[]>([]);
+  const [rosterFailed, setRosterFailed] = useState(false);
+  const [outId, setOutId] = useState("");
+  /** "All games this season": ticked by itself for "without" and for a team's players, until he sets it. */
+  const [allSet, setAllSet] = useState<boolean | null>(null);
   const [opp, setOpp] = useState("");
   const [last, setLast] = useState("5");
   const [stats, setStats] = useState<string[]>([...DEFAULT_STATS]);
@@ -98,24 +113,78 @@ export function StatsDialog({ onClose }: { onClose: () => void }) {
     };
   }, [text, player]);
 
+  useEffect(() => {
+    setHisTeam(null);
+    if (!player) return;
+    let on = true;
+    getTeamOf(player.espn).then(
+      (t) => on && setHisTeam(t),
+      () => on && setRosterFailed(true),
+    );
+    return () => void (on = false);
+  }, [player]);
+
+  const rosterOf = kind === "player" ? hisTeam : team;
+  useEffect(() => {
+    setRoster([]);
+    setOutId("");
+    setRosterFailed(false);
+    if (!rosterOf) return;
+    let on = true;
+    getRoster(rosterOf).then(
+      (list) => on && setRoster(list),
+      () => on && setRosterFailed(true),
+    );
+    return () => void (on = false);
+  }, [rosterOf]);
+
+  const others = kind === "player" ? roster.filter((p) => p.espn !== player?.espn) : roster;
+  const out = others.find((p) => p.espn === outId);
+  const all = allSet ?? (kind === "players" || !!out);
   const n = Number(last);
-  const games = Number.isInteger(n) && n >= 1 && n <= MAX_GAMES ? n : null;
-  const ready = !!player && !!games && stats.length > 0;
+  const games = all ? 0 : Number.isInteger(n) && n >= 1 && n <= MAX_GAMES ? n : null;
+  const shown = STAT_LABELS.filter((l) => stats.includes(l) && !(kind === "games" && l === "MIN"));
+  const ready = (kind === "player" ? !!player : !!team) && games !== null && shown.length > 0;
   const add = () => {
     if (!ready) return;
     onClose();
-    insertStats(editor, { espn: player.espn, player: player.name, opp, last: games, stats: STAT_LABELS.filter((l) => stats.includes(l)) });
+    const about = kind === "player" ? { espn: player!.espn, player: player!.name } : { espn: "", player: "", team };
+    insertStats(editor, { kind, ...about, out: out ? [out] : [], opp, last: games, stats: shown });
   };
   const toggle = (l: string) => setStats((s) => (s.includes(l) ? s.filter((x) => x !== l) : [...s, l]));
 
   return (
     <>
       <TldrawUiDialogHeader>
-        <TldrawUiDialogTitle>Player stats</TldrawUiDialogTitle>
+        <TldrawUiDialogTitle>Stats</TldrawUiDialogTitle>
         <TldrawUiDialogCloseButton />
       </TldrawUiDialogHeader>
       <TldrawUiDialogBody>
         <div className="gst-pick" data-testid="stats-picker">
+          <div className="gst-pick-label">
+            What do you want to see?
+            <div className="gst-pick-stats">
+              {KINDS.map((k) => (
+                <button key={k.kind} type="button" aria-pressed={kind === k.kind} data-testid={`stats-kind-${k.kind}`} onClick={() => setKind(k.kind)}>
+                  {k.name}
+                </button>
+              ))}
+            </div>
+          </div>
+          {kind !== "player" && (
+            <label>
+              Which team?
+              <select data-testid="stats-team" value={team} onChange={(e) => setTeam(e.target.value)}>
+                <option value="">Pick a team</option>
+                {TEAMS.map((t) => (
+                  <option key={t.abbr} value={t.abbr}>
+                    {t.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {kind === "player" && (<>
           <label>
             Which player?
             <input
@@ -163,6 +232,19 @@ export function StatsDialog({ onClose }: { onClose: () => void }) {
           ) : text.trim().length >= 2 ? (
             <span className="gst-pick-hint">No NBA player with that name.</span>
           ) : null}
+          </>)}
+          <label>
+            Without which player? (only games he did not play)
+            <select data-testid="stats-out" value={out ? outId : ""} disabled={others.length === 0} onChange={(e) => setOutId(e.target.value)}>
+              <option value="">Nobody: count every game</option>
+              {others.map((p) => (
+                <option key={p.espn} value={p.espn}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+            {rosterFailed && <span className="gst-pick-hint">ESPN did not give the team's players. Close this and try again in a moment.</span>}
+          </label>
           <label>
             Against which team?
             <select data-testid="stats-opp" value={opp} onChange={(e) => setOpp(e.target.value)}>
@@ -175,13 +257,17 @@ export function StatsDialog({ onClose }: { onClose: () => void }) {
             </select>
           </label>
           <label>
-            How many games? (his last ones)
-            <input data-testid="stats-last" type="number" min={1} max={MAX_GAMES} value={last} onChange={(e) => setLast(e.target.value)} />
+            How many games? (the last ones)
+            <input data-testid="stats-last" type="number" min={1} max={MAX_GAMES} disabled={all} value={last} onChange={(e) => setLast(e.target.value)} />
+          </label>
+          <label className="gst-pick-tick">
+            <input data-testid="stats-all" type="checkbox" checked={all} onChange={(e) => setAllSet(e.target.checked)} />
+            All games this season
           </label>
           <div className="gst-pick-label">
             Which numbers?
             <div className="gst-pick-stats">
-              {STAT_LABELS.map((l) => (
+              {STAT_LABELS.filter((l) => kind !== "games" || l !== "MIN").map((l) => (
                 <button key={l} type="button" aria-pressed={stats.includes(l)} title={STAT_NAMES[l]} data-testid={`stats-pick-${l}`} onClick={() => toggle(l)}>
                   {l} <span className="gst-pick-hint">{STAT_NAMES[l]}</span>
                 </button>

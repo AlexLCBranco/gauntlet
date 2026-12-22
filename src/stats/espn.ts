@@ -185,7 +185,7 @@ const PCT_OF: Readonly<Record<string, string>> = { "FG%": "FG", "3P%": "3PT", "F
  * column averages both ("9.5-18.5"); a % column is all made over all tried ("53.0"), as StatMuse works it out.
  * A column no game has stays "".
  */
-export function averageRow(games: readonly StatGame[], stats: readonly string[]): Record<string, string> {
+export function averageRow(games: readonly Pick<StatGame, "s">[], stats: readonly string[]): Record<string, string> {
   const out: Record<string, string> = {};
   for (const l of stats) {
     const from = PCT_OF[l];
@@ -215,6 +215,17 @@ export function statmuseQuestion(player: string, opp: string, last: number): str
   const team = opp ? teamOf(opp)?.short ?? opp : "";
   return `${player} stats last ${last} ${last === 1 ? "game" : "games"}${team ? ` vs ${team}` : ""}`;
 }
+/** The same for a whole question: "Wizards game log without Anthony Davis this season". */
+export function questionWords(q: Pick<StatsQuestion, "kind" | "player" | "team" | "opp" | "last" | "out">): string {
+  const kind = q.kind ?? "player";
+  const out = q.out ?? [];
+  if (kind === "player" && !out.length && q.last > 0) return statmuseQuestion(q.player, q.opp, q.last);
+  const team = teamOf(q.team ?? "")?.short ?? q.team ?? "";
+  const start = kind === "player" ? `${q.player} game log` : kind === "games" ? `${team} game log` : `most points per game for the ${team}`;
+  const vs = q.opp ? ` vs ${teamOf(q.opp)?.short ?? q.opp}` : "";
+  const without = out.length ? ` without ${out.map((o) => o.name).join(" and ")}` : "";
+  return `${start}${vs}${without}${q.last > 0 ? ` last ${q.last} ${q.last === 1 ? "game" : "games"}` : ""} this season`;
+}
 /** StatMuse's page for that question, as statmuse-builder makes it (its src/domain/slug.ts). */
 export function statmuseUrl(question: string): string {
   const slug = question
@@ -238,12 +249,28 @@ export function readSearch(json: unknown): { espn: string; name: string }[] {
 
 // ---- What a paste on the whiteboard reads (for statmuse-builder SM-12's "Put on whiteboard" button) ----
 
+/** What the table is about: one player's games, a team's games, or a team's players (each one's averages). */
+export const STATS_KINDS = ["player", "games", "players"] as const;
+export type StatsKind = (typeof STATS_KINDS)[number];
+
+/** A player who has to be missing from every game counted ("without Anthony Davis"). */
+export interface OutPlayer {
+  readonly espn: string;
+  readonly name: string;
+}
+
 /** The question a Stats widget is made from. */
 export interface StatsQuestion {
+  /** Left out = "player". */
+  readonly kind?: StatsKind;
+  /** The team (ESPN's short name), for "games" and "players". */
+  readonly team?: string;
+  readonly out?: readonly OutPlayer[];
   readonly espn: string;
   readonly player: string;
   /** ESPN's short name of the other team, or "" for any team. */
   readonly opp: string;
+  /** The last N games; 0 = every game of this season. */
   readonly last: number;
   readonly stats: string[];
   /** StatMuse's page for the question, when the paste gave one. */

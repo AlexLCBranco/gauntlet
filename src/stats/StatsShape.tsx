@@ -1,8 +1,9 @@
-import { BaseBoxShapeUtil, HTMLContainer, T, resizeBox, type RecordProps, type TLResizeInfo, type TLShape } from "tldraw";
+import { BaseBoxShapeUtil, HTMLContainer, T, createShapePropsMigrationIds, createShapePropsMigrationSequence, resizeBox, type RecordProps, type TLResizeInfo, type TLShape } from "tldraw";
 
 import { ExportStyles } from "../whiteboard/exportStyles";
 import { WidgetBoundary } from "../widgets/WidgetBoundary";
-import type { StatGame } from "./espn";
+import { STATS_KINDS, type OutPlayer, type StatGame, type StatsKind } from "./espn";
+import type { PlayerLine } from "./teamStats";
 import { StatsWidget } from "./StatsWidget";
 
 export const STATS_TYPE = "player-stats";
@@ -10,12 +11,22 @@ export const STATS_TYPE = "player-stats";
 declare module "tldraw" {
   interface TLGlobalShapePropsMap {
     [STATS_TYPE]: {
-      /** The player: ESPN's id and his name. */
+      /** One player's games, a team's games, or a team's players. */
+      kind: StatsKind;
+      /** The team (ESPN's short name) for a team's games or players; "" for one player. */
+      team: string;
+      /** Only games these players missed; none = every game. */
+      out: OutPlayer[];
+      /** The players and their averages ("players" only), as ESPN gave them. */
+      lines: PlayerLine[];
+      /** The season the numbers are from ("2027" = 2026-27) when only one is counted; else "". */
+      season: string;
+      /** The player: ESPN's id and his name ("" for a team). */
       espn: string;
       player: string;
       /** ESPN's short name of the other team ("BOS"), or "" for any team. */
       opp: string;
-      /** How many games: the last N. */
+      /** How many games: the last N; 0 = every game of the season. */
       last: number;
       /** The numbers shown, by ESPN's label (MIN, PTS, …), in this order. */
       stats: string[];
@@ -47,6 +58,22 @@ const gameValidator = T.object({
   s: T.dict(T.string, T.string),
 });
 
+const versions = createShapePropsMigrationIds(STATS_TYPE, { Teams: 1 });
+/** Stats widgets already on a board (and in backups) are about one player, with nobody left out. */
+export const statsMigrations = createShapePropsMigrationSequence({
+  sequence: [
+    {
+      id: versions.Teams,
+      up(props: Record<string, unknown>) {
+        Object.assign(props, { kind: "player", team: "", out: [], lines: [], season: "" });
+      },
+      down(props: Record<string, unknown>) {
+        for (const k of ["kind", "team", "out", "lines", "season"]) delete props[k];
+      },
+    },
+  ],
+});
+
 /**
  * GT-35: a player's last games as a small live table (one row per game and an Average row), instead of a StatMuse
  * screenshot. The numbers are kept in the shape (the day they were got is shown under the table); ⟳ asks ESPN
@@ -54,7 +81,13 @@ const gameValidator = T.object({
  */
 export class StatsShapeUtil extends BaseBoxShapeUtil<StatsShape> {
   static override type = STATS_TYPE;
+  static override migrations = statsMigrations;
   static override props: RecordProps<StatsShape> = {
+    kind: T.literalEnum(...STATS_KINDS),
+    team: T.string,
+    out: T.arrayOf(T.object({ espn: T.string, name: T.string })),
+    lines: T.arrayOf(T.object({ id: T.string, name: T.string, games: T.number, s: T.dict(T.string, T.string) })),
+    season: T.string,
     espn: T.string,
     player: T.string,
     opp: T.string,
@@ -69,7 +102,7 @@ export class StatsShapeUtil extends BaseBoxShapeUtil<StatsShape> {
   };
 
   override getDefaultProps(): StatsShape["props"] {
-    return { espn: "", player: "", opp: "", last: 5, stats: ["MIN", "PTS", "REB", "AST"], statmuse: "", games: [], asOf: "", w: 520, h: 200, scale: 0 };
+    return { kind: "player", team: "", out: [], lines: [], season: "", espn: "", player: "", opp: "", last: 5, stats: ["MIN", "PTS", "REB", "AST"], statmuse: "", games: [], asOf: "", w: 520, h: 200, scale: 0 };
   }
   override canEdit() {
     return false;
