@@ -3,6 +3,19 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-22 — Batch E: GT-84, GT-85
+
+- Built: GT-84, one right-click menu for all live widgets, on the Rosters first. Right-click a player: his links, Playing / Questionable / Out, Hide. GT-85 (unblocked: gauntlet GT-77 and GT-80 shipped 2026-12-21 and 2026-12-22): a basketball game on a Slate, a line of the Injuries, the stat card. Right-click a widget's title: its own choices, with copy and paste under them.
+- Bets: a click on a bet does nothing today, so a bet has no menu of its own. A right-click anywhere on that widget gives the widget's choices.
+- My choices: a game's menu starts with "Both schedules" (what a click on the "@" opens) and then the links of the card's small arrow button. A football game has no menu of its own. A Slate's title gives Hide scores and Hide notes. The stat card's table gives Refresh and Open on StatMuse.
+- Not in this batch: the Ladder widget has no items of its own yet.
+- Found and fixed on the way: a right-click on a small button inside a widget (a star, the ⟳) did nothing.
+- Tests: unit 404 ✓ + 41 ✓, right-click e2e 10 ✓. Speed: dragging is as fast as before. Full local e2e, in parts: every failure is on the list below, none from this batch.
+- Failing, known before: bets 40, edges 211, slate 256 ×2, slate 988, slatemenu 150, slateseries 39, perf 63 and 429.
+- Failing, new on the list, and the same on the code before this batch: slatepin 64 and sportslate 236 (calendarkit now writes "Nov 4", the tests expect "04-11"), ladder 197 (bettracker changed the address of a ladder), gamebets 216 (finds no game after midnight). perf 266 failed once (36, limit 25), then passed. realdata 292 was cut off by the time limit, then passed alone. savedboards 158 failed once, then passed 6 of 6.
+- Blocked: none. Ideas added: none. To judge by hand: whether the menus feel right.
+- Batches still waiting: F (GT-86, 87), G (GT-88, 89, 90), H (GT-91, 92, 93), I (GT-102, 103), J (GT-104, 105, 106), K (GT-107, 108, 109, 110).
+
 ## 2026-12-22 — Batch D: GT-81, GT-82, GT-83
 
 - Built: GT-81 (unblocked: gauntlet GT-80 shipped 2026-12-22), the Rosters widget (button next to Injuries, key O). Both teams of a game, players in order of minutes, with who is out. GT-82: a player's links, and "Stats without" the players who are out. GT-83: hide the players who do not matter.
