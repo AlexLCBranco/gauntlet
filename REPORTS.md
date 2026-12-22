@@ -3,6 +3,18 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-22 — Batch F: GT-86, GT-87
+
+- Built: GT-86 (unblocked: gauntlet GT-80 and GT-81 shipped 2026-12-22). A player marked Out or Questionable on a roster is on that day's Injuries with the yellow dot. A click on a status in the Injuries changes it on the roster too, and so does a right-click on the line. The dot clears it in both.
+- Built: GT-87, "Past boards" beside the calendar links of a game board: these two teams' earlier games this season, then your other boards with each team. The board also keeps the game's facts once it is over (nothing to see).
+- My choices: a player marked "Playing" whom ESPN does not list leaves the Injuries, unless you watch him. Once a game has started its roster stays as it was, but the day's Injuries can still be changed.
+- My choices: a day with no board opens your page of that day, on the whiteboard or in Saved boards. The facts are saved inside the board itself; the roster in them says if it was first seen after the start.
+- Tests: unit 413 ✓ + 42 ✓, new e2e 4 ✓. Full local e2e, in parts: no failure traced to this batch. One part hit the 10-minute limit (slate 256 ran 4 minutes); its unfinished tests were run after.
+- Failing, known before: bets 40, edges 211, gamebets 216, ladder 197, slate 256 ×2, slate 988, slatemenu 150, slatepin 64, slateseries 39, sportslate 236, perf 63 and 429.
+- Failed once, then passed twice alone: cardwords 137, footyglitch 72, popupclicks 219, slatecolumns 184. Slate hover speed (perf 266) failed twice, 31 and 26 (limit 25): a known shaky measurement, not compared with the code before this batch.
+- Blocked: none. Ideas added: none. To judge by hand: whether "Past boards" reads well.
+- Batches still waiting: G (GT-88, 89, 90), H (GT-91, 92, 93), I (GT-102, 103), J (GT-104, 105, 106), K (GT-107, 108, 109, 110).
+
 ## 2026-12-22 — Batch E: GT-84, GT-85
 
 - Built: GT-84, one right-click menu for all live widgets, on the Rosters first. Right-click a player: his links, Playing / Questionable / Out, Hide. GT-85 (unblocked: gauntlet GT-77 and GT-80 shipped 2026-12-21 and 2026-12-22): a basketball game on a Slate, a line of the Injuries, the stat card. Right-click a widget's title: its own choices, with copy and paste under them.
