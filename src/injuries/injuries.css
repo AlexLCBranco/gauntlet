@@ -73,7 +73,8 @@
   height: 22px;
   white-space: nowrap;
 }
-.gin-row > span {
+/* the whole line, its gaps too: a right-click anywhere on it is the player's (GT-85) */
+.gin-row {
   pointer-events: auto;
 }
 .gin-cut {

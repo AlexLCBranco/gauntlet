@@ -19,6 +19,7 @@ import { ScoreCovers, showScore, toggleScores } from "./hideScores";
 import { CardBetCounts } from "./CardBets";
 import { BoardButtons } from "../games/BoardButtons";
 import { boardInfoOf } from "../games/boardInfo";
+import { GameRightClick } from "./GameRightClick";
 import { useNightCold, useSlateHover } from "./hover";
 import { useNoteScroll } from "./noteScroll";
 import { slateSizeOf } from "./slateMemory";
@@ -357,6 +358,20 @@ function SlateView({ kit, shape, d, s, frozen: frozenKey }: { kit: Kit; shape: S
       <ScoreCovers show={(key) => showScore(editor, shape.id, key)} root={content} hidden={hideScores} shown={shownScores} />
       <BoardButtons editor={editor} root={content} info={boardInfo} off={inExport || state !== "ready"} />
       <CardBetCounts root={content} data={ready} date={date} off={frozenKey} />
+      <GameRightClick
+        editor={editor}
+        id={shape.id}
+        on={!inExport}
+        kit={kit}
+        data={ready}
+        info={boardInfo}
+        date={date}
+        frozen={frozenKey}
+        widget={() => [
+          { id: "scores", label: hideScores ? "Show scores" : "Hide scores", run: () => toggleScores(editor, shape.id) },
+          { id: "notes", label: hideNotes ? "Show notes" : "Hide notes", run: () => toggleSlateNotes(editor, shape.id) },
+        ]}
+      />
       {hover.node}
       {lone && scale > 0 && (
         <DateBar

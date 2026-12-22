@@ -9,6 +9,7 @@ import { useInExport } from "../../whiteboard/exportStyles";
 import type { CalendarData } from "../calendarkit";
 import { ScoreCovers, showScore, toggleScores } from "../hideScores";
 import { CardBetCounts } from "../CardBets";
+import { GameRightClick } from "../GameRightClick";
 import { BoardButtons } from "../../games/BoardButtons";
 import { boardInfoOf } from "../../games/boardInfo";
 import { useNightCold, useSlateHover } from "../hover";
@@ -378,6 +379,19 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
       <ScoreCovers show={(key) => showScore(editor, shape.id, key)} root={content} hidden={hideScores} shown={shownScores} />
       <BoardButtons editor={editor} root={content} info={boardInfo} off={inExport || !games?.length} />
       {nba && <CardBetCounts root={content} data={nbaReady} date={date} off={false} />}
+      <GameRightClick
+        editor={editor}
+        id={shape.id}
+        on={!inExport}
+        kit={nba}
+        data={nbaReady}
+        info={boardInfo}
+        date={date}
+        widget={() => [
+          { id: "scores", label: hideScores ? "Show scores" : "Hide scores", run: () => toggleScores(editor, shape.id) },
+          { id: "notes", label: notes ? "Hide notes" : "Show notes", run: () => toggleSportSlateNotes(editor, shape.id) },
+        ]}
+      />
       {lone && scale > 0 && <DateBar editor={editor} id={shape.id} unit="day" step={(dir) => stepSportSlate(editor, shape.id, dir)} scores={() => toggleScores(editor, shape.id)} notes={() => toggleSportSlateNotes(editor, shape.id)} columns={{ lastRowOpen }} />}
     </div>
   );

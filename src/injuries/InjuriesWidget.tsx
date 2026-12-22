@@ -8,6 +8,7 @@ import { retrySlateData, useSlateData } from "../slate/SlateWidget";
 import { slateDateLabel, slateDayOf, stepSlateDate } from "../slate/today";
 import { teamAbbr } from "../stats/espn";
 import { useInExport } from "../whiteboard/exportStyles";
+import { useRightClick, type MenuItem } from "../widgets/rightClick";
 import { ago, backText, dayLines, isNew, NO_MARKS, splitWatched, STATUS, teamName, type Game, type Line, type Marks } from "./injuries";
 import { refreshInjuries, setWatched, useInjuries, useMarks, useWatched } from "./injuriesData";
 import { INJURIES_TYPE, KEEP_DAYS, type InjuriesShape } from "./InjuriesShape";
@@ -117,7 +118,8 @@ function Injuries({
     return () => ro.disconnect();
   }, [editor, shape.id, drawn, inExport, readonly]);
 
-  const own = (e: { stopPropagation: () => void }) => {
+  const own = (e: { stopPropagation: () => void; button?: number }) => {
+    if (e.button === 2) return; // a right-click is not the button's (widgets/rightClick.tsx)
     e.stopPropagation();
     editor.markEventAsHandled(e as never);
   };
@@ -125,6 +127,22 @@ function Injuries({
   const shown = watchedOnly ? top : [...top, ...rest];
   const stars = new Set(watched.map((w) => w.id));
   const hasLines = view === "ready" || view === "old" || (view === "over" && !!lines);
+
+  // GT-85: a line's right-click menu, and the widget's
+  useRightClick(shape.id, !inExport, {
+    thing: (el) => {
+      const player = el.closest<HTMLElement>("[data-player]")?.dataset.player;
+      const l = shown.find((x) => x.id === player);
+      if (!l) return null;
+      const on = stars.has(l.id);
+      return { title: l.full, items: [{ id: "watch", label: on ? "Stop watching" : "Watch", tip: on ? "Take his star away" : "He goes on top, with a star", run: () => setWatched(l, !on) }] };
+    },
+    widget: () => {
+      const items: MenuItem[] = [{ id: "watched-only", label: watchedOnly ? "Show everyone" : "Watched only", run: () => setWatchedOnly(editor, shape.id, !watchedOnly) }];
+      if (refresh && !waiting) items.push({ id: "refresh", label: "Get the injuries again", run: refresh });
+      return items;
+    },
+  });
 
   let message = "";
   if (view === "loading") message = "Getting the injuries…";

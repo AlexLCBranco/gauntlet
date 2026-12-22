@@ -22,8 +22,8 @@ export interface MenuItem {
   readonly run?: () => void;
   /** One of several choices, and whether it is the one now. */
   readonly on?: boolean;
-  /** A thin line above it. */
-  readonly apart?: boolean;
+  /** A thin line above it; a text: with these words under the line. */
+  readonly apart?: boolean | string;
 }
 export interface Thing {
   /** What the menu is about ("Josh Hart"). */
@@ -90,10 +90,16 @@ export function rightClicks(editor: Editor): () => void {
     editor.selectNone();
     open.set({ id: at.id, x: e.clientX, y: e.clientY, thing });
   };
+  // while a menu is open, the chips under the pointer open no pop-up over it (GT-85: the Slates')
+  const over = (e: MouseEvent) => {
+    if (open.get() && !(e.target instanceof Element && e.target.closest(".gw-pop"))) e.stopImmediatePropagation();
+  };
+  window.addEventListener("mouseover", over, true);
   window.addEventListener("pointerdown", down, true);
   window.addEventListener("contextmenu", menu, true);
   return () => {
     close();
+    window.removeEventListener("mouseover", over, true);
     window.removeEventListener("pointerdown", down, true);
     window.removeEventListener("contextmenu", menu, true);
   };
@@ -116,6 +122,7 @@ export function ThingMenu() {
       {m.thing.items.map((i) => (
         <Fragment key={i.id}>
           {i.apart && <hr />}
+          {typeof i.apart === "string" && <p>{i.apart}</p>}
           {i.href ? (
             <a role="menuitem" href={i.href} target="_blank" rel="noopener" title={i.tip} data-testid={`thing-${i.id}`} onMouseDown={(e) => e.preventDefault()} onClick={close}>
               {i.label} ↗

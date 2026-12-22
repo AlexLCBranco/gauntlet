@@ -13,6 +13,7 @@ export {
   calendarDataFromRaw,
   createNotesStore,
   createOddsStore,
+  gameLinks,
   hoopsjunkieLink,
   liveColdStore,
   loadCalendarData,

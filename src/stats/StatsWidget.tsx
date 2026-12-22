@@ -7,6 +7,7 @@ import { pageBox } from "../pages/keepFilled";
 import { SHEET } from "../pages/sheet";
 import { useLinkPress } from "../slate/linkPress";
 import { useInExport } from "../whiteboard/exportStyles";
+import { useRightClick, type MenuItem } from "../widgets/rightClick";
 import { averageRow, boxScoreUrl, questionWords, STAT_NAMES, statmuseUrl, teamOf, type StatGame } from "./espn";
 import { getStats, MAX_SEASONS } from "./getGames";
 import { STATS_TYPE, type StatsShape } from "./StatsShape";
@@ -82,7 +83,8 @@ export function StatsWidget({ shape }: { shape: StatsShape }) {
     return () => ro.disconnect();
   }, [editor, shape.id, drawn, inExport]);
 
-  const own = (e: { stopPropagation: () => void }) => {
+  const own = (e: { stopPropagation: () => void; button?: number }) => {
+    if (e.button === 2) return; // a right-click is not the button's (widgets/rightClick.tsx)
     e.stopPropagation();
     editor.markEventAsHandled(e as never);
   };
@@ -95,6 +97,14 @@ export function StatsWidget({ shape }: { shape: StatsShape }) {
   const question = questionWords({ kind, player, team, opp, last, out });
   const statmuse = shape.props.statmuse || statmuseUrl(question);
   const avg = averageRow(games, stats);
+  // GT-85: the same two items on the table (the card's own menu) and on the title (over the whiteboard's)
+  const menu = () => {
+    const items: MenuItem[] = [];
+    if (!asking && !readonly) items.push({ id: "refresh", label: "Refresh", tip: "Get the numbers from ESPN again", run: ask });
+    items.push({ id: "statmuse", label: "Open on StatMuse", href: statmuse });
+    return items;
+  };
+  useRightClick(shape.id, !inExport, { thing: (el) => (el.closest(".gst-table") ? { title: `${who}${kind === "players" ? " players" : ""}`, items: menu() } : null), widget: menu });
   const z = scale || 1;
   const cols = `repeat(${LEAD + stats.length}, auto)`;
   return (

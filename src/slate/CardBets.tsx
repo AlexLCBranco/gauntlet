@@ -26,7 +26,7 @@ export function useGameBets(date: string, off: boolean): DayGameBets {
 
 const tricode = (t: { teamId?: number } | undefined) => (t?.teamId ? TEAM_BY_ID.get(t.teamId)?.tricode : undefined);
 type Game = CalendarData["games"][number];
-const betsOfGame = (bets: DayGameBets, g: Game | undefined): readonly GameBet[] => (g ? betsOn(bets, tricode(g.awayTeam), tricode(g.homeTeam)) : []);
+export const betsOfGame = (bets: DayGameBets, g: Game | undefined): readonly GameBet[] => (g ? betsOn(bets, tricode(g.awayTeam), tricode(g.homeTeam)) : []);
 
 /** Puts each game's number of bets on its menu button (an attribute: gameBets.css draws it), again when the kit draws its cards again. */
 export function CardBetCounts({ root, data, date, off }: { root: RefObject<HTMLElement | null>; data: CalendarData | undefined; date: string; off: boolean }) {

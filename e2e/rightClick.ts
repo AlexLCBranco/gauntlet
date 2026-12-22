@@ -32,6 +32,7 @@ const seen = (page: Page) => page.evaluate(() => [...((window as any).__seen as 
 
 /** A right-click a little inside `l`; where it was. */
 export async function rightClick(page: Page, l: Locator) {
+  await expect(l).toBeVisible();
   const b = await box(l);
   const at = { x: Math.round(b.x + Math.min(8, b.width / 2)), y: Math.round(b.y + b.height / 2) };
   await page.mouse.click(at.x, at.y, { button: "right" });
@@ -42,8 +43,8 @@ export interface Rules {
   /** A thing in the widget, and what its menu is called. */
   thing: Locator;
   title: string | RegExp;
-  /** A second thing. */
-  other: Locator;
+  /** A second thing (none: the widget has one). */
+  other?: Locator;
   /** The widget's title, and the first of its own items. */
   head: Locator;
   first: string;
@@ -79,9 +80,9 @@ export async function rules(page: Page, r: Rules) {
   await rightClick(page, r.thing);
   await expect(menu(page)).toBeVisible();
   await page.keyboard.press("Escape");
-  await rightClick(page, r.other);
+  await rightClick(page, r.other ?? r.thing);
   await expect(menu(page)).toHaveCount(1);
-  await expect(menu(page).locator("p").first()).not.toHaveText(r.title);
+  if (r.other) await expect(menu(page).locator("p").first()).not.toHaveText(r.title);
   await page.mouse.move(r.empty.x, r.empty.y);
   await page.mouse.wheel(0, 60);
   await expect(menu(page)).toHaveCount(0);

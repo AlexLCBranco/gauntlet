@@ -5,6 +5,7 @@ HANDOFF.md keeps only what is still open.
 
 ## Moved 2026-12-22 (Batch E, GT-84 and GT-85)
 
+GT-77 BUILT (2026-12-21; BT-144 shipped in bettracker v0.202.0): the kit's BetCards takes look "rows" | "cards"; the shape's `layout` prop is that value (migration Rows: every older widget becomes "rows"; GT-53's row / column is gone). DateBar's choice is `betsLayout` ("Show as: Rows · Cards"). e2e: cardsOf / BET (betsStandIn.ts) finds a bet in either look, not a piece's row.
 GT-76 BUILT (2026-12-20; CK-119 shipped in calendarkit v1.170.0): gameBets.css draws the number as the kit button's ::before, box green; CardBets.tsx also sets data-gs-bets-wide (10+ bets). A game after midnight ("(+1)", .ck-dayoff) leaves only ~24 px: the box is tighter there, and with 10+ bets its "(+1)" is 9px. calendarkit pin 76ab5fb (v1.170.0): the fallback kit has the new button too. e2e/gamebets.e2e.ts checks 1, 2 and 28 bets on every card.
 
 ## Moved 2026-12-21 (Batch A, GT-77 and GT-78)

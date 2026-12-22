@@ -16,19 +16,6 @@ Dropped, never built, IDs not to be reused: GT-65 (2026-12-16, the "GAME Spurs @
 
 ## Ready
 
-### GT-85 — Right-click on the Slate, Bets, stat card and Injuries
-**In short:** The same right-click menus work on a game of the Slate, a bet, the stat card and a line of the Injuries widget.
-**Batch:** E
-Blocked: waits for gauntlet GT-77, gauntlet GT-80
-**Why:** same talk as GT-84 (owner, 2026-12-21: "all live widgets would be cool").
-**What:** after GT-84, one widget at a time, each finished and tested before the next. No new actions are invented: a menu only gathers what that thing can already do.
-- A game on any Slate: what its "@" opens (calendarkit's game links), "Board" (not on that game's own board, GT-73), "Your bets" when it has any.
-- A bet row of the Bets widget (GT-77): only what a click on it already does there; if a row does nothing on a click, bets get no menu in this item, and the report says so.
-- The stat card: "Refresh", "Open on StatMuse".
-- A line of the Injuries widget (GT-80): watch / stop watching, and set the status once GT-86 is built.
-- Every rule and test of GT-84 holds on each of them. If a widget's own pop-ups (the Slate's hover, the "@" pop-up) fight the menu, stop on that widget and say what was found.
-**Tests:** GT-84's e2e list, run on each of the four widgets; the Slate's hover and "@" pop-up still work after a right-click menu was opened and closed.
-
 ### GT-86 — A status changed on the Rosters shows on the Injuries widget, and back
 **In short:** Mark a player Out on a game's roster and the day's Injuries list shows it too, and the other way round.
 **Batch:** F

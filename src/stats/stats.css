@@ -29,6 +29,8 @@
 .gst-gap {
   flex: 1;
 }
+/* the table too, its gaps and its average line: a right-click anywhere on it is the card's (GT-85) */
+.gst-table,
 .gst-link {
   pointer-events: auto;
   color: inherit;

@@ -7,6 +7,7 @@ import { DateBar } from "../slate/DateBar";
 import { useLinkPress } from "../slate/linkPress";
 import { stepSlateDate } from "../slate/today";
 import { useInExport } from "../whiteboard/exportStyles";
+import { useRightClick, type MenuItem } from "../widgets/rightClick";
 import { getBetKit, loadBetKit, subscribeBetKit, type BetKit } from "./betKit";
 import { askForWidget, refreshNow, useDay, watchBets } from "./betsData";
 import { dayMonthOf, dayResult, dayTitleOf, isBetsDay, MONEY_SIGN, signedMoney, usableDay, type DayCards, type MoneyKind } from "./betsDay";
@@ -142,7 +143,18 @@ function Bets({
   }, [kit, answer, layout]);
   // GT-53: the day's plus / minus beside the title, over the cards shown (none while they are not)
   const result = useMemo(() => (cards ? dayResult(answer!.cards) : null), [cards, answer]);
-  const own = (e: { stopPropagation: () => void }) => {
+  // GT-85: the widget's own right-click items. A bet has no menu: a click on one does nothing.
+  useRightClick(shape.id, !inExport, {
+    widget: () => {
+      const items: MenuItem[] = [];
+      if (live) items.push({ id: "layout", label: layout === "rows" ? "Show as cards" : "Show as rows", run: () => setBetsLayout(editor, shape.id, layout === "rows" ? "cards" : "rows") });
+      if (refresh && !waiting) items.push({ id: "refresh", label: "Get the bets again", run: refresh });
+      items.push({ id: "open", label: "Open bettracker", href: BETS_URL });
+      return items;
+    },
+  });
+  const own = (e: { stopPropagation: () => void; button?: number }) => {
+    if (e.button === 2) return; // a right-click is not the button's (widgets/rightClick.tsx)
     e.stopPropagation();
     editor.markEventAsHandled(e as never);
   };

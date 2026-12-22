@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-22
+- GT-85 — Right-click on the Slate, Bets, stat card and Injuries
+  Right-click a basketball game on a Slate for its links, its board and your bets on it, an injured player to watch him or stop, and the stat card to refresh it or open StatMuse; each widget's title, and the Bets widget, has its own few choices over copy and paste.
 - GT-84 — Right-click menus inside live widgets (the Rosters first)
   Right-click a player in the Rosters for his own menu (his links, Playing / Questionable / Out, Hide) and nothing else on the whiteboard reacts; right-click the widget's title for Small / Full, "Hide under 10 min" and "Show hidden", with copy and paste under them.
 - GT-83 — Rosters: hide the players who do not matter
