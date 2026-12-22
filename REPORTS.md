@@ -3,6 +3,17 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-22 — Batch C: GT-80
+
+- Built: GT-80, the Injuries widget (button next to Ladder, key U). Who is out or doubtful in the day's games, from ESPN. A star puts a player on top; "Watched only" shows just those; "+ Watch a player" adds one by name.
+- Good to know: ESPN itself only says "Out" or "Day-to-day". Questionable, doubtful and probable are read from its short note; a day-to-day player whose note has none of them shows "Maybe".
+- A full night is a tall list (33 lines on 2026-12-22); "Watched only" is the small version. A day that is over keeps the lines it had.
+- "New" compares with the last time the board was open (away for more than 30 minutes); "Back" stays a day.
+- Fixed before shipping: leaving the tab made the backup save again each time.
+- Tests: unit 431 ✓, injuries e2e 4 ✓. Full e2e: only failures not from this work: bets 40 (new: bettracker v0.221.0, BT-163, keeps a `bettracker:views` note the test does not expect), slate 988 (gauntlet uses calendarkit 1.170.0, /calendar serves 1.184.0), slate 256 ×2, slatemenu 150, slateseries 39, edges 211, perf 63 and 429 (all known before). sportslatehover 132 failed once (117 ms, limit 100), passed alone.
+- Blocked: none. Ideas added: none. To judge by hand: whether the list feels right in size and wording.
+- Batches still waiting: D (GT-81, 82, 83), E (GT-84, 85), F (GT-86, 87), G (GT-88, 89, 90), H (GT-91, 92, 93), I (GT-102, 103).
+
 ## 2026-12-22 — Batch B: GT-79
 
 **Built:** GT-79 (unblocked: bettracker BT-147 shipped, v0.205.0). A "Ladder" button next to Bets lists your open ladders in bettracker by name. A click puts one on the page: its goal bar, its rungs (LIVE or PRE, odds, stakes, result) and what is next. It updates together with the Bets widgets. A click on its name opens the ladder in bettracker in a new tab. A ladder that is over stays as it ended. A ladder deleted in bettracker says so in plain words.
