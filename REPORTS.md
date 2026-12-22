@@ -3,6 +3,20 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-22 — Batch G: GT-88, GT-89, GT-90
+
+- Built: GT-88, the Lines widget: a "Lines" button next to Rosters (key D). Type a line, Enter for the next one, "+ why" under it. Each line shows when you first typed it.
+- Built: GT-89 (unblocked: bettracker BT-158 shipped v0.217.0, gauntlet GT-77 shipped 2026-12-21). On a game board a new Bets widget shows only that game's bets, with your notes under each and "3/5" at the end of the row.
+- Built: GT-90 (unblocked: bettracker BT-159 shipped v0.218.0). Click a note, type, click away: it is saved in bettracker too.
+- My choices: a Bets widget already on a game board keeps the whole day until you press "This game only" in its bar. While that is on, its day can't be changed. A line you empty gets its words back; only × deletes one. A rollover shows only the notes of its bets on this game.
+- My choices: when a note was changed in bettracker, what you typed stays under it as "You wrote: ..." until you press OK. A note that could not be saved is sent again when you come back to the tab, press ⟳ or open the board, not on a timer.
+- The toolbar has one more button: in a window narrower than about 780 px, Stamps waits in the "⋮" menu.
+- Tests: unit 422 ✓ + 42 ✓, new e2e 9 ✓ (two with the real bettracker, run on this PC). Full local e2e, in parts: two parts hit the 10-minute limit, and what they had left passed after. One failure came from this batch, fixed: stats 70, a test that expected the old button order.
+- Failing, known before: bets 40, edges 211, gamebets 216, ladder 197, slate 256 ×2, slate 988, slatemenu 150, slatepin 64, slateseries 39, sportslate 236, perf 63 and 429 (not compared with the code before this batch).
+- Failed once, then passed alone: savedboards 158 and whiteboard 333 (twice each). realdata 292 and slate 1009 were cut off by the limit, then passed.
+- Blocked: none. Ideas added: none. To judge by hand: whether typing in the lines and the notes feels right.
+- Batches still waiting: H (GT-91, 92, 93), I (GT-102, 103), J (GT-104, 105, 106), K (GT-107, 108, 109, 110).
+
 ## 2026-12-22 — Batch F: GT-86, GT-87
 
 - Built: GT-86 (unblocked: gauntlet GT-80 and GT-81 shipped 2026-12-22). A player marked Out or Questionable on a roster is on that day's Injuries with the yellow dot. A click on a status in the Injuries changes it on the roster too, and so does a right-click on the line. The dot clears it in both.
