@@ -7,6 +7,7 @@
 // all of it (`SaveStatus.tsx`). Ctrl+S writes it at once, with a dated
 // copy.
 
+import { countsAsChange } from "./policy";
 import { takeSnapshot } from "./client";
 import { folderState, lastFolderNote, writeLatest, writeToFolder } from "./folder";
 
@@ -143,9 +144,6 @@ let toFolderUntil = 0;
 /** Whether "Saved to folder" shows now (Ctrl+S, 3 s). */
 export const showsSavedToFolder = () => performance.now() < toFolderUntil;
 
-/** Notes that aren't the site's data: written by the save itself. */
-const OWN_KEYS = /^gauntlet:(auto-backup|folder-backup|library)$/;
-
 /**
  * Starts watching for changes on this page: localStorage writes here
  * (Boardkit, Linkkit, the toolbar, the tray), other tabs' writes (the
@@ -157,14 +155,14 @@ export function watchChanges(): () => void {
   const own = { set: Storage.prototype.setItem, remove: Storage.prototype.removeItem };
   Storage.prototype.setItem = function (this: Storage, key: string, value: string) {
     own.set.call(this, key, value);
-    if (this === localStorage && !OWN_KEYS.test(key)) markChanged();
+    if (this === localStorage && countsAsChange(key)) markChanged();
   };
   Storage.prototype.removeItem = function (this: Storage, key: string) {
     own.remove.call(this, key);
-    if (this === localStorage && !OWN_KEYS.test(key)) markChanged();
+    if (this === localStorage && countsAsChange(key)) markChanged();
   };
   const storage = (e: StorageEvent) => {
-    if (e.storageArea === localStorage && !(e.key && OWN_KEYS.test(e.key))) markChanged();
+    if (e.storageArea === localStorage && countsAsChange(e.key)) markChanged();
   };
   const keys = (e: KeyboardEvent) => {
     if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "s") {

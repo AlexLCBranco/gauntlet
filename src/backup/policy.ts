@@ -117,3 +117,8 @@ export function sameDataText(file: BackupFile): string {
   );
   return JSON.stringify({ ...file, createdAt: "", localStorage: local, indexedDB });
 }
+
+/** Notes that aren't the site's data: written by the save itself, or (GT-80) by the Injuries widget each time the tab is left or come back to. */
+const OWN_KEYS = /^gauntlet:(auto-backup|folder-backup|library|injuries:marks|injuries:list:.*)$/;
+/** Whether a write of this localStorage key means there is something new to save (null: all of it was cleared). */
+export const countsAsChange = (key: string | null) => !key || !OWN_KEYS.test(key);

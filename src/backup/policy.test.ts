@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { BackupFile } from "./format";
-import { BUDGET_SHARE, FALLBACK_BUDGET, KEEP_DAILY_DAYS, KEEP_RECENT, MAX_USE_SHARE, byAge, fingerprint, plan, sameDataText } from "./policy";
+import { BUDGET_SHARE, FALLBACK_BUDGET, KEEP_DAILY_DAYS, KEEP_RECENT, MAX_USE_SHARE, byAge, countsAsChange, fingerprint, plan, sameDataText } from "./policy";
 
 const HOUR = 60 * 60 * 1000;
 const MB = 1024 * 1024;
@@ -88,4 +88,9 @@ describe("sameDataText: what counts as a change", () => {
     expect(sameDataText(file({ local: { a: "1", b: "3" } }))).not.toBe(sameDataText(file()));
     expect(sameDataText(file({ other: 2 }))).not.toBe(sameDataText(file()));
   });
+});
+
+it("GT-80: leaving the tab with an Injuries widget is nothing new to save; a player starred is", () => {
+  expect(["gauntlet:injuries:marks", "gauntlet:injuries:list:now", "gauntlet:auto-backup"].map(countsAsChange)).toEqual([false, false, false]);
+  expect(["gauntlet:injuries:watched", "gauntlet:whiteboard:pages", "boardkit:boards", null].map(countsAsChange)).toEqual([true, true, true, true]);
 });
