@@ -258,3 +258,33 @@
   color: #f0c95a;
   font-size: 12px;
 }
+
+/* GT-83: the hidden players' one line, and them while it is open */
+.gro .gro-hidden {
+  grid-column: 1 / -1;
+  justify-self: start;
+  height: 18px;
+  margin-top: 2px;
+  padding: 0;
+  color: #9aa3b2;
+  font-size: 11px;
+}
+.gro .gro-hidden:hover {
+  color: #e6e8ec;
+}
+.gro-row[data-hidden] .gro-name,
+.gro-row[data-hidden] .gro-num {
+  color: #6b7280;
+}
+.gro .gro-show {
+  padding: 0 7px;
+  border: 1px solid #2a2f3a;
+  border-radius: 999px;
+  color: #9aa3b2;
+  font-size: 10px;
+  line-height: 14px;
+}
+.gro .gro-show:hover {
+  border-color: #9aa3b2;
+  color: #e6e8ec;
+}

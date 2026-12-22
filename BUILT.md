@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-22
+- GT-83 — Rosters: hide the players who do not matter
+  "Hide" in a player's menu, or "Hide under 10 min" in the widget's "⋯" menu, takes players off that team's rosters on every board; "5 hidden" at the bottom shows them again, each with "Show" to bring him back.
 - GT-82 — Rosters: a player's links, and "Stats without…"
   A click on a player's name opens StatMuse builder or Hoop Rotations on him, or a question like "Knicks without Brunson"; "Stats without…" under a team lets you tick up to 3 missing players and pick this or last season.
 - GT-81 — Rosters widget

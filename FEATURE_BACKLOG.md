@@ -16,19 +16,6 @@ Dropped, never built, IDs not to be reused: GT-65 (2026-12-16, the "GAME Spurs @
 
 ## Ready
 
-### GT-83 — Rosters: hide the players who do not matter
-**In short:** A player can be hidden from the roster, alone or everyone under 10 minutes a game at once, and stays hidden for that team until you bring him back.
-**Batch:** D
-**Why (owner, 2026-12-21, on the small sketch):** "i should get the option of hidng some of these players cause even if they play it wont matter that much". Asked whether a hidden player stays hidden on every future board of that team until he brings him back: "yeah".
-**What:** after GT-82.
-- "Hide" in a player's name menu takes him off the list.
-- "Hide under 10 min" in the widget's own menu hides every player of both teams under 10 minutes a game, in one click.
-- Hidden players become one small grey line at the bottom of their column: "5 hidden". A click on it shows them again, greyed, each with "Show" to bring one back for good; a second click folds them away.
-- A hidden player who is Out or Questionable stays hidden.
-- Hidden is remembered per team, not per board: hide Akins on one Knicks board and he is hidden on every later Knicks roster, on any page. A roster that has frozen (GT-81) keeps what was hidden on its day.
-- A player hidden by "under 10 min" who later plays 10 or more a game stays hidden; nothing un-hides by itself.
-**Tests:** e2e: hide one; hide under 10; the count line; show again; a second roster of the same team on another page starts with the same players hidden; a frozen roster does not change when the team's hidden list changes later.
-
 ### GT-84 — Right-click menus inside live widgets, built once (the Rosters first)
 **In short:** A right-click on a player in the Rosters opens that player's own menu, and nothing else on the whiteboard reacts.
 **Batch:** E

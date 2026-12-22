@@ -92,5 +92,5 @@ describe("sameDataText: what counts as a change", () => {
 
 it("GT-80: leaving the tab with an Injuries widget is nothing new to save; a player starred is", () => {
   expect(["gauntlet:injuries:marks", "gauntlet:injuries:list:now", "gauntlet:rosters:list:2026-27/NYK", "gauntlet:auto-backup"].map(countsAsChange)).toEqual([false, false, false, false]);
-  expect(["gauntlet:injuries:watched", "gauntlet:player-marks", "gauntlet:whiteboard:pages", "boardkit:boards", null].map(countsAsChange)).toEqual([true, true, true, true, true]);
+  expect(["gauntlet:injuries:watched", "gauntlet:player-marks", "gauntlet:rosters:hidden", "gauntlet:whiteboard:pages", "boardkit:boards", null].map(countsAsChange)).toEqual([true, true, true, true, true, true]);
 });

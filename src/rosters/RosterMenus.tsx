@@ -3,7 +3,7 @@ import { react, type Editor } from "tldraw";
 
 import { InLayer } from "../slate/popLayer";
 import { MAX_WITHOUT, missing, playerLinks, SEASONS, statmuseUrl, tickedFirst, type Season } from "./links";
-import { nickname, STATUS_WORD, type Line } from "./rosters";
+import { nickname, STATUS_WORD, UNDER_MIN, type Line } from "./rosters";
 
 // GT-82: the Rosters widget's small menus, in the layer above the whiteboard, beside the button that opened them.
 
@@ -63,8 +63,8 @@ export function Pop({ editor, button, close, label, testid, children }: { editor
   );
 }
 
-/** What a click on a player's name offers. */
-export function PlayerMenu({ line, team, lines, close }: { line: Line; team: string; lines: readonly Line[]; close: () => void }) {
+/** What a click on a player's name offers; `hide`: GT-83, takes him off the list (none: he can't be hidden here). */
+export function PlayerMenu({ line, team, lines, close, hide }: { line: Line; team: string; lines: readonly Line[]; close: () => void; hide?: () => void }) {
   return (
     <>
       <p>{line.full}</p>
@@ -73,6 +73,20 @@ export function PlayerMenu({ line, team, lines, close }: { line: Line; team: str
           {l.label} ↗
         </a>
       ))}
+      {hide && (
+        <button
+          type="button"
+          role="menuitem"
+          data-testid="rosters-hide"
+          title={`Take ${line.name} off every ${nickname(team)} roster until you bring him back`}
+          onClick={() => {
+            hide();
+            close();
+          }}
+        >
+          Hide
+        </button>
+      )}
     </>
   );
 }
@@ -120,5 +134,26 @@ export function WithoutMenu({ team, lines, close }: { team: string; lines: reado
         <div className="gro-pop-note">Tick a player first.</div>
       )}
     </>
+  );
+}
+
+/** GT-83: the widget's own menu ("⋯"). `left`: how many players under 10 minutes a game still show. */
+export function WidgetMenu({ left, hideUnder, close }: { left: number; hideUnder: () => void; close: () => void }) {
+  return left ? (
+    <button
+      type="button"
+      role="menuitem"
+      data-testid="rosters-hide-under"
+      title={`Hide everyone who plays less than ${UNDER_MIN} minutes a game, on both teams`}
+      onClick={() => {
+        hideUnder();
+        close();
+      }}
+    >
+      Hide under {UNDER_MIN} min
+      <small>{left === 1 ? "1 player" : `${left} players`}</small>
+    </button>
+  ) : (
+    <p data-testid="rosters-hide-none">Everyone under {UNDER_MIN} minutes a game is hidden.</p>
   );
 }

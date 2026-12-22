@@ -129,7 +129,13 @@ export interface Kept {
   readonly late: boolean;
   readonly away: readonly Line[];
   readonly home: readonly Line[];
+  /** GT-83: who was hidden then, on either team (ids). */
+  readonly hidden: readonly number[];
 }
+
+/** GT-83: "Hide under 10 min": who that is. */
+export const UNDER_MIN = 10;
+export const underMin = (lines: readonly Line[]) => lines.filter((l) => l.min < UNDER_MIN);
 
 /** A game is over by then (ms after its start). */
 const GAME_MS = 3 * 3_600_000;

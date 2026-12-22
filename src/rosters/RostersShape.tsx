@@ -60,7 +60,7 @@ export class RostersShapeUtil extends BaseBoxShapeUtil<RostersShape> {
     away: T.string,
     home: T.string,
     full: T.boolean,
-    kept: T.nullable(T.object({ at: T.number, late: T.boolean, away: T.arrayOf(line), home: T.arrayOf(line) })),
+    kept: T.nullable(T.object({ at: T.number, late: T.boolean, away: T.arrayOf(line), home: T.arrayOf(line), hidden: T.arrayOf(T.number) })),
     w: T.number,
     h: T.number,
     scale: T.number,

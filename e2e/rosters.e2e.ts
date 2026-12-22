@@ -247,3 +247,70 @@ test("GT-82: Stats without…: Out ticked, Questionable not, at most three, this
   await expect(line(page, "Mobley")).toHaveAttribute("data-status", "playing");
   await expect(w(page).getByTestId("rosters-without-home")).toHaveCount(0);
 });
+
+const hide = async (page: Page, name: string) => {
+  await line(page, name).getByTestId("rosters-name").click();
+  await page.getByTestId("rosters-hide").click();
+};
+
+test("GT-83: hide one, hide under 10 minutes, look at them, bring one back; the main whiteboard's roster of the team starts with the same ones hidden", async ({ page }) => {
+  await feed(page);
+  await addOnGameBoard(page);
+  await hide(page, "Hart");
+  await expect(line(page, "Hart")).toHaveCount(0);
+  await expect(w(page).getByTestId("rosters-hidden-away")).toHaveText("1 hidden");
+  await expect(w(page).getByTestId("rosters-hidden-home")).toHaveCount(0);
+
+  await w(page).getByTestId("rosters-more").click();
+  await expect(page.getByTestId("rosters-hide-under")).toHaveText("Hide under 10 min10 players");
+  await page.getByTestId("rosters-hide-under").click();
+  // Clarkson, Knecht, Dadiet, Nickel, Akins and Hart; Enaruna, Austin, Diop, Udeh Jr. and Tomlin
+  await expect(w(page).getByTestId("rosters-hidden-away")).toHaveText("6 hidden");
+  await expect(w(page).getByTestId("rosters-hidden-home")).toHaveText("5 hidden");
+  await expect(w(page).getByTestId("rosters-line")).toHaveCount(25);
+  await noScroll(page);
+  await w(page).getByTestId("rosters-more").click();
+  await expect(page.getByTestId("rosters-hide-none")).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  // seen again, greyed; Hart is brought back for good; a second click folds the others away
+  await w(page).getByTestId("rosters-hidden-away").click();
+  await expect(w(page).getByTestId("rosters-show")).toHaveCount(6);
+  await line(page, "Hart").getByTestId("rosters-show").click();
+  await expect(w(page).getByTestId("rosters-hidden-away")).toHaveText("5 hidden");
+  expect((await names(page, "away")).slice(0, 3)).toEqual(["Anunoby", "Towns", "Hart"]);
+  await w(page).getByTestId("rosters-hidden-away").click();
+  await expect(w(page).getByTestId("rosters-show")).toHaveCount(0);
+  await expect(line(page, "Akins")).toHaveCount(0);
+
+  // another page, another document: the same players hidden from the start
+  await page.goto("/");
+  await page.waitForFunction(() => "editor" in window);
+  await page.getByTestId("tools.rosters").click();
+  await page.getByTestId("rosters-picker").locator(`[data-game="${GAME}"]`).click();
+  await expect(w(page).getByTestId("rosters-hidden-away")).toHaveText("5 hidden", { timeout: 20_000 });
+  await expect(w(page).getByTestId("rosters-line")).toHaveCount(26);
+});
+
+test("GT-83: a hidden player who is out stays hidden; a roster that has stopped keeps who was hidden on its day", async ({ page }) => {
+  await feed(page);
+  await addOnGameBoard(page);
+  await hide(page, "Brunson");
+  await expect(line(page, "Brunson")).toHaveCount(0);
+  await expect(w(page).getByTestId("rosters-cut")).toHaveCount(0);
+  await expect.poll(async () => (await shapes(page))[0].props.kept.hidden).toEqual([1628973]);
+  await whiteboardSaved(page, GAME_DB);
+  // the team's hidden list changes after the game: Towns too, Brunson no more
+  const tip = (await shapes(page))[0].props.tip as number;
+  await page.evaluate(() => localStorage.setItem("gauntlet:rosters:hidden", JSON.stringify({ NYK: [1626157] })));
+  await page.clock.setSystemTime(new Date(tip + 20 * 3_600_000));
+  await page.reload();
+  await expect(w(page).getByTestId("rosters-hidden-away")).toHaveText("1 hidden", { timeout: 20_000 });
+  await expect(line(page, "Towns")).toHaveCount(1);
+  await w(page).getByTestId("rosters-hidden-away").click();
+  await expect(line(page, "Brunson")).toHaveCount(1);
+  await expect(w(page).getByTestId("rosters-show")).toHaveCount(0);
+  await expect(w(page).getByTestId("rosters-more")).toHaveCount(0);
+  await line(page, "Towns").getByTestId("rosters-name").click();
+  await expect(page.getByTestId("rosters-hide")).toHaveCount(0);
+});

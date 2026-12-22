@@ -12,9 +12,10 @@ import { useInExport } from "../whiteboard/exportStyles";
 import { setMark, useDayMarks } from "./marks";
 import { useButtonPress } from "./press";
 import { askRoster, useRoster } from "./rosterData";
+import { setHidden, useHidden } from "./hidden";
 import { missing } from "./links";
-import { PlayerMenu, Pop, WithoutMenu } from "./RosterMenus";
-import { asOf, nextMark, nickname, rosterKey, seasonOf, STATUS_WORD, teamColor, teamLines, type Line } from "./rosters";
+import { PlayerMenu, Pop, WidgetMenu, WithoutMenu } from "./RosterMenus";
+import { asOf, nextMark, nickname, rosterKey, seasonOf, STATUS_WORD, teamColor, teamLines, underMin, type Line } from "./rosters";
 import { ROSTERS_TYPE, type RostersShape } from "./RostersShape";
 import "./rosters.css";
 
@@ -54,7 +55,7 @@ export default function RostersWidget({ shape }: { shape: RostersShape }) {
 
 function KeptRosters({ shape, readonly }: { shape: RostersShape; readonly: boolean }) {
   const { kept, day, tip } = shape.props;
-  return <Rosters shape={shape} readonly={readonly} away={kept?.away} home={kept?.home} message={kept ? "" : "This roster was not loaded when the board was saved."} note={kept ? asOf(kept, { day, tip }, slateDayOf, shortDay) : ""} />;
+  return <Rosters shape={shape} readonly={readonly} away={kept?.away} home={kept?.home} hidden={kept?.hidden} message={kept ? "" : "This roster was not loaded when the board was saved."} note={kept ? asOf(kept, { day, tip }, slateDayOf, shortDay) : ""} />;
 }
 
 function LiveRosters({ shape, started }: { shape: RostersShape; started: boolean }) {
@@ -81,6 +82,8 @@ function LiveRosters({ shape, started }: { shape: RostersShape; started: boolean
   const [a, h] = [useRoster(keyA), useRoster(keyH)];
   const hurt = useInjuries();
   const marks = useDayMarks(day);
+  const [hiddenA, hiddenH] = [useHidden(away), useHidden(home)];
+  const hidden = useMemo(() => [...hiddenA, ...hiddenH], [hiddenA, hiddenH]);
   const lines = useMemo(() => {
     if (!a.answer || !h.answer) return null;
     const list = hurt.answer?.players ?? [];
@@ -95,12 +98,12 @@ function LiveRosters({ shape, started }: { shape: RostersShape; started: boolean
     if (!lines || !hurt.answer || inExport || !known || (started && !fresh)) return;
     const was = p.kept;
     const at = Date.now();
-    const same = !!was && JSON.stringify([was.away, was.home]) === JSON.stringify([lines.away, lines.home]);
+    const same = !!was && JSON.stringify([was.away, was.home, was.hidden]) === JSON.stringify([lines.away, lines.home, hidden]);
     // the same lines, seen again on a later day: only the day changes
     if (same && (!fresh || slateDayOf(was.at) === slateDayOf(at))) return;
-    const kept = { at, late: started, ...lines };
+    const kept = { at, late: started, ...lines, hidden };
     editor.run(() => editor.updateShape<RostersShape>({ id: shape.id, type: ROSTERS_TYPE, props: { kept } }), { history: "ignore" });
-  }, [editor, shape.id, p.kept, lines, hurt.answer, fresh, known, started, inExport]);
+  }, [editor, shape.id, p.kept, lines, hidden, hurt.answer, fresh, known, started, inExport]);
 
   const down = a.status === "failed" || h.status === "failed";
   const waiting = !!a.waiting || !!h.waiting || !!hurt.waiting;
@@ -125,7 +128,7 @@ function LiveRosters({ shape, started }: { shape: RostersShape; started: boolean
   let trouble = "";
   if (lines && down) trouble = "Hoop Rotations did not answer. This is the last roster it gave.";
   else if (lines && hurt.status === "failed") trouble = hurt.answer ? "ESPN did not answer. Who is out is from its last list." : "ESPN did not answer, so nobody is marked Out yet.";
-  return <Rosters shape={shape} teams={[away, home]} away={lines?.away} home={lines?.home} message={message} trouble={trouble} retry={failed || trouble ? retry : undefined} waiting={waiting} markDay={day} />;
+  return <Rosters shape={shape} teams={[away, home]} away={lines?.away} home={lines?.home} hidden={hidden} message={message} trouble={trouble} retry={failed || trouble ? retry : undefined} waiting={waiting} markDay={day} />;
 }
 
 function Rosters({
@@ -133,6 +136,7 @@ function Rosters({
   teams = [shape.props.away, shape.props.home],
   away,
   home,
+  hidden = [],
   message,
   note = "",
   trouble = "",
@@ -145,6 +149,8 @@ function Rosters({
   teams?: readonly [string, string];
   away?: readonly Line[];
   home?: readonly Line[];
+  /** GT-83: who is hidden, on either team. */
+  hidden?: readonly number[];
   /** Said instead of the lines. */
   message: string;
   /** When a roster that has stopped is from. */
@@ -153,7 +159,7 @@ function Rosters({
   trouble?: string;
   retry?: () => void;
   waiting?: boolean;
-  /** The day a click on a status marks; none: the statuses can't be changed. */
+  /** The day a click on a status marks; none: neither the statuses nor who is hidden can be changed. */
   markDay?: string;
   readonly?: boolean;
 }) {
@@ -162,7 +168,7 @@ function Rosters({
   const content = useRef<HTMLDivElement>(null);
   const { scale, full } = shape.props;
   /** The menu that is open (GT-82), beside `button`. */
-  const [menu, setMenu] = useState<{ kind: "player" | "without"; side: string; player?: number; button: HTMLElement } | null>(null);
+  const [menu, setMenu] = useState<{ kind: "player" | "without" | "widget"; side?: string; player?: number; button: HTMLElement } | null>(null);
   const close = () => setMenu(null);
   const drawn = !!away || (!!message && !message.endsWith("…"));
 
@@ -177,10 +183,10 @@ function Rosters({
     return () => ro.disconnect();
   }, [editor, shape.id, drawn, inExport, readonly]);
 
-  const sides = [
-    { side: "away", team: teams[0], lines: away ?? [] },
-    { side: "home", team: teams[1], lines: home ?? [] },
-  ];
+  /** The teams whose hidden players are looked at now. */
+  const [open, setOpen] = useState<readonly string[]>([]);
+  const sideOf = (side: "away" | "home", team: string, all: readonly Line[]) => ({ side, team, all, lines: all.filter((l) => !hidden.includes(l.id)), off: all.filter((l) => hidden.includes(l.id)) });
+  const sides = [sideOf("away", teams[0], away ?? []), sideOf("home", teams[1], home ?? [])];
   const handlers = useButtonPress(editor, (what, button) => {
     if (what === "size") {
       editor.markHistoryStoppingPoint("roster size");
@@ -188,19 +194,22 @@ function Rosters({
       return;
     }
     if (what === "retry") return retry?.();
+    if (what === "widget") return setMenu(menu?.button === button ? null : { kind: "widget", button });
     const at = button.closest<HTMLElement>("[data-player]");
     const s = sides.find((x) => x.side === (at ?? button).dataset.side);
     if (s && what === "without") return setMenu(menu?.button === button ? null : { kind: "without", side: s.side, button });
-    const line = s?.lines.find((l) => String(l.id) === at?.dataset.player);
+    if (s && what === "hidden") return setOpen(open.includes(s.side) ? open.filter((x) => x !== s.side) : [...open, s.side]);
+    const line = s?.all.find((l) => String(l.id) === at?.dataset.player);
     if (!s || !line) return;
     if (what === "menu") return setMenu(menu?.button === button ? null : { kind: "player", side: s.side, player: line.id, button });
     if (!markDay) return;
+    if (what === "show") setHidden(s.team, [line.id], false);
     if (what === "mark") setMark(markDay, s.team, line, nextMark(line.status));
     if (what === "unmark") setMark(markDay, s.team, line, null);
   });
 
   const menuSide = menu && sides.find((s) => s.side === menu.side);
-  const menuLine = menuSide?.lines.find((l) => l.id === menu?.player);
+  const menuLine = menuSide?.all.find((l) => l.id === menu?.player);
 
   return (
     <div
@@ -222,10 +231,16 @@ function Rosters({
           {sides.map((s) => (
             <div key={s.side} className="gro-team" data-testid={`rosters-${s.side}`}>
               <b style={{ borderColor: teamColor(s.team) }}>{nickname(s.team)}</b>
-              {!s.lines.length && <div className="gro-msg">No games played yet this season.</div>}
+              {!s.all.length && <div className="gro-msg">No games played yet this season.</div>}
               {s.lines.map((l, i) => (
                 <PlayerLine key={l.id} line={l} side={s.side} full={full} cut={l.status === "out" && i > 0 && s.lines[i - 1]!.status !== "out"} canMark={!!markDay} />
               ))}
+              {s.off.length > 0 && (
+                <button type="button" className="gro-hidden" data-do="hidden" data-side={s.side} data-testid={`rosters-hidden-${s.side}`} aria-expanded={open.includes(s.side)} title={open.includes(s.side) ? "Fold them away again" : "See who is hidden"}>
+                  {s.off.length} hidden
+                </button>
+              )}
+              {open.includes(s.side) && s.off.map((l) => <PlayerLine key={l.id} line={l} side={s.side} full={full} cut={false} canMark={!!markDay} hidden />)}
               {!inExport && missing(s.lines).length > 0 && (
                 <button type="button" className="gro-without" data-do="without" data-side={s.side} data-testid={`rosters-without-${s.side}`} title={`How the ${nickname(s.team)} do without the players who are out`}>
                   Stats without…
@@ -244,15 +259,25 @@ function Rosters({
             {waiting ? "Trying again in a few seconds…" : "Try again"}
           </button>
         )}
+        {!message && markDay && !inExport && (
+          <button type="button" className="gro-size" data-do="widget" data-testid="rosters-more" title="More" aria-label="More">
+            ⋯
+          </button>
+        )}
         {!message && !readonly && !inExport && (
           <button type="button" className="gro-size" data-do="size" data-testid="rosters-size" title={full ? "Last names only" : "Full names, games played, and why someone is out"}>
             {full ? "Small" : "Full"}
           </button>
         )}
       </div>
+      {menu?.kind === "widget" && !inExport && (
+        <Pop editor={editor} button={menu.button} close={close} label="More" testid="rosters-menu-widget">
+          <WidgetMenu left={sides.reduce((n, s) => n + underMin(s.lines).length, 0)} hideUnder={() => sides.forEach((s) => setHidden(s.team, underMin(s.lines).map((l) => l.id), true))} close={close} />
+        </Pop>
+      )}
       {menu && menuSide && !inExport && (menu.kind === "without" || menuLine) && (
         <Pop key={`${menu.kind} ${menu.side} ${menu.player}`} editor={editor} button={menu.button} close={close} label={menuLine?.full ?? "Stats without"} testid={`rosters-menu-${menu.kind}`}>
-          {menuLine ? <PlayerMenu line={menuLine} team={menuSide.team} lines={menuSide.lines} close={close} /> : <WithoutMenu team={menuSide.team} lines={menuSide.lines} close={close} />}
+          {menuLine ? <PlayerMenu line={menuLine} team={menuSide.team} lines={menuSide.lines} close={close} hide={markDay && menuSide.lines.includes(menuLine) ? () => setHidden(menuSide.team, [menuLine.id], true) : undefined} /> : <WithoutMenu team={menuSide.team} lines={menuSide.lines} close={close} />}
         </Pop>
       )}
     </div>
@@ -261,7 +286,7 @@ function Rosters({
 
 const TIP: Record<"playing" | "questionable" | "out", string> = { playing: "that he plays", questionable: "him Questionable", out: "him Out" };
 
-function PlayerLine({ line: l, side, full, cut, canMark }: { line: Line; side: string; full: boolean; cut: boolean; canMark: boolean }) {
+function PlayerLine({ line: l, side, full, cut, canMark, hidden }: { line: Line; side: string; full: boolean; cut: boolean; canMark: boolean; hidden?: boolean }) {
   const word = STATUS_WORD(l.status);
   const tip = l.status ? STATUS[l.status].tip : "He plays.";
   const pill = (
@@ -273,18 +298,23 @@ function PlayerLine({ line: l, side, full, cut, canMark }: { line: Line; side: s
   return (
     <>
       {cut && <div className="gro-cut" data-testid="rosters-cut" />}
-      <div className="gro-row" data-testid="rosters-line" data-side={side} data-player={l.id} data-status={l.status || "playing"} data-mine={l.mine || undefined}>
+      <div className="gro-row" data-testid="rosters-line" data-side={side} data-player={l.id} data-status={l.status || "playing"} data-mine={l.mine || undefined} data-hidden={hidden || undefined}>
         <button type="button" className="gro-name" data-do="menu" data-testid="rosters-name" title={`${l.full}: open his stats`}>
           {full ? l.full : l.name}
         </button>
         <span className="gro-status">
-          {l.mine &&
+          {hidden && canMark && (
+            <button type="button" className="gro-show" data-do="show" data-testid="rosters-show" title={`Put ${l.name} back on the list`}>
+              Show
+            </button>
+          )}
+          {!hidden && l.mine &&
             (canMark ? (
               <button type="button" className="gro-dot" data-do="unmark" data-testid="rosters-dot" title="You set this. Click to go back to what ESPN says." aria-label={`Go back to what ESPN says about ${l.full}`} />
             ) : (
               <span className="gro-dot" data-testid="rosters-dot" title="You set this." />
             ))}
-          {canMark ? (
+          {hidden ? null : canMark ? (
             <button type="button" className="gro-mark" data-do="mark" data-testid="rosters-status" title={`${tip} Click to mark ${TIP[nextMark(l.status)]}.`} aria-label={`${l.full}: ${word}`}>
               {pill}
             </button>
