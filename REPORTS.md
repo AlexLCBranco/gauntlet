@@ -3,6 +3,15 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-22 — Batch B: GT-79
+
+**Built:** GT-79 (unblocked: bettracker BT-147 shipped, v0.205.0). A "Ladder" button next to Bets lists your open ladders in bettracker by name. A click puts one on the page: its goal bar, its rungs (LIVE or PRE, odds, stakes, result) and what is next. It updates together with the Bets widgets. A click on its name opens the ladder in bettracker in a new tab. A ladder that is over stays as it ended. A ladder deleted in bettracker says so in plain words.
+**My choices:** the key for it is J. bettracker decides how wide the ladder is drawn (about 600 pixels at 100%); the corners make it smaller or bigger. The toolbar has one button more, so in a window narrower than about 650 pixels Stamps waits in the "⋮" menu.
+**Also fixed:** the check for test browsers left open stopped working while a program with an odd sign in its command line was running. It has a test now.
+**Tests:** unit 377 ✓ + 27 ✓. New: ladder.e2e.ts 6 ✓, one of them with the real bettracker and a throwaway ladder. Full local e2e, in parts; one part hit the 10-minute limit, and its unfinished tests were run after. Still failing, all in earlier reports: edges 211, slatemenu 150, slateseries 39, slate 256 ×2, slate 988 (calendarkit is v1.184.0, the spare copy here is v1.170.0), perf 63 and 429. Failed, then passed alone: realdata 292 (too slow in the long part) and perf 266 (27, limit 25).
+**Test by hand:** nothing.
+**Batches waiting:** C (GT-80), D (GT-81, 82, 83), E (GT-84, 85), F (GT-86, 87), G (GT-88, 89, 90), H (GT-91, 92, 93).
+
 ## 2026-12-21 — Batch A: GT-77, GT-78
 
 **Built:** GT-77 (unblocked: bettracker BT-144 shipped, v0.202.0). The Bets widget shows a day as one list of even rows, each saying LIVE or PRE. Bets widgets already on your pages show rows too. "Show as: Rows · Cards" in the widget's bar brings the cards back. The day's plus / minus, the day arrows and all kinds of money are as before.
