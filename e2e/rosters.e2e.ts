@@ -37,7 +37,7 @@ test("one click on a game board adds it: both teams in minutes order, Out at the
   await noScroll(page);
 
   await w(page).getByTestId("rosters-size").click();
-  await expect(line(page, "Jalen Brunson").locator("> span")).toHaveText(["Jalen Brunson", "Out · wrist soreness", "28 games", "35.3 min"]);
+  await expect(line(page, "Jalen Brunson").locator("> *")).toHaveText(["Jalen Brunson", "Out · wrist soreness", "28 games", "35.3 min"]);
   await noScroll(page);
   await w(page).getByTestId("rosters-size").click();
   await expect(line(page, "Brunson").locator(".gro-name")).toHaveText("Brunson");
@@ -174,4 +174,76 @@ test("on the main whiteboard it asks which game of the page's day", async ({ pag
   await expect(w(page)).toHaveAttribute("data-game", GAME);
   await page.keyboard.press("Control+z");
   await expect(w(page)).toHaveCount(0);
+});
+
+/** What is under the pointer when a link is clicked: caught, not followed. */
+async function opened(page: Page, testid: string) {
+  await page.context().route(/^https:\/\/(statmuse-builder|rotationkit)\.vercel\.app\//, (r) => r.fulfill({ contentType: "text/html", body: "<title>out</title>" }));
+  const [tab] = await Promise.all([page.context().waitForEvent("page"), page.getByTestId(testid).click()]);
+  await tab.waitForLoadState("commit");
+  const url = tab.url();
+  await tab.close();
+  return url;
+}
+const SM = "https://statmuse-builder.vercel.app/";
+const menu = (page: Page) => page.getByTestId("rosters-menu-player");
+
+test("GT-82: a click on a name opens his links, without picking the widget; Escape, a press elsewhere and a second click close it", async ({ page }) => {
+  await feed(page);
+  await addOnGameBoard(page);
+  await page.keyboard.press("Escape");
+  await line(page, "Towns").getByTestId("rosters-name").click();
+  await expect(menu(page).locator("a")).toHaveText(["StatMuse builder ↗", "Hoop Rotations ↗", "Towns without Brunson ↗"]);
+  expect(await page.evaluate(() => (window as any).editor.getSelectedShapeIds().length)).toBe(0);
+  expect(await opened(page, "rosters-link-without")).toBe(SM + "?player=Karl-Anthony%20Towns&without=Jalen%20Brunson");
+  await expect(menu(page)).toHaveCount(0);
+
+  await line(page, "Dadiet").getByTestId("rosters-name").click();
+  expect(await opened(page, "rosters-link-rotations")).toBe("https://rotationkit.vercel.app/player?name=Pac%C3%B4me%20Dadiet");
+  await line(page, "Brunson").getByTestId("rosters-name").click();
+  await expect(menu(page).locator("a").last()).toHaveText("Knicks without Brunson ↗");
+  expect(await opened(page, "rosters-link-without")).toBe(SM + "?player=Knicks&without=Jalen%20Brunson");
+
+  const name = line(page, "Hart").getByTestId("rosters-name");
+  await name.click();
+  await page.keyboard.press("Escape");
+  await expect(menu(page)).toHaveCount(0);
+  await name.click();
+  await expect(menu(page)).toBeVisible();
+  await name.click();
+  await expect(menu(page)).toHaveCount(0);
+  await name.click();
+  await page.mouse.click(60, 900);
+  await expect(menu(page)).toHaveCount(0);
+});
+
+test("GT-82: Stats without…: Out ticked, Questionable not, at most three, this or last season; no button when nobody is out", async ({ page }) => {
+  await feed(page);
+  await addOnGameBoard(page);
+  await line(page, "Hart").getByTestId("rosters-status").click();
+  await w(page).getByTestId("rosters-without-away").click();
+  const box = page.getByTestId("rosters-menu-without");
+  const ticks = () => box.locator("input").evaluateAll((els) => els.map((e) => (e as HTMLInputElement).checked));
+  await expect(box.getByTestId("rosters-without-player")).toHaveText(["BrunsonOut", "HartQuestionable"]);
+  expect(await ticks()).toEqual([true, false]);
+  await box.locator("label").nth(1).click();
+  await box.getByTestId("rosters-without-last").click();
+  expect(await opened(page, "rosters-without-go")).toBe(SM + "?player=Knicks&without=Jalen%20Brunson&without=Josh%20Hart&period=last%20season");
+  await expect(box).toHaveCount(0);
+
+  // a fourth name is refused
+  for (const n of ["Towns", "Bridges"]) await line(page, n).getByTestId("rosters-status").click();
+  await w(page).getByTestId("rosters-without-away").click();
+  for (const i of [1, 2]) await box.locator("label").nth(i).click();
+  await expect(box.getByTestId("rosters-without-full")).toHaveCount(0);
+  await box.locator("label").nth(3).click();
+  await expect(box.getByTestId("rosters-without-full")).toHaveText("StatMuse builder takes 3 names.");
+  expect(await ticks()).toEqual([true, true, true, false]);
+  await page.keyboard.press("Escape");
+
+  // Mobley, the Cavaliers' only one, plays after all
+  await expect(w(page).getByTestId("rosters-without-home")).toBeVisible();
+  for (const _ of [1, 2]) await line(page, "Mobley").getByTestId("rosters-status").click();
+  await expect(line(page, "Mobley")).toHaveAttribute("data-status", "playing");
+  await expect(w(page).getByTestId("rosters-without-home")).toHaveCount(0);
 });

@@ -1,4 +1,4 @@
-import type { Injury, Status } from "../injuries/injuries";
+import { STATUS, type Injury, type Status } from "../injuries/injuries";
 import { teamAbbr, teamOf } from "../stats/espn";
 
 // Pure, no tldraw, no fetch; tested in rosters.test.ts. GT-81: what the Rosters widget shows, from the site's short copy
@@ -95,6 +95,8 @@ export type DayMarks = Readonly<Record<string, OwnMark>>;
 
 /** What a line shows: "" = he plays. ESPN's in-between words ("Doubtful", "Maybe") stay as ESPN says them. */
 export type LineStatus = "" | Status;
+/** "Out", "Questionable"; "Playing" for nothing wrong. */
+export const STATUS_WORD = (s: LineStatus) => (s ? STATUS[s].word : "Playing");
 /** What a click on a status makes of it: playing → questionable → out → playing. */
 export const nextMark = (s: LineStatus): Mark => (s === "" ? "questionable" : s === "out" ? "playing" : "out");
 

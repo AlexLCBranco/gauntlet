@@ -12,7 +12,9 @@ import { useInExport } from "../whiteboard/exportStyles";
 import { setMark, useDayMarks } from "./marks";
 import { useButtonPress } from "./press";
 import { askRoster, useRoster } from "./rosterData";
-import { asOf, nextMark, nickname, rosterKey, seasonOf, teamColor, teamLines, type Line } from "./rosters";
+import { missing } from "./links";
+import { PlayerMenu, Pop, WithoutMenu } from "./RosterMenus";
+import { asOf, nextMark, nickname, rosterKey, seasonOf, STATUS_WORD, teamColor, teamLines, type Line } from "./rosters";
 import { ROSTERS_TYPE, type RostersShape } from "./RostersShape";
 import "./rosters.css";
 
@@ -159,6 +161,9 @@ function Rosters({
   const inExport = useInExport();
   const content = useRef<HTMLDivElement>(null);
   const { scale, full } = shape.props;
+  /** The menu that is open (GT-82), beside `button`. */
+  const [menu, setMenu] = useState<{ kind: "player" | "without"; side: string; player?: number; button: HTMLElement } | null>(null);
+  const close = () => setMenu(null);
   const drawn = !!away || (!!message && !message.endsWith("…"));
 
   // Keep the box the size of what is drawn: the first time (scale 0) it is fitted to the window.
@@ -184,12 +189,18 @@ function Rosters({
     }
     if (what === "retry") return retry?.();
     const at = button.closest<HTMLElement>("[data-player]");
-    const s = sides.find((x) => x.side === at?.dataset.side);
+    const s = sides.find((x) => x.side === (at ?? button).dataset.side);
+    if (s && what === "without") return setMenu(menu?.button === button ? null : { kind: "without", side: s.side, button });
     const line = s?.lines.find((l) => String(l.id) === at?.dataset.player);
-    if (!s || !line || !markDay) return;
+    if (!s || !line) return;
+    if (what === "menu") return setMenu(menu?.button === button ? null : { kind: "player", side: s.side, player: line.id, button });
+    if (!markDay) return;
     if (what === "mark") setMark(markDay, s.team, line, nextMark(line.status));
     if (what === "unmark") setMark(markDay, s.team, line, null);
   });
+
+  const menuSide = menu && sides.find((s) => s.side === menu.side);
+  const menuLine = menuSide?.lines.find((l) => l.id === menu?.player);
 
   return (
     <div
@@ -215,6 +226,11 @@ function Rosters({
               {s.lines.map((l, i) => (
                 <PlayerLine key={l.id} line={l} side={s.side} full={full} cut={l.status === "out" && i > 0 && s.lines[i - 1]!.status !== "out"} canMark={!!markDay} />
               ))}
+              {!inExport && missing(s.lines).length > 0 && (
+                <button type="button" className="gro-without" data-do="without" data-side={s.side} data-testid={`rosters-without-${s.side}`} title={`How the ${nickname(s.team)} do without the players who are out`}>
+                  Stats without…
+                </button>
+              )}
             </div>
           ))}
         </div>
@@ -234,6 +250,11 @@ function Rosters({
           </button>
         )}
       </div>
+      {menu && menuSide && !inExport && (menu.kind === "without" || menuLine) && (
+        <Pop key={`${menu.kind} ${menu.side} ${menu.player}`} editor={editor} button={menu.button} close={close} label={menuLine?.full ?? "Stats without"} testid={`rosters-menu-${menu.kind}`}>
+          {menuLine ? <PlayerMenu line={menuLine} team={menuSide.team} lines={menuSide.lines} close={close} /> : <WithoutMenu team={menuSide.team} lines={menuSide.lines} close={close} />}
+        </Pop>
+      )}
     </div>
   );
 }
@@ -241,7 +262,7 @@ function Rosters({
 const TIP: Record<"playing" | "questionable" | "out", string> = { playing: "that he plays", questionable: "him Questionable", out: "him Out" };
 
 function PlayerLine({ line: l, side, full, cut, canMark }: { line: Line; side: string; full: boolean; cut: boolean; canMark: boolean }) {
-  const word = l.status ? STATUS[l.status].word : "Playing";
+  const word = STATUS_WORD(l.status);
   const tip = l.status ? STATUS[l.status].tip : "He plays.";
   const pill = (
     <span className="gro-pill">
@@ -253,9 +274,9 @@ function PlayerLine({ line: l, side, full, cut, canMark }: { line: Line; side: s
     <>
       {cut && <div className="gro-cut" data-testid="rosters-cut" />}
       <div className="gro-row" data-testid="rosters-line" data-side={side} data-player={l.id} data-status={l.status || "playing"} data-mine={l.mine || undefined}>
-        <span className="gro-name" title={l.full}>
+        <button type="button" className="gro-name" data-do="menu" data-testid="rosters-name" title={`${l.full}: open his stats`}>
           {full ? l.full : l.name}
-        </span>
+        </button>
         <span className="gro-status">
           {l.mine &&
             (canMark ? (

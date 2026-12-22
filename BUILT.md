@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-22
+- GT-82 — Rosters: a player's links, and "Stats without…"
+  A click on a player's name opens StatMuse builder or Hoop Rotations on him, or a question like "Knicks without Brunson"; "Stats without…" under a team lets you tick up to 3 missing players and pick this or last season.
 - GT-81 — Rosters widget
   A "Rosters" button next to Injuries (key O) puts both teams of a game on the page, most minutes first, with who is Out or Questionable; a click on a mark changes it, "Full" shows full names, games and why, and from the game's start on it stays as it was.
 - GT-80 — Injuries widget

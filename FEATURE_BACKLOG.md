@@ -16,20 +16,6 @@ Dropped, never built, IDs not to be reused: GT-65 (2026-12-16, the "GAME Spurs @
 
 ## Ready
 
-### GT-82 — Rosters: a player's links, and "stats without" the players who are out
-**In short:** A click on a player's name opens StatMuse builder or Hoop Rotations on him, and one more click asks "Knicks without Brunson".
-**Batch:** D
-**Why (owner, 2026-12-21):** "i think i should be able to easily search that player on statmuse builder and also their page on hoop rotations" and "if a player is out or questionable i should be able get the option quickly going to statmuse builder with the search 'team x stats withot x player this season' that has a lot of branches like multiple players being out". On last season: "last season might work like on this particular game but its gonna vary a lot ... a team like the knicks didnt change much but theres other teams where last seasons stuff wont help a lot".
-**What:** after GT-81. Every link opens in a new tab. Nothing is built in the other two apps: both already take these addresses (read by Claude chat, 2026-12-21).
-- A click on a player's name opens a small menu:
-  - "StatMuse builder" → `https://statmuse-builder.vercel.app/?player=<full name>` (statmuse-builder `src/domain/url.ts`: every box has a name in the address).
-  - "Hoop Rotations" → `https://rotationkit.vercel.app/player?name=<full name>` (rotationkit `src/app/route.ts`: a player by full name, made for links from other apps).
-  - When he is Out or Questionable: "Knicks without Brunson" → `?player=<team nickname>&without=<full name>` (a team's nickname in the Player box makes a team question, statmuse-builder `src/domain/query.ts` `playerBoxTeam`; nicknames are `TEAMS` in `src/domain/options.ts`).
-  - When he is playing and team-mates are Out: "Towns without Brunson" → `?player=<his full name>&without=<each Out team-mate>`, at most 3 (statmuse-builder `MAX_NAMES` is 3; with more than 3 Out, the 3 with the most minutes a game).
-- Under each column a small button, "Stats without…". It opens a short list of that team's Out and Questionable players with tick boxes: Out ticked, Questionable not, at most 3 ticked (a 4th tick is refused with one plain line: "StatMuse builder takes 3 names"). A switch "This season / Last season", This season first. "Go" opens the team question with the ticked names (`&without=A&without=B`). The season goes in the `period` box of the address: read its exact values from `PERIOD_OPTIONS` in statmuse-builder `src/domain/options.ts`, never guess one. The button is not shown for a team with nobody Out or Questionable.
-- Names go in the address as NBA.com spells them (what the roster already has), accents included and encoded.
-**Tests:** unit: each address for a player with an accent, a "Jr.", one name out, three names out, last season. e2e: the menu on a playing player and on an Out player; "Stats without…" with two ticks opens the expected address (caught, not followed); no button when nobody is out.
-
 ### GT-83 — Rosters: hide the players who do not matter
 **In short:** A player can be hidden from the roster, alone or everyone under 10 minutes a game at once, and stays hidden for that team until you bring him back.
 **Batch:** D
