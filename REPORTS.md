@@ -3,6 +3,17 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-22 — Batch D: GT-81, GT-82, GT-83
+
+- Built: GT-81 (unblocked: gauntlet GT-80 shipped 2026-12-22), the Rosters widget (button next to Injuries, key O). Both teams of a game, players in order of minutes, with who is out. GT-82: a player's links, and "Stats without" the players who are out. GT-83: hide the players who do not matter.
+- My choices: ESPN's in-between words (Doubtful, Probable, Maybe) show as ESPN says them, in yellow, and count as "may not play" for the links; a click on one goes to Out. Lines last seen on an earlier day say "As of 19 Dec". A board first opened during the game says "Saved after the start". Hidden players are left out of "Stats without" and "X without Y". "Hide under 10 min" is in a "⋯" button and also hides players with no games.
+- The toolbar has one more button: in a window narrower than about 740 px, Stamps waits in the "⋮" menu.
+- Tests: unit 404 ✓ + 41 ✓, rosters e2e 10 ✓. Full local e2e, in parts: no failure from this batch. Still failing, known before: bets 40, edges 211, slate 256 ×2, slate 988 (gauntlet uses calendarkit 1.170.0, /calendar serves 1.185.0), slatemenu 150, slateseries 39, perf 63 and 429.
+- New on the failing list, and the same on the code before this batch: popupclicks 177 and 190 (a pop-up's day square is outside the window), stripscores 57 (finds 1 square with a result, needs 3). Cause not looked for. flip 68 fails now and then (2 of 6 runs; 2 of 15 before this batch). betswidget 85 failed once, then passed 10 of 10.
+- Slips in testing: the first full run used a wrong build of calendarkit (its public site, without the Slate kit), so every test that uses the Slate was run again with the right one. The first two browser runs also rebuilt the shared calendarkit/dist (last at 11:48) while another session tested from it: a stray calendarkit failure around then may come from that.
+- Blocked: none. Ideas added: none. To judge by hand: whether the widget feels right in size and wording.
+- Batches still waiting: E (GT-84, 85), F (GT-86, 87), G (GT-88, 89, 90), H (GT-91, 92, 93), I (GT-102, 103).
+
 ## 2026-12-22 — Batch C: GT-80
 
 - Built: GT-80, the Injuries widget (button next to Ladder, key U). Who is out or doubtful in the day's games, from ESPN. A star puts a player on top; "Watched only" shows just those; "+ Watch a player" adds one by name.
