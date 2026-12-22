@@ -212,6 +212,65 @@ Blocked: waits for calendarkit CK-165
 **What:** take the calendarkit build that has CK-165 (the pinned package in `package.json`); `e2e/slatemenu.e2e.ts` names the old links ("Official NBA injury report"): change it to the new ones. GT-85's right-click entries for a Slate game follow the same list.
 **Tests:** the e2e above, on the new labels.
 
+### GT-104 — Ladder widget: everything on it is a link, and it says what started the ladder
+**In short:** On the Ladder widget a click on the title, a rung or a leg goes somewhere, and a line says which bet started the ladder.
+**Batch:** J
+Blocked: waits for bettracker BT-170
+**Why (owner, 2026-12-22):** "the ladder widget has to be clickable and direct me to places man its currently just dead in the whiteboard and i would also want to know what triggered the ladder".
+**What:** Take bettracker's ladder card with BT-170 (and BT-167's "Woulda won" wording). On the whiteboard, on a game board and on a saved board: the title opens the ladder in bettracker, a rung opens its bet, a leg opens its game's board, each in a new tab; the "Started from: …" line shows and is a link. A click on a link must not pick or drag the widget (as chips on the Slate, GT-67).
+**Tests:** e2e with saved copies: each of the three links opens the right address; a drag starting on empty card space still moves the widget; the line is absent for a ladder with no record.
+**Estimate:** build ~20–30 min · suite ~5 min
+
+### GT-105 — Planned widget: a day's planned picks on the page
+**In short:** A "Planned" button puts the day's planned picks on the page as a small live list.
+**Batch:** J
+Blocked: waits for bettracker BT-171
+**Why (owner, 2026-12-22):** "planned bets should also get a widget in the gauntlet".
+**What:** A "Planned" button next to Ladder. It puts bettracker's planned-picks card (BT-171) on the page for the page's day (today when the page has none), sized and moved like the Bets widget, its day changeable like a Slate's. Lines of one height; "Place" opens bettracker in a new tab. It says "No planned picks on 23/12" when there are none. Live until the day is over, then it keeps its lines as they were.
+**Tests:** e2e with saved copies: add it, the day's picks show, change the day, the empty text; a saved board shows the kept lines.
+**Estimate:** build ~30–40 min · suite ~5 min
+
+### GT-106 — Saved boards: the Slate's cards show that day's bets
+**In short:** On a saved board, a game you had bets on shows its green bet count and opens "Your bets", as on the whiteboard.
+**Batch:** J
+**Why (owner, 2026-12-22, on the saved board of Tue 15 Dec):** "is it possible to get the bets here on earlier boards inside the widgets or not".
+**What:** First find out why a saved board's Slate cards show the plain arrow with no bet count (GT-76) for a day that has bets in bettracker, and write the reason in the report. Then make it work: the bets are asked for by the Slate's own day, once per board opened, and the "Your bets" pop-up opens on a saved board as it does on the whiteboard. If the saved day truly has no bets on a game, the plain arrow is right.
+**Tests:** e2e with saved copies: a saved board whose day has 2 bets on one game shows "2⌄" in green and the pop-up lists them; a game with none shows the plain arrow; one request per board.
+**Estimate:** build ~30–45 min · suite ~5 min
+
+### GT-107 — Pages can be put in another order
+**In short:** Drag a page up or down in the Pages list to change its place, on the whiteboard and on a game board.
+**Batch:** K
+**Why (owner, 2026-12-22, on a game board):** "i should be able to change positions of pages cause this will be page 2 not page 1".
+**What:** In the Pages list a page is dragged to a new place; its ⋮ menu also has "Move up" and "Move down". Page numbers follow the place (as today). The order is saved, is in backups, and Ctrl+Z puts it back. On the main whiteboard the order does not change which pages move to Saved boards: that still goes by the page's day.
+**Tests:** unit: the new order and the numbers. e2e: drag page 2 above page 1 on a game board, reload, order kept; undo; a backup and restore keep it.
+**Estimate:** build ~30–40 min · suite ~5 min
+
+### GT-108 — Game board: a button with the night's whole slate
+**In short:** A small button in a game board's top bar shows all of that day's games on hover, and a click on one goes to its board.
+**Batch:** K
+**Why (owner, 2026-12-22):** "a hoverable button with a full slate of the day here where i select which board i wanna go would help".
+**What:** Next to the ‹ game name › in the game bar, a "Slate" button. Hovering it (or a click) opens a list of that day's NBA games in start order: time, teams, score if hidden scores are off, a dot on the games that already have a board, the current game marked. A click on a game opens its board, making it first if it has none, exactly as "Board" on the Slate does. The list closes when the mouse leaves; Esc closes it.
+**Tests:** e2e with saved copies: the list shows the day's games with the current one marked; a click on a game with a board opens it; a click on one without makes it; the bar's height does not change.
+**Estimate:** build ~25–35 min · suite ~5 min
+
+### GT-109 — A new Slate starts at 3 columns, as wide as the page, right under the toolbar
+**In short:** A Slate you add lands with 3 columns, filling the page's width, its top just under the toolbar.
+**Batch:** K
+**Why (owner, 2026-12-22, with a picture of the Christmas slate placed that way by hand):** "the default for the gauntlet slate should always be three collums and fit the gauntlet right under the menu thing like this".
+**What:** A Slate added from the toolbar (NBA, Football, My Slate, NBA + Football, NBA + My Slate) starts with Columns: 3, its left edge at the page's left, its width the page's width, its top right under the toolbar's line. If something already sits there it still lands there (he moves things himself). Columns and Last row can be changed after, as today (GT-34). Slates already on pages do not change.
+**Tests:** e2e at 1900 × 870: a new NBA Slate has 3 columns, spans the page's width within 2 px and starts under the toolbar; an old Slate keeps its columns after a reload.
+**Estimate:** build ~15–25 min · suite ~5 min
+
+### GT-110 — Hover a team's name: its week of games, on the Slate and in the game bar
+**In short:** Hovering a team's name on a Slate card or in a game board's top bar shows that team's seven games around this one.
+**Batch:** K
+Blocked: waits for calendarkit CK-170
+**Why (owner, 2026-12-22):** "hovering over something here should get me the schedule of the team in like a week setting of today being the middle game".
+**What:** Take calendarkit with CK-170. The pop-up must open from a team's name on the whiteboard's Slate, on a game board's top bar and on a saved board, follow the widget's size (GT-39) and not be cut by the page's edge.
+**Tests:** e2e with saved copies: hover the away team's name in the game bar, the strip shows 7 games with this one in the middle; same on a Slate card at 60% size.
+**Estimate:** build ~15–25 min · suite ~5 min
+
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 ### GT-18 — Arrows attach to one card
