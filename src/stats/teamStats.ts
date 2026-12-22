@@ -1,12 +1,13 @@
 import { averageRow, STAT_LABELS, TEAMS, type OutPlayer, type StatGame } from "./espn";
 
 // A team's numbers for the Stats widget, from ESPN's free (unofficial) site API. Pure: no fetch; tested in
-// teamStats.test.ts with saved answers. ESPN answers any site here too (Access-Control-Allow-Origin: *).
+// teamStats.test.ts with saved answers. Always site.web.api.espn.com: the same paths on site.api.espn.com answer curl
+// but turn a web page away (no Access-Control-Allow-Origin for a browser; seen on the live site, 2026-12-22).
 //   teams/<short name>/schedule?seasontype=2   every game of this season, with who won and the score
 //   summary?event=<game id>                    one game's box score: both teams' totals and every player's line
 //   teams/<short name>/roster                  the team's players now
 
-const SITE = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba";
+const SITE = "https://site.web.api.espn.com/apis/site/v2/sports/basketball/nba";
 export const scheduleUrl = (team: string, seasonType: number) => `${SITE}/teams/${encodeURIComponent(team.toLowerCase())}/schedule?seasontype=${seasonType}`;
 export const summaryUrl = (gameId: string) => `${SITE}/summary?event=${encodeURIComponent(gameId)}`;
 export const rosterUrl = (team: string) => `${SITE}/teams/${encodeURIComponent(team.toLowerCase())}/roster`;

@@ -120,6 +120,12 @@ type Raw = {
   seasonTypes?: { displayName?: string; categories?: { type?: string; events?: { eventId?: string; stats?: string[] }[] }[] }[];
 };
 
+/** ESPN's game log writes the winner's score first, also in a game the player lost: his team's goes first here. */
+function ownFirst(score: string, result: string | undefined): string {
+  const p = pair(score);
+  return p && (result === "L" ? p[0] > p[1] : p[0] < p[1]) ? `${p[1]}-${p[0]}` : score;
+}
+
 /** Reads one ESPN game log answer. Anything unexpected is left out; an answer that is not a game log gives null. */
 export function readGameLog(json: unknown): GameLog | null {
   const j = json as Raw | null;
@@ -145,7 +151,7 @@ export function readGameLog(json: unknown): GameLog | null {
           const v = ev.stats![i];
           if (typeof v === "string") s[l] = v;
         });
-        games.push({ id, date: e.gameDate, home: e.atVs !== "@", opp: e.opponent.abbreviation, oppName: e.opponent.displayName ?? e.opponent.abbreviation, result: e.gameResult ?? "", score: e.score ?? "", s });
+        games.push({ id, date: e.gameDate, home: e.atVs !== "@", opp: e.opponent.abbreviation, oppName: e.opponent.displayName ?? e.opponent.abbreviation, result: e.gameResult ?? "", score: ownFirst(e.score ?? "", e.gameResult), s });
       }
     }
   }

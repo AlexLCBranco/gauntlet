@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { questionWords, statmuseUrl, type StatsQuestion } from "./espn";
 import { getStats, getTeamOf } from "./getGames";
 import { statsMigrations } from "./StatsShape";
-import { readBox, readSchedule, seasonName } from "./teamStats";
+import { athleteUrl, readBox, readSchedule, rosterUrl, scheduleUrl, seasonName, summaryUrl } from "./teamStats";
 import SAVED from "./fixtures/wizards.json";
 
 // Saved ESPN answers (trimmed), the Wizards on 2026-12-22. Anthony Davis (6583) had missed 4 of their 29 games; the
@@ -61,7 +61,13 @@ describe("getStats", () => {
   it("one player's games without a team-mate", async () => {
     const { games, season } = await getStats(q({ kind: "player", team: "", espn: "5174563", player: "Kyshawn George" }), espn().fetchFn);
     expect(season).toBe("2027");
-    expect(games.map((g) => g.opp)).toEqual(["NY", "ORL", "OKC", "ATL"]);
+    // his team's score first, also in a game they lost (ESPN's log writes the winner's first)
+    expect(games.map((g) => [g.opp, g.result, g.score])).toEqual([
+      ["NY", "W", "108-105"],
+      ["ORL", "L", "91-116"],
+      ["OKC", "L", "75-114"],
+      ["ATL", "L", "132-139"],
+    ]);
   });
 
   it("against one team, and only the last N", async () => {
@@ -85,6 +91,9 @@ describe("getStats", () => {
 });
 
 describe("reading and words", () => {
+  it("every address is the ESPN one that answers a web page (site.api.espn.com turns browsers away)", () => {
+    for (const u of [scheduleUrl("WSH", 2), summaryUrl("1"), rosterUrl("WSH"), athleteUrl("1")]) expect(new URL(u).hostname).toBe("site.web.api.espn.com");
+  });
   it("answers that are something else are null", () => {
     expect(readSchedule({}, "WSH")).toBeNull();
     expect(readBox(null, "WSH")).toBeNull();

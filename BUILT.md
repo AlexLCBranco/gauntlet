@@ -9,6 +9,8 @@ No version numbers here: gauntlet's package.json stays 0.1.0, so entries go unde
 ## 2026-12-22
 - Stats button: a whole team, and "without" a player
   The Stats button (N) can now show a team's games or a team's players (each one's averages), and any of its tables can count only the games one player missed ("Wizards players without Anthony Davis"); a click opens the game or the player on ESPN.
+- Stats: a lost game's score starts with the player's own team
+  In a player's table a lost game now reads "Lost 91-116", not "Lost 116-91"; on a table you already have, press ⟳ once.
 - GT-79 — Ladder widget
   A "Ladder" button next to Bets (key J) lists your open ladders in bettracker; a click puts one on the page as a small live widget with its goal bar, its rungs and what is next.
 
