@@ -1,8 +1,9 @@
+import { foldName } from "../injuries/names";
 import { read, shared, write } from "../widgets/shared";
-import { foldName, type DayMarks, type Mark, type Player } from "./rosters";
+import type { DayMarks, Mark, Player } from "./rosters";
 
-// GT-81: the owner's own statuses, in one place per player and day, for every widget and board of this browser (GT-86
-// shares them with the Injuries widget). A mark wins over ESPN's list until it is cleared.
+// GT-81: the owner's own statuses, in one place per player and day, for every widget and board of this browser: the
+// Rosters and the Injuries widget (GT-86). A mark wins over ESPN's list until it is cleared.
 
 const KEY = "gauntlet:player-marks";
 type Days = Readonly<Record<string, DayMarks>>;

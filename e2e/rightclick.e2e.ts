@@ -236,15 +236,22 @@ test("Injuries: the rules of a right-click; Watch and Stop watching; the widget'
   const of = (name: string) => inj.getByTestId("injuries-line").filter({ hasText: name });
   await rules(page, { thing: of("J. Brunson"), title: "Jalen Brunson", other: of("E. Mobley"), head: inj.locator(".gin-head b"), first: "Watched only", empty: { x: 60, y: 900 } });
   await rightClick(page, of("E. Mobley"));
-  await expect(items(page)).toHaveText(["Watch"]);
-  await items(page).click();
+  await expect(items(page)).toHaveText(["Watch", "Playing", "Questionable", "Out"]);
+  await items(page).first().click();
   await expect(of("E. Mobley")).toHaveAttribute("data-watched", "true");
   await rightClick(page, inj.locator(".gin-head b"));
   await boardItem(page, "watched-only").click();
   await expect(inj.getByTestId("injuries-line")).toHaveCount(1);
   await rightClick(page, of("E. Mobley"));
-  await expect(items(page)).toHaveText(["Stop watching"]);
-  await items(page).click();
+  // GT-86: his status, and back to the list's
+  await items(page).filter({ hasText: "Out" }).click();
+  await expect(of("E. Mobley")).toHaveAttribute("data-status", "out");
+  await rightClick(page, of("E. Mobley"));
+  await expect(items(page)).toHaveText(["Stop watching", "Playing", "Questionable", "Out", "Back to the list's"]);
+  await items(page).last().click();
+  await expect(of("E. Mobley")).toHaveAttribute("data-status", "questionable");
+  await rightClick(page, of("E. Mobley"));
+  await items(page).first().click();
   await expect(inj.getByTestId("injuries-line")).toHaveCount(0);
 });
 

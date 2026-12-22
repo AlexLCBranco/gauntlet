@@ -5,12 +5,17 @@ import { fitWidget } from "../bets/fitWidget";
 import { DateBar } from "../slate/DateBar";
 import { getKit, kitReady, subscribeKit } from "../slate/kit";
 import { retrySlateData, useSlateData } from "../slate/SlateWidget";
+import { MARK_TIP, markItems } from "../rosters/markItems";
+import { setMark, useDayMarks } from "../rosters/marks";
+import { useButtonPress } from "../rosters/press";
+import { nextMark, triOf, type DayMarks, type LineStatus as RosterStatus } from "../rosters/rosters";
 import { slateDateLabel, slateDayOf, stepSlateDate } from "../slate/today";
 import { teamAbbr } from "../stats/espn";
 import { useInExport } from "../whiteboard/exportStyles";
 import { useRightClick, type MenuItem } from "../widgets/rightClick";
 import { ago, backText, dayLines, isNew, NO_MARKS, splitWatched, STATUS, teamName, type Game, type Line, type Marks } from "./injuries";
 import { refreshInjuries, setWatched, useInjuries, useMarks, useWatched } from "./injuriesData";
+import { samePlayer } from "./names";
 import { INJURIES_TYPE, KEEP_DAYS, type InjuriesShape } from "./InjuriesShape";
 import { WatchPlayer } from "./WatchPlayer";
 import "./injuries.css";
@@ -18,6 +23,7 @@ import "./injuries.css";
 // GT-80: the Injuries widget's content. The day's games (which teams play, in tip-off order) are calendarkit's, the
 // same schedule the Slates draw; who is hurt is ESPN's list as it is NOW (injuriesData.ts). So a day that is over is
 // never drawn from today's list: it keeps the lines it had (the shape's `kept`), and asks nothing.
+// GT-86: the owner's own marks (../rosters/marks.ts, shared with the Rosters widget) win over ESPN's statuses.
 
 type View = "loading" | "ready" | "old" | "failed" | "no-schedule" | "over";
 
@@ -37,11 +43,12 @@ function LiveInjuries({ shape }: { shape: InjuriesShape }) {
   const schedule = useSlateData(kit);
   const d = useInjuries();
   const marks = useMarks();
+  const own = useDayMarks(date);
   const games = useMemo(() => {
     if (!kit || schedule.status !== "ready") return null;
     return kit.slateNight(schedule.data, date).map(({ game }): Game => [teamAbbr(game.awayTeam?.teamTricode ?? "") ?? "", teamAbbr(game.homeTeam?.teamTricode ?? "") ?? ""]);
   }, [kit, schedule, date]);
-  const lines = useMemo(() => (games && d.answer ? dayLines(d.answer.players, marks, games, d.now) : null), [games, d.answer, marks, d.now]);
+  const lines = useMemo(() => (games && d.answer ? dayLines(d.answer.players, marks, games, d.now, own) : null), [games, d.answer, marks, d.now, own]);
 
   // The lines are kept with the widget (never an undo step), for when the day is over.
   useEffect(() => {
@@ -61,6 +68,7 @@ function LiveInjuries({ shape }: { shape: InjuriesShape }) {
       lines={lines ?? []}
       games={games ?? []}
       marks={marks}
+      own={own}
       now={d.now}
       waiting={!!d.waiting}
       refresh={refreshInjuries}
@@ -80,6 +88,7 @@ function Injuries({
   lines,
   games,
   marks,
+  own: ownMarks,
   now,
   waiting,
   refresh,
@@ -92,6 +101,8 @@ function Injuries({
   lines: Line[] | null;
   games: readonly Game[];
   marks: Marks;
+  /** GT-86: the owner's marks of the day; none: the statuses can't be changed. */
+  own?: DayMarks;
   /** Null: no "2 h ago" (a day that is over). */
   now: number | null;
   waiting?: boolean;
@@ -123,9 +134,10 @@ function Injuries({
     e.stopPropagation();
     editor.markEventAsHandled(e as never);
   };
-  const { top, rest } = splitWatched(lines ?? [], watched, games);
+  const { top, rest } = splitWatched(lines ?? [], watched, games, ownMarks);
   const shown = watchedOnly ? top : [...top, ...rest];
-  const stars = new Set(watched.map((w) => w.id));
+  const starred = (l: Line) => watched.some((w) => samePlayer(w, l));
+  const canMark = !!ownMarks && !inExport;
   const hasLines = view === "ready" || view === "old" || (view === "over" && !!lines);
 
   // GT-85: a line's right-click menu, and the widget's
@@ -134,14 +146,22 @@ function Injuries({
       const player = el.closest<HTMLElement>("[data-player]")?.dataset.player;
       const l = shown.find((x) => x.id === player);
       if (!l) return null;
-      const on = stars.has(l.id);
-      return { title: l.full, items: [{ id: "watch", label: on ? "Stop watching" : "Watch", tip: on ? "Take his star away" : "He goes on top, with a star", run: () => setWatched(l, !on) }] };
+      const on = starred(l);
+      const items: MenuItem[] = [{ id: "watch", label: on ? "Stop watching" : "Watch", tip: on ? "Take his star away" : "He goes on top, with a star", run: () => setWatched(l, !on) }];
+      if (canMark) items.push(...markItems(date, triOf(l.team), { full: l.full, status: rosterStatus(l), mine: l.mine }));
+      return { title: l.full, items };
     },
     widget: () => {
       const items: MenuItem[] = [{ id: "watched-only", label: watchedOnly ? "Show everyone" : "Watched only", run: () => setWatchedOnly(editor, shape.id, !watchedOnly) }];
       if (refresh && !waiting) items.push({ id: "refresh", label: "Get the injuries again", run: refresh });
       return items;
     },
+  });
+
+  // GT-86: a click on a status, or on its dot
+  const presses = useButtonPress(editor, (what, button) => {
+    const l = shown.find((x) => x.id === button.closest<HTMLElement>("[data-player]")?.dataset.player);
+    if (l && canMark) setMark(date, triOf(l.team), l, what === "unmark" ? null : nextMark(rosterStatus(l)));
   });
 
   let message = "";
@@ -162,6 +182,7 @@ function Injuries({
       data-state={view}
       data-waiting={waiting || undefined}
       style={{ transform: `scale(${scale || 1})`, visibility: scale || !drawn ? "visible" : "hidden" }}
+      {...presses}
     >
       <div className="gin-head">
         <b>Injuries</b>
@@ -189,12 +210,12 @@ function Injuries({
             const before = shown[i - 1];
             // a thin line between games, and under the watched players
             const cut = !!before && (i === top.length || (i > top.length && before.game !== l.game));
-            const on = stars.has(l.id);
+            const on = starred(l);
             const s = STATUS[l.status];
             return (
               <Fragment key={l.id}>
                 {cut && <div className="gin-cut" data-testid="injuries-cut" />}
-                <div className="gin-row" data-testid="injuries-line" data-player={l.id} data-status={l.status} data-watched={on || undefined}>
+                <div className="gin-row" data-testid="injuries-line" data-player={l.id} data-status={l.status} data-watched={on || undefined} data-mine={l.mine}>
                   <button
                     type="button"
                     className="gin-star"
@@ -220,8 +241,20 @@ function Injuries({
                       </span>
                     )}
                   </span>
-                  <span className="gin-status" title={s.tip}>
-                    {s.word}
+                  <span className="gin-status">
+                    {canMark ? (
+                      <button type="button" data-do="mark" data-testid="injuries-status" title={`${s.tip} Click to mark ${MARK_TIP[nextMark(rosterStatus(l))]}.`} aria-label={`${l.full}: ${s.word}`}>
+                        {s.word}
+                      </button>
+                    ) : (
+                      <span title={s.tip}>{s.word}</span>
+                    )}
+                    {l.mine &&
+                      (canMark ? (
+                        <button type="button" className="gin-dot" data-do="unmark" data-testid="injuries-dot" title="You set this. Click to go back to what ESPN says." aria-label={`Go back to what ESPN says about ${l.full}`} />
+                      ) : (
+                        <span className="gin-dot" data-testid="injuries-dot" title="You set this." />
+                      ))}
                   </span>
                   <span className="gin-why">{l.why}</span>
                   <span className="gin-at" title="When ESPN last changed it">
@@ -267,6 +300,9 @@ function Injuries({
     </div>
   );
 }
+
+/** A line's status as the Rosters call it: "" = nothing wrong with him. */
+const rosterStatus = (l: Line): RosterStatus => (l.status === "playing" || l.status === "back" || l.status === "none" ? "" : l.status);
 
 function setWatchedOnly(editor: Editor, id: InjuriesShape["id"], watchedOnly: boolean) {
   editor.markHistoryStoppingPoint("injuries watched only");

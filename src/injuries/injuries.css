@@ -100,8 +100,30 @@
   font-weight: 700;
 }
 .gin-status {
+  display: flex;
+  align-items: center;
   color: #9aa3b2;
   font-weight: 600;
+}
+.gin-status button {
+  pointer-events: auto;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.gin-status button:hover {
+  text-decoration: underline;
+}
+/* the owner's own mark (GT-86), as on the Rosters */
+.gin-status .gin-dot {
+  flex: none;
+  width: 14px;
+  height: 20px;
+  background: radial-gradient(circle, #f0c95a 3px, transparent 3.5px);
 }
 .gin-row[data-status="out"] .gin-status {
   color: #f87171;
@@ -116,6 +138,7 @@
 .gin-row[data-status="probable"] .gin-status {
   color: #a3e635;
 }
+.gin-row[data-status="playing"] .gin-status,
 .gin-row[data-status="back"] .gin-status {
   color: #4ade80;
 }

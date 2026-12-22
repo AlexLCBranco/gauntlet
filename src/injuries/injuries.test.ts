@@ -21,6 +21,37 @@ describe("the day's lines", () => {
   });
 });
 
+describe("GT-86: the owner's marks over ESPN's list", () => {
+  const mark = (full: string, status: "playing" | "questionable" | "out", team = "NYK") => ({ [full.toLowerCase()]: { status, full, team } });
+  const list = [{ ...p("1", "NY"), full: "Jalen Brunson", back: "2027-01-10" }];
+  const said = (own: Parameters<typeof dayLines>[4], players = list) => dayLines(players, NO_MARKS, GAMES, T, own).map((l) => [l.full, l.team, l.status, l.why, l.mine]);
+
+  it("a mark wins over the list; one on no list has a line when he is Out or Questionable, not when he plays", () => {
+    expect(said({})).toEqual([["Jalen Brunson", "NY", "out", "knee", undefined]]);
+    expect(said(mark("Jalen Brunson", "questionable"))).toEqual([["Jalen Brunson", "NY", "questionable", "knee", true]]);
+    expect(said(mark("Jalen Brunson", "playing"))).toEqual([["Jalen Brunson", "NY", "playing", "", true]]);
+    expect(said({ ...mark("Josh Hart", "out"), ...mark("Mikal Bridges", "playing"), ...mark("Jaylen Brown", "out", "BOS") })).toEqual([
+      ["Jalen Brunson", "NY", "out", "knee", undefined],
+      ["Josh Hart", "NY", "out", "", true],
+    ]);
+    const [hart] = dayLines([], NO_MARKS, GAMES, T, mark("Josh Hart", "out"));
+    expect([hart!.name, hart!.game]).toEqual(["J. Hart", 0]);
+  });
+  it("two of one name: the mark is for the one on its team; his own mark is never New", () => {
+    const two = [...list, { ...p("2", "DAL"), full: "Jalen Brunson" }];
+    expect(said(mark("Jalen Brunson", "questionable"), two).map((l) => l[2])).toEqual(["questionable", "out"]);
+    const m = { ...NO_MARKS, base: { "1": "out" } };
+    expect(dayLines(list, m, GAMES, T, mark("Jalen Brunson", "questionable")).some((l) => isNew(m, l))).toBe(false);
+  });
+  it("a watched player has one line, whether he is there by ESPN's id or by a mark", () => {
+    const w = { id: "77", name: "J. Hart", full: "Josh Hart", team: "NY" };
+    const top = (own: Parameters<typeof dayLines>[4]) => splitWatched(dayLines(list, NO_MARKS, GAMES, T, own), [w], GAMES, own).top.map((l) => [l.full, l.status, l.mine]);
+    expect(top({})).toEqual([["Josh Hart", "none", undefined]]);
+    expect(top(mark("Josh Hart", "out"))).toEqual([["Josh Hart", "out", true]]);
+    expect(top(mark("Josh Hart", "playing"))).toEqual([["Josh Hart", "playing", true]]);
+  });
+});
+
 describe("New and Back", () => {
   const first = [p("a", "NY"), p("b", "NY", "questionable")];
   const second = [p("b", "NY", "out"), p("c", "NY")];

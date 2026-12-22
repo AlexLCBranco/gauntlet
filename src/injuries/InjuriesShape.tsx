@@ -38,11 +38,12 @@ const line = T.object({
   team: T.string,
   name: T.string,
   full: T.string,
-  status: T.literalEnum("out", "doubtful", "questionable", "probable", "maybe", "back", "none"),
+  status: T.literalEnum("out", "doubtful", "questionable", "probable", "maybe", "back", "none", "playing"),
   why: T.string,
   at: T.string,
   back: T.string,
   game: T.number,
+  mine: T.literal(true).optional(),
 });
 
 /**

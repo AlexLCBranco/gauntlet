@@ -11,6 +11,7 @@ import { slateDayOf } from "../slate/today";
 import { useInExport } from "../whiteboard/exportStyles";
 import { Pop } from "../widgets/Pop";
 import { useRightClick, type MenuItem } from "../widgets/rightClick";
+import { MARK_TIP, markItems } from "./markItems";
 import { setMark, useDayMarks } from "./marks";
 import { useButtonPress } from "./press";
 import { askRoster, useRoster } from "./rosterData";
@@ -206,8 +207,7 @@ function Rosters({
       const items: MenuItem[] = playerLinks(l, s.team, s.lines).map((x) => ({ id: x.id, label: x.label, href: x.url }));
       if (markDay && s.off.includes(l)) items.push({ id: "show", label: "Show", tip: `Put ${l.name} back on the list`, apart: true, run: () => setHidden(s.team, [l.id], false) });
       else if (markDay) {
-        MARKS.forEach((m, i) => items.push({ id: m, label: STATUS_WORD(m === "playing" ? "" : m), tip: `Mark ${TIP[m]}`, on: (l.status || "playing") === m, apart: !i, run: () => setMark(markDay, s.team, l, m) }));
-        if (l.mine) items.push({ id: "unmark", label: "Back to the list's", tip: "Go back to what ESPN says", run: () => setMark(markDay, s.team, l, null) });
+        items.push(...markItems(markDay, s.team, l));
         items.push({ id: "hide", label: "Hide", tip: `Take ${l.name} off every ${nickname(s.team)} roster until you bring him back`, apart: true, run: () => setHidden(s.team, [l.id], true) });
       }
       return { title: l.full, items };
@@ -315,9 +315,6 @@ function Rosters({
   );
 }
 
-const MARKS = ["playing", "questionable", "out"] as const;
-const TIP: Record<(typeof MARKS)[number], string> = { playing: "that he plays", questionable: "him Questionable", out: "him Out" };
-
 function PlayerLine({ line: l, side, full, cut, canMark, hidden }: { line: Line; side: string; full: boolean; cut: boolean; canMark: boolean; hidden?: boolean }) {
   const word = STATUS_WORD(l.status);
   const tip = l.status ? STATUS[l.status].tip : "He plays.";
@@ -347,7 +344,7 @@ function PlayerLine({ line: l, side, full, cut, canMark, hidden }: { line: Line;
               <span className="gro-dot" data-testid="rosters-dot" title="You set this." />
             ))}
           {hidden ? null : canMark ? (
-            <button type="button" className="gro-mark" data-do="mark" data-testid="rosters-status" title={`${tip} Click to mark ${TIP[nextMark(l.status)]}.`} aria-label={`${l.full}: ${word}`}>
+            <button type="button" className="gro-mark" data-do="mark" data-testid="rosters-status" title={`${tip} Click to mark ${MARK_TIP[nextMark(l.status)]}.`} aria-label={`${l.full}: ${word}`}>
               {pill}
             </button>
           ) : (

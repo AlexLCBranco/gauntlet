@@ -95,6 +95,60 @@ test("a click on a status goes round the three, the dot gives the list's back, a
   await expect(line(page, "Towns")).toHaveAttribute("data-status", "playing");
 });
 
+test("GT-86: a mark on the Rosters is on the Injuries and back; cleared in one is cleared in both; a reload keeps it; a started roster stays", async ({ page }) => {
+  await feed(page);
+  await addOnGameBoard(page);
+  await page.evaluate((date) => {
+    const e = (window as any).editor;
+    const r = e.getCurrentPageShapes().find((s: any) => s.type === "rosters");
+    e.createShape({ id: "shape:inj", type: "injuries", x: r.x + r.props.w + 60, y: r.y, props: { date, scale: 1 } });
+    e.selectNone();
+    e.zoomToFit();
+  }, DAY);
+  const inj = page.getByTestId("injuries-widget");
+  const hurt = (name: string) => inj.getByTestId("injuries-line").filter({ hasText: name });
+  await expect(inj).toHaveAttribute("data-state", "ready", { timeout: 20_000 });
+  await expect(hurt("J. Brunson")).toHaveAttribute("data-status", "out");
+  await expect(hurt("J. Hart")).toHaveCount(0);
+
+  // on the roster: Hart, on no list of ESPN's, comes on the Injuries with the dot
+  await line(page, "Hart").getByTestId("rosters-status").click();
+  await expect(hurt("J. Hart")).toHaveAttribute("data-status", "questionable");
+  await expect(hurt("J. Hart").getByTestId("injuries-dot")).toBeVisible();
+  await expect(hurt("J. Hart").locator(".gin-team")).toHaveText("NY");
+
+  // on the Injuries: the same three, and the roster follows
+  await hurt("J. Hart").getByTestId("injuries-status").click();
+  await expect(line(page, "Hart")).toHaveAttribute("data-status", "out");
+  await hurt("E. Mobley").getByTestId("injuries-status").click();
+  await hurt("E. Mobley").getByTestId("injuries-status").click();
+  await expect(hurt("E. Mobley")).toHaveAttribute("data-status", "playing");
+  await expect(line(page, "Mobley")).toHaveAttribute("data-status", "playing");
+  await expect(line(page, "Mobley")).toHaveAttribute("data-mine", "true");
+  expect(await marks(page)).toEqual({ [DAY]: { "josh hart": { status: "out", full: "Josh Hart", team: "NYK" }, "evan mobley": { status: "playing", full: "Evan Mobley", team: "CLE" } } });
+  expect(await page.evaluate(() => (window as any).editor.getSelectedShapeIds().length)).toBe(0);
+
+  await whiteboardSaved(page, GAME_DB);
+  await page.reload();
+  await expect(hurt("J. Hart")).toHaveAttribute("data-status", "out", { timeout: 20_000 });
+  await expect(line(page, "Hart")).toHaveAttribute("data-status", "out", { timeout: 20_000 });
+
+  // cleared in one, cleared in the other
+  await hurt("E. Mobley").getByTestId("injuries-dot").click();
+  await expect(line(page, "Mobley")).toHaveAttribute("data-status", "questionable");
+  await expect(line(page, "Mobley").getByTestId("rosters-dot")).toHaveCount(0);
+  await line(page, "Hart").getByTestId("rosters-dot").click();
+  await expect(hurt("J. Hart")).toHaveCount(0);
+
+  // the game has started: the roster stays as it was, the day's Injuries can still change
+  const tip = (await shapes(page))[0].props.tip as number;
+  await page.clock.fastForward(tip - BEFORE.getTime() + 60_000);
+  await expect(w(page)).toHaveAttribute("data-state", "kept");
+  await hurt("J. Brunson").getByTestId("injuries-status").click();
+  await expect(hurt("J. Brunson")).toHaveAttribute("data-status", "playing");
+  await expect(line(page, "Brunson")).toHaveAttribute("data-status", "out");
+});
+
 test("from the start on it stays as it was and asks nothing", async ({ page }) => {
   const f = await feed(page);
   await addOnGameBoard(page);

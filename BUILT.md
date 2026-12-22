@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-22
+- GT-86 — A status changed on the Rosters shows on the Injuries widget, and back
+  Mark a player Out or Questionable on a game's roster and he is on that day's Injuries list with the yellow dot; a click on a status there changes it on the roster too, and the dot goes back to what ESPN says in both.
 - GT-85 — Right-click on the Slate, Bets, stat card and Injuries
   Right-click a basketball game on a Slate for its links, its board and your bets on it, an injured player to watch him or stop, and the stat card to refresh it or open StatMuse; each widget's title, and the Bets widget, has its own few choices over copy and paste.
 - GT-84 — Right-click menus inside live widgets (the Rosters first)

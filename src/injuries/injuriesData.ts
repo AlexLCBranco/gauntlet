@@ -4,6 +4,7 @@ import { askStore, visible } from "../bets/askStore";
 import { keepAnswer, keptAnswer } from "../bets/keptAnswers";
 import { read, shared, write } from "../widgets/shared";
 import { listed, NO_MARKS, opened, usableInjuries, type Injuries, type Marks, type Watched } from "./injuries";
+import { samePlayer } from "./names";
 
 // GT-80: ESPN's injury list for the Injuries widgets on screen: one list for the whole page, asked once however many
 // widgets show it, then again only when the tab comes back or on ⟳ (never on a timer, at most every 30 seconds:
@@ -81,7 +82,7 @@ const watched = shared<readonly Watched[]>(readWatched);
 window.addEventListener("storage", (e) => e.key === WATCHED && watched.set(readWatched()));
 export const useWatched = watched.use;
 export function setWatched(p: Watched, on: boolean) {
-  const others = watched.get().filter((w) => w.id !== p.id);
+  const others = watched.get().filter((w) => !samePlayer(w, p));
   const next = on ? [...others, { id: p.id, name: p.name, full: p.full, team: p.team }] : others;
   watched.set(next);
   write(WATCHED, next);

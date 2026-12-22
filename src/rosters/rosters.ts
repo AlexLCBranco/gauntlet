@@ -1,4 +1,5 @@
 import { STATUS, type Injury, type Status } from "../injuries/injuries";
+import { foldName } from "../injuries/names";
 import { teamAbbr, teamOf } from "../stats/espn";
 
 // Pure, no tldraw, no fetch; tested in rosters.test.ts. GT-81: what the Rosters widget shows, from the site's short copy
@@ -54,24 +55,11 @@ const TEAM_COLOR: Readonly<Record<string, string>> = {
   ORL: "#0077c0", PHI: "#006bb6", PHX: "#e56020", POR: "#e03a3e", SAC: "#5a2d81", SAS: "#6b7177", TOR: "#ce1141",
   UTA: "#4b2e83", WAS: "#e31837",
 };
+/** The NBA's short name ("NYK") for ESPN's ("NY"). */
+export const triOf = (abbr: string) => Object.keys(TEAM_COLOR).find((tri) => teamAbbr(tri) === abbr) ?? abbr;
 export const teamColor = (tri: string) => TEAM_COLOR[tri] ?? "#3a3f4a";
 
 // ---- Names ----
-
-const LETTERS: Readonly<Record<string, string>> = { ø: "o", œ: "oe", æ: "ae", ß: "ss", ł: "l", đ: "d" };
-/** A name for telling "the same player" between ESPN and the NBA: no accents, no "Jr.", no signs, small letters. */
-export function foldName(name: string): string {
-  return name
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[øœæßłđ]/g, (c) => LETTERS[c]!)
-    .replace(/[-‐–]/g, " ")
-    .replace(/[^a-z0-9 ]/g, "")
-    .trim()
-    .replace(/\s+(jr|sr|ii|iii|iv|v)$/, "")
-    .replace(/\s+/g, " ");
-}
 
 /** ESPN's line for a player, by his full name; two of that name: the one on his team, else none (never a guess). */
 export function injuryOf(p: Pick<Player, "full">, team: string, injuries: readonly Injury[]): Injury | undefined {

@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import type { Injury } from "../injuries/injuries";
+import { foldName } from "../injuries/names";
 import { TEAMS } from "../stats/espn";
-import { asOf, foldName, injuryOf, nextMark, nickname, seasonOf, teamLines, usableRoster, type DayMarks, type Roster } from "./rosters";
+import { asOf, injuryOf, nextMark, nickname, seasonOf, teamLines, triOf, usableRoster, type DayMarks, type Roster } from "./rosters";
 
 const p = (id: number, full: string, min: number, gp = 10) => ({ id, name: full.split(" ").at(-1)!, full, gp, min });
 const nyk: Roster = { api: 1, season: "2026-27", team: "NYK", stamp: "s", players: [p(1, "Jalen Brunson", 35.3), p(2, "Karl-Anthony Towns", 32.9), p(3, "Pacôme Dadiet", 9.1), p(4, "New Guy", 0, 0)] };
@@ -54,4 +55,5 @@ it("GT-81: the season is in the game's id; an answer for another team or of anot
   expect(usableRoster({ ...nyk, players: [{ id: 1 }] }, "2026-27/NYK")).toBeNull();
   expect(["NYK", "GSW", "POR", "MIN", "PHI"].map(nickname)).toEqual(["Knicks", "Warriors", "Trail Blazers", "Timberwolves", "76ers"]);
   expect(TEAMS.length).toBe(30);
+  expect(["NY", "GS", "UTAH", "WSH", "CLE"].map(triOf)).toEqual(["NYK", "GSW", "UTA", "WAS", "CLE"]);
 });

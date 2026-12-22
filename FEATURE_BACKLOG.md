@@ -16,18 +16,6 @@ Dropped, never built, IDs not to be reused: GT-65 (2026-12-16, the "GAME Spurs @
 
 ## Ready
 
-### GT-86 — A status changed on the Rosters shows on the Injuries widget, and back
-**In short:** Mark a player Out on a game's roster and the day's Injuries list shows it too, and the other way round.
-**Batch:** F
-Blocked: waits for gauntlet GT-80, gauntlet GT-81
-**Why (owner, 2026-12-21):** asked whether a status set on a game board should also change the day's Injuries widget: "sure both if we cant do it automatically ill just refresh underdog constantly and keep adding sstuff to the injury board/widget wording names isnt as easy as i thot". Typing names is the slow part; the roster already has every name.
-**What:**
-- The owner's marks (GT-81) are one shared list per day. The Injuries widget (GT-80) reads it: a player he marked Out or Questionable on a roster is on the Injuries list with the yellow dot, even when ESPN's list does not have him.
-- On the Injuries widget a click on a line's status changes it the same way (Playing → Questionable → Out), and the roster of that game shows it.
-- His mark wins over ESPN's until he clears it, in both widgets. A cleared mark is cleared in both.
-- GT-80's "add a player by name" stays for a player on no roster on the board.
-**Tests:** e2e with saved copies: mark on the roster, see it on Injuries; mark on Injuries, see it on the roster; clear in one, cleared in the other; reload keeps it; a frozen roster (after the start time) no longer changes.
-
 ### GT-87 — Game board: "Past boards" for the same teams, and a fact sheet saved with every game board
 **In short:** A game board lists your earlier boards with the same teams, and each board quietly keeps the game's facts so boards can be searched by situation later.
 **Batch:** F
