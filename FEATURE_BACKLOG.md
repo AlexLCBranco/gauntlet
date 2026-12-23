@@ -113,6 +113,69 @@ Blocked: waits for calendarkit CK-170
 **Tests:** e2e with saved copies: hover the away team's name in the game bar, the strip shows 7 games with this one in the middle; same on a Slate card at 60% size.
 **Estimate:** build ~15–25 min · suite ~5 min
 
+### GT-111 — Angle card: moneyline, the edge, or both, on a game board
+**In short:** A new card on a game board: type the reason you like a team, see the four outcomes drawn for you, and click ML, Edge or Both to plan the bets.
+**Batch:** L
+Blocked: waits for bettracker BT-183
+**Why (owner, 2026-12-22):** "On a game board I keep deciding between: the team's moneyline, a specific bet on the team's main advantage (the reason I think they win), or both. Drawing this in Linkkit by hand is too slow. The decision has the same shape every time, so it should be a fixed card: I type one line and click."
+**Read in the code on 2026-12-23 (Claude chat):** game boards, their fixed game bar with the note and the odds, the Rosters widget with player status (GT-81 to GT-86) and writing to bettracker from a game board (GT-90) are all built. bettracker's planned pick is one line of text with rough odds and a day: it has no single / dutch / combination choice, that is chosen when the pick is placed. So "Edge" below opens bettracker's plan line, not a second form. Nothing of Linkkit is needed: the grid is four fixed cells.
+**What:**
+- "Angle" button with the other game-board widgets (game boards only, never the main whiteboard). Mouse only.
+- One text line, the reason ("Green + Steph out, Flagg drives free"), with a small "From the note" that copies the game bar's note into it.
+- Team picker: the board's two teams. Its moneyline odds come from the game bar and can be typed over.
+- A fixed 2x2 grid, drawn by the card, never edited: rows "Reason holds" / "Reason fails", columns "<Team> wins" / "<Team> loses"; each cell says which bet pays: ML pays where the team wins, Edge pays where the reason holds (so: both, ML only, Edge only, neither).
+- Confidence 1 to 5, passed to the picks.
+- Three buttons. "ML": one planned pick in bettracker (the team's moneyline, this game, the odds shown). "Edge": opens bettracker's plan line for this game in a new tab with the reason and the confidence filled in; what the edge bet is (single, dutch, combination) is chosen there when it is placed. "Both": two separate picks, ML and Edge, never one combination.
+- Every pick carries the game, the reason, the choice, the confidence and this board's address (BT-183).
+- The card lists the picks and bets it made with their live state (planned, open, LIVE, won, lost), like the board's Bets widget.
+- Compact; same look, sizing and scaling rules as the other live widgets. More than one card can be on a board.
+- bettracker not answering: the click says so and nothing is half-made; "Both" makes both picks or none.
+**Tests:** unit: the four cells for both teams; "Both" asks for exactly two separate picks; odds typed over win over the bar's. e2e with saved copies: add the card, pick a team, click ML, the pick shows on the card; bettracker down shows the message. Only the card's look is left to the owner's eye.
+**Estimate:** build ~75–90 min · suite ~5 min
+
+### GT-112 — Angle cards tied to a player's status (scenarios)
+**In short:** Each Angle card can say "if Green is OUT" or "if Green plays", and the roster's status decides which card is lit.
+**Batch:** L
+Blocked: waits for GT-111
+**Why (owner, 2026-12-22):** "Each card can be tied to a player status from the Rosters widget ... Changing the status on the roster marks which card is active; the others stay visible but dimmed." The owner wrote that this waits for the Rosters widget: it is built (GT-81, statuses shared by GT-86), so only GT-111 is in the way.
+**What:** On a card, "If…": pick a player of either team and "is out" or "plays". The card shows it as a chip ("if Green is OUT"). The status comes from the same place the Rosters widget reads and writes, so a click on the roster, on the Injuries widget or ESPN's own change all move it. A card whose condition is true is normal; one whose condition is false is dimmed but readable and still clickable. Questionable counts as not decided: both cards stay normal. A card with no condition is never dimmed.
+**Tests:** unit: lit or dimmed for Out, Playing, Questionable and no condition. e2e: two cards on one player, change his status on the Rosters, the lit one swaps.
+**Estimate:** build ~35 min · suite ~5 min
+
+### GT-113 — Angle card after the game: "Did the reason hold?"
+**In short:** When the game is over the card asks one yes / no question and fills in the win or loss by itself.
+**Batch:** M
+Blocked: waits for bettracker BT-184
+**Why (owner, 2026-12-22):** "One click on the card: 'Did the reason hold?' Yes / No. Win or loss fills in by itself from the final score. The answered card stays on the saved board for revisiting."
+**What:** Once the game is final the card shows the final score, marks the grid's column that happened (team won / lost), and asks "Did the reason hold?" with Yes and No. One click lights the one cell that came true and sends the answer to every bet the card made (BT-184). The answer can be changed. The card, answered or not, is kept as it was on the saved board.
+**Tests:** unit: the lit cell for the four outcomes. e2e with saved copies: a finished game, click Yes, the cell lights and the answer is sent; the saved board shows the answered card.
+**Estimate:** build ~30 min · suite ~5 min
+
+### GT-114 — Right-click: "Add to stamps"
+**In short:** The right-click entry that makes a stamp is called "Add to stamps" instead of "Add to tray".
+**Batch:** N
+**Why (owner, 2026-12-23, on a pasted picture):** "right clicking on an image hasb to have add to stamps as an option".
+**Read in the code (Claude chat):** it exists: right-click on anything selected has "Add to tray" (`src/whiteboard/ContextMenu.tsx`), which makes a stamp of it. The owner did not find it under that name.
+**What:** Rename the entry to "Add to stamps" and, on a picture, put it in the first group of the menu. Check it shows when a picture is right-clicked without being selected first (the click should select it); fix if not.
+**Tests:** e2e: right-click an unselected picture, "Add to stamps" is there, a click puts it in the stamps tray.
+**Estimate:** build ~10 min · suite ~5 min
+
+### GT-115 — Bets widget: much smaller, in rows and in cards
+**In short:** A Bets widget arrives small enough to sit beside other things on the page, in both its views.
+**Batch:** N
+**Why (owner, 2026-12-23, on a day's Bets widget in rows):** "the bets widget has to be smaller to be more whiteboard friendly its way too big this view and the cards view".
+**What:** Rows view: tighter lines (less padding, the tags on the name's line instead of under it, the game column narrower) and a new widget arrives at about 55% of today's width for the same content, text still readable at 100% zoom. Cards view: the same cut. Widgets already on pages keep their size and get only the tighter lines. A child line of a dutch or rollover stays one line. Show before / after pictures of the owner's 22/12 day in the report; the exact size is his to judge.
+**Tests:** e2e: a new widget's width and a row's height are under the new limits in both views; nothing is cut with "…"; the saved-picture test updated.
+**Estimate:** build ~35 min · suite ~5 min
+
+### GT-116 — Text bar: switch the picked words between lower and UPPER case
+**In short:** One more button in the small text bar turns the picked words into capitals, and back.
+**Batch:** N
+**Why (owner, 2026-12-23, on the text bar's B I U S H buttons):** "one of these options should be the case switcher to change 'potato' to 'POTATO' or vice versa".
+**What:** An "Aa" button after the highlighter in the text bar (`src/text/TextBar.tsx`). With words picked: any lower-case letter in them → all capitals; all capitals already → all lower case. It changes the letters themselves (so copy and export keep them), keeps bold, colour and links, and one undo brings the words back. Works in plain text, in notes and wherever the bar shows.
+**Tests:** unit: "potato" → "POTATO" → "potato", mixed "Potato" → "POTATO", accents (é → É), marks kept. e2e: pick a word, click, undo.
+**Estimate:** build ~15–20 min · suite ~5 min
+
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 ### GT-18 — Arrows attach to one card
