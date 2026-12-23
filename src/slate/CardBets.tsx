@@ -20,8 +20,8 @@ export function useGameBets(date: string, off: boolean): DayGameBets {
     askForSlate(date);
     return watchBets();
   }, [date, off]);
-  const cards = off || status === "login" ? undefined : answer?.cards;
-  return useMemo(() => (cards?.length ? betsByGame(cards) : NO_BETS), [cards]);
+  const day = off || status === "login" ? undefined : answer;
+  return useMemo(() => (day?.cards.length || day?.movedOn?.length ? betsByGame(day.cards, Array.isArray(day.movedOn) ? day.movedOn : []) : NO_BETS), [day]);
 }
 
 const tricode = (t: { teamId?: number } | undefined) => (t?.teamId ? TEAM_BY_ID.get(t.teamId)?.tricode : undefined);
@@ -66,7 +66,7 @@ export function GameBetLines({ bets, game, date }: { bets: DayGameBets; game: Ga
     <div className="gs-game-bets" data-testid="game-bets">
       <div className="gs-game-bets-title">Your bets</div>
       {list.map((b) => (
-        <a key={b.key} className="gs-game-bet" data-testid="game-bet" data-rollover={b.rollover || undefined} href={betUrl(date, b.key)} target="_blank" rel="noopener" title={`${b.text}\nOpen this bet in bettracker`}>
+        <a key={b.key} className="gs-game-bet" data-testid="game-bet" data-rollover={b.rollover || undefined} href={betUrl(date, b)} target="_blank" rel="noopener" title={`${b.text}\nOpen this bet in bettracker`}>
           {b.rollover && (
             <span className="gs-game-bet-tag" data-testid="game-bet-rollover">
               Rollover

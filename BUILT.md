@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-23
+- GT-106 — Saved boards: the Slate's cards show that day's bets
+  A saved board's Slate shows the green count and "Your bets" for a ladder or rollover on every day it had a bet, also after it went on to a later day (bettracker v0.228.0).
 - GT-104 — Ladder widget: everything on it is a link, and it says what started the ladder
   On the Ladder widget the title, each bet and each NBA leg open in a new tab, and "Started from: …" says which bet started the ladder; dragging it by one of those links no longer throws it into the page's corner.
 

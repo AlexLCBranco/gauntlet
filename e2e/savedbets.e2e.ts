@@ -1,3 +1,4 @@
+import { bet, realBets } from "./betsReal";
 import { answer, openBoard, standIn, type Answer } from "./betsStandIn";
 import { useTestFolder } from "./savedDays";
 import { expect, test, type Page } from "./test";
@@ -5,7 +6,7 @@ import { expect, test, type Page } from "./test";
 /**
  * GT-106: on a saved board a Slate's cards show that day's bets, as on the whiteboard: the green count on the menu button
  * and "Your bets" in its pop-up. One request for the day per board opened. bettracker is a stand-in.
- * GT-106 itself is blocked: what is missing is in bettracker (a ladder is only listed under the day of its latest bet).
+ * bettracker lists a ladder under the day of its latest bet; its earlier days still give it, apart (`movedOn`, v0.228.0).
  */
 test.use({ timezoneId: "America/Sao_Paulo", viewport: { width: 1600, height: 1000 } });
 
@@ -76,5 +77,53 @@ test("the bets also show on a board picked from the month, and on one reached by
     }
     await expect(page.getByTestId("slate-widget")).toHaveAttribute("data-date", DAY, { timeout: 30_000 });
     await expect(menuOf(page, a.gameId), `last ${last}`).toHaveAttribute("data-gs-bets", "2");
+  }
+});
+
+/** A ladder card as bettracker answers it. */
+const ladderCard = (key: string, title: string, game: string) => ({ key, kind: "rollover", title, game, odds: "3.61", stake: "R$ 100,00", money: "real", pill: { label: "Open", tone: "pending" }, settled: false, banked: false, lines: [] });
+
+test("a ladder that went on to a later day is still on its earlier day's game, not among that day's bets", async ({ page }) => {
+  const [a, b] = (await gamesOf(page, DAY)) as [RawGame, RawGame];
+  const s = await standIn(page);
+  const nameOf = (g: RawGame) => `${g.awayTeam.teamTricode} @ ${g.homeTeam.teamTricode}`;
+  // the day's own bets: none on game a. What bettracker lists under a later day comes beside them.
+  s.days[DAY] = { ...answer(DAY, 1, "Own"), movedOn: [ladderCard("rollover:went-on", "Went on", nameOf(a))] } as Answer;
+  await openBoard(page);
+  await useTestFolder(page);
+  await page.evaluate((date) => void (window as any).editor.createShape({ type: "calendarkit-slate", x: 100, y: 120, props: { date } }), DAY);
+  await expect(menuOf(page, a.gameId)).toHaveAttribute("data-gs-bets", "1", { timeout: 30_000 });
+  const id = await page.evaluate(async () => {
+    await (window as any).gauntletLibrary.saveNow();
+    return (window as any).editor.getCurrentPageId() as string;
+  });
+  s.asked.length = 0;
+  await page.goto(`/library/?open=${id.replace(/^page:/, "")}.json`);
+  await expect(menuOf(page, a.gameId)).toHaveAttribute("data-gs-bets", "1", { timeout: 30_000 });
+  await expect(menuOf(page, b.gameId)).not.toHaveAttribute("data-gs-bets", /./);
+  expect(s.asked).toEqual([DAY]);
+  await menuOf(page, a.gameId).hover();
+  await expect(page.getByTestId("game-bet")).toHaveCount(1);
+  await expect(page.getByTestId("game-bet")).toContainText("Went on");
+  // bettracker does not list it on that day, so the link names no day
+  await expect(page.getByTestId("game-bet")).toHaveAttribute("href", "/bets?sel=rollover%3Awent-on");
+});
+
+test("with the real bettracker: a ladder's first day still shows it once its second bet is on a later day", async ({ page }) => {
+  test.skip(!process.env.BETS_PASSWORD, "needs the local bettracker's test password (npm run e2e)");
+  const [a] = (await gamesOf(page, DAY)) as [RawGame];
+  await openBoard(page);
+  const real = await realBets(page);
+  const more = { rolloverId: `gt106-${Date.now()}`, ladder: { goalRungs: null, goalAmount: null, taken: false } };
+  const legs = [{ sport: "Basketball", game: `${a.awayTeam.teamTricode} @ ${a.homeTeam.teamTricode}`, selection: "GT106 first" }];
+  try {
+    await real.make([bet(DAY, "GT106 first", { ...more, legs, result: "won", odds: 1.9 }), bet("2026-12-16", "GT106 second", more)]);
+    await page.evaluate((date) => void (window as any).editor.createShape({ type: "calendarkit-slate", x: 100, y: 120, props: { date } }), DAY);
+    await expect(menuOf(page, a.gameId)).toHaveAttribute("data-gs-bets", "1", { timeout: 30_000 });
+    await menuOf(page, a.gameId).hover();
+    await expect(page.getByTestId("game-bet")).toHaveCount(1);
+    if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}-moved.png` });
+  } finally {
+    await real.cleanUp();
   }
 });

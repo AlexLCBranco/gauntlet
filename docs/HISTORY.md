@@ -5,6 +5,7 @@ HANDOFF.md keeps only what is still open.
 
 ## Moved 2026-12-23 (Batch J)
 
+GT-86 BUILT (2026-12-22; GT-80 and GT-81 shipped): the Injuries widget reads rosters/marks.ts for its day. injuries.ts withMarks() lays the marks over ESPN's lines (id "mark:<folded name>" for a player on no list; Line.mine), splitWatched and setWatched tell the same player by injuries/names.ts samePlayer (foldName moved there). A mark "playing" on a player ESPN does not list has no line, unless he is watched. rosters/markItems.ts = the status items of both right-click menus. A roster that has started keeps its lines; the day's Injuries can still be marked.
 GT-85 BUILT (2026-12-22; GT-77 and GT-80 shipped): useRightClick in InjuriesWidget, StatsWidget (thing = the table), BetsWidget (widget items only: a bet row does nothing on a click) and src/slate/GameRightClick.tsx for both Slates (a component, so new bets redraw no card): "Both schedules", then the kit's own gameLinks() (so GT-103's new links come by themselves), Board (not when the game is CURRENT_GAME), the bets. A football card is no thing: the Slate's items. While a thing's menu is open rightClick.tsx stops `mouseover` outside it, so no chip opens a pop-up over it. A widget button that keeps its presses (`own`) must let button 2 through, or a right-click on it does nothing; the Ladder widget's still doesn't (not in GT-85).
 
 ## Moved 2026-12-22 (Batch H, GT-91 and GT-93)

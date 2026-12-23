@@ -80,5 +80,13 @@ describe("betsByGame", () => {
 });
 
 it("betUrl: bettracker's Bets page on the day, with the bet picked", () => {
-  expect(betUrl("2026-12-18", "dutch:a b")).toBe("/bets?day=2026-12-18&sel=dutch%3Aa%20b");
+  expect(betUrl("2026-12-18", { key: "dutch:a b" })).toBe("/bets?day=2026-12-18&sel=dutch%3Aa%20b");
+  // GT-106: listed under a later day now, so not on that day's page
+  expect(betUrl("2026-12-18", { key: "rollover:r", moved: true })).toBe("/bets?sel=rollover%3Ar");
+});
+
+it("GT-106: a ladder that went on to a later day is on its earlier game too, after the day's own bets", () => {
+  const bets = betsByGame([card("bet:1", "Celtics @ Warriors")], [card("rollover:r", "Celtics @ Warriors", { kind: "rollover" }), card("rollover:q", "Nuggets @ Bulls")]);
+  expect(betsOn(bets, "BOS", "GSW").map((b) => [b.key, !!b.moved])).toEqual([["bet:1", false], ["rollover:r", true]]);
+  expect(betsOn(bets, "DEN", "CHI").map((b) => b.key)).toEqual(["rollover:q"]);
 });

@@ -85,6 +85,8 @@ export interface GameBet {
   readonly result: string;
   /** bettracker's colour for it: "win", "loss", "partial", "neutral", "pending". */
   readonly tone: string;
+  /** GT-106: bettracker lists it under a later day now (a ladder that went on). */
+  readonly moved?: boolean;
 }
 
 export const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
@@ -123,17 +125,21 @@ function lineOf(c: Record<string, unknown>, on: string): GameBet {
 /** The day's bets by game: a bet with more than one game is under each of them. */
 export type DayGameBets = ReadonlyMap<string, readonly GameBet[]>;
 
-export function betsByGame(cards: readonly unknown[]): DayGameBets {
+/** `movedOn`: GT-106, the day's `movedOn` (betsDay.ts), after its own bets. */
+export function betsByGame(cards: readonly unknown[], movedOn: readonly unknown[] = []): DayGameBets {
   const out = new Map<string, GameBet[]>();
-  for (const card of cards) {
+  const add = (card: unknown, moved: boolean) => {
     const c = obj(card);
-    if (!str(c.key)) continue;
+    if (!str(c.key)) return;
     for (const p of pairsOf(str(c.game))) {
+      const line = moved ? { ...lineOf(c, p), moved } : lineOf(c, p);
       const list = out.get(p);
-      if (list) list.push(lineOf(c, p));
-      else out.set(p, [lineOf(c, p)]);
+      if (list) list.push(line);
+      else out.set(p, [line]);
     }
-  }
+  };
+  for (const c of cards) add(c, false);
+  for (const c of movedOn) add(c, true);
   return out;
 }
 
@@ -141,5 +147,6 @@ const NONE: readonly GameBet[] = [];
 /** The bets on the game of these two teams (tricodes). */
 export const betsOn = (bets: DayGameBets, away: string | undefined, home: string | undefined): readonly GameBet[] => (away && home && bets.get(pair(away, home))) || NONE;
 
-/** Where bettracker shows one bet: its Bets page on that day, the bet picked (its own calendar drawer's link). */
-export const betUrl = (date: string, cardKey: string) => `/bets?day=${encodeURIComponent(date)}&sel=${encodeURIComponent(cardKey)}`;
+/** Where bettracker shows one bet: its Bets page on that day, the bet picked (its own calendar drawer's link). One it lists
+    under another day now (GT-106) is not on that day's page: picked with no day, as a ladder's own link does. */
+export const betUrl = (date: string, b: Pick<GameBet, "key" | "moved">) => `/bets?${b.moved ? "" : `day=${encodeURIComponent(date)}&`}sel=${encodeURIComponent(b.key)}`;

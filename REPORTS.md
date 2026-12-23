@@ -3,6 +3,16 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-23 — Batch J: GT-106
+
+- Built: GT-106, after the owner's "Yes, change bettracker". bettracker (v0.228.0, live) now also gives, with a day, the ladders and rollovers that had a bet on it but went on to a later day. The Slate shows them on that day's games (green count and "Your bets"), on the whiteboard and on saved boards. They are not among that day's bets in the Bets widget and are not added up twice.
+- A click on such a bet opens it in bettracker without the day, because bettracker lists it under its later day.
+- Not checked: the owner's real board of 15 Dec (bettracker asks for his password).
+- Tests: unit 426 ✓, scripts 42 ✓, new e2e 2 ✓ (one with the real bettracker code). Full local e2e, in parts: 663 of 673 ✓, perf 8 of 10 ✓. bettracker: unit 1797 ✓, e2e 350 ✓. Its live smoke check was not run (it logs in to the live site).
+- Failing, known before: the same 10 and 2 as in the report below. Failed, then passed: footyhover 186, topline 59, links 178, nbamyslate 163, slate 540, popupclicks 191, sportslatehover 132, perf 128, one bettracker unit test (too slow while the PC was busy).
+- Ideas added: none. To test by hand: nothing.
+- Batches still waiting: H (GT-92), I (GT-102; GT-103 blocked), J (GT-105), K (GT-107, 108, 109; GT-110 blocked), L and M (GT-111, 112, 113, all blocked), N (GT-114, 115, 116, 117).
+
 ## 2026-12-23 — Batch J: GT-104 (GT-106 blocked, GT-105 not started)
 
 - Built: GT-104 (unblocked: bettracker BT-170 shipped, v0.226.0). On the Ladder widget the title, each bet and each NBA leg open in a new tab, and "Started from: …" is a link too. It works on the whiteboard, a game board and a saved board, and a click on a link does not pick the widget.

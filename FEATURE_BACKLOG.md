@@ -61,15 +61,6 @@ Blocked: waits for calendarkit CK-165
 **Tests:** e2e with saved copies: add it, the day's picks show, change the day, the empty text; a saved board shows the kept lines.
 **Estimate:** build ~30–40 min · suite ~5 min
 
-### GT-106 — Saved boards: the Slate's cards show that day's bets
-**In short:** On a saved board, a game you had bets on shows its green bet count and opens "Your bets", as on the whiteboard.
-**Batch:** J
-Blocked: (2026-12-23) saved boards already show a day's bets when bettracker sends them (tested: green "2", the pop-up lists both, one request per board). What is missing is in bettracker: it lists a ladder or rollover only under the day of its latest bet. So when a ladder goes on, its earlier days lose it, and those days' games go back to the plain arrow. This is most likely what happened on 15 Dec, but your real bets of that day were not looked at (bettracker asks for your password). May bettracker be changed first, so that a day also gives the ladders and rollovers that had a bet on that day (for the Slate's count and pop-up only, not for the Bets widget)?
-**Why (owner, 2026-12-22, on the saved board of Tue 15 Dec):** "is it possible to get the bets here on earlier boards inside the widgets or not".
-**What:** First find out why a saved board's Slate cards show the plain arrow with no bet count (GT-76) for a day that has bets in bettracker, and write the reason in the report. Then make it work: the bets are asked for by the Slate's own day, once per board opened, and the "Your bets" pop-up opens on a saved board as it does on the whiteboard. If the saved day truly has no bets on a game, the plain arrow is right.
-**Tests:** e2e with saved copies: a saved board whose day has 2 bets on one game shows "2⌄" in green and the pop-up lists them; a game with none shows the plain arrow; one request per board.
-**Estimate:** build ~30–45 min · suite ~5 min
-
 ### GT-107 — Pages can be put in another order
 **In short:** Drag a page up or down in the Pages list to change its place, on the whiteboard and on a game board.
 **Batch:** K
