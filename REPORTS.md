@@ -3,6 +3,19 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-22 — Batch H: GT-91, GT-93
+
+- Built: GT-91 (unblocked: gauntlet GT-88 shipped 2026-12-22). A "Halftime page" button next to "+ Add a page" on a game board: a list for the halftime lines with the cursor in it, your bets on the game with their notes, and links to Hoops Junkie and NBA.com. After that the button goes to that page.
+- Built: GT-93, "SelfChat ↗" in the game bar, under "Past boards". It opens SelfChat on that game.
+- Blocked: GT-92 (Play check). The NBA's play-by-play file refused a plain request from this PC (error 403). Hoop Rotations' scripts read it by sending a browser's name; Claude Code's safety check stopped a test read done that way, so nothing is known yet about reading it during a game. The question is on the item.
+- My choices: the halftime things start 228 px from the left, so the style panel never covers them. What stands under the lines or the bets moves down as they grow, until you move it yourself. The NBA.com address is the one bettracker uses (the box score page). If a bet writes the game in other words ("NYK @ Cavs"), the SelfChat link uses those words, because SelfChat lists the game by them.
+- Tests: unit 425 ✓, new e2e 3 ✓. Full local e2e, in parts: no failure traced to this batch. The slate part hit the 10-minute limit; its unfinished tests passed after.
+- Fixed: gamenotes 33 failed, also on the code before this batch, because the real game it uses is over now. The test now treats it as not played yet.
+- Failing, known before: bets 40, edges 211, gamebets 216, ladder 197, slate 256 ×2, slate 988, slatemenu 150, slatepin 64, slateseries 39, sportslate 236, perf 63 and 429 (not compared with the code before this batch).
+- Failed once, then passed: cardwords 137, whiteboard 333, slate 995. gamenotes 223 (GT-90) failed once in a run with every test doubled, then passed 3 of 3: a note typed just before a reload was saved in bettracker, but the board still showed the old words. Not looked into.
+- Ideas added: none. To judge by hand: whether the halftime page feels right during a real halftime.
+- Batches still waiting: H (GT-92, blocked), I (GT-102, 103), J (GT-104, 105, 106), K (GT-107, 108, 109, 110).
+
 ## 2026-12-22 — Batch G: GT-88, GT-89, GT-90
 
 - Built: GT-88, the Lines widget: a "Lines" button next to Rosters (key D). Type a line, Enter for the next one, "+ why" under it. Each line shows when you first typed it.

@@ -31,6 +31,13 @@ async function add(page: Page) {
 const cut = (page: Page) => w(page).evaluate((el) => [...el.querySelectorAll(".gb-game, .gb-game :is(.gb-notes, .gb-note, .gb-one)")].filter((x) => x.scrollHeight > x.clientHeight + 1 || /auto|scroll/.test(getComputedStyle(x).overflowY)).map((x) => x.className));
 
 test("GT-89: on a game board only the game's bets, the long Pre note whole, 3/5 at the row's end, Post after it; the choice off shows the day", async ({ page }) => {
+  // still to be played, as on that afternoon: the real schedule has it as over since (then a Post note is offered at once)
+  await page.route("**/calendar/data/schedule.json*", async (r) => {
+    const res = await r.fetch();
+    const raw = await res.json();
+    for (const d of raw.leagueSchedule.gameDates) for (const g of d.games) if (g.gameId === GAME) g.gameStatus = 1;
+    await r.fulfill({ response: res, json: raw });
+  });
   const s = await standIn(page, { [DAY]: day() });
   await openGameBoard(page);
   await add(page);
