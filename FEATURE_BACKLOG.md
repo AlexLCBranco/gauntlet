@@ -165,6 +165,20 @@ Blocked: waits for bettracker BT-184
 **Tests:** unit: the new page's day stays after a Slate of another day is added. e2e: add a page for a day, the label says "page 2 of 2", put a future Slate on it, the label does not change; the day link opens page 1.
 **Estimate:** build ~35 min · suite ~5 min
 
+### GT-119 — Rosters: say why you marked a player
+**In short:** A mark set by hand (Questionable, Out, Playing) can carry a short reason, shown beside it.
+**Batch:** O
+**Why (owner, 2026-12-23, on the Thunder @ Pelicans Rosters, Gilgeous-Alexander marked Questionable):** "sometimes ill add that someones questionable because i saw it on twitter or because i have some sort of reason to believe that the player wont play like an obvious spare spot where its a 3in4 where the 1st and 3rd game are tv games and the 2nd one is a forgettable"
+**What:**
+- First check whether a hand mark can already store text; say what you found in the build notes.
+- After a mark is set by hand, the player's menu has "Why…": one line of free text, with two quick picks, "Twitter" and "Rest spot". Clicking away saves it.
+- Full view: the reason is written after the mark. Small view: it shows when the pointer is on the mark.
+- The Injuries widget shows the same reason (the mark already travels there, GT-86).
+- The reason lives and dies with the mark: taking the mark off removes it.
+- No "…" truncation: a long reason wraps.
+**Tests:** unit: a reason is saved with its mark and goes when the mark goes. e2e: mark a player Questionable, type a reason, click away; it shows in Full, on hover in Small, and on the Injuries widget.
+**Estimate:** build ~30 min · suite ~5 min
+
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 ### GT-18 — Arrows attach to one card
