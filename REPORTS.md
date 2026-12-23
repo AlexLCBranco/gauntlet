@@ -3,6 +3,18 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-23 — Batch J: GT-104 (GT-106 blocked, GT-105 not started)
+
+- Built: GT-104 (unblocked: bettracker BT-170 shipped, v0.226.0). On the Ladder widget the title, each bet and each NBA leg open in a new tab, and "Started from: …" is a link too. It works on the whiteboard, a game board and a saved board, and a click on a link does not pick the widget.
+- Fixed on the way: dragging a widget by one of its links could throw it into the page's top left corner (the browser started its own drag of the link).
+- Blocked: GT-106. The reason a saved board shows the plain arrow: bettracker lists a ladder or rollover only under the day of its latest bet, so when a ladder goes on, its earlier days lose it. Saved boards do show the green count and the pop-up when bettracker sends the bets (now tested, one request per board). This is most likely what happened on 15 Dec; your real bets of that day were not looked at (bettracker asks for your password). The question is on the item: may bettracker be changed first? No change in calendarkit is needed.
+- Not started: GT-105 (Planned widget). It is unblocked (bettracker BT-171 shipped, v0.227.0). This session had been summarised once, so it stopped here: say "build GT-105" in a new session.
+- Tests: unit 425 ✓, scripts 42 ✓, new e2e 5 ✓. Full local e2e, in parts: 661 of 671 ✓, perf 8 of 10 ✓. calendarkit's build runner was testing at the same time, so parts hit the 10-minute limit; what they had not reached was run after.
+- Failing, known before: bets 40, edges 211, gamebets 216, slate 256 ×2, slate 988, slatemenu 150, slatepin 64, slateseries 39, sportslate 236, perf 63 and 429. ladder 197 is fixed (it named an old bettracker address).
+- Failed, then passed: links 306, slatehover 538, one script test (could not delete its own temporary folder). flip 68 fails now and then, also on the code before this batch (1 of 12).
+- Ideas added: none. To test by hand: nothing.
+- Batches still waiting: H (GT-92, answered), I (GT-102; GT-103 blocked), J (GT-105; GT-106 blocked), K (GT-107, 108, 109; GT-110 blocked), L and M (GT-111, 112, 113, all blocked), N (GT-114, 115, 116, 117).
+
 ## 2026-12-23 — Batch H: nothing built (GT-92 blocked)
 
 - Blocked: GT-92 (Play check). ESPN has all it needs: quarter, clock, the player, and the real time of day of every play. In two whole finished games every player's assists, rebounds, steals and blocks matched the box score.
