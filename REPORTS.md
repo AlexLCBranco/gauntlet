@@ -3,6 +3,14 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-23 — Fix: a bet's note could lose its last words (GT-90)
+
+- It was a real bug. If you clicked back into a note while its last save was still on its way, the words you added were refused by bettracker: they showed under the note as "You wrote: …" and were not saved.
+- Second bug, found with it: after a save the old text could come back on screen for up to 30 seconds.
+- Both fixed, each with a test that fails on the old code. The two tests that failed now and then: 24 of 24 ✓ each.
+- Tests: unit 438 ✓, scripts 48 ✓. Full local e2e, in parts: 671 of 681 ✓, perf 8 of 10 ✓. Failing: the same ones as in the report below, nothing new.
+- To test by hand: nothing.
+
 ## 2026-12-23 — Batch H: GT-92
 
 - Built: GT-92, the "Play check" button next to Lines (key F). Pick a player and Assists, Rebounds, Steals or Blocks: one line per play, with the game clock, the shot and the real time on your clock, and "Good" and "Shaky" on each. The top says "7 on the sheet · 5 you trust". A play the scorers remove stays, struck through, as "Taken away".
