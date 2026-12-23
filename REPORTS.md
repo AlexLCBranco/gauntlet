@@ -3,6 +3,18 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-23 — Batch A: GT-118
+
+- Built: GT-118, finished from the files an earlier session had left. `npm run e2e:all` is the whole check before a push: one build, one set of servers, every test once, in 8 parts that each have their own time limit. A part over its limit is stopped and named. Nothing changes on screen.
+- The three timed rounds took 43, 44 and 58 minutes. The third was the final check itself; other repos' sessions were working on the PC then. Each part's limit is twice its slowest time (all in CLAUDE.md, "Test runs"). The limits were raised after that check, because one part came close to its old one (10.3 of 11 minutes).
+- The check ends "NOT passed" for now, because of the old known failures.
+- Failing, known before: bets 40, edges 211, gamebets 216, slate 256 ×2, slate 988, slatemenu 150, slatepin 64, slateseries 39, sportslate 236, perf 63 and 429. Now and then: savedboards 158, library 104 (alone: 3 of 3 ✓), cardwords 137 (round 1 only).
+- The ten slowest tests, in seconds (final check): slate 256 notes shown 241 and notes hidden 241 (both fail at their own 4-minute limit), realdata 292 at three window sizes 198, 176 and 160 (147, 134 and 134 on a quiet PC), perf-save 275 103, perf 429 95, edges 194 55, perf 266 47, perf 594 44. None was changed: the list is for you to decide.
+- calendarkit had unfinished edits, so the tests used a copy of its finished build v1.195.0.
+- Ideas added: none. To test by hand: nothing.
+- Batches still waiting: I (GT-102; GT-103 blocked), J (GT-105), K (GT-107, 108, 109; GT-110 blocked), L and M (GT-111, 112, 113, all blocked), N (GT-114, 115, 116, 117), O (GT-119).
+- Tests: unit 438 ✓, scripts 55 ✓, e2e 669 of 681 ✓, speed 8 of 10 ✓, full check 58 min (waited 1 min for rotationkit's check).
+
 ## 2026-12-23 — Fix: a bet's note could lose its last words (GT-90)
 
 - It was a real bug. If you clicked back into a note while its last save was still on its way, the words you added were refused by bettracker: they showed under the note as "You wrote: …" and were not saved.

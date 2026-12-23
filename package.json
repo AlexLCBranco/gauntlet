@@ -10,6 +10,7 @@
     "lint": "oxlint",
     "test": "vitest run && node --test \"scripts/*.test.mjs\"",
     "e2e": "node scripts/local-e2e.mjs gauntlet",
+    "e2e:all": "node scripts/full-check.mjs --limit 135 \"node scripts/e2e-all.mjs\"",
     "pretest": "node scripts/check-lists.mjs",
     "e2e:live": "node scripts/live-e2e.mjs"
   },

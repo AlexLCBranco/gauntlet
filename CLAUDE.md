@@ -15,7 +15,8 @@ all; a full live Playwright run costs thousands of requests). Every page,
 file, API call and prefetch on the live site counts; local runs cost nothing.
 - The full Playwright suite runs locally (against a local production build),
   never against the live site unless the owner asks for it.
-- Commands: `npm run e2e` is the local run (scripts/local-e2e.mjs builds and
+- Commands: `npm run e2e:all` is the full check before a push (see "Test runs").
+  `npm run e2e` is the local run of some tests (scripts/local-e2e.mjs builds and
   serves a local copy; `npm run e2e -- e2e/x.e2e.ts` for some files).
   `npm run e2e:live` is the only command that reaches the live site: only when
   the owner asks. playwright.config.ts has no default site and refuses any
@@ -34,7 +35,20 @@ on the owner's PC.
 Same policy as above (automate everything); this is how often to run what.
 
 - While working on an item: only that area's tests + unit tests.
-- Before pushing: the full local suite ONCE. After deploying: the live run once.
+- Before pushing: the full check ONCE (below). After deploying: the live run once.
+- **The full check is one command (GT-118):** `npm run e2e:all`, in the background, once per batch, on a clean tree
+  (commit first). Never run the whole suite another way or cut it into parts by hand. It waits for its turn on this PC by
+  itself (scripts/full-check.mjs), makes one build, starts the servers once, then runs the unit tests, the e2e files in
+  six fixed parts and the speed tests last (scripts/e2e-all.mjs). It takes the place of wrapping each command by hand and
+  of the 10-minute limit, for the full check only: every other test command keeps the 10 minutes.
+- Each part has its own limit, twice its slowest time (`PARTS` in scripts/e2e-parts.mjs; change both together). A part
+  over it is stopped and named. Never start it again without finding out why.
+- The report's test line ends with the minutes from the command's last lines ("full check 43 min").
+- The parts' times, in minutes, three rounds on 2026-12-23 → limit. Rounds 1 and 2 on a quiet PC; in round 3 other
+  repos' sessions were working at the same time (almost every test took longer), so a normal check is about 44 min:
+  unit 0.4, 0.4, 0.8 → 2; e2e a-c 5.1, 5.0, 6.8 → 14; d-h 4.5, 4.6, 7.0 → 14; i-o 5.0, 5.3, 10.3 → 21;
+  p-r 9.5, 9.5, 13.2 → 27; s 9.7, 9.6, 9.9 → 20; t-z 2.6, 2.6, 2.8 → 6; speed 5.7, 5.8, 5.9 → 12.
+  The whole check: 43, 44, 58. The whole command stops at 135 (`--limit` in package.json).
 - Three runs in a row only when deliberately checking whether one test is flaky.
 - Linkkit's suite only when a change touches Boardkit, Linkkit, or the link
   between them.

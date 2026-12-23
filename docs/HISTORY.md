@@ -3,6 +3,10 @@
 Finished work, moved out of HANDOFF.md word for word (newest first).
 HANDOFF.md keeps only what is still open.
 
+## Moved 2026-12-23 (Batch A, GT-118)
+
+GT-88 BUILT (2026-12-22): src/lines/ (shape `lines`, all its words in the shape): lines.ts pure, LinesWidget.tsx, AddLines.tsx (key D; the bar needs a 780 px window now). src/widgets/TypeField.tsx = typing in a widget's own text in place (saves on every key, one undo step, ends on a press elsewhere; made for GT-90 too). There are 26 shape kinds now: TypeScript checks a union of at most 25 member by member, so updateShape with `type: shape.type` needs `as TLShapePartial`. words.ts reads the lines for the search in Saved boards. e2e/lines.e2e.ts.
+
 ## Moved 2026-12-23 (Batch H, GT-92)
 
 GT-87 BUILT (2026-12-22): src/games/PastBoards.tsx (in GameBarCard's links; asks /api/roster only once opened) + pastGames.ts pure (the three groups). api/_lib/roster.js answers `games` too: [id, day, away, home], no preseason. A day with no board links to /?date=<day> when dayLeft(no pages, day) finds its copy in Saved boards. Fact sheet: factSheet.ts pure, factSheetLive.ts useFactSheet: the board's document record, meta.facts, written once when the game is final and the odds have answered (a Rosters widget without kept lines is waited for 30 s); rest marks are read from the card's chips (calendarkit's Fatigue.tsx markup). For I-15. e2e/pastboards.e2e.ts.

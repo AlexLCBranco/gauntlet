@@ -17,6 +17,8 @@ No version numbers here: gauntlet's package.json stays 0.1.0, so entries go unde
   On the Ladder widget the title, each bet and each NBA leg open in a new tab, and "Started from: …" says which bet started the ladder; dragging it by one of those links no longer throws it into the page's corner.
 
 ### Internal
+- GT-118 — The full check is one command with a time limit that fits it
+  `npm run e2e:all` runs every test once, in fixed parts that each have their own time limit, and says how many minutes it took.
 - Only one full check runs on the PC at a time: a second one waits its turn (`scripts/full-check.mjs`, backlogkit BL-76)
 
 ## 2026-12-22
