@@ -54,15 +54,6 @@ Blocked: waits for calendarkit CK-165
 **What:** take the calendarkit build that has CK-165 (the pinned package in `package.json`); `e2e/slatemenu.e2e.ts` names the old links ("Official NBA injury report"): change it to the new ones. GT-85's right-click entries for a Slate game follow the same list.
 **Tests:** the e2e above, on the new labels.
 
-### GT-104 — Ladder widget: everything on it is a link, and it says what started the ladder
-**In short:** On the Ladder widget a click on the title, a rung or a leg goes somewhere, and a line says which bet started the ladder.
-**Batch:** J
-Blocked: waits for bettracker BT-170
-**Why (owner, 2026-12-22):** "the ladder widget has to be clickable and direct me to places man its currently just dead in the whiteboard and i would also want to know what triggered the ladder".
-**What:** Take bettracker's ladder card with BT-170 (and BT-167's "Woulda won" wording). On the whiteboard, on a game board and on a saved board: the title opens the ladder in bettracker, a rung opens its bet, a leg opens its game's board, each in a new tab; the "Started from: …" line shows and is a link. A click on a link must not pick or drag the widget (as chips on the Slate, GT-67).
-**Tests:** e2e with saved copies: each of the three links opens the right address; a drag starting on empty card space still moves the widget; the line is absent for a ladder with no record.
-**Estimate:** build ~20–30 min · suite ~5 min
-
 ### GT-105 — Planned widget: a day's planned picks on the page
 **In short:** A "Planned" button puts the day's planned picks on the page as a small live list.
 **Batch:** J

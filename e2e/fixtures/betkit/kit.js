@@ -14,7 +14,8 @@ export const LadderCard = ({ ladder: { ladder: l } }) =>
       "data-testid": "ladder-card",
       children: [
         jsx("a", { href: l.url, "data-testid": "ladder-name", children: l.title }),
-        ...l.rows.map((r) => jsxs("div", { className: "fx-row", "data-testid": "ladder-row", children: [jsx("i", { children: r.number }), jsx("b", { children: r.text }), jsx("span", { children: r.stake })] }, r.text)),
+        l.from && jsxs("p", { "data-testid": "ladder-origin", children: ["Started from: ", jsx("a", { href: l.from.url, "data-testid": "ladder-from", children: `${l.from.name} · ${l.from.how}` })] }),
+        ...l.rows.map((r) => jsxs("div", { className: "fx-row", "data-testid": "ladder-row", children: [jsx("i", { children: r.number }), r.url ? jsx("a", { href: r.url, "data-testid": `ladder-${r.kind}`, children: r.text }) : jsx("b", { children: r.text }), jsx("span", { children: r.stake })] }, r.text)),
         jsx("p", { "data-testid": "ladder-next", children: l.line }),
       ],
     }),

@@ -3,6 +3,10 @@
 Finished work, moved out of HANDOFF.md word for word (newest first).
 HANDOFF.md keeps only what is still open.
 
+## Moved 2026-12-23 (Batch J)
+
+GT-85 BUILT (2026-12-22; GT-77 and GT-80 shipped): useRightClick in InjuriesWidget, StatsWidget (thing = the table), BetsWidget (widget items only: a bet row does nothing on a click) and src/slate/GameRightClick.tsx for both Slates (a component, so new bets redraw no card): "Both schedules", then the kit's own gameLinks() (so GT-103's new links come by themselves), Board (not when the game is CURRENT_GAME), the bets. A football card is no thing: the Slate's items. While a thing's menu is open rightClick.tsx stops `mouseover` outside it, so no chip opens a pop-up over it. A widget button that keeps its presses (`own`) must let button 2 through, or a right-click on it does nothing; the Ladder widget's still doesn't (not in GT-85).
+
 ## Moved 2026-12-22 (Batch H, GT-91 and GT-93)
 
 GT-84 BUILT (2026-12-22): src/widgets/rightClick.tsx is the one right-click piece. A widget calls useRightClick(shape.id, !inExport, { thing(el), widget() }): plain items (label, href or run, on, tip, apart), asked only on a right-click. rightClicks (Whiteboard.tsx) notes the element on the press and lets tldraw have it (a right-drag still pans), then takes over tldraw's own untrusted `contextmenu` event of the release and drops the pick in the same event, so the style panel never draws; picked something else = it lies over the widget: tldraw's menu. ThingMenu draws the one open menu (an atom). The widget's items are WidgetMenuItems on top of ContextMenu.tsx (tldraw hides greyed-out items: leave them out). widgets/Pop.tsx + pop.css came out of RosterMenus. A line must take the pointer as a whole (.gro-row). e2e/rightClick.ts rules() = the list for every widget; rightclick.e2e.ts.

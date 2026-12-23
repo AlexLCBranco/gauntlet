@@ -6,6 +6,10 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
+## 2026-12-23
+- GT-104 — Ladder widget: everything on it is a link, and it says what started the ladder
+  On the Ladder widget the title, each bet and each NBA leg open in a new tab, and "Started from: …" says which bet started the ladder; dragging it by one of those links no longer throws it into the page's corner.
+
 ## 2026-12-22
 - GT-93 — SelfChat link on the game board
   A "SelfChat ↗" link in the game bar, under "Past boards", opens SelfChat on that game in a new tab.

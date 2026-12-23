@@ -213,7 +213,11 @@ test("with the real bettracker: a throwaway ladder is picked from the list, its 
     await expect(w).toContainText(/2\.800,00/);
     await expect(w).toContainText(/5\.320,00/);
     await expect(w.getByTestId("ladder-next")).toContainText(/10\.799,60/);
-    await expect(w.getByTestId("ladder-name")).toHaveAttribute("href", `/bets/ladders?sel=${encodeURIComponent(`rollover:${id}`)}`);
+    await expect(w.getByTestId("ladder-name")).toHaveAttribute("href", `/bets?sel=${encodeURIComponent(`rollover:${id}`)}`);
+    // GT-104: each rung opens its bet; a ladder with no record of what started it says nothing
+    await expect(w.getByTestId("ladder-rung")).toHaveCount(2);
+    await expect(w.getByTestId("ladder-rung").first()).toHaveAttribute("href", /^\/bets\?sel=bet%3A/);
+    await expect(w.getByTestId("ladder-origin")).toHaveCount(0);
     const scrolls = await w.evaluate((el) => [el, ...el.querySelectorAll("*")].filter((e) => (e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1) && /auto|scroll/.test(getComputedStyle(e).overflow)).length);
     expect(scrolls).toBe(0);
     await expect.poll(async () => (await shapes(page))[0]!.props.scale).toBeGreaterThan(0);

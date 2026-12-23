@@ -27,6 +27,15 @@ export function ladder(id: string, title: string, n = 2, stamp = `${id}-${title}
 }
 export type LadderIn = ReturnType<typeof ladder>;
 
+/** GT-104: a ladder as bettracker answers it from its BT-170 on: every rung's bet, a leg's game board and what started it have their addresses. */
+export function linkedLadder(id: string, title: string): LadderIn {
+  const a = ladder(id, title, 2, `${id}-linked`);
+  const rung = a.ladder.rows.map((r, i) => ({ ...r, url: `/bets?sel=bet%3A${id}-${i + 1}` }));
+  const leg = { ...a.ladder.rows[0]!, kind: "leg", number: "", text: "Celtics ML", stake: "", url: "https://gauntlet-home.vercel.app/?game=0022600001" };
+  const from = { name: "AD or Trae dutch", how: "both won", url: "/bets?sel=dutch%3Aad" };
+  return { ...a, ladder: { ...a.ladder, url: `/bets?sel=rollover%3A${id}`, from, rows: [rung[0]!, leg, rung[1]!] } } as LadderIn;
+}
+
 export interface StandIn {
   /** GT-79: the ladders by id: the answer, or a status (404: deleted). Every one but a status is in the list of open ones. */
   ladders: Record<string, LadderIn | number>;

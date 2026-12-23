@@ -73,7 +73,7 @@ export function holdWidgetPicks(editor: Editor): () => void {
   };
   const down = (e: PointerEvent) => {
     release();
-    if (e.button !== 0 || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || editor.getCurrentToolId() !== "select" || editor.getIsReadonly()) return;
+    if (e.button !== 0 || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || editor.getCurrentToolId() !== "select") return;
     const id = contentPress(editor, e.target);
     if (!id) return;
     // picked already (on purpose): the press is tldraw's as before

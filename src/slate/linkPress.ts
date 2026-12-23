@@ -1,4 +1,4 @@
-import { useEffect, useRef, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useRef, type DragEvent as ReactDragEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 
 /** How far a press may move and still be a click on a link. */
 const CLICK_SLOP = 4;
@@ -24,6 +24,11 @@ export function useLinkPress(selector: string) {
     onPointerDownCapture: (e: ReactPointerEvent) => {
       const a = e.button === 0 ? (e.target as Element).closest?.<HTMLAnchorElement>(selector) : null;
       if (a?.href) press.current = { x: e.clientX, y: e.clientY, href: a.href };
+    },
+    // GT-104: a drag that starts on the link is the widget's, never the browser's own drag of an address (tldraw then gave
+    // up the move and the widget landed in the page's top left corner)
+    onDragStart: (e: ReactDragEvent) => {
+      if ((e.target as Element).closest?.(selector)) e.preventDefault();
     },
     // The link was opened on the pointer's release (or the press was a drag)
     onClickCapture: (e: ReactMouseEvent) => {

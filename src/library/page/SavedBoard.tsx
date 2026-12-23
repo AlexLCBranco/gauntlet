@@ -16,6 +16,7 @@ import { PAGE_CAMERA, keepFilled, showPageStart } from "../../pages/keepFilled";
 import { shapeUtils } from "../../whiteboard/shapeUtils";
 import "../../whiteboard/whiteboard.css";
 import { ShapeFailed } from "../../widgets/WidgetBoundary";
+import { holdWidgetPicks } from "../../widgets/holdPick";
 import { dayTitle, shortDay } from "../flip";
 import type { LibraryFile } from "../format";
 import { listedDay, type ListedBoard } from "../list";
@@ -343,11 +344,14 @@ export default function SavedBoards({ boards, file, go, all, reload, unreadable,
     (window as unknown as { editor: Editor }).editor = ed;
     const stopLinks = linkOpener(ed);
     const stopTextColors = watchTextColorVars(ed);
+    // GT-104: a click on a link in a widget does not pick the widget, as on the whiteboard.
+    const stopHoldPicks = holdWidgetPicks(ed);
     // The page follows the canvas size (window, Hide days) as on the whiteboard.
     const stopFilled = keepFilled(ed);
     return () => {
       stopLinks?.();
       stopTextColors();
+      stopHoldPicks();
       stopFilled();
     };
   };
