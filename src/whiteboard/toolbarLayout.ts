@@ -5,7 +5,7 @@
     the right holds the rest. Always exactly these on the bar, at every
     window size: there is no overflow. */
 export const SEPARATOR = "|";
-export const BAR: readonly string[] = ["select", "rectangle", "arrow", "line", SEPARATOR, "widgets", "board", "map", "slate", "bets", "ladder", "injuries", "rosters", "lines", "stats", "stamps"];
+export const BAR: readonly string[] = ["select", "rectangle", "arrow", "line", SEPARATOR, "widgets", "board", "map", "slate", "bets", "ladder", "injuries", "rosters", "lines", "plays", "stats", "stamps"];
 export const MORE: readonly string[] = ["asset", "embed", "lasso", "markup", "text", "draw"];
 
 /** Each tool's name on the toolbar and in the ⋮ menu, as the owner named
@@ -24,6 +24,7 @@ export const LABELS: Readonly<Record<string, string>> = {
   injuries: "Injuries",
   rosters: "Rosters",
   lines: "Lines",
+  plays: "Play check",
   stats: "Stats",
   stamps: "Stamps",
   asset: "Insert image",
@@ -63,6 +64,8 @@ export const KEYS: Readonly<Record<string, { kbd: string; hint: string }>> = {
   rosters: { kbd: "o", hint: "O" },
   // D: tldraw's draw key (Draw is P here). To jot Down (L is Line's).
   lines: { kbd: "d", hint: "D" },
+  // F: tldraw's frame key; the frame tool is gone here (REMOVED). F to Find each play (P is Draw's, C is held for a box).
+  plays: { kbd: "f", hint: "F" },
   // N: tldraw's note key; the note tool is gone here (REMOVED). N for numbers.
   stats: { kbd: "n", hint: "N" },
   // Y: no tldraw or Excalidraw key.

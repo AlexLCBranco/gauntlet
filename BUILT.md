@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-23
+- GT-92 — Play check: every assist (or rebound, steal, block) of one player in a game, to tick off
+  A "Play check" button next to Lines (key F) lists each play that counted for a player, with the game clock and the real time it happened; mark each one Good or Shaky, and the top says how many are on the sheet and how many you trust.
 - GT-106 — Saved boards: the Slate's cards show that day's bets
   A saved board's Slate shows the green count and "Your bets" for a ladder or rollover on every day it had a bet, also after it went on to a later day (bettracker v0.228.0).
 - GT-104 — Ladder widget: everything on it is a link, and it says what started the ladder

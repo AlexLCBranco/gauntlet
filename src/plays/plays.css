@@ -1,0 +1,166 @@
+/* GT-92: the Play check widget (PlaysWidget.tsx), in the Rosters' dark look: one width, as tall as its lines, scaled as
+   a whole like a picture. Colour is only for the marks. */
+.gpc {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 460px;
+  box-sizing: border-box;
+  transform-origin: 0 0;
+  padding: 8px 10px;
+  border: 1px solid #2a2f3a;
+  border-radius: 10px;
+  background: #151821;
+  font: 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: #e6e8ec;
+  text-align: left;
+}
+.gpc button {
+  pointer-events: auto;
+  margin: 0;
+  border: 1px solid #2a2f3a;
+  border-radius: 6px;
+  background: none;
+  color: #9aa3b2;
+  font: inherit;
+  cursor: pointer;
+}
+.gpc button:hover:not(:disabled) {
+  border-color: #9aa3b2;
+  color: #e6e8ec;
+}
+.gpc button:disabled {
+  pointer-events: none;
+}
+.gpc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 22px;
+  font-size: 14px;
+}
+.gpc .gpc-refresh {
+  padding: 0 5px;
+  border-color: transparent;
+}
+.gpc .gpc-refresh[data-waiting] {
+  opacity: 0.5;
+}
+.gpc-pick {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 5px 0 6px;
+}
+.gpc .gpc-player {
+  min-width: 0;
+  overflow: hidden;
+  padding: 2px 8px;
+  color: #e6e8ec;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gpc-stats {
+  display: flex;
+  flex: none;
+  gap: 3px;
+}
+.gpc-stats button {
+  padding: 2px 7px;
+  font-size: 12px;
+}
+.gpc .gpc-stats button[aria-pressed="true"] {
+  border-color: #9aa3b2;
+  background: #2a2f3a;
+  color: #e6e8ec;
+}
+.gpc-count {
+  padding: 2px 0 5px;
+  color: #b4bcc9;
+}
+.gpc-count b {
+  color: #e6e8ec;
+  font-size: 16px;
+}
+.gpc-line {
+  display: grid;
+  grid-template-columns: 66px 1fr 38px 92px;
+  align-items: center;
+  gap: 6px;
+  height: 25px;
+  border-top: 1px solid #232833;
+  white-space: nowrap;
+}
+.gpc-clock,
+.gpc-at {
+  color: #9aa3b2;
+  font-variant-numeric: tabular-nums;
+}
+.gpc-at {
+  text-align: right;
+}
+.gpc-what {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gpc-marks {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+}
+.gpc-marks button {
+  width: 44px;
+  padding: 0;
+  font-size: 11px;
+  line-height: 17px;
+}
+.gpc .gpc-marks button[aria-pressed="true"] {
+  border-color: #22a565;
+  background: #22a565;
+  color: #0d1512;
+  font-weight: 700;
+}
+.gpc .gpc-marks button[data-do="shaky"][aria-pressed="true"] {
+  border-color: #f0c95a;
+  background: #f0c95a;
+  color: #14161c;
+}
+.gpc-line[data-gone] > span:not(.gpc-gone) {
+  color: #7d8595;
+  text-decoration: line-through;
+}
+.gpc-gone {
+  color: #f87171;
+  font-size: 11px;
+  text-align: right;
+}
+.gpc-msg {
+  padding: 4px 0;
+  color: #9aa3b2;
+}
+.gpc-foot {
+  margin-top: 5px;
+  color: #9aa3b2;
+  font-size: 11px;
+}
+.gpc-trouble {
+  color: #f0c95a;
+}
+
+/* the players' menu: the two teams side by side */
+.gpc-menu {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  min-width: 270px;
+}
+.gpc-menu > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.gw-pop .gpc-menu button {
+  padding: 3px 8px;
+}

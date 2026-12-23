@@ -56,7 +56,7 @@ const screenBox = (page: Page, id: string) =>
     return { x: a.x, y: a.y, w: c.x - a.x, h: c.y - a.y };
   }, id);
 
-const KINDS = ["calendarkit-slate", "sport-slate", "bets-day", "bets-ladder", "injuries", "rosters", "boardkit-board", "boardkit-free-card", "linkkit-map", "player-stats", "web-embed", "image"];
+const KINDS = ["calendarkit-slate", "sport-slate", "bets-day", "bets-ladder", "injuries", "rosters", "play-check", "boardkit-board", "boardkit-free-card", "linkkit-map", "player-stats", "web-embed", "image"];
 
 for (const kind of KINDS) {
   test(`GT-55: double-clicking a ${kind} makes no text box`, async ({ page }) => {

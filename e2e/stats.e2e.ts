@@ -71,7 +71,7 @@ test("the Stats button asks for a player, a team and how many games; the widget 
   const e = await espn(page);
   await openBoard(page);
   const order = await page.locator('[data-testid^="tools."]').evaluateAll((els) => els.map((x) => x.getAttribute("data-testid")));
-  expect(order.indexOf("tools.stats")).toBe(order.indexOf("tools.lines") + 1);
+  expect(order.indexOf("tools.stats")).toBe(order.indexOf("tools.plays") + 1);
   await expect(page.getByTestId("tools.stats")).toHaveAttribute("title", "Stats — N");
 
   await page.getByTestId("tools.stats").click();

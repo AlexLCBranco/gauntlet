@@ -3,6 +3,10 @@
 Finished work, moved out of HANDOFF.md word for word (newest first).
 HANDOFF.md keeps only what is still open.
 
+## Moved 2026-12-23 (Batch H, GT-92)
+
+GT-87 BUILT (2026-12-22): src/games/PastBoards.tsx (in GameBarCard's links; asks /api/roster only once opened) + pastGames.ts pure (the three groups). api/_lib/roster.js answers `games` too: [id, day, away, home], no preseason. A day with no board links to /?date=<day> when dayLeft(no pages, day) finds its copy in Saved boards. Fact sheet: factSheet.ts pure, factSheetLive.ts useFactSheet: the board's document record, meta.facts, written once when the game is final and the odds have answered (a Rosters widget without kept lines is waited for 30 s); rest marks are read from the card's chips (calendarkit's Fatigue.tsx markup). For I-15. e2e/pastboards.e2e.ts.
+
 ## Moved 2026-12-23 (Batch J)
 
 GT-86 BUILT (2026-12-22; GT-80 and GT-81 shipped): the Injuries widget reads rosters/marks.ts for its day. injuries.ts withMarks() lays the marks over ESPN's lines (id "mark:<folded name>" for a player on no list; Line.mine), splitWatched and setWatched tell the same player by injuries/names.ts samePlayer (foldName moved there). A mark "playing" on a player ESPN does not list has no line, unless he is watched. rosters/markItems.ts = the status items of both right-click menus. A roster that has started keeps its lines; the day's Injuries can still be marked.

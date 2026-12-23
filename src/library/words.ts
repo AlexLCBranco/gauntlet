@@ -45,6 +45,8 @@ export function boardWords(copy: { readonly content: { readonly shapes: readonly
     if (isObj(p.card)) out.push(words(p.card.title));
     // GT-88: a Lines widget's lines
     if (s.type === "lines" && Array.isArray(p.lines)) for (const l of p.lines) if (isObj(l)) out.push(str(l.text), str(l.why));
+    // GT-92: whose plays a Play check widget lists
+    if (s.type === "play-check") out.push("Play check", str(p.name));
     if (s.type && NBA_SLATES.has(s.type) && typeof p.date === "string") slateDays.add(p.date);
   }
   for (const b of Object.values(copy.boards ?? {})) {

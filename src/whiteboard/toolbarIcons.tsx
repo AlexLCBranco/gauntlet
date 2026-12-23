@@ -191,6 +191,14 @@ const rosters = icon(
   modifiedTabler,
 );
 
+/** Play check (GT-92): a list, its first two lines ticked. */
+const plays = icon(
+  <g strokeWidth="1.25">
+    <path d="m2.5 5 1.25 1.25L6.25 3.75M2.5 10.417l1.25 1.25 2.5-2.5M3.333 15.833h2.084M9.167 5H17.5M9.167 10.417H17.5M9.167 15.833H17.5" />
+  </g>,
+  modifiedTabler,
+);
+
 /** Stats (GT-35): a small table, a header line over three rows of numbers. */
 const stats = icon(
   <g strokeWidth="1.25">
@@ -222,6 +230,7 @@ export const TOOL_ICONS: Readonly<Record<string, ReactElement>> = {
   injuries,
   rosters,
   lines,
+  plays,
   stats,
   asset: image,
   embed,

@@ -8,7 +8,7 @@ import { placed } from "../slate/AddSlate";
 import { ROSTERS_TYPE, type RostersShape } from "./RostersShape";
 
 // GT-81: the toolbar's "Rosters" button (key O), next to Injuries. On a game's own board a click puts that game's
-// rosters on the page; on the main whiteboard it asks which game of the page's day (RostersPicker.tsx).
+// rosters on the page; on the main whiteboard it asks which game of the page's day (../widgets/GamePicker.tsx).
 
 export const rostersPickerOpen = atom("rosters picker open", false);
 
@@ -37,11 +37,12 @@ export function insertRosters(editor: Editor, game: Pick<RostersShape["props"], 
 }
 
 /** The list reads the schedule with calendarkit's code: loaded when first opened. */
-const OpenPicker = lazy(() => import("./RostersPicker"));
+const GamePicker = lazy(() => import("../widgets/GamePicker"));
+const closePicker = () => rostersPickerOpen.set(false);
 export function RostersPicker() {
   return useValue(rostersPickerOpen) ? (
     <Suspense fallback={null}>
-      <OpenPicker />
+      <GamePicker tool="rosters" hint="Click a game to put both rosters on the page." close={closePicker} insert={insertRosters} />
     </Suspense>
   ) : null;
 }
