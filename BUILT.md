@@ -16,6 +16,9 @@ No version numbers here: gauntlet's package.json stays 0.1.0, so entries go unde
 - GT-104 — Ladder widget: everything on it is a link, and it says what started the ladder
   On the Ladder widget the title, each bet and each NBA leg open in a new tab, and "Started from: …" says which bet started the ladder; dragging it by one of those links no longer throws it into the page's corner.
 
+### Internal
+- Only one full check runs on the PC at a time: a second one waits its turn (`scripts/full-check.mjs`, backlogkit BL-76)
+
 ## 2026-12-22
 - GT-93 — SelfChat link on the game board
   A "SelfChat ↗" link in the game bar, under "Past boards", opens SelfChat on that game in a new tab.
