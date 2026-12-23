@@ -16,6 +16,20 @@ Dropped, never built, IDs not to be reused: GT-65 (2026-12-16, the "GAME Spurs @
 
 ## Ready
 
+### GT-118 — The full check is one command with a time limit that fits it
+**In short:** Nothing changes on screen: the final check before a push stops being cut off at 10 minutes and started again in pieces, so a batch finishes sooner.
+**Batch:** A
+**Why (owner, 2026-12-23):** "why do ganutlet and calendarkit batches take so much longer to build than other batches", then "ok" to the fixes. Read in the runner's status history: gauntlet 87 min a built batch; bettracker 34, footykit 14. REPORTS.md: "The full run takes 21.7 minutes (378 tests, 2 at a time): over the 10-minute limit for one test command" (the suite is 671 tests now), and since then "Full local e2e, in parts ... parts hit the 10-minute limit; what they had not reached was run after" in almost every batch. Each session cuts the suite into parts its own way.
+**What:**
+- One command (say `npm run e2e:all`) runs the whole local suite as fixed parts, each its own Playwright process, one after the other, on one build and one set of the five app servers that `scripts/local-e2e.mjs` starts (started once, not once a part). The speed tests run last and alone, as today. calendarkit's `scripts/e2e-all.ts` does this already: same idea here.
+- Time each part alone on a quiet PC, three times; each part's limit is twice its slowest time. A part over its limit is stopped and named; nothing is started again by itself. Write the times in CLAUDE.md.
+- CLAUDE.md: the 10-minute rule stays for every other test command; the full check is run only through this command, once, on a clean tree. If backlogkit BL-76 has shipped, it runs through that lock.
+- The report's test line ends with the minutes the whole check took ("full check 31 min"), so a check that grows is seen.
+- While timing, list the ten slowest tests with their seconds in the report (the "slow real-data tests, about 2 minutes each" of an earlier report). Change none of them here: the list is for the owner to decide.
+**Not in this item:** dropping, skipping or rewriting tests; the known old failures in HANDOFF.
+**Tests:** `node --test` for the script with stand-in parts: a part over its limit is stopped, named, and the command fails; the servers are stopped however it ends; the minutes are printed.
+**Estimate:** build ~40–50 min · suite ~40 min (the three timed rounds)
+
 ### GT-102 — The text bar stays out of the way while selecting text
 **In short:** The small format bar (bold, italic, link, ...) never sits on the text you are selecting: it waits until the mouse is released and then sits outside the text box.
 **Batch:** I
