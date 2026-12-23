@@ -176,6 +176,19 @@ Blocked: waits for bettracker BT-184
 **Tests:** unit: "potato" → "POTATO" → "potato", mixed "Potato" → "POTATO", accents (é → É), marks kept. e2e: pick a word, click, undo.
 **Estimate:** build ~15–20 min · suite ~5 min
 
+### GT-117 — A second page for a day says so, and stays on that day
+**In short:** Adding a page to a day's board is its own clear button, and the new page shows "Wed 23 Dec · page 2 of 2" and keeps that day whatever you put on it.
+**Batch:** N
+**Why (owner, 2026-12-23):** "i think it has to be clearer that im adding a secondary page to that days whiteboard cause currently i always open one or two days slates in the gauntlet for reference of future slates so it gets confusing".
+**Read in the code (Claude chat):** a page added right after a page with a day already starts on that day (GT-56, `startDay` in `src/pages/pageDay.ts`), but nothing on screen says so, and a page's day can come from the widgets on it (`mostDays`), so Slates of other days opened for reference can count toward it.
+**What:**
+- On the main whiteboard, when the page has a day, the button by the page arrows reads "+ Page for Wed 23 Dec"; "+ Empty page" (today's behaviour on a page with no day) sits in the pages menu.
+- A page added that way has its day fixed, as if set with "Change day": Slates or Bets widgets of other days put on it never change it. Check whether the same reference Slates can move the day of the first page too; if they can, say so in the report and fix nothing there without the owner's word.
+- Next to the page arrows, pages of one day read "Day: Wed 23 Dec 2026 · page 2 of 2", and the pages list shows them together under the day, in order.
+- A day link (/?date=) and bettracker's link open the day's first page. Saved boards keep both pages under that day.
+**Tests:** unit: the new page's day stays after a Slate of another day is added. e2e: add a page for a day, the label says "page 2 of 2", put a future Slate on it, the label does not change; the day link opens page 1.
+**Estimate:** build ~35 min · suite ~5 min
+
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 ### GT-18 — Arrows attach to one card
