@@ -3,6 +3,19 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-23 — Batch H: GT-92
+
+- Built: GT-92, the "Play check" button next to Lines (key F). Pick a player and Assists, Rebounds, Steals or Blocks: one line per play, with the game clock, the shot and the real time on your clock, and "Good" and "Shaky" on each. The top says "7 on the sheet · 5 you trust". A play the scorers remove stays, struck through, as "Taken away".
+- The plays are ESPN's, through the site's own server. In two whole finished games every player's four numbers are the box score's.
+- Added: when the box score and the list do not agree, a small line under the list says so.
+- STILL TO MEASURE: how late ESPN is during a game. No game was on. The first ones start tonight, 23 Dec, at 21:00 your time. In a session then: `node scripts/plays-delay.mjs` (3 minutes, asks ESPN only). It says how many seconds late the plays come and how many are taken away. Until then the widget reads once a minute, and the site may keep an answer 20 seconds more. After it: set that minute and add a "may lag" note if needed.
+- No "Changed" mark (ESPN does not say when a play was changed) and no list of players before the start (ESPN has none until then).
+- Tests: unit 434 ✓, scripts 48 ✓, new e2e 5 ✓. Full local e2e, in parts: 669 of 680 ✓, perf 7 of 10 ✓. 24 test files were run a second time: the football test server was first started without its match data.
+- Failing, known before: bets 40, edges 211, gamebets 216, slate 256 ×2, slate 988, slatemenu 150, slatepin 64, slateseries 39, sportslate 236, perf 63 and 429. perf 128 (zoom of a big map) was a little over its limit once, then passed; counted as passed that is perf 8 of 10.
+- Found, not fixed: gamenotes 280 and 223 fail now and then, also on the code before this batch. A bet's note typed in two quick goes can lose the last words. It may be a real bug.
+- Ideas added: none. To test by hand: nothing.
+- Batches still waiting: A (GT-118), I (GT-102; GT-103 blocked), J (GT-105), K (GT-107, 108, 109; GT-110 blocked), L and M (GT-111, 112, 113, all blocked), N (GT-114, 115, 116, 117).
+
 ## 2026-12-23 — Batch J: GT-106
 
 - Built: GT-106, after the owner's "Yes, change bettracker". bettracker (v0.228.0, live) now also gives, with a day, the ladders and rollovers that had a bet on it but went on to a later day. The Slate shows them on that day's games (green count and "Your bets"), on the whiteboard and on saved boards. They are not among that day's bets in the Bets widget and are not added up twice.
