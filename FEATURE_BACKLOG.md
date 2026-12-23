@@ -165,6 +165,37 @@ Blocked: waits for bettracker BT-184
 **Tests:** unit: a reason is saved with its mark and goes when the mark goes. e2e: mark a player Questionable, type a reason, click away; it shows in Full, on hover in Small, and on the Injuries widget.
 **Estimate:** build ~30 min · suite ~5 min
 
+### GT-120 — Stamps: categories, pins and a big library
+**In short:** Stamps get categories and pins, and a big "All stamps" panel where you look after them.
+**Batch:** P
+**Why (owner, 2026-12-23, on the stamps tray):** "the stamps selection menu has to be better gimme some options" · "im thinking there should be a quick little trey with most used stamps and categories and like a bigger library of images that appears somehow cause there will be a lot of images saved man" · "asking for categories is fine if its empty the images just goes to an unsorted list".
+**Read in the code (Claude chat):** the tray (`src/stamps/StampsTray.tsx`, `stamps.css`) is 232px wide with 4 tiles across, about 50px each; the owner's screenshot shows a sideways scrollbar and a tile cut at the left. Stamps live in the browser's own database with a small picture each (`src/stamps/store.ts`), apart from the whiteboard's save.
+**What:**
+- A stamp can have a category, a name, and be pinned. Stamps made before this are in "Unsorted", not pinned.
+- Adding a stamp ("+ Add selection", the right-click "Add to stamps" of GT-114, a pasted or dropped picture) asks for its category in a small box: the categories as chips, the last one used already picked, and a box to type a new one. Enter or one click accepts. Left empty, it goes to "Unsorted". No name is asked.
+- "All stamps" opens the library: a big panel over the page with the categories down the left ("Pinned" first, "Unsorted" last, each with its count) and big tiles (about 120px) on the right. It scrolls down only.
+- In the library: delete, drag to another place, rename, pin or unpin, move to another category (drag onto it, or from the stamp's menu), rename or delete a category (its stamps go to "Unsorted"), and a search box over names and categories.
+- A click on a tile puts the stamp on the page and closes the library; a drag puts it where it is let go.
+- No sideways scrollbar anywhere, and no tile is ever cut.
+- Check that stamps (pictures, categories, names, pins) are in the folder backup (`src/backup/save.ts`) and come back on a restore. If they are not, add them. Say what you found in the build notes.
+- With 300 stamps the library opens and scrolls with no wait, and the whiteboard is no slower.
+**Tests:** unit: an added stamp with no category is Unsorted; deleting a category moves its stamps to Unsorted; old stamps read as Unsorted, not pinned. e2e: add a stamp, pick a category, find it under that category in the library, pin it, move it; a backup and restore brings it back with its category.
+**Estimate:** build ~90–120 min · suite ~5 min
+
+### GT-121 — Stamps: a small quick tray where the mouse is
+**In short:** Y opens a small tray right at the mouse, with your pinned and last used stamps and the categories.
+**Batch:** P
+**Why (owner, 2026-12-23):** "there should be a quick little trey with most used stamps and categories"; pinned by him then the last ones used, in place of a row the app picks ("ok"); where it opens: "no idea yet what do u suggest", then "ok" to at the mouse.
+**What:**
+- It replaces today's tray. Y opens it at the pointer; the toolbar's Stamps button opens it under the button. Near an edge it moves so that all of it is on the page.
+- One row of tiles (about 64px, up to 8): "Today", then the pinned stamps in the owner's order, then the last ones used that are not pinned. The app never reorders the pinned ones.
+- Under the row, the categories as chips: a click shows that category's stamps in the row; when there are more than fit, "See all" opens the library (GT-120) on that category.
+- "All stamps" opens the library.
+- A click on a stamp puts it where the pointer was when the tray opened, and the tray closes. Shift + click keeps it open for more. A drag puts it where it is let go. Esc or a click elsewhere closes it.
+- No sideways scrollbar; nothing cut.
+**Tests:** e2e: Y at a point, click a pinned stamp: it lands at that point and the tray is gone; Shift + click twice leaves two stamps and the tray open; opened near the right edge, the whole tray is inside the page; a category chip changes the row.
+**Estimate:** build ~60–75 min · suite ~5 min
+
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 ### GT-18 — Arrows attach to one card
