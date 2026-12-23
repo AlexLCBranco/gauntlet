@@ -3,6 +3,15 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-23 — Batch H: nothing built (GT-92 blocked)
+
+- Blocked: GT-92 (Play check). ESPN has all it needs: quarter, clock, the player, and the real time of day of every play. In two whole finished games every player's assists, rebounds, steals and blocks matched the box score.
+- Missing: the check during a live game, which the item asks for before building. No game was on (04:30 your time). Tonight's first games start at 21:00 your time.
+- The question on the item: check during a game first and then build, or build now and measure the delay after?
+- ESPN does not say when a play was changed, so there can be no "Changed" mark. "Taken away" is possible.
+- Tests: none run, no app code changed. Ideas added: none. To test by hand: nothing.
+- Batches still waiting: H (GT-92, blocked), I (GT-102, 103), J (GT-104, 105, 106), K (GT-107, 108, 109, 110).
+
 ## 2026-12-22 — Batch H: GT-91, GT-93
 
 - Built: GT-91 (unblocked: gauntlet GT-88 shipped 2026-12-22). A "Halftime page" button next to "+ Add a page" on a game board: a list for the halftime lines with the cursor in it, your bets on the game with their notes, and links to Hoops Junkie and NBA.com. After that the button goes to that page.
