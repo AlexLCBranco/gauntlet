@@ -118,15 +118,16 @@ export function askStore<A extends { readonly stamp: string }, R>(o: AskOptions<
       let next: State;
       try {
         const r = await fetch(o.address(reader, key), { cache: "no-cache", credentials: "same-origin" });
-        const was = get(key).answer;
-        if (r.status === 401) next = { answer: was, status: "login" };
+        if (r.status === 401) next = { answer: get(key).answer, status: "login" };
         // bettracker's own "there is none" is JSON; any other 404 (a site that is down) is no answer
         else if (r.status === 404 && o.forget && typeof ((await r.json()) as { error?: unknown } | null)?.error === "string") {
           o.forget(key);
           next = { answer: null, status: "gone" };
-        } else if (!r.ok) next = { answer: was, status: "failed" };
+        } else if (!r.ok) next = { answer: get(key).answer, status: "failed" };
         else {
           const answer = o.usable(await r.json(), key, reader);
+          // only now: it may have been changed here while the answer was read
+          const was = get(key).answer;
           if (answer && patched.get(key) !== before) {
             next = { answer: was, status: "ready" };
             setTimeout(() => refresh(reader, key));

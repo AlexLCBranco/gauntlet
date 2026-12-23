@@ -88,9 +88,19 @@ export const useUnsaved = (key: string): Unsaved | undefined =>
     () => read().get(key),
   );
 
-/** A key typed in the note `over` (as bettracker gave it). */
-export function typeNote(of: NoteOwner, slot: Slot, date: string, over: Note, text: string): void {
+/**
+ * The notes being typed in now, in this tab, each with bettracker's note it is typed over: the one it had when it was
+ * opened, or, when an earlier save of it lands meanwhile, the one that save made (the words on screen were its words).
+ */
+export const open = new Map<string, Note>();
+/** A note is opened to type in, `over` bettracker's note as it is here. */
+export const openNote = (key: string, over: Note): void => void open.set(key, over);
+
+/** A key typed in the open note. */
+export function typeNote(of: NoteOwner, slot: Slot, date: string, text: string): void {
   const key = noteKey(of, slot);
+  const over = open.get(key);
+  if (!over) return;
   const was = read().get(key);
   // still on its way from the last typing: that save's note is the one typed over
   const stamp = was && was.state !== "changed" ? was.stamp : over.stamp;
@@ -99,10 +109,12 @@ export function typeNote(of: NoteOwner, slot: Slot, date: string, over: Note, te
 }
 
 /** The typing is over: what it says now is sent, unless it says what bettracker has. */
-export function noteTyped(of: NoteOwner, slot: Slot, over: Note): void {
+export function noteTyped(of: NoteOwner, slot: Slot): void {
   const key = noteKey(of, slot);
+  const over = open.get(key);
+  open.delete(key);
   const u = read().get(key);
-  if (u?.state !== "typing") return;
+  if (!over || u?.state !== "typing") return;
   const text = u.text.trim();
   if (text === over.text.trim() && u.stamp === over.stamp && !sending.has(key)) return put(key, u.mine ? { ...u, text: u.mine, mine: undefined, state: "changed" } : null);
   put(key, { ...u, text, state: "waiting" });
@@ -141,11 +153,12 @@ async function send(key: string): Promise<void> {
   const now = read().get(key);
   const note = got && "note" in got ? got.note : null;
   if (note) patchDay(u.date, (cards) => withNote(cards, u.of, u.slot, note));
+  // a stale note that says just what was sent: an earlier try did arrive
+  const taken = got?.is === "saved" || (got?.is === "stale" && got.note.text.trim() === u.text.trim());
+  if (taken && open.has(key)) open.set(key, note!);
   if (!now) return;
   // typed in again meanwhile: it is over the note as it is now, and goes when that typing ends (or went on waiting)
   const again = now.state === "typing" || now.text !== u.text;
-  // a stale note that says just what was sent: an earlier try did arrive
-  const taken = got?.is === "saved" || (got?.is === "stale" && got.note.text.trim() === u.text.trim());
   if (taken) {
     if (!again) return put(key, null);
     put(key, { ...now, stamp: note!.stamp });
@@ -164,13 +177,10 @@ export function sendWaiting(now = Date.now()): void {
   for (const [key, u] of read()) if (u.state === "waiting" || u.state === "login" || (u.state === "typing" && now - u.at > TYPING_MS && !open.has(key))) void send(key);
 }
 
-/** The notes being typed in now, in this tab. */
-export const open = new Set<string>();
-
 if (typeof window !== "undefined") {
   // the tab goes while a note is typed in: it waits, and is sent when a board with it opens
   window.addEventListener("pagehide", () => {
-    for (const key of open) {
+    for (const key of open.keys()) {
       const u = read().get(key);
       if (u?.state === "typing") put(key, { ...u, state: "waiting" });
     }

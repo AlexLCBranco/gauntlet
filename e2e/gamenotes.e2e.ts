@@ -141,12 +141,13 @@ test("GT-89: with the real bettracker: a bet's note and confidence, and a rollov
 type Put = { of: { kind: string; id: string }; slot: "pre" | "post"; text: string; stamp: string };
 /** The stand-in's way in for a note, as bettracker's (its src/app/api/card-notes/route.ts); every save it was sent. */
 async function saves(page: Page, s: Awaited<ReturnType<typeof standIn>>) {
-  const got = { puts: [] as Put[], down: false };
+  const got = { puts: [] as Put[], down: false, hold: null as Promise<void> | null };
   await page.context().route("**/bets/api/card-notes", async (route) => {
     const p = route.request().postDataJSON() as Put;
     expect(route.request().method()).toBe("PUT");
     expect(Object.keys(p).sort()).toEqual(["of", "slot", "stamp", "text"]);
     got.puts.push(p);
+    await got.hold;
     if (got.down) return route.abort("connectionrefused");
     const a = s.days[DAY] as any;
     const n = a.cards.find((c: any) => c.notes.of.id === p.of.id).notes;
@@ -277,6 +278,30 @@ test("GT-90: the note was changed in bettracker meanwhile: its text shows, with 
   await expect(bet3(page).getByTestId("bet-pre-write")).toHaveText("again");
 });
 
+test("GT-90: opened again while the last save is on its way: the words typed once it has landed are saved too", async ({ page }) => {
+  const s = await standIn(page, { [DAY]: day() });
+  const put = await saves(page, s);
+  await openGameBoard(page);
+  await add(page);
+  await page.mouse.click(150, 800);
+  let land!: () => void;
+  put.hold = new Promise((r) => (land = r));
+  const pre = bet3(page).getByTestId("bet-pre-write");
+  await pre.click();
+  await page.keyboard.type("one");
+  await page.mouse.click(150, 800);
+  await expect.poll(() => put.puts.length).toBe(1);
+  await pre.click();
+  await expect(bet3(page).getByTestId("bet-pre-field")).toHaveValue("one");
+  land();
+  await expect.poll(() => page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("gauntlet:bet-note:")))).toEqual([]);
+  await page.keyboard.type(" two");
+  await page.mouse.click(150, 800);
+  await expect.poll(() => inTracker(s, "bet:3").pre.text).toBe("one two");
+  await expect(bet3(page).getByTestId("bet-note-trouble")).toHaveCount(0);
+  await expect(pre).toHaveText("one two");
+});
+
 test("GT-90: with the real bettracker: a note written on the board is the bet's own there", async ({ page }) => {
   const real = await realBets(page);
   try {
@@ -284,7 +309,9 @@ test("GT-90: with the real bettracker: a note written on the board is the bet's 
     await openGameBoard(page);
     await add(page);
     await page.mouse.click(150, 800);
-    const pre = w(page).getByTestId("bet-pre-write");
+    // this run's own bet: the same test may be running beside it
+    const mine = w(page).locator(`[data-key="bet:${id}"]`);
+    const pre = mine.getByTestId("bet-pre-write");
     await expect(pre).toHaveText("first why", { timeout: 20_000 });
     for (const more of [" two", " three"]) {
       await pre.click();
@@ -293,7 +320,7 @@ test("GT-90: with the real bettracker: a note written on the board is the bet's 
     }
     const there = async () => ((await (await page.request.get(`/bets/api/cards?date=${DAY}&money=both`)).json()).cards as any[]).find((c) => c.key === `bet:${id}`)?.notes.pre.text;
     await expect.poll(there).toBe("first why two three");
-    await expect(w(page).getByTestId("bet-note-trouble")).toHaveCount(0);
+    await expect(mine.getByTestId("bet-note-trouble")).toHaveCount(0);
     await expect(w(page)).not.toContainText("live words");
   } finally {
     await real.cleanUp();

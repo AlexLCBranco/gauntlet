@@ -8,7 +8,7 @@ import { askedAgain } from "./betsData";
 import type { DayCards } from "./betsDay";
 import type { BetsLayout } from "./BetsShape";
 import type { BetNotes, GameCard, Note, NoteOwner, Slot } from "./gameNotes";
-import { dropTyped, noteKey, noteTyped, open, sendWaiting, typeNote, useUnsaved, type Unsaved } from "./noteSave";
+import { dropTyped, noteKey, noteTyped, openNote, sendWaiting, typeNote, useUnsaved, type Unsaved } from "./noteSave";
 
 // GT-89: the Bets widget showing one game's bets only: each bet drawn by bettracker's kit as before, one after the
 // other, with its notes in full under it (nothing to open, no scroll bar; GT-90: a click types in one) and how sure he was at the end of its row.
@@ -111,8 +111,10 @@ function OneNote({ of, slot, note, unsaved, date, edit }: { of: NoteOwner; slot:
   const text = (unsaved && !changed ? unsaved.text : note.text).trim();
   const presses = useButtonPress(editor, (what) => {
     if (!edit) return;
-    if (what === "write") setTyping(true);
-    else dropTyped(key);
+    if (what === "write") {
+      openNote(key, note);
+      setTyping(true);
+    } else dropTyped(key);
   });
   const close = () => setTyping(false);
   const after = slot === "post" && <b>After </b>;
@@ -121,7 +123,7 @@ function OneNote({ of, slot, note, unsaved, date, edit }: { of: NoteOwner; slot:
   return (
     <div className="gb-note" data-testid={`bet-${slot}`} data-state={unsaved?.state} {...presses}>
       {edit && typing ? (
-        <NoteField editor={editor} of={of} slot={slot} note={note} date={date} text={text} close={close} after={after} />
+        <NoteField editor={editor} of={of} slot={slot} date={date} text={text} close={close} after={after} />
       ) : edit ? (
         <button type="button" data-do="write" className={text ? "gb-write" : "gb-write gb-none"} title="Click to write. It is saved in bettracker too." data-testid={`bet-${slot}-write`}>
           {text ? after : null}
@@ -152,14 +154,7 @@ function OneNote({ of, slot, note, unsaved, date, edit }: { of: NoteOwner; slot:
   );
 }
 
-function NoteField({ editor, of, slot, note, date, text, close, after }: { editor: Editor; of: NoteOwner; slot: Slot; note: Note; date: string; text: string; close: () => void; after: ReactNode }) {
-  /** The note as it was when the typing began: bettracker is told which one was typed over. */
-  const over = useRef(note);
-  const key = noteKey(of, slot);
-  useEffect(() => {
-    open.add(key);
-    return () => void open.delete(key);
-  }, [key]);
+function NoteField({ editor, of, slot, date, text, close, after }: { editor: Editor; of: NoteOwner; slot: Slot; date: string; text: string; close: () => void; after: ReactNode }) {
   return (
     <>
       {after}
@@ -169,9 +164,9 @@ function NoteField({ editor, of, slot, note, date, text, close, after }: { edito
         className="gb-type"
         placeholder={slot === "pre" ? "Write why" : "Write what happened"}
         testid={`bet-${slot}-field`}
-        save={(v) => typeNote(of, slot, date, over.current, v)}
+        save={(v) => typeNote(of, slot, date, v)}
         close={close}
-        over={() => noteTyped(of, slot, over.current)}
+        over={() => noteTyped(of, slot)}
         // Enter on an empty line ends it; on any other it starts the next line
         enter={(v, at) => {
           const [a, b] = [v.slice(0, at.selectionStart), v.slice(at.selectionEnd)];
