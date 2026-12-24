@@ -227,8 +227,12 @@ test("GT-102: the bar is gone while the mouse picks words, then sits outside the
 
   await page.mouse.dblclick(box.x + 10, lineY(1));
   await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest(".ProseMirror"))).toBe(true);
-  await page.mouse.click(box.x + box.width - 4, lineY(2));
-  await expect.poll(picked).toBe("");
+  // tldraw finishes entering the text (and may pick all of it) a moment after the focus: a click before that is undone
+  await expect(async () => {
+    await page.mouse.click(box.x + box.width - 4, lineY(2));
+    await page.waitForTimeout(100);
+    expect(await picked()).toBe("");
+  }).toPass({ intervals: [700], timeout: 10_000 });
   await expect(bar).toHaveCount(0);
 
   await drag(1, 4, box.width * 0.6);

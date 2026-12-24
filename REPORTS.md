@@ -3,6 +3,17 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-24 — Batch I: GT-102
+
+- Built: GT-102. The small text bar (bold, italic, link, …) is gone while the mouse button is down. When you let go it sits above the whole text box, or below it when there is no room above, and it stays put while you pick more words with Shift + arrows.
+- A text as big as the whole window leaves no free spot: there the bar goes to the top or bottom edge, away from the picked words.
+- Blocked: GT-103 (waits for calendarkit CK-165, not shipped).
+- Failing, known before: bets 40, gamebets 216, slate 990, slatemenu 150, slatepin 64, slateseries 39, sportslate 236, perf 63 and 429. Now and then: perf 266.
+- New: sync 160 failed because 24 December has no NBA games and the test needs one; not an app bug, not changed. The new GT-102 test failed once in the full check: it clicked before the text was ready. The test was fixed after the check (12 of 12 ✓); the app did not change after it.
+- Ideas added: none. To test by hand: nothing.
+- Batches still waiting: I (GT-103, blocked), J (GT-105), K (GT-107, 108, 109; GT-110 blocked), L and M (GT-111, 112, 113, all blocked), N (GT-114, 115, 116, 117), O (GT-119), P (GT-120, 121).
+- Tests: unit ✓, e2e and speed 681 of 693 ✓, full check 49 min.
+
 ## 2026-12-23 — Fix: the two Slate copy tests (slate 256)
 
 - The two tests that compare the Slate with calendarkit's copy pass again. No bug in the app: calendarkit moved its copy button into the Share menu (CK-103, 16 Dec), and the tests waited 4 minutes each for the old button. They take about 15 and 7 seconds now, and give up after 10 seconds if the button moves again.
