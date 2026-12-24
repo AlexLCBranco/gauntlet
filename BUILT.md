@@ -34,6 +34,9 @@ No version numbers here: gauntlet's package.json stays 0.1.0, so entries go unde
 - GT-102 — The text bar stays out of the way while selecting text
   The small bar (bold, italic, link, …) is gone while the mouse button is down; when you let go it sits above the whole text box, or below it when there is no room above, never on the words.
 
+### Internal
+- Test repaired: Shift + arrow on a Slate (slatehover 355) looked for the move after the page's edge had pulled the Slate back
+
 ## 2026-12-23
 - Fix: a bet's note typed in two quick goes keeps its last words
   Click back into a note right after leaving it and what you add is saved in bettracker too (before, it could end up under the note as "You wrote: …", not saved), and the old text no longer comes back for a while after a save.

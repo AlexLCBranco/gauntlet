@@ -3,6 +3,20 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-24 — Batch P: GT-120, GT-121
+
+- Built: GT-120. A new stamp asks "Which category?": Enter takes the last one used, one click takes another, or type a new one. A click elsewhere leaves it in "Unsorted". "All stamps" is a big panel with every stamp under its category: pin, name, search, move, delete. A click puts a stamp on the page; dragged off the panel, the panel gets out of the way.
+- Built: GT-121. Y opens a small tray at the mouse: Today, your pinned stamps, the last ones used, and the categories under them. "+ Add selection" and "All stamps" are in it too.
+- Asked in the item: stamps were in the folder backup already, because it copies the whole stamps store. Categories, names and pins are kept in the same place, so they are in it too. A test saves a backup, restores it in an empty browser, and finds all of them.
+- Also fixed: with two tabs open (a game board and the whiteboard), a stamp added in one could wipe out one added in the other.
+- Choices to know: opened by the toolbar button, a click puts the stamp in the middle of the view. Each further Shift + click lands a little lower to the right, so none hides another. A drag closes the tray too. Deleting a stamp is only in "All stamps", and it can't be undone.
+- 300 stamps: the library opens in about 0.1 s.
+- Failing, known before: bets 40, gamebets 216, slate 995, slatemenu 150, slatepin 64, slateseries 39, sportslate 236, perf 63 and 429 (429 is as slow on the code before this batch). Now and then: whiteboard 333 (1 in 10; 2 in 10 before).
+- Test repaired after the full check, no app bug: slatehover 355 (12 of 12 ✓). A Slate as wide as the page can't be nudged with the arrow keys: the page's edge pulls it back at once.
+- Ideas added: none. To judge by hand: only the feel of the tray and the library.
+- Batches still waiting: I (GT-103, blocked), K (GT-110, blocked), L (GT-112, can be built now), M (GT-113, blocked).
+- Tests: unit ✓, e2e and speed 716 of 727 ✓, full check 47 min.
+
 ## 2026-12-24 — Batch O: GT-119
 
 - Built: GT-119. Mark a player by hand, then "Why…" in his menu (a click on his name, or a right-click on his line): one line of text, or one click on "Twitter" or "Rest spot". A click away saves it. Full shows it after the mark, Small when the mouse is on the mark. The Injuries widget shows it on his line, and its right-click menu has "Why…" too.
