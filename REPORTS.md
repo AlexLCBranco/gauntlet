@@ -3,6 +3,19 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-24 — Batch J: GT-105
+
+- Built: GT-105. A "Planned" button next to Ladder (key H) puts the day's planned picks on the page, one line each: Planned, Placed, Skipped or Not placed. "Place" opens that pick in bettracker, in a new tab. The arrows over it change the day, a corner drag changes its size, and it says "No planned picks on 23/12" when there are none.
+- Good to know: once the day is over (5:00 the next morning) the list stays as this page last saw it, as the item asks. A pick you placed later, with the whiteboard closed, still says Planned there. bettracker has the newest.
+- The toolbar is one button wider: in a window narrower than 860 px (820 before) the last buttons wait in the ⋮ menu.
+- Blocked: GT-103 (Batch I, waits for calendarkit CK-165, not shipped).
+- Failing, known before: bets 40, gamebets 216, slate 990, slatemenu 150, slatepin 64, slateseries 39, sportslate 236, perf 63 and 429, sync 160 (24 December has no NBA games).
+- New, not from GT-105: arrive 153 (the same reason: no games today, so the new Slate is tiny) and sportslatehover 132 (a pop-up closed in 57 ms, the limit is 50; alone 3 of 3 ✓). Neither was changed.
+- While building, one toolbar test hung until the 10-minute limit: its small window had no room left for one more button. Its window is 40 px wider now ✓.
+- Ideas added: none. To test by hand: nothing.
+- Batches still waiting: I (GT-103, blocked), K (GT-107, 108, 109; GT-110 blocked), L and M (GT-111, 112, 113, all blocked), N (GT-114, 115, 116, 117), O (GT-119), P (GT-120, 121).
+- Tests: unit ✓, e2e and speed 688 of 700 ✓, full check 51 min.
+
 ## 2026-12-24 — Batch I: GT-102
 
 - Built: GT-102. The small text bar (bold, italic, link, …) is gone while the mouse button is down. When you let go it sits above the whole text box, or below it when there is no room above, and it stays put while you pick more words with Shift + arrows.
