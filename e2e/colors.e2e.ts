@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "./test";
 
 import { whiteboardSaved } from "./helpers";
+import { openGameBoard } from "./rostersStandIn";
 
 /**
  * Dark and custom colours in the style panel (Excalidraw parity item 1,
@@ -158,4 +159,77 @@ test("the custom colour area and hue slider pick a colour; the last five custom 
   }
   const recents = await page.locator('[data-testid^="background-recent-"]').evaluateAll((els) => els.map((el) => el.getAttribute("data-testid")));
   expect(recents).toEqual(["555555", "444444", "333333", "222222", "111111"].map((h) => `background-recent-${h}`));
+});
+
+test("what is drawn or written next starts in yellow, on a new page and at every load; a colour picked holds until then and shapes already there keep theirs (GT-122)", async ({ page }) => {
+  await open(page);
+  /** Makes one thing with the mouse and keyboard: its id. */
+  const made = async (make: () => Promise<void>) => {
+    const before = await shapeIds(page);
+    await make();
+    const added = (await shapeIds(page)).filter((id) => !before.includes(id));
+    expect(added).toHaveLength(1);
+    return added[0];
+  };
+  const line = (y: number) =>
+    made(async () => {
+      await page.keyboard.press("6");
+      await page.mouse.move(600, y);
+      await page.mouse.down();
+      await page.mouse.move(900, y + 60, { steps: 6 });
+      await page.mouse.up();
+    });
+  const text = (y: number) =>
+    made(async () => {
+      await page.keyboard.press("8");
+      await page.mouse.click(1100, y);
+      await page.keyboard.type("Hello");
+      await page.keyboard.press("Escape");
+    });
+  const look = async (id: string) => {
+    const s = await shapeOf(page, id);
+    return { type: s.type, color: s.props.color, exact: s.meta.strokeHex ?? null };
+  };
+  const yellow = (type: string) => ({ type, color: "yellow", exact: null });
+
+  const first = await line(250);
+  expect(await look(first)).toEqual(yellow("line"));
+  expect(await look(await text(250))).toEqual(yellow("text"));
+  // Picked: the next one has it, the first keeps its own.
+  const red = await line(400);
+  await ed(page, (e, id: string) => void e.select(id), red);
+  await expect(page.getByTestId("stroke-yellow")).toHaveAttribute("aria-pressed", "true");
+  await page.getByTestId("stroke-red").click();
+  const next = await line(550);
+  expect((await look(next)).color).toBe("red");
+  expect(await look(first)).toEqual(yellow("line"));
+
+  await whiteboardSaved(page);
+  await page.reload();
+  await page.waitForFunction(() => "editor" in window);
+  expect(await look(await line(700))).toEqual(yellow("line"));
+  expect((await look(red)).color).toBe("red");
+  expect((await look(next)).color).toBe("red");
+
+  // An exact colour (true black) does not outlive the load either.
+  await ed(page, (e, id: string) => void e.select(id), red);
+  await page.getByTestId("stroke-true-black").click();
+  await whiteboardSaved(page);
+  await page.reload();
+  await page.waitForFunction(() => "editor" in window);
+  expect((await look(red)).exact).toBe("#000000");
+  expect(await look(await text(500))).toEqual(yellow("text"));
+
+  // A new page.
+  await ed(page, (e) => {
+    e.createPage({ name: "Yellow too" });
+    e.setCurrentPage(e.getPages().at(-1).id);
+  });
+  expect(await look(await line(300))).toEqual(yellow("line"));
+});
+
+test("a game board starts in yellow too (GT-122)", async ({ page }) => {
+  await openGameBoard(page);
+  const id = await rect(page, { x: 600, y: 400 }, { x: 800, y: 500 });
+  expect((await shapeOf(page, id)).props.color).toBe("yellow");
 });

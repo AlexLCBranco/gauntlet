@@ -1,4 +1,5 @@
 import {
+  DefaultColorStyle,
   DefaultHelperButtons,
   Tldraw,
   type Editor,
@@ -304,6 +305,9 @@ function setUp(editor: Editor) {
   } catch {
     editor.user.updateUserPreferences({ isPasteAtCursorMode: true });
   }
+  // GT-122: every load starts in yellow (lines and texts share tldraw's colour style). A colour picked later is for
+  // this load only: tldraw keeps the next shape's styles in memory. Not an undo step.
+  editor.setStyleForNextShapes(DefaultColorStyle, "yellow", { history: "ignore" });
   // For the e2e tests (and the console).
   (window as unknown as { editor: Editor }).editor = editor;
   (window as unknown as { gauntletPictures: typeof pictures }).gauntletPictures = pictures;

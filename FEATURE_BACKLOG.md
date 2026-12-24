@@ -50,14 +50,6 @@ Blocked: waits for bettracker BT-184
 **Tests:** unit: the lit cell for the four outcomes. e2e with saved copies: a finished game, click Yes, the cell lights and the answer is sent; the saved board shows the answered card.
 **Estimate:** build ~30 min · suite ~5 min
 
-### GT-122 — New things start in yellow
-**In short:** Whatever you draw or write next starts in the yellow of the colour row, every time the whiteboard opens.
-**Batch:** Q
-**Why (owner, 2026-12-24, with a picture of the Stroke row, the first swatch of its second row picked):** "DEFAULT COLOR ON THE GAUNTLKET SHOUL ALWAYS BE THIS YELLOW".
-**What:** The colour for the next shape (tldraw's colour style, value `yellow`: the swatch in his picture) is set to yellow when the whiteboard loads, on every page and on a new page, for stroke and text alike. Picking another colour works as now for what he draws next; the next load starts at yellow again ("always"). Shapes already on the page never change. Saved boards (`/library/`) keep their own pen colours. Claude chat's reading, not the owner's words: "always" = at every load, not locked.
-**Tests:** e2e: open the whiteboard, draw a line and type a text, both are yellow; pick red, draw, reload, the next line is yellow and the red one is still red.
-**Estimate:** build ~15 min · suite ~5 min
-
 ### GT-123 — "Which ladder?": open ladders first, finished ones findable
 **In short:** The ladder list on the whiteboard shows the ladders still going first and lets you find one that is over.
 **Batch:** R

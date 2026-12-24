@@ -77,7 +77,7 @@ test("K draws red marks that stay; Arrow and Line draw red markup while it's on 
   await page.keyboard.press("r");
   await drag(page, { x: 1000, y: 300 }, { x: 1150, y: 400 });
   await page.keyboard.press("Escape");
-  expect(await shapeTypes(page)).toEqual(["geo:black"]);
+  expect(await shapeTypes(page)).toEqual(["geo:yellow"]);
   await expect(marks(page)).toHaveCount(3);
 });
 
