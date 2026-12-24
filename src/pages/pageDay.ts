@@ -98,6 +98,34 @@ export function startDay(before: { readonly day: string; readonly from: DayFrom 
   return before && (before.from === "hand" || before.from === "widget") ? before.day : today;
 }
 
+/** A page of the whiteboard and its day, in the list's order. */
+export interface DayedPage {
+  readonly id: string;
+  readonly day: string;
+  readonly from: DayFrom;
+}
+
+/** GT-117: which page of its day a page is: "page 2 of 2" (the first in the list is page 1). */
+export function placeInDay(pages: readonly DayedPage[], id: string): { readonly n: number; readonly of: number } {
+  const day = pages.find((p) => p.id === id)?.day;
+  const same = pages.filter((p) => p.day === day);
+  return { n: same.findIndex((p) => p.id === id) + 1, of: same.length };
+}
+
+/**
+ * GT-117: the day a page is really about, or null: set by hand, by its widgets or by its name. A page that only knows
+ * when it was made has one too when it stands beside such a page of the same day (its second page, made with "›").
+ */
+export function realDayOf(pages: readonly DayedPage[], id: string): string | null {
+  const day = pages.find((p) => p.id === id)?.day;
+  return pages.some((p) => p.day === day && (p.from === "hand" || p.from === "widget" || p.from === "name")) ? day! : null;
+}
+
+/** GT-117: the pages the list writes a day over: the first of every run of pages of one day. */
+export function dayHeads(pages: readonly DayedPage[]): DayedPage[] {
+  return pages.filter((p, i) => p.day !== pages[i - 1]?.day);
+}
+
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
@@ -108,3 +136,6 @@ export function shortDay(iso: string): string {
   const weekday = new Date(Date.UTC(d.year, d.month - 1, d.day)).getUTCDay();
   return `${WEEKDAYS[weekday]} ${d.day} ${MONTHS[d.month - 1]} ${d.year}`;
 }
+
+/** "Sat 14 Nov" for "2026-11-14". */
+export const shortDayNoYear = (iso: string): string => shortDay(iso).replace(/ \d{4}$/, "");

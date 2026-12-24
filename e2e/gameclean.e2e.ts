@@ -89,18 +89,18 @@ test("GT-73: the way back goes to the whiteboard's page of that day; with no suc
   expect(new URL(page.url()).pathname).toBe("/");
   await expect(page.getByText(/No board for/)).toHaveCount(0);
 
-  // pages of that day: the last one, as a day link does
+  // pages of that day: the first one, as a day link does (GT-117)
   await page.evaluate((day) => {
     const e = (window as any).editor;
     const [a, , c] = e.getPages();
     for (const [p, id] of [[a, "shape:a"], [c, "shape:c"]]) e.createShape({ id, type: "calendarkit-slate", parentId: p.id, x: 50, y: 50, props: { date: day } });
   }, day);
   await whiteboardSaved(page);
-  expect(await back()).toBe("Third");
-  // left from another page of that day: back to that one
-  await page.evaluate(() => void (window as any).editor.setCurrentPage((window as any).editor.getPages()[0].id));
-  await whiteboardSaved(page);
   expect(await back()).toBe("First");
+  // left from another page of that day: back to that one
+  await page.evaluate(() => void (window as any).editor.setCurrentPage((window as any).editor.getPages()[2].id));
+  await whiteboardSaved(page);
+  expect(await back()).toBe("Third");
 });
 
 test("GT-73: ‹ › step between the night's game boards, the name lists them; a night with one board shows neither", async ({ page }) => {

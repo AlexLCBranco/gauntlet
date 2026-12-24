@@ -65,15 +65,12 @@ export function findDayPage<T extends { readonly name: string }>(pages: readonly
 }
 
 /**
- * GT-43: that day's page, found by each page's own day (pageDay.ts: set by hand, its Slates, made, name, saved)
- * first; among those, one whose name says the day wins, else the one furthest down. No page has that day: by name
- * only, as before.
+ * GT-43: that day's page, found by each page's own day (pageDay.ts: set by hand, its Slates, made, name, saved);
+ * GT-117: with more than one, its "page 1 of 2", the first in the list. No page has that day: by name only.
  */
 export function findPageForDay<T extends { readonly name: string; readonly day: string | null }>(pages: readonly T[], d: Day): T | null {
   const iso = isoDay(d);
-  const same = pages.filter((p) => p.day === iso);
-  if (same.length) return findDayPage(same, d) ?? same[same.length - 1];
-  return findDayPage(pages, d);
+  return pages.find((p) => p.day === iso) ?? findDayPage(pages, d);
 }
 
 /** "2026-11-24", as an address or a widget keeps a day. */

@@ -25,6 +25,10 @@
   box-shadow: 0 1px 6px rgb(0 0 0 / 0.35);
   font: 13px/1 system-ui, sans-serif;
   user-select: none;
+  /* GT-117: in a narrow window the controls take a second line, clear of the zoom buttons on the left */
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: max(320px, calc(100% - 400px));
 }
 .gauntlet-pages > button {
   width: 30px;
@@ -75,6 +79,21 @@
   color: var(--tl-color-text-3);
   font-size: 12px;
 }
+
+/* GT-117: the day over the first of its pages (--gk-day: PageArrows.tsx); the pages under it have none. */
+.tlui-page-menu__item__button::before {
+  content: var(--gk-day, none);
+  position: absolute;
+  top: 3px;
+  left: 12px;
+  color: var(--tl-color-text-3);
+  font-size: 10px;
+  line-height: 12px;
+  pointer-events: none;
+}
+.tlui-page-menu__item__button > .tlui-button__label { padding-top: var(--gk-day-room, 0); }
+/* its "+ Empty page" has the + in its words */
+.tlui-page-menu__create-button .tlui-icon { display: none; }
 
 /* GT-43: the page's day, left of the arrows; "Change day" opens above it. */
 .gauntlet-pages__day-box { position: relative; }

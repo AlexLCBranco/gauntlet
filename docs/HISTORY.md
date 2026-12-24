@@ -3,6 +3,13 @@
 Finished work, moved out of HANDOFF.md word for word (newest first).
 HANDOFF.md keeps only what is still open.
 
+## From HANDOFF (2026-12-24)
+
+- GT-108 BUILT (2026-12-24): src/games/NightButton.tsx (in GameBar.tsx; hover or click, a portal under the bar, 250 ms to cross from one to the other) and NightList.tsx (lazy: the kit's schedule and the bar's shared odds request; nightLine.ts pure). Scores are left out while this board hides its own, or for a game whose own board hides it. e2e/gameclean.e2e.ts.
+- GT-107 BUILT (2026-12-24): tldraw's own page list already moved pages; new is src/pages/movePages.ts (an after-change handler, in the move's undo step): the names "Page n" stay in their places and the pages move under them (pageOrder.ts, pure), and on the main whiteboard every page gets meta `came` at the first move, so which pages leave for Saved boards still goes by the order they came in (library.ts byArrival; it never went by the page's day). e2e/gamebackup.e2e.ts, keeppages.e2e.ts.
+- GT-106 BUILT (2026-12-23; needs bettracker v0.228.0): a day's answer has `movedOn` (ladders, rollovers, dutches with a bet that day that bettracker lists under a later day); only betsByGame (Slate) reads it, never the Bets widget; their links name no day (betUrl). Asked for with the day, no extra request. e2e/savedbets.e2e.ts.
+- GT-102 BUILT (2026-12-24): the text bar is placed by src/text/barPlace.ts (pure: above the editing shape's box, below, beside, else the view's edge), no longer by tldraw's TldrawUiContextualToolbar; TextBar.tsx takes it out of the page while the mouse button is down on the canvas. e2e/textcolor.e2e.ts. One file's tests without the speed tests: `npm run e2e -- e2e/x.e2e.ts --project=e2e --no-deps`.
+
 ## Moved 2026-12-24 (Batch K)
 
 GT-104 BUILT (2026-12-23; bettracker BT-170 v0.226.0 shipped): the links are the kit's (LadderCard); useLinkPress (slate/linkPress.ts) also stops the browser's own drag of an address (it made tldraw give up the move: the widget landed at 0,0). holdPick.ts now runs in Saved boards too (read-only included). e2e/ladderlinks.e2e.ts.

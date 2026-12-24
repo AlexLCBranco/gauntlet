@@ -1,9 +1,11 @@
 import { useEffect, useRef, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
 import { SaveStatus } from "../backup/SaveStatus";
-import { DefaultPageMenu, PageRecordType, useEditor, useValue, type Editor, type TLPageId } from "tldraw";
+import { DefaultPageMenu, getIndexBetween, PageRecordType, useEditor, useValue, type Editor, type TLPageId } from "tldraw";
 
 import { showPageStart } from "./keepFilled";
 import { DayButton } from "./DayButton";
+import { dayHeads, realDayOf, shortDay, shortDayNoYear } from "./pageDay";
+import { daysOfPages } from "./pageDayLive";
 import { CURRENT_GAME } from "../games/gameBoards";
 import { HalftimeButton } from "../games/HalftimeButton";
 import { nextPage, previousPage } from "./sheet";
@@ -36,6 +38,22 @@ export function addPage(editor: Editor) {
   const id = PageRecordType.createId();
   editor.markHistoryStoppingPoint("new page");
   editor.createPage({ id, name: freshName(editor) });
+  go(editor, id);
+}
+
+/**
+ * GT-117: one more page for `day`, right after that day's last page, and on to it. Its day is set as "Change day" sets
+ * it, so what is put on the page never changes it. Made last and then moved, all one undo step: the whiteboard's own
+ * names ("Page 3") stay in their places and the pages keep the order they came in (movePages.ts).
+ */
+export function addPageForDay(editor: Editor, day: string) {
+  const id = PageRecordType.createId();
+  const pages = editor.getPages();
+  const last = daysOfPages(editor).findLastIndex((p) => p.day === day);
+  editor.markHistoryStoppingPoint("new page for a day");
+  editor.createPage({ id, name: freshName(editor), meta: { day } });
+  const [before, after] = [pages[last], pages[last + 1]];
+  if (before && after) editor.updatePage({ id, index: getIndexBetween(before.index, after.index) });
   go(editor, id);
 }
 
@@ -96,6 +114,12 @@ function useBesideWatermark(ref: RefObject<HTMLDivElement | null>) {
   }, [ref]);
 }
 
+/** GT-117: the page list is tldraw's own, so its days are written by CSS: over the first of each day's pages. */
+const headsCss = (pages: Parameters<typeof dayHeads>[0]) =>
+  dayHeads(pages)
+    .map((p) => `.tlui-page-menu__item[data-pageid=${JSON.stringify(p.id)}] { --gk-day: "${shortDay(p.day)}"; --gk-day-room: 11px; }`)
+    .join("\n");
+
 /** Bottom-right: ‹ previous page, "2 / 4" (opens the page list: jump to,
     rename, reorder, delete, add a page; tldraw's own page menu, moved here
     from the top left), › next page (a new one on the last page).
@@ -113,6 +137,10 @@ export function PageArrows() {
     },
     [editor],
   );
+
+  // GT-117: the day a new page would be for (null: this page has none), and the days the page list writes over its rows
+  const day = useValue("day for a new page", () => (CURRENT_GAME ? null : realDayOf(daysOfPages(editor), editor.getCurrentPageId())), [editor]);
+  const heads = useValue("days in the page list", () => (CURRENT_GAME ? "" : headsCss(daysOfPages(editor))), [editor]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -170,6 +198,13 @@ export function PageArrows() {
       >
         ›
       </button>
+      {/* GT-117: a second page for this page's day, in so many words. An empty page: "+ Empty page" in the page list. */}
+      {day && (
+        <button type="button" className="gauntlet-pages__add" data-testid="add-day-page" title={`Make one more page for ${shortDayNoYear(day)}. It stays on that day, whatever you put on it.`} onPointerDown={keepFocus} onClick={click(() => addPageForDay(editor, day))}>
+          + Page for {shortDayNoYear(day)}
+        </button>
+      )}
+      {heads && <style>{heads}</style>}
       {/* GT-73: on a game's board, a button that says it (the whiteboard's own days have their pages) */}
       {CURRENT_GAME && (
         <button type="button" className="gauntlet-pages__add" data-testid="add-page" title="Make a new empty page for this game" onPointerDown={keepFocus} onClick={click(() => addPage(editor))}>

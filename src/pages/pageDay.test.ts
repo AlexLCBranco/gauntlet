@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { findPageForDay, parseDay } from "./dayLink";
-import { localDay, mostDays, pickDay, shortDay, startDay, widgetDays } from "./pageDay";
+import { dayHeads, localDay, mostDays, pickDay, placeInDay, realDayOf, shortDay, shortDayNoYear, startDay, widgetDays, type DayedPage } from "./pageDay";
 
 const base = { widgets: [] as string[], name: "Page 5", saved: "2026-12-11", today: "2026-12-11" };
 
@@ -64,16 +64,49 @@ describe("findPageForDay (GT-43)", () => {
     ];
     expect(findPageForDay(pages, d)?.id).toBe("b");
   });
-  it("among pages of that day, one whose name says it wins", () => {
+  it("GT-117: among pages of that day, the first in the list (its \"page 1 of 2\"), whatever the names say", () => {
     const pages = [
-      { id: "a", name: "14/11 NBA", day: "2026-11-14" },
-      { id: "b", name: "Page 5", day: "2026-11-14" },
+      { id: "a", name: "Page 4", day: "2026-11-14" },
+      { id: "b", name: "14/11 NBA", day: "2026-11-14" },
     ];
     expect(findPageForDay(pages, d)?.id).toBe("a");
   });
   it("no page has that day: by name, as before", () => {
     expect(findPageForDay([{ id: "a", name: "14/11", day: null }], d)?.id).toBe("a");
     expect(findPageForDay([{ id: "a", name: "Page 1", day: "2026-11-13" }], d)).toBeNull();
+  });
+});
+
+describe("a day's second page (GT-117)", () => {
+  const p = (id: string, day: string, from: DayedPage["from"]): DayedPage => ({ id, day, from });
+  const pages = [p("a", "2026-12-22", "widget"), p("b", "2026-12-23", "widget"), p("c", "2026-12-23", "hand"), p("d", "2026-12-24", "made")];
+
+  it("made for a day, it keeps that day after Slates of other days are put on it", () => {
+    const slates = ["2026-12-25", "2026-12-26", "2026-12-26"].map((date) => ({ type: "calendarkit-slate", props: { date } }));
+    expect(pickDay({ ...base, hand: "2026-12-23", made: "2026-12-23", widgets: widgetDays(slates) })).toEqual({ day: "2026-12-23", from: "hand" });
+  });
+  it("the first page's day still follows its Slates: more of another day than of its own move it", () => {
+    expect(pickDay({ ...base, made: "2026-12-23", widgets: ["2026-12-23", "2026-12-24"] }).day).toBe("2026-12-23");
+    expect(pickDay({ ...base, made: "2026-12-23", widgets: ["2026-12-23", "2026-12-24", "2026-12-24"] }).day).toBe("2026-12-24");
+  });
+  it("which page of its day a page is, in the list's order", () => {
+    expect(placeInDay(pages, "b")).toEqual({ n: 1, of: 2 });
+    expect(placeInDay(pages, "c")).toEqual({ n: 2, of: 2 });
+    expect(placeInDay(pages, "a")).toEqual({ n: 1, of: 1 });
+  });
+  it("a page has a day of its own by hand, by its widgets or by its name; by when it was made only beside such a page", () => {
+    expect(realDayOf(pages, "a")).toBe("2026-12-22");
+    expect(realDayOf(pages, "c")).toBe("2026-12-23");
+    expect(realDayOf(pages, "d")).toBeNull();
+    expect(realDayOf([...pages, p("e", "2026-12-23", "made")], "e")).toBe("2026-12-23");
+    expect(realDayOf([p("n", "2026-12-23", "name")], "n")).toBe("2026-12-23");
+    expect(realDayOf([p("s", "2026-12-23", "saved")], "s")).toBeNull();
+  });
+  it("the list writes a day over the first of its pages", () => {
+    expect(dayHeads(pages).map((x) => x.id)).toEqual(["a", "b", "d"]);
+  });
+  it("the button's words", () => {
+    expect(shortDayNoYear("2026-12-23")).toBe("Wed 23 Dec");
   });
 });
 

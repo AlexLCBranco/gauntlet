@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-24
+- GT-117 — A second page for a day says so, and stays on that day
+  When a page has a day, "+ Page for Wed 23 Dec" beside the arrows adds a page right after it: it says "page 2 of 2" and keeps that day whatever you put on it; the page list writes each day over its pages, and "+ Empty page" is there.
 - GT-116 — Text bar: switch the picked words between lower and UPPER case
   An "Aa" button after the highlighter in the small text bar turns the picked words into capitals, and a second click turns them back; bold, colour and links stay.
 - GT-115 — Bets widget: much smaller, in rows and in cards

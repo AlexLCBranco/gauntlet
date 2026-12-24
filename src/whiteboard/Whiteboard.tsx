@@ -8,7 +8,7 @@ import {
   type TLUiOverrides,
 } from "tldraw";
 import "tldraw/tldraw.css";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { BoardPicker, boardToolItem } from "../boards/AddBoard";
 import { WebEmbedDialog } from "../embed/WebEmbedDialog";
@@ -61,7 +61,7 @@ import { keepPageOrder } from "../pages/movePages";
 import { PageArrows } from "../pages/PageArrows";
 import { DayLinkNote } from "../pages/DayLinkNote";
 import { openDayLink } from "../pages/dayLink";
-import { keepDayWishes, keepMadeDays, pageDayOf } from "../pages/pageDayLive";
+import { keepDayWishes, keepMadeDays, madeToday, pageDayOf } from "../pages/pageDayLive";
 import { keepPictureDays, pictureDayPaste } from "../pages/pictureDay";
 import { rememberPage } from "../pages/rememberPage";
 import { followPageTitle } from "../pages/tabTitle";
@@ -195,7 +195,7 @@ const overrides: TLUiOverrides = {
     if (actions["edit-link"]) actions["edit-link"] = { ...actions["edit-link"], kbd: "cmd+k,ctrl+k", onSelect: () => editSelectedLink(editor) };
     return actions;
   },
-  translations: { en: { "tool.lasso": "Lasso select", "tool.widgets": "Add widget", "tool.stamps": "Stamps","tool.board": "Board", "tool.map": "Map", "tool.slate": "Slate", "tool.bets": "Bets", "tool.ladder": "Ladder", "tool.planned": "Planned", "tool.injuries": "Injuries", "tool.rosters": "Rosters", "tool.lines": "Lines", "tool.plays": "Play check", "tool.stats": "Stats", "tool.markup": "Markup", ...LINK_TRANSLATIONS } },
+  translations: { en: { "tool.lasso": "Lasso select", "tool.widgets": "Add widget", "tool.stamps": "Stamps","tool.board": "Board", "tool.map": "Map", "tool.slate": "Slate", "tool.bets": "Bets", "tool.ladder": "Ladder", "tool.planned": "Planned", "tool.injuries": "Injuries", "tool.rosters": "Rosters", "tool.lines": "Lines", "tool.plays": "Play check", "tool.stats": "Stats", "tool.markup": "Markup", "page-menu.create-new-page": "+ Empty page", ...LINK_TRANSLATIONS } },
 };
 
 /** tldraw's selection handles, with grab zones that work at the page's edge. */
@@ -469,6 +469,7 @@ function setUp(editor: Editor) {
 export function Whiteboard() {
   // GT-72: the bar on top of a game board follows the whiteboard (its pop-ups close on a pan or zoom)
   const [barEditor, setBarEditor] = useState<Editor | null>(null);
+  const mounted = useRef<Editor | null>(null);
   return (
     <>
     {CURRENT_GAME && <GameBar game={CURRENT_GAME} editor={barEditor} />}
@@ -487,7 +488,12 @@ export function Whiteboard() {
         components={components}
         cameraOptions={PAGE_CAMERA}
         options={options}
+        // GT-117: the page list's "+ Empty page" is for no day
+        onUiEvent={(name, data) => {
+          if (name === "new-page" && data?.source === "page-menu" && mounted.current && !CURRENT_GAME) madeToday(mounted.current, mounted.current.getCurrentPageId());
+        }}
         onMount={(e) => {
+          mounted.current = e;
           if (CURRENT_GAME) setBarEditor(e);
           return setUp(e);
         }}

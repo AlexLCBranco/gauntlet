@@ -1,6 +1,6 @@
-import type { Editor, TLPage, TLPageId } from "tldraw";
+import { computed, type Computed, type Editor, type TLPage, type TLPageId, type TLShape } from "tldraw";
 
-import { isIsoDay, localDay, pickDay, startDay, widgetDays, type DayFrom } from "./pageDay";
+import { DAY_WIDGET_TYPES, isIsoDay, localDay, PICTURE_DAY_TYPES, pickDay, startDay, widgetDays, type DayedPage, type DayFrom } from "./pageDay";
 
 // GT-43 on the whiteboard: each page's day (pageDay.ts says the order), new
 // pages remember the day they were made, and "Change day" sets it by hand.
@@ -38,6 +38,51 @@ export function pageDayOf(editor: Editor, pageId: TLPageId, saved?: string): { d
     saved: saved ?? savedDay(pageId, now),
     today: localDay(now),
   });
+}
+
+const everyDay = new WeakMap<Editor, Computed<DayedPage[]>>();
+/**
+ * GT-117: every page's day, in the list's order, as they are now. It is read while things are dragged, so it looks only
+ * at the widgets and pictures that can have a day, never at every shape of every page.
+ */
+export function daysOfPages(editor: Editor): DayedPage[] {
+  let days = everyDay.get(editor);
+  if (!days) {
+    const ids = [...DAY_WIDGET_TYPES, ...PICTURE_DAY_TYPES].map((type) => editor.store.query.ids("shape", () => ({ type: { eq: type as TLShape["type"] } }), `day widgets ${type}`));
+    days = computed("days of pages", () => {
+      const on = new Map<string, TLShape[]>();
+      for (const id of ids.flatMap((q) => [...q.get()])) {
+        const shape = editor.getShape(id);
+        const page = shape && editor.getAncestorPageId(shape);
+        if (page) on.set(page, [...(on.get(page) ?? []), shape]);
+      }
+      const now = new Date();
+      return editor.getPages().map((p) => ({
+        id: p.id,
+        ...pickDay({
+          hand: p.meta?.day,
+          widgets: widgetDays(on.get(p.id) ?? []),
+          made: p.meta?.made,
+          name: p.name,
+          // read from the browser's storage only for a page that needs it
+          get saved() {
+            return savedDay(p.id, now);
+          },
+          today: localDay(now),
+        }),
+      }));
+    });
+    everyDay.set(editor, days);
+  }
+  return days.get();
+}
+
+/** GT-117: "+ Empty page" in the pages list: a page with no day of its own, so today, whatever page it comes after.
+    Part of the undo step that made it. */
+export function madeToday(editor: Editor, pageId: TLPageId): void {
+  const page = editor.getPage(pageId);
+  const today = localDay(new Date());
+  if (page && page.meta?.made !== today) editor.updatePage({ id: pageId, meta: { ...page.meta, made: today } });
 }
 
 /** Sets a page's day by hand (one undo step). */
