@@ -3,7 +3,7 @@ import { useEditor, useValue, type Editor } from "tldraw";
 
 import { fitBoard } from "../../boards/fit";
 import { arriveDeltaNow, windowSize } from "../../pages/arrive";
-import { pageBox } from "../../pages/keepFilled";
+import { pageBox, sizePage } from "../../pages/keepFilled";
 import { SHEET } from "../../pages/sheet";
 import { useInExport } from "../../whiteboard/exportStyles";
 import type { CalendarData } from "../calendarkit";
@@ -19,9 +19,9 @@ import { DateBar } from "../DateBar";
 import { colsFor, lastRowCount, lastRowShift } from "../columns";
 import { useNoteScroll } from "../noteScroll";
 import { copyCardWidth, retrySlateData, slateRoom, storesOf, useNightOdds, useSlateData, watch as watchNbaKit } from "../SlateWidget";
-import { slateSizeOf } from "../slateMemory";
 import { usePopScale } from "../popScale";
 import { SLATE_TIME_ZONE, slateDateLabel, slateDayOf, stepSlateDate } from "../today";
+import { isWide, placeWide } from "../wide";
 import { FOOTY_POPUPS, useFootyPopups, useFootyPress } from "./footyHover";
 import { useFootyNotes } from "./footyNotes";
 import { checkFootyKit, getFootyKit, subscribeFootyKit, type FootyKit } from "./footyKit";
@@ -212,19 +212,19 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
   const lone = useValue("sport slate alone selected", () => editor.getOnlySelectedShapeId() === shape.id && editor.isIn("select.idle") && !editor.getEditingShapeId(), [editor, shape.id]);
 
   // Keep the box the size of the cards (as the NBA Slate): the first time
-  // (scale 0) the whole day is fitted to a third of the window.
+  // it is made as wide as the page (GT-109).
   useLayoutEffect(() => {
     const el = content.current;
     if (!matches || !el || inExport) return;
     const measure = () => {
       if (oneGrid) fitOneGrid(el);
-      fit(editor, shape.id, el);
+      fit(editor, shape.id, el, colsFor(cols, matches.length));
     };
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [editor, shape.id, matches, notes, inExport, oneGrid]);
+  }, [editor, shape.id, matches, notes, inExport, oneGrid, cols]);
 
   const { SlateMatchCard } = kit;
   const cards = useMemo(() => {
@@ -521,21 +521,29 @@ export function fitOneGrid(el: HTMLElement) {
   }
 }
 
-function fit(editor: Editor, id: SportSlateShape["id"], el: HTMLElement) {
+/** `drawn`: how many columns are drawn. */
+function fit(editor: Editor, id: SportSlateShape["id"], el: HTMLElement, drawn: number) {
   const cur = editor.getShape<SportSlateShape>(id);
   if (!cur || el.offsetWidth === 0) return;
   const p = cur.props;
   const page = pageBox.get() ?? SHEET;
   const natural = { w: el.offsetWidth, h: el.offsetHeight };
+  const cards = !!el.querySelector(".gs-sport-cell");
+  if (isWide(cur) && cards) {
+    // GT-109: a Slate just added: as wide as the page, as the NBA Slate's (../SlateWidget.tsx)
+    const { x, size } = placeWide(editor, natural, drawn);
+    editor.run(() => editor.updateShape<SportSlateShape>({ id, type: SPORT_SLATE_TYPE, x, props: size, meta: { wide: false } }), { history: "ignore" });
+    sizePage(editor);
+    return;
+  }
   if (!(p.scale > 0)) {
     // First sizing, as the NBA Slate's: the day fitted to a third of the
-    // window's width (and its height); placed new, it grows from where it
-    // was put, inside the window.
+    // window's width (and its height); it grows from where it was put,
+    // inside the window.
     const room = slateRoom(windowSize(editor));
-    // …or at the size the owner last gave a Slate of this kind (../slateMemory.ts)
-    const s = slateSizeOf(p.sports) ?? Math.min(room.w / natural.w, room.h / natural.h);
-    const next = el.querySelector(".gs-sport-cell") ? { scale: s, w: natural.w * s, h: natural.h * s } : fitBoard(natural, 0, page, room);
-    const at = cur.meta?.corner ? { x: cur.x, y: cur.y } : { x: cur.x + (p.w - next.w) / 2, y: cur.y + (p.h - next.h) / 2 };
+    const s = Math.min(room.w / natural.w, room.h / natural.h);
+    const next = cards ? { scale: s, w: natural.w * s, h: natural.h * s } : fitBoard(natural, 0, page, room);
+    const at = cur.meta?.corner || isWide(cur) ? { x: cur.x, y: cur.y } : { x: cur.x + (p.w - next.w) / 2, y: cur.y + (p.h - next.h) / 2 };
     const d = arriveDeltaNow(editor, { ...at, w: next.w, h: next.h });
     editor.run(() => editor.updateShape<SportSlateShape>({ id, type: SPORT_SLATE_TYPE, x: at.x + d.x, y: at.y + d.y, props: next }), { history: "ignore" });
     return;

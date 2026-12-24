@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { asLastRow, colsFor, lastRowCount, lastRowShift } from "./columns";
+import { asLastRow, colsFor, lastRowCount, lastRowShift, wideScale } from "./columns";
 
 describe("GT-34: a Slate's columns", () => {
   it("draws the columns asked for, never more than there are cards", () => {
@@ -36,5 +36,15 @@ describe("GT-34: a Slate's columns", () => {
     expect(asLastRow("middle")).toBe("middle");
     expect(asLastRow("up")).toBe("left");
     expect(asLastRow(undefined)).toBe("left");
+  });
+});
+
+describe("GT-109: a new Slate is as wide as the page", () => {
+  it("3 columns fill the page", () => {
+    expect(2100 * wideScale(1900, 2100, 3)).toBeCloseTo(1900);
+  });
+  it("a day of 1 or 2 games: each card as wide as in 3 columns", () => {
+    expect(700 * wideScale(1900, 700, 1)).toBeCloseTo(1900 / 3);
+    expect(1400 * wideScale(1900, 1400, 2)).toBeCloseTo((1900 / 3) * 2);
   });
 });

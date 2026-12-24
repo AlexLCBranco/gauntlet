@@ -150,18 +150,20 @@ test("a small picture keeps its own size", async ({ page }) => {
   expect(await page.evaluate((id) => (window as any).editor.getShape(id).props, id)).toMatchObject({ w: 300, h: 200 });
 });
 
-test("a new Slate starts at about a third of the window's width, every corner in the window", async ({ page }) => {
+test("a new Slate is as wide as the window (GT-109), its left and right edges in sight, also on a page wider than the window", async ({ page }) => {
+  // a night of 5 games or more, whatever today has
+  const raw = (await (await page.request.get("/calendar/data/schedule.json")).json()) as { leagueSchedule: { gameDates: { games: { gameId: string; gameDateEst: string }[] }[] } };
+  const night = raw.leagueSchedule.gameDates.map((d) => d.games.filter((g) => g.gameId.startsWith("002"))).find((g) => g.length >= 5)!;
+  await page.clock.install({ time: new Date(`${night[0]!.gameDateEst.slice(0, 10)}T15:00:00Z`) });
   await openBigPage(page);
   await page.getByTestId("tools.slate").click();
   await page.keyboard.press("1"); // the button asks which Slate: 1 = NBA
   const id = await arrived(page, "calendarkit-slate", [], "s.props.scale > 0");
   const c = await corners(page, id);
-  insideWindow(c, "Slate");
-  const w = c.right - c.left;
-  const h = c.bottom - c.top;
-  // A third of the width, or less when the night is tall (then 90% of the height).
-  expect(w).toBeLessThanOrEqual(WINDOW.width / 3 + 1);
-  expect(Math.max(w / (WINDOW.width / 3), h / (WINDOW.height * 0.9))).toBeGreaterThan(0.97);
+  expect(c.zoom).toBeCloseTo(1, 5);
+  expect(Math.abs(c.left)).toBeLessThan(1);
+  expect(Math.abs(c.right - WINDOW.width)).toBeLessThan(2);
+  expect(c.top).toBeGreaterThan(40);
 });
 
 test("a board too big for the window arrives scaled down, every corner in the window", async ({ page, context }) => {

@@ -3,7 +3,6 @@ import { BaseBoxShapeUtil, HTMLContainer, T, createShapePropsMigrationIds, creat
 
 import { ExportStyles } from "../../whiteboard/exportStyles";
 import { WidgetBoundary } from "../../widgets/WidgetBoundary";
-import { rememberSlateSize } from "../slateMemory";
 import { footyKitReady } from "./footyKit";
 
 export const SPORT_SLATE_TYPE = "sport-slate";
@@ -136,10 +135,6 @@ export class SportSlateShapeUtil extends BaseBoxShapeUtil<SportSlateShape> {
     const next = resizeBox(shape, info);
     const from = info.initialShape.props;
     return { ...next, props: { ...next.props, scale: (from.scale || 1) * (next.props.w / from.w) } };
-  }
-  /** A resize by hand is the size the next Slate of this kind arrives at (../slateMemory.ts). */
-  override onResizeEnd(_initial: SportSlateShape, current: SportSlateShape) {
-    rememberSlateSize(current.props.sports, current.props.scale);
   }
   override component(shape: SportSlateShape) {
     return (

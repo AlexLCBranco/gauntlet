@@ -4,7 +4,8 @@ import { expect, test, type Page } from "./test";
  * The Slate button asks which Slate (owner, 2026-12-06; src/slate/SlateKinds.tsx,
  * slateMemory.ts): S or a click opens a four-row list (1 NBA, 2 Football,
  * 3 NBA + Football), the kind placed last lit; a number, Enter or a click
- * places it. Each kind arrives at the size the owner last gave one of it.
+ * places it. Every kind arrives in 3 columns, as wide as the page, its top
+ * right under the toolbar (GT-109, src/slate/wide.ts).
  * Fresh browser profile per test; the page's clock is noon on footykit's
  * busiest recorded day, so a Football Slate has cards.
  */
@@ -66,17 +67,13 @@ test("The Slate button asks which Slate: a number, Enter or a click places it, t
   await page.keyboard.press("Enter");
   await expect.poll(() => kinds(page)).toEqual(["football", "football"]);
 
-  // by the key over the page: the list at the cursor, the Slate's corner there
+  // by the key over the page: the list at the cursor (the Slate goes to the page's top left, GT-109)
   await page.evaluate(() => void (window as any).editor.selectNone());
   await page.mouse.move(300, 600, { steps: 3 });
   await page.keyboard.press("s");
   await expect(list(page)).toBeVisible();
   const at = (await list(page).boundingBox())!;
   expect([Math.round(at.x), Math.round(at.y)]).toEqual([300, 600]);
-  const corner = await page.evaluate(() => {
-    const p = (window as any).editor.screenToPage({ x: 300, y: 600 });
-    return { x: p.x, y: p.y };
-  });
   // ↓ moves the light on (Football → NBA + Football); a click on a row places that row
   await page.keyboard.press("ArrowDown");
   expect(await lit(page)).toBe("nba+football");
@@ -85,8 +82,8 @@ test("The Slate button asks which Slate: a number, Enter or a click places it, t
   await expect.poll(() => kinds(page)).toEqual(["football", "football", "nba"]);
   await expect.poll(async () => (await slates(page))[2]!.scale).toBeGreaterThan(0);
   const nba = (await slates(page))[2]!;
-  expect(Math.abs(nba.x - corner.x)).toBeLessThan(40);
-  expect(Math.abs(nba.y - corner.y)).toBeLessThan(40);
+  expect(nba.x).toBeCloseTo(0, 1);
+  expect(nba.y).toBeLessThan(70);
 
   // 3: both sports
   await page.evaluate(() => void (window as any).editor.selectNone());
@@ -112,47 +109,112 @@ test("The Slate button asks which Slate: a number, Enter or a click places it, t
   expect(await kinds(page)).toEqual(["football", "football", "nba", "nba+football"]);
 });
 
-test("Each kind of Slate arrives at the size its kind was last given by hand: a Football Slate shrunk once keeps arriving small, an NBA one keeps its own size, also after a reload", async ({ page }) => {
-  await open(page);
-  const place = async (key: string) => {
-    const n = (await slates(page)).length;
-    await page.evaluate(() => void (window as any).editor.selectNone());
-    await page.mouse.move(200 + n * 40, 150 + n * 40, { steps: 2 });
-    await page.keyboard.press("s");
-    await page.keyboard.press(key);
-    await expect.poll(async () => (await slates(page)).length).toBe(n + 1);
-    await expect.poll(async () => (await slates(page)).at(-1)!.scale).toBeGreaterThan(0);
-    return (await slates(page)).at(-1)!;
-  };
-  const first = await place("2");
-  const nbaBefore = await place("1");
+test.describe("GT-109: a new Slate starts at 3 columns, as wide as the page, right under the toolbar", () => {
+  test.use({ viewport: { width: 1900, height: 870 } });
+  /** The Slates' boxes and columns, and the page's width. */
+  const boxes = (page: Page) =>
+    page.evaluate(() => {
+      const e = (window as any).editor;
+      return (e.getCurrentPageShapes() as any[]).filter((s) => s.type === "calendarkit-slate" || s.type === "sport-slate").map((s) => ({ id: s.id as string, x: s.x as number, y: s.y as number, w: s.props.w as number, h: s.props.h as number, cols: s.props.cols as number, scale: s.props.scale as number }));
+    });
+  const toolbar = async (page: Page) => (await page.locator(".gk-toolbar").boundingBox())!;
 
-  // shrink the Football Slate by its corner, by hand
-  await page.evaluate((id) => void (window as any).editor.select(id), first.id);
-  // a press on its bottom-right corner and a drag half-way to its top-left one
-  const { from, corner } = await page.evaluate((id) => {
-    const e = (window as any).editor;
-    const b = e.getShapePageBounds(id);
-    const p = e.pageToScreen({ x: b.minX, y: b.minY });
-    const q = e.pageToScreen({ x: b.maxX, y: b.maxY });
-    return { from: { x: q.x, y: q.y }, corner: { x: p.x, y: p.y } };
-  }, first.id);
-  await page.mouse.move(from.x, from.y);
-  await page.mouse.down();
-  await page.mouse.move((from.x + corner.x) / 2, (from.y + corner.y) / 2, { steps: 8 });
-  await page.mouse.up();
-  const small = (await slates(page)).find((s) => s.id === first.id)!.scale;
-  expect(small).toBeLessThan(first.scale * 0.7);
-  expect(small).toBeGreaterThan(first.scale * 0.3);
+  test("every kind, by the button and by the key; what is there stays, one undo takes it back, the columns can still be changed", async ({ page }) => {
+    test.setTimeout(180_000);
+    await open(page);
+    // My Slate has matches only once some are starred: all of the day's here
+    await page.evaluate(async () => {
+      const snap = await (await fetch("/football/data/snapshot.json")).json();
+      localStorage.setItem("fk:picks:v1", JSON.stringify(snap.matches.map((m: any) => m.id)));
+    });
+    const bar = await toolbar(page);
+    const under = bar.y + bar.height;
+    // something is where the Slate goes: it stays
+    await page.evaluate(() => void (window as any).editor.createShape({ id: "shape:mine", type: "geo", x: 100, y: 200, props: { w: 50, h: 50 } }));
+    for (const [key, kind] of [["1", "nba"], ["2", "football"], ["3", "nba+football"], ["4", "my-football"], ["5", "nba+my-football"]] as const) {
+      await page.evaluate(() => void (window as any).editor.selectNone());
+      if (key === "2") {
+        await page.mouse.move(900, 600, { steps: 2 });
+        await page.keyboard.press("s");
+      } else await page.getByTestId("tools.slate").click();
+      await page.keyboard.press(key);
+      await expect.poll(async () => (await boxes(page))[0]?.scale ?? 0, { message: kind, timeout: 30_000 }).toBeGreaterThan(0);
+      await page.waitForTimeout(500);
+      const [s] = await boxes(page);
+      expect((await slates(page))[0]!.kind).toBe(kind);
+      expect(s!.cols, kind).toBe(3);
+      expect(Math.abs(s!.x), kind).toBeLessThan(1);
+      // 3 columns are the page's width; a day of 1 or 2 games has its cards as big as in 3
+      const drawn = await page.locator(`[id="${s!.id}"]`).evaluate((el) => new Set([...el.querySelectorAll(".ck-slate-card, .gs-sport-cell")].filter((c) => !c.parentElement!.closest(".gs-sport-cell")).map((c) => Math.round(c.getBoundingClientRect().left))).size);
+      expect(drawn, kind).toBeGreaterThan(0);
+      expect(Math.abs(s!.w - (1900 * drawn) / 3), `${kind}: ${s!.w} wide, ${drawn} columns drawn`).toBeLessThan(drawn === 3 ? 2 : 6);
+      await page.screenshot({ path: `node_modules/.tmp/wide-${key}.png` });
+      expect(s!.y - under, kind).toBeGreaterThanOrEqual(0);
+      expect(s!.y - under, kind).toBeLessThan(12);
+      // still at 100%, from the page's top left
+      expect(await page.evaluate(() => { const c = (window as any).editor.getCamera(); return [c.x, c.y, c.z].map((v) => Math.round(v) + 0); }), kind).toEqual([0, 0, 1]);
+      expect(await page.evaluate(() => { const g = (window as any).editor.getShape("shape:mine"); return [g.x, g.y]; }), kind).toEqual([100, 200]);
+      if (key === "1") {
+        await page.locator('[data-testid="slate-cols-2"]').first().click();
+        await expect.poll(async () => (await boxes(page))[0]!.cols).toBe(2);
+        expect((await boxes(page))[0]!.scale).toBeCloseTo(s!.scale, 5);
+        await page.keyboard.press("Control+z");
+        await expect.poll(async () => (await boxes(page))[0]!.cols).toBe(3);
+      }
+      await page.keyboard.press("Control+z");
+      await expect.poll(async () => (await boxes(page)).length, { message: kind }).toBe(0);
+    }
+  });
 
-  // the next Football Slate arrives that small; the next NBA one at NBA's own size
-  expect((await place("2")).scale).toBeCloseTo(small, 5);
-  expect((await place("1")).scale).toBeCloseTo(nbaBefore.scale, 5);
-  expect(Object.keys(await page.evaluate(() => JSON.parse(localStorage.getItem("gauntlet:slate-size")!)))).toEqual(["football"]);
+  test("a day without games, turned to one with games, is as wide as the page; a day of 1 game has a card of the usual size; an old Slate keeps its columns and size after a reload", async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.route("**/calendar/api/odds**", (r) => r.fulfill({ status: 404, body: "" }));
+    const raw = (await (await page.request.get("/calendar/data/schedule.json")).json()) as { leagueSchedule: { gameDates: { games: { gameId: string; gameDateEst: string }[] }[] } };
+    const by: Record<string, number> = {};
+    for (const d of raw.leagueSchedule.gameDates) for (const g of d.games) if (/^00[2456]/.test(g.gameId)) by[g.gameDateEst.slice(0, 10)] = (by[g.gameDateEst.slice(0, 10)] ?? 0) + 1;
+    const next = (d: string) => new Date(Date.parse(`${d}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+    const before = (d: string) => new Date(Date.parse(`${d}T12:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
+    const days = Object.keys(by).sort();
+    const full = days.slice(1).find((d) => by[d]! >= 3 && !by[before(d)])!;
+    expect(full, "a night of 3 or more games after a day without").toBeTruthy();
+    await page.clock.install({ time: new Date(`${before(full)}T15:00:00Z`) });
+    await page.goto("/");
+    await page.waitForFunction(() => "editor" in window);
+    // an old Slate, as it was placed before
+    await page.evaluate((date) => void (window as any).editor.createShape({ id: "shape:old", type: "calendarkit-slate", x: 1000, y: 400, props: { date, scale: 0.4 }, meta: { corner: true } }), full);
+    await expect(page.locator('[id="shape:old"] .ck-slate-card').first()).toBeVisible({ timeout: 30_000 });
+    await page.waitForTimeout(500);
+    const old = (await boxes(page)).find((s) => s.id === "shape:old")!;
+    expect(old.cols).toBe(2);
 
-  // kept on this PC: the same after a reload
-  await page.reload();
-  await page.waitForFunction(() => "editor" in window);
-  await expect(page.getByTestId("sheet")).toBeVisible();
-  expect((await place("2")).scale).toBeCloseTo(small, 5);
+    await page.getByTestId("tools.slate").click();
+    await page.keyboard.press("1");
+    const mine = async () => (await boxes(page)).find((s) => s.id !== "shape:old")!;
+    await expect.poll(async () => (await mine())?.scale ?? 0).toBeGreaterThan(0);
+    const w = page.locator('[data-testid="slate-widget"]:not([id="shape:old"] *)');
+    await expect(w).toHaveAttribute("data-state", "empty");
+    await page.keyboard.press("ArrowRight");
+    await expect(w).toHaveAttribute("data-date", next(before(full)));
+    await expect.poll(async () => Math.abs((await mine()).w - 1900)).toBeLessThan(2);
+    expect(Math.abs((await mine()).x)).toBeLessThan(1);
+
+    // one game: a third of the page, not one card over all of it
+    const single = days.find((d) => by[d] === 1);
+    if (single) {
+      await page.evaluate((date) => {
+        const e = (window as any).editor;
+        e.createShape({ id: "shape:one", type: "calendarkit-slate", x: 0, y: 60, props: { date, cols: 3 }, meta: { wide: true } });
+      }, single);
+      const one = async () => (await boxes(page)).find((s) => s.id === "shape:one")!;
+      await expect.poll(async () => (await one()).scale).toBeGreaterThan(0);
+      expect(Math.abs((await one()).w - 1900 / 3)).toBeLessThan(6);
+    }
+
+    await page.waitForTimeout(1_000);
+    await page.reload();
+    await page.waitForFunction(() => "editor" in window);
+    await expect(page.locator('[id="shape:old"] .ck-slate-card').first()).toBeVisible({ timeout: 30_000 });
+    await page.waitForTimeout(500);
+    expect((await boxes(page)).find((s) => s.id === "shape:old")).toEqual(old);
+  });
 });

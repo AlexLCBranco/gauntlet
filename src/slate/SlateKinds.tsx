@@ -11,9 +11,9 @@ import "../widgets/widgets.css";
 // Slate, in one more key. A small list of the kinds opens, the one placed
 // last lit: a click on a row, its number (1, 2, 3) or Enter for the lit one
 // places it; ↑ / ↓ move the light; Esc or a press elsewhere closes it. By
-// its key over the page the list opens at the cursor and the Slate's corner
-// lands there; by the button, under the button and the Slate in the middle
-// of the view. More kinds later are more rows.
+// its key over the page the list opens at the cursor; by the button, under
+// the button. The Slate lands at the page's top, as wide as the page
+// (GT-109). More kinds later are more rows.
 
 /** Open, and where: as the widget picker's (the cursor's page point, or null for the middle of the view). */
 const openAt = atom<{ corner: { x: number; y: number } | null; screen: { x: number; y: number } | null } | null>("slate kinds", null);
@@ -24,9 +24,9 @@ export function toggleSlateKinds(editor: Editor) {
 }
 
 /** Puts a Slate of `kind` for today on the page, and remembers the kind. */
-export function placeSlateKind(editor: Editor, kind: SlateKind, corner?: { x: number; y: number }) {
+export function placeSlateKind(editor: Editor, kind: SlateKind) {
   rememberSlateKind(kind);
-  return kind === "nba" ? insertSlate(editor, slateToday(), corner) : insertSportSlate(editor, kind, slateDayOf(), corner);
+  return kind === "nba" ? insertSlate(editor, slateToday()) : insertSportSlate(editor, kind, slateDayOf());
 }
 
 const WIDTH = 250;
@@ -55,7 +55,7 @@ export function SlateKindPicker() {
     if (!open) return;
     const pick = (kind: SlateKind) => {
       openAt.set(null);
-      placeSlateKind(editor, kind, open.corner ?? undefined);
+      placeSlateKind(editor, kind);
     };
     const close = (e: PointerEvent) => {
       const t = e.target as Element;
@@ -100,7 +100,7 @@ export function SlateKindPicker() {
           onPointerEnter={() => setLit(kind)}
           onClick={() => {
             openAt.set(null);
-            placeSlateKind(editor, kind, open.corner ?? undefined);
+            placeSlateKind(editor, kind);
           }}
         >
           <span className="gs-kind-key">{i + 1}</span>

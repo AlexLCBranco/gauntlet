@@ -5,6 +5,7 @@ HANDOFF.md keeps only what is still open.
 
 ## Moved 2026-12-24 (Batch K)
 
+GT-104 BUILT (2026-12-23; bettracker BT-170 v0.226.0 shipped): the links are the kit's (LadderCard); useLinkPress (slate/linkPress.ts) also stops the browser's own drag of an address (it made tldraw give up the move: the widget landed at 0,0). holdPick.ts now runs in Saved boards too (read-only included). e2e/ladderlinks.e2e.ts.
 GT-93 BUILT (2026-12-22): gameLinks.ts selfChatUrl, in GameBarCard's links. The key is bettracker's (gameMatchKey of "Knicks @ Cavaliers"; the tests hold what its own builder gave); a day's bet that writes the game otherwise ("NYK @ Cavs") wins, since SelfChat then lists the game by those words. e2e/selfchatlink.e2e.ts.
 GT-91 BUILT (2026-12-22; GT-88 shipped 2026-12-22): src/games/HalftimeButton.tsx (page meta.halftime; the button waits for the bar's teams, barGame.ts away/home). column.ts: the page's things carry meta.column (0 on top); fitWidget.ts moves what still stands right under a widget along with its bottom edge, and sizePage lets the page grow. The column starts at x 228: the style panel covers what is left of 212. The Lines shape has a `title` (migration Title; "" = "Lines"); typeFirstLine opens its first line once it is drawn. gameLinks.ts = the two addresses (rotationkit's and bettracker's rules). e2e/halftime.e2e.ts.
 

@@ -1,10 +1,9 @@
 import { createShapeId, type Editor, type TLShapeId, type TLUiToolItem } from "tldraw";
 
-import { pageBox } from "../pages/keepFilled";
-import { insideDelta, SHEET } from "../pages/sheet";
 import { SLATE_TYPE, type SlateShape } from "./SlateShape";
 import { notesHiddenAtFirst, SPORT_SLATE_TYPE, type SlateSports, type SportSlateShape } from "./sport/SportSlateShape";
 import { slateDayOf, slateToday } from "./today";
+import { showWide, WIDE_START, wideCorner } from "./wide";
 
 /** The toolbar's "Slate" button, next to Board and Map: a click puts a
     Slate widget for today (São Paulo's date) on the current page. Wired in
@@ -18,32 +17,24 @@ export function slateToolItem(editor: Editor): TLUiToolItem {
   };
 }
 
-/** One undo step: a Slate widget pinned to `date` in the middle of the
-    view, inside the page, selected. It sizes itself once its cards are
-    drawn (SlateWidget.tsx), fitting the whole night to the page. */
-export function insertSlate(editor: Editor, date = slateToday(), corner?: { x: number; y: number }) {
-  const { w, h } = editor.getShapeUtil<SlateShape>(SLATE_TYPE).getDefaultProps();
-  const view = editor.getViewportPageBounds();
-  // The widget picker puts its top-left corner at the cursor (`meta.corner`:
-  // its first sizing keeps that corner, SlateWidget.tsx).
-  const at = corner ? { x: corner.x, y: corner.y, w, h } : { x: view.midX - w / 2, y: view.midY - h / 2, w, h };
-  const d = insideDelta(corner ? { ...at, w: 1, h: 1 } : at, pageBox.get() ?? SHEET);
+/** One undo step: a Slate widget pinned to `date`, in 3 columns, as wide as
+    the page and right under the toolbar (GT-109, wide.ts), selected. It
+    sizes itself once its cards are drawn (SlateWidget.tsx). */
+export function insertSlate(editor: Editor, date = slateToday()) {
   const id = createShapeId();
   editor.markHistoryStoppingPoint("add slate");
-  editor.createShape<SlateShape>({ id, type: SLATE_TYPE, x: at.x + d.x, y: at.y + d.y, props: { date }, meta: corner ? { corner: true } : {} });
+  showWide(editor);
+  editor.createShape<SlateShape>({ id, type: SLATE_TYPE, ...wideCorner(editor), props: { date, ...WIDE_START.props }, meta: WIDE_START.meta });
   return placed(editor, id);
 }
 
 /** GT-14: the same for a Football Slate, pinned to the Slate day `date`
     (today's: São Paulo's day, which starts at 05:00). */
-export function insertSportSlate(editor: Editor, sports: SlateSports, date = slateDayOf(), corner?: { x: number; y: number }) {
-  const { w, h } = editor.getShapeUtil<SportSlateShape>(SPORT_SLATE_TYPE).getDefaultProps();
-  const view = editor.getViewportPageBounds();
-  const at = corner ? { x: corner.x, y: corner.y, w, h } : { x: view.midX - w / 2, y: view.midY - h / 2, w, h };
-  const d = insideDelta(corner ? { ...at, w: 1, h: 1 } : at, pageBox.get() ?? SHEET);
+export function insertSportSlate(editor: Editor, sports: SlateSports, date = slateDayOf()) {
   const id = createShapeId();
   editor.markHistoryStoppingPoint("add slate");
-  editor.createShape<SportSlateShape>({ id, type: SPORT_SLATE_TYPE, x: at.x + d.x, y: at.y + d.y, props: { date, sports, hideNotes: notesHiddenAtFirst(sports) }, meta: corner ? { corner: true } : {} });
+  showWide(editor);
+  editor.createShape<SportSlateShape>({ id, type: SPORT_SLATE_TYPE, ...wideCorner(editor), props: { date, sports, hideNotes: notesHiddenAtFirst(sports), ...WIDE_START.props }, meta: WIDE_START.meta });
   return placed(editor, id);
 }
 

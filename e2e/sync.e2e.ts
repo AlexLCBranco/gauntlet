@@ -158,6 +158,10 @@ test("map widget: whiteboard → /linkkit with both open; and with only one open
 });
 
 test("Slate widget: a note typed in /calendar with the whiteboard closed shows in the widget when it opens", async ({ page, context, request }) => {
+  // a night with games, whatever today has (24 December has none)
+  const raw = (await (await request.get("/calendar/data/schedule.json")).json()) as { leagueSchedule: { gameDates: { games: { gameId: string; gameDateEst: string }[] }[] } };
+  const night = raw.leagueSchedule.gameDates.map((d) => d.games.filter((g) => g.gameId.startsWith("002"))).find((g) => g.length >= 5)![0]!.gameDateEst.slice(0, 10);
+  await page.clock.install({ time: new Date(`${night}T15:00:00Z`) });
   await openWhiteboard(page);
   await page.getByTestId("tools.slate").click();
   await page.keyboard.press("1"); // the button asks which Slate: 1 = NBA
@@ -180,5 +184,4 @@ test("Slate widget: a note typed in /calendar with the whiteboard closed shows i
   const wb = await context.newPage();
   await openWhiteboard(wb);
   await expect(wb.locator(`[data-testid="slate-widget"] [data-game-id="${first}"] [data-testid="note-text"]`)).toHaveText("Typed alone 44", { timeout: 10_000 });
-  void request;
 });

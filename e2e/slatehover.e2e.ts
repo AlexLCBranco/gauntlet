@@ -330,6 +330,12 @@ test("Slate links: ↗ opens the game's hoopsjunkie page, a team name its /calen
   await team.close();
 
   // A drag from a team name moves the widget (a hand moving it by its cards).
+  // (made smaller first: a new Slate is as wide as the page, GT-109, and has no room to go sideways)
+  await page.evaluate((id) => {
+    const e = (window as any).editor;
+    const p = e.getShape(id).props;
+    e.updateShape({ id, type: "calendarkit-slate", props: { scale: p.scale / 2, w: p.w / 2, h: p.h / 2 } });
+  }, s.id);
   await page.evaluate(() => void (window as any).editor.selectNone());
   const before = (await slates(page)).find((t) => t.id === s.id)!;
   const pages = context.pages().length;

@@ -17,7 +17,8 @@ import "./widgets.css";
 // and Slate nights. The search box has the focus; the most recently used
 // come first; "+ New …" for each kind at the top. One click places it:
 // its top-left corner at the cursor when the picker was opened by its key
-// over the page, else in the middle of the view.
+// over the page, else in the middle of the view (a Slate: the page's top,
+// as wide as the page, GT-109).
 
 /** Open, and where it opened: the page point the cursor was at (by the
     key, over the page) or null (by the button: the middle of the view). */
@@ -126,10 +127,10 @@ export function placeEntry(editor: Editor, e: Entry, corner: { x: number; y: num
     case "new":
       if (e.what === "board") newBoard(editor, at);
       else if (e.what === "map") newMap(editor, at);
-      else if (e.what === "football") insertSportSlate(editor, "football", slateDayOf(), at);
-      else if (e.what === "combined") insertSportSlate(editor, "nba+football", slateDayOf(), at);
-      else if (e.what === "nba-mine") insertSportSlate(editor, "nba+my-football", slateDayOf(), at);
-      else insertSlate(editor, slateToday(), at);
+      else if (e.what === "football") insertSportSlate(editor, "football", slateDayOf());
+      else if (e.what === "combined") insertSportSlate(editor, "nba+football", slateDayOf());
+      else if (e.what === "nba-mine") insertSportSlate(editor, "nba+my-football", slateDayOf());
+      else insertSlate(editor, slateToday());
       return;
     case "board":
       placeBoard(editor, e.id, "add board", {}, at);
@@ -141,16 +142,16 @@ export function placeEntry(editor: Editor, e: Entry, corner: { x: number; y: num
       placeMap(editor, e.id, "add map", {}, at);
       return;
     case "slate":
-      insertSlate(editor, e.date, at);
+      insertSlate(editor, e.date);
       return;
     case "football":
-      insertSportSlate(editor, "football", e.date, at);
+      insertSportSlate(editor, "football", e.date);
       return;
     case "combined":
-      insertSportSlate(editor, "nba+football", e.date, at);
+      insertSportSlate(editor, "nba+football", e.date);
       return;
     case "nba-mine":
-      insertSportSlate(editor, "nba+my-football", e.date, at);
+      insertSportSlate(editor, "nba+my-football", e.date);
       return;
   }
 }

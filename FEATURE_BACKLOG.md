@@ -23,14 +23,6 @@ Blocked: waits for calendarkit CK-165
 **What:** take the calendarkit build that has CK-165 (the pinned package in `package.json`); `e2e/slatemenu.e2e.ts` names the old links ("Official NBA injury report"): change it to the new ones. GT-85's right-click entries for a Slate game follow the same list.
 **Tests:** the e2e above, on the new labels.
 
-### GT-109 — A new Slate starts at 3 columns, as wide as the page, right under the toolbar
-**In short:** A Slate you add lands with 3 columns, filling the page's width, its top just under the toolbar.
-**Batch:** K
-**Why (owner, 2026-12-22, with a picture of the Christmas slate placed that way by hand):** "the default for the gauntlet slate should always be three collums and fit the gauntlet right under the menu thing like this".
-**What:** A Slate added from the toolbar (NBA, Football, My Slate, NBA + Football, NBA + My Slate) starts with Columns: 3, its left edge at the page's left, its width the page's width, its top right under the toolbar's line. If something already sits there it still lands there (he moves things himself). Columns and Last row can be changed after, as today (GT-34). Slates already on pages do not change.
-**Tests:** e2e at 1900 × 870: a new NBA Slate has 3 columns, spans the page's width within 2 px and starts under the toolbar; an old Slate keeps its columns after a reload.
-**Estimate:** build ~15–25 min · suite ~5 min
-
 ### GT-110 — Hover a team's name: its week of games, on the Slate and in the game bar
 **In short:** Hovering a team's name on a Slate card or in a game board's top bar shows that team's seven games around this one.
 **Batch:** K

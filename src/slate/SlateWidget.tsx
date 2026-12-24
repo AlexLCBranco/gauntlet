@@ -4,7 +4,7 @@ import { useEditor, useValue, type Editor } from "tldraw";
 import { useInExport } from "../whiteboard/exportStyles";
 
 import { fitBoard } from "../boards/fit";
-import { pageBox } from "../pages/keepFilled";
+import { pageBox, sizePage } from "../pages/keepFilled";
 import { arriveDeltaNow, roomForWindow, windowSize } from "../pages/arrive";
 import { SHEET } from "../pages/sheet";
 import type { CalendarData, DayOdds, SlateNotes, SlateOdds } from "./calendarkit";
@@ -22,9 +22,9 @@ import { boardInfoOf } from "../games/boardInfo";
 import { GameRightClick } from "./GameRightClick";
 import { useNightCold, useSlateHover } from "./hover";
 import { useNoteScroll } from "./noteScroll";
-import { slateSizeOf } from "./slateMemory";
 import { usePopScale } from "./popScale";
 import { SLATE_TIME_ZONE, slateDateLabel, stepSlateDate } from "./today";
+import { isWide, placeWide } from "./wide";
 
 
 
@@ -277,19 +277,19 @@ function SlateView({ kit, shape, d, s, frozen: frozenKey }: { kit: Kit; shape: S
   const lone = useValue("slate alone selected", () => editor.getOnlySelectedShapeId() === shape.id && editor.isIn("select.idle") && !editor.getEditingShapeId(), [editor, shape.id]);
 
   // Keep the box the size of the cards (boards/fit.ts). The first time
-  // (scale 0) the whole night is fitted to a third of the window. Not an
+  // (scale 0) it is made as wide as the page (GT-109). Not an
   // undo step (showing or hiding the notes is one; the box follows it).
   // Until the schedule is here (or when it can't load) the box keeps its
   // place and size.
   useLayoutEffect(() => {
     const el = content.current;
     if (!games || !el || inExport) return;
-    const measure = () => fit(editor, shape.id, el);
+    const measure = () => fit(editor, shape.id, el, colsFor(cols, games.length));
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [editor, shape.id, games, hideNotes, inExport]);
+  }, [editor, shape.id, games, hideNotes, inExport, cols]);
 
   useNoteScroll(content);
   // GT-39: the popups are drawn as big as the widget is drawn
@@ -425,29 +425,37 @@ function Message({ date, text, size, retry, kit }: { date: string; text: string;
   );
 }
 
-/** A new Slate's room: a third of the window's width (owner, speed
-    session Part 3: fitted to the whole page was far too big), and the
-    height a new thing may take (pages/arrive.ts). */
+/** The room of a Slate with no size of its own that the owner did not add
+    (those are as wide as the page, GT-109): a third of the window's width,
+    and the height a new thing may take (pages/arrive.ts). */
 export const SLATE_WIDTH_SHARE = 1 / 3;
 export function slateRoom(win: { w: number; h: number }) {
   return { w: win.w * SLATE_WIDTH_SHARE, h: roomForWindow(win).h };
 }
 
-function fit(editor: Editor, id: SlateShape["id"], el: HTMLElement) {
+/** `drawn`: how many columns are drawn. */
+function fit(editor: Editor, id: SlateShape["id"], el: HTMLElement, drawn: number) {
   const cur = editor.getShape<SlateShape>(id);
   if (!cur || el.offsetWidth === 0) return;
   const p = cur.props;
   const page = pageBox.get() ?? SHEET;
   const natural = { w: el.offsetWidth, h: el.offsetHeight };
+  const cards = !!el.querySelector(".ck-slate-card");
+  if (isWide(cur) && cards) {
+    // GT-109: a Slate just added: as wide as the page, from where it was put down
+    const { x, size } = placeWide(editor, natural, drawn);
+    editor.run(() => editor.updateShape<SlateShape>({ id, type: SLATE_TYPE, x, props: { ...size, snug: true }, meta: { wide: false } }), { history: "ignore" });
+    // a long night: the page grows with it, before anything is pulled back inside it
+    sizePage(editor);
+    return;
+  }
   if (!(p.scale > 0)) {
-    // First sizing (speed session Part 3): the night (2 columns, GT-7)
-    // fitted to a third of the window's width (and its height); placed
-    // new, it grows from where it was put, inside the window.
+    // First sizing: fitted to a third of the window's width (and its
+    // height); it grows from where it was put, inside the window.
     const room = slateRoom(windowSize(editor));
-    // …or at the size the owner last gave an NBA Slate (slateMemory.ts)
-    const s = slateSizeOf("nba") ?? Math.min(room.w / natural.w, room.h / natural.h);
-    const next = el.querySelector(".ck-slate-card") ? { scale: s, w: natural.w * s, h: natural.h * s, snug: true } : fitBoard(natural, 0, page, room);
-    const at = cur.meta?.corner ? { x: cur.x, y: cur.y } : { x: cur.x + (p.w - next.w) / 2, y: cur.y + (p.h - next.h) / 2 };
+    const s = Math.min(room.w / natural.w, room.h / natural.h);
+    const next = cards ? { scale: s, w: natural.w * s, h: natural.h * s, snug: true } : fitBoard(natural, 0, page, room);
+    const at = cur.meta?.corner || isWide(cur) ? { x: cur.x, y: cur.y } : { x: cur.x + (p.w - next.w) / 2, y: cur.y + (p.h - next.h) / 2 };
     const d = arriveDeltaNow(editor, { ...at, w: next.w, h: next.h });
     editor.run(() => editor.updateShape<SlateShape>({ id, type: SLATE_TYPE, x: at.x + d.x, y: at.y + d.y, props: next }), { history: "ignore" });
     return;

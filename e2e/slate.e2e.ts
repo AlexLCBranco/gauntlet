@@ -88,7 +88,7 @@ const gridCols = (page: Page, id: string) => widgetOf(page, id).locator(".ck-sla
 /** Where the page's 100% view starts and how big it is (page units). */
 const view = (page: Page) => page.evaluate(() => { const b = (window as any).editor.getViewportPageBounds(); return { x: b.x, y: b.y, w: b.w, h: b.h }; });
 
-test("Slate: one click puts tonight's games on the page, in tip-off order, in 2 columns with the notes shown (GT-7), a third of the window wide (speed session Part 3); one undo removes it", async ({ page, request }) => {
+test("Slate: one click puts tonight's games on the page, in tip-off order, in 3 columns as wide as the page, right under the toolbar (GT-109), with the notes shown (GT-7); one undo removes it", async ({ page, request }) => {
   const night = nightWith(await nights(request), 15);
   await openWhiteboard(page, noonOn(night.date));
   const v = await view(page);
@@ -96,20 +96,16 @@ test("Slate: one click puts tonight's games on the page, in tip-off order, in 2 
   expect(s.date).toBe(night.date);
   expect(await cardIds(page, s.id)).toEqual(night.ids);
 
-  // The room: a third of the window's width, 90% of its height (at 100%).
-  const room = { w: v.w / 3, h: v.h * 0.9 };
-  // Always 2 columns (GT-7), notes shown: a note box on every card.
-  expect(await gridCols(page, s.id)).toBe(2);
+  // 3 columns (GT-109; 2 before), notes shown: a note box on every card.
+  expect(await gridCols(page, s.id)).toBe(3);
   expect(s.hideNotes).toBe(false);
   await expect(widgetOf(page, s.id)).toHaveAttribute("data-notes", "shown");
   await expect(widgetOf(page, s.id).locator(".ck-gnote")).toHaveCount(night.ids.length);
-  // The whole night inside the window, filling the room one way.
-  expect(s.x).toBeGreaterThanOrEqual(v.x - 0.5);
-  expect(s.y).toBeGreaterThanOrEqual(v.y - 0.5);
-  expect(s.x + s.w).toBeLessThanOrEqual(v.x + v.w + 0.5);
-  expect(s.y + s.h).toBeLessThanOrEqual(v.y + v.h + 0.5);
-  expect(s.w).toBeLessThanOrEqual(room.w + 0.5);
-  expect(Math.max(s.w / room.w, s.h / room.h)).toBeGreaterThan(0.97);
+  // From the page's left to its right, under the toolbar.
+  expect(Math.abs(s.x - v.x)).toBeLessThan(1);
+  expect(Math.abs(s.w - v.w)).toBeLessThan(2);
+  expect(s.y).toBeGreaterThan(v.y + 40);
+  expect(s.y).toBeLessThan(v.y + 70);
   // Selected, as a board placed new is.
   expect(await page.evaluate(() => (window as any).editor.getSelectedShapeIds())).toEqual([s.id]);
 
@@ -275,7 +271,9 @@ test(`Slate: at 100% the widget is calendarkit's copy of that night, notes ${hid
   await page.clock.install({ time: noonOn(night.date) });
   await openWhiteboard(page);
   const s = await insertSlate(page);
-  expect(await gridCols(page, s.id)).toBe(2);
+  // calendarkit's copy has 2 columns, a new Slate 3 (GT-109)
+  await page.getByTestId("slate-cols-2").click();
+  await expect.poll(() => gridCols(page, s.id)).toBe(2);
   // Notes hidden with the date bar's button (GT-7), then at scale 1.
   if (hide) {
     await page.getByTestId("slate-notes").click();
@@ -496,8 +494,8 @@ test("Slate notes (GT-4): a click on a note opens calendarkit's field; typed (En
 test("Slate notes (GT-4): typed in /calendar shows in the widget at once; a drag that starts on a note moves the widget and opens nothing; hidden notes can't be typed and hiding changes none", async ({ page, context, request }) => {
   const night = nightWith(await nights(request), 5);
   await openWhiteboard(page, noonOn(night.date));
-  const s = await insertSlate(page);
-  await page.evaluate(() => void (window as any).editor.selectNone());
+  // (smaller than the page, so that a drag can move it both ways: a new one is as wide as the page, GT-109)
+  const s = await placed(page, night, 0.5, 100, 100);
   const n = noteOf(page, s.id, night.ids[1]!);
 
   const ck = await context.newPage();
@@ -628,7 +626,11 @@ test("Slate: scaled from its corner like a picture, text stays text, proportions
 test("Slate: box select, lasso, duplicate (same night), delete, undo and redo; an arrow attached to it follows it", async ({ page, request }) => {
   const night = nightWith(await nights(request), 5);
   await openWhiteboard(page, noonOn(night.date));
-  const s = await placed(page, night, 0.35, 200, 150);
+  const three = await placed(page, night, 0.35, 200, 150);
+  // 2 columns: an arrow's end is on the Slate's edge, and slides far along a very wide one
+  await page.evaluate((id) => void (window as any).editor.updateShape({ id, type: "calendarkit-slate", props: { cols: 2 } }), three.id);
+  await expect.poll(async () => (await slates(page))[0]!.w).toBeLessThan(three.w * 0.8);
+  const s = (await slates(page))[0]!;
   const sel = () => page.evaluate(() => (window as any).editor.getSelectedShapeIds() as string[]);
 
   // Box select: a drag from empty page round it.
@@ -732,7 +734,7 @@ test("Slate: the widget and its night survive a reload and a backup restored int
 /** calendarkit's notes as stored (localStorage `ck:notes:v1`). */
 const storedNotes = (page: Page) => page.evaluate(() => localStorage.getItem("ck:notes:v1"));
 
-test("Slate: the date bar's button hides and shows the notes (GT-7): 2 columns of info-only cards, one undo step, saved on the widget through a reload and a backup; the notes themselves never change", async ({ page, browser, baseURL, request }) => {
+test("Slate: the date bar's button hides and shows the notes (GT-7): 3 columns of info-only cards, one undo step, saved on the widget through a reload and a backup; the notes themselves never change", async ({ page, browser, baseURL, request }) => {
   const night = nightWith(await nights(request), 5);
   const notes = JSON.stringify(notesFor(night.ids));
   await page.addInitScript((n) => localStorage.getItem("ck:notes:v1") ?? localStorage.setItem("ck:notes:v1", n), notes);
@@ -749,7 +751,7 @@ test("Slate: the date bar's button hides and shows the notes (GT-7): 2 columns o
   await expect(w.locator(".ck-gnote")).toHaveCount(night.ids.length);
   const withNotes = await cardW();
 
-  // Hide: no note boxes, calendarkit's info-only cards, still 2 columns, same scale.
+  // Hide: no note boxes, calendarkit's info-only cards, still 3 columns, same scale.
   await button.click();
   await expect.poll(hidden).toBe(true);
   await expect(w).toHaveAttribute("data-notes", "hidden");
@@ -757,7 +759,7 @@ test("Slate: the date bar's button hides and shows the notes (GT-7): 2 columns o
   await expect(button).toHaveText("Show notes");
   await expect(button).toHaveAttribute("aria-pressed", "true");
   expect(await cardW()).toBeLessThan(withNotes);
-  expect(await gridCols(page, s.id)).toBe(2);
+  expect(await gridCols(page, s.id)).toBe(3);
   expect((await slates(page))[0]!.scale).toBe(s.scale);
   // The box follows the cards.
   await expect.poll(async () => {
@@ -844,6 +846,8 @@ test("Slate: a Slate saved before GT-7 (columns chosen at insert, no notes switc
   };
   const json = JSON.parse(await readFile((await download.path())!, "utf-8"));
   make(json);
+  // (the last changes, kept beside the page in today's form: an old backup has none)
+  delete json.localStorage["gauntlet:whiteboard:unsaved"];
   expect(olds).toBeGreaterThan(0);
   const ctx = await browser.newContext({ baseURL, timezoneId: TZ });
   try {
@@ -853,7 +857,8 @@ test("Slate: a Slate saved before GT-7 (columns chosen at insert, no notes switc
     await openWhiteboard(fresh);
     await expect(widgetOf(fresh, s.id).locator(".ck-slate-card")).toHaveCount(night.ids.length);
     const t = (await slates(fresh))[0]! as Slate & { cols?: number };
-    expect(t).toMatchObject({ date: night.date, scale: 0.5, x: 120, y: 80, hideNotes: false });
+    // (its cards stay where they were: the empty margin round them, 12 px at half size, is gone since GT-31)
+    expect(t).toMatchObject({ date: night.date, scale: 0.5, x: 126, y: 86, hideNotes: false });
     // GT-7 dropped the insert-time columns; GT-34 brings `cols` back as the bar's choice: 2, the last row left
     expect(t).toMatchObject({ cols: 2, lastRow: "left" });
     expect(await gridCols(fresh, s.id)).toBe(2);

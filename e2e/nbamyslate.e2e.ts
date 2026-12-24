@@ -168,8 +168,11 @@ test("GT-57: 11 NBA games + 1 picked match make one grid: the match fills row 6,
   await expect(widget(page).locator('[data-testid="sport-slate-heading"][data-sport="football"]')).toHaveCount(0);
   await expect(widget(page)).not.toContainText("My Slate ·");
   await expect(widget(page).locator('[data-testid="sport-mark"][data-sport="football"]')).toHaveText("⚽ Football");
-  // 2 columns (a new Slate's): the NBA games in 6 rows, the last one half empty, and the match in that free spot
+  // 3 columns are a new Slate's (GT-109); in 2: the NBA games in 6 rows, the last one half empty, and the match in that free spot
+  await expect(widget(page)).toHaveAttribute("data-cols", "3");
+  await setCols(page, 2);
   await expect(widget(page)).toHaveAttribute("data-cols", "2");
+  await expect.poll(async () => Math.max(...rowsCols(await grid(page)).map((c) => c.col))).toBe(2);
   const two = rowsCols(await grid(page));
   expect(two.map((c) => c.sport)).toEqual([...Array(11).fill("nba"), "football"]);
   const match = two[11]!;
@@ -203,6 +206,8 @@ test("GT-57: 11 NBA games + 1 picked match make one grid: the match fills row 6,
 test("GT-57: 10 NBA games + 1 picked match: the match starts a new row; GT-64: NBA + Football is one grid too", async ({ page }) => {
   const { date, starred } = await open(page, (d) => [d[0]!], (n) => n === 10, 1);
   await place(page);
+  await setCols(page, 2);
+  await expect.poll(async () => Math.max(...rowsCols(await grid(page)).map((c) => c.col))).toBe(2);
   const cards = rowsCols(await grid(page));
   expect(cards.length).toBe(11);
   expect(cards[10]).toMatchObject({ sport: "football", id: starred[0], row: 6, col: 1 });

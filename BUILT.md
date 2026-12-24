@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-24
+- GT-109 — A new Slate starts at 3 columns, as wide as the page, right under the toolbar
+  Any Slate you add fills the page from left to right in 3 columns, just under the toolbar; Slates already on your pages stay as they are.
 - GT-108 — Game board: a button with the night's whole slate
   "Slate" beside the game's name shows all of that day's NBA games when the mouse is on it: time, teams, score, and a blue dot where there is a board; a click opens that game's board, or makes it.
 - GT-107 — Pages can be put in another order

@@ -1,12 +1,17 @@
 import type { Editor, TLShapeId } from "tldraw";
 
-// GT-34 (owner, 2026-12-10): a Slate's cards in 1, 2 or 3 columns ("Columns: 1 · 2 · 3" in its date bar; 2 a new
-// Slate's), and where the cards of a last row that is not full sit ("Last row: left · middle · right"; left a new
+// GT-34 (owner, 2026-12-10): a Slate's cards in 1, 2 or 3 columns ("Columns: 1 · 2 · 3" in its date bar; 3 a new
+// Slate's since GT-109, 2 before), and where the cards of a last row that is not full sit ("Last row: left · middle · right"; left a new
 // Slate's). Both saved on the Slate, each press one undo step. The cards keep their own width: only the number of
 // columns changes, and the widget's box follows.
 
 export const COLUMN_CHOICES = [1, 2, 3] as const;
 export const START_COLS = 2;
+/** GT-109: the columns of a Slate the owner adds. */
+export const WIDE_COLS = 3;
+/** GT-109: how much a Slate is scaled so that 3 columns are `room` wide, when it is `natural` wide with `drawn` columns
+    (a day of 1 or 2 games: its cards are as big as on any other day, never one card over the whole page). */
+export const wideScale = (room: number, natural: number, drawn: number) => room / Math.max(1, (natural * WIDE_COLS) / Math.max(1, drawn));
 export type LastRow = "left" | "middle" | "right";
 export const LAST_ROW_CHOICES: readonly LastRow[] = ["left", "middle", "right"];
 export const START_LAST_ROW: LastRow = "left";
