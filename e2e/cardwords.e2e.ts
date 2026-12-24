@@ -183,7 +183,7 @@ test("a card free on the page: selected words get a colour, one undo per change,
 
   // a copy (Ctrl+D) keeps the coloured words
   await page.waitForTimeout(SETTLE);
-  await page.evaluate((id) => (window as any).editor.select(id), free.id);
+  await page.evaluate((id) => void (window as any).editor.select(id), free.id);
   await page.keyboard.press("Control+d");
   await expect.poll(async () => (await freeCards(page)).length).toBe(2);
   const copies = await freeCards(page);

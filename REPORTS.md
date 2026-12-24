@@ -3,6 +3,18 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-24 — Batch K: GT-107, GT-108, GT-109
+
+- Built: GT-107. Drag a page up or down in the page list and the numbers follow: "Page 2" moved to the top becomes "Page 1". A name you typed stays with its page. The list now says "Drag a page to change its place". Moving a page does not change which one leaves for Saved boards first: that goes by the order the pages came in (the item said "by the page's day"; by day, a page sent back from Saved boards would leave again at once).
+- Built: GT-108. A game board has a "Slate" button with all the night's games; a blue dot means "has a board already". If this board hides its score, the list shows no scores at all; a game whose own board hides its score shows none either.
+- Built: GT-109. Any new Slate has 3 columns, is as wide as the page and sits right under the toolbar. Slates already on your pages stay as they are.
+- GT-109, choices to know: a night of 1 or 2 games keeps normal-sized cards, so it does not fill the page's width. The key S also puts the Slate at the top, no longer at the mouse. The size you last gave a Slate is not remembered any more. While a new Slate is selected, the small Opacity / Layers panel covers part of its first card; click an empty spot and it goes.
+- Failing, known before: bets 40, gamebets 216, slate 995 (was 990), slatemenu 150, slatepin 64, slateseries 39, sportslate 236, perf 63 and 429. Now and then, alone 3 of 3 ✓ (perf 266 once ✓): sportslatehover 132, whiteboard 333, perf 266.
+- Tests repaired, no app bug: sync 160 and arrive 153 now use a night with games (24 December has none); cardwords 137 failed now and then from a mistake in the test, fixed after the full check (6 of 6 ✓).
+- Blocked: GT-103 (calendarkit CK-165) and GT-110 (calendarkit CK-170), neither shipped. Ideas added: none. To test by hand: nothing.
+- Batches still waiting: I (GT-103, blocked), K (GT-110, blocked), L and M (GT-111, 112, 113, all blocked), N (GT-114, 115, 116, 117), O (GT-119), P (GT-120, 121).
+- Tests: unit ✓, e2e and speed 691 of 704 ✓, full check 45 min.
+
 ## 2026-12-24 — Batch J: GT-105
 
 - Built: GT-105. A "Planned" button next to Ladder (key H) puts the day's planned picks on the page, one line each: Planned, Placed, Skipped or Not placed. "Place" opens that pick in bettracker, in a new tab. The arrows over it change the day, a corner drag changes its size, and it says "No planned picks on 23/12" when there are none.
