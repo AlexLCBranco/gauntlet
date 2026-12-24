@@ -3,6 +3,20 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-24 — Batch N: GT-114, GT-115, GT-116, GT-117
+
+- Built: GT-114. Right-click a picture: "Add to stamps" is the first entry, also when the picture was not selected (the click selects it; that already worked). On other things it is a little lower in the menu.
+- Built: GT-115. A new Bets widget is about half as wide: a busy day went from 983 to 530 in rows, and from 1216 to 665 in cards. A day with a cash-out is a bit wider (608), because of its words. Lines are half as high. A very long bet name still takes a second line. Widgets already on your pages keep their width and get only the lower lines.
+- GT-115, the pictures: the 22/12 day is not on this PC (bettracker asks for your password), so before / after were made with your 2/12 day, from the bettracker backup in Downloads. They are in C:\Users\alexc\gauntlet-look, not in the repo, which is public.
+- Built: GT-116. "Aa" after the highlighter: picked words become capitals, a second click brings them back. "Potato" becomes "POTATO", then "potato": the big P is only kept by undo.
+- Built: GT-117. "+ Page for Wed 23 Dec" beside the arrows; the new page goes right after that day's last page and stays on its day. "+ Empty page" is in the page list (click "1 / 2"), which now writes each day over its pages.
+- GT-117, asked in the item: yes, reference Slates can move the day of the FIRST page too, when more of them are of one other day than of its own (one Slate of 23 Dec and two of 24 Dec: the page becomes 24 Dec). Nothing was changed there; it waits for your word. The same goes for a page made with "›" on the last page: it starts on the day but is not fixed to it.
+- GT-117, a changed rule: a day link opens the first page of the day in the list. Before, a page with the day in its name won, else the last one. The way back from a game board follows the same rule.
+- Failing, all known before: bets 40, gamebets 216, slate 995, slatemenu 150, slatepin 64, slateseries 39, sportslate 236, perf 63 and 429. Four older tests were changed to fit the new look and the new day-link rule.
+- Blocked: none in this batch. Ideas added: none. To judge by hand: the Bets widget's size.
+- Batches still waiting: I (GT-103, blocked), K (GT-110, blocked), L and M (GT-111, 112, 113, all blocked), O (GT-119), P (GT-120, 121).
+- Tests: unit 475 ✓, e2e and speed 701 of 710 ✓, full check 39 min.
+
 ## 2026-12-24 — Batch K: GT-107, GT-108, GT-109
 
 - Built: GT-107. Drag a page up or down in the page list and the numbers follow: "Page 2" moved to the top becomes "Page 1". A name you typed stays with its page. The list now says "Drag a page to change its place". Moving a page does not change which one leaves for Saved boards first: that goes by the order the pages came in (the item said "by the page's day"; by day, a page sent back from Saved boards would leave again at once).
