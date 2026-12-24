@@ -26,7 +26,8 @@ async function stretchNight(request: APIRequestContext) {
   const plays = (tri: string, date: string) => games.some((g) => g.gameDateEst.startsWith(date) && (g.homeTeam.teamTricode === tri || g.awayTeam.teamTricode === tri));
   for (const date of dates.slice(14).reverse()) {
     if (![0, 1, 2, 3, 4, 5, 6].every((n) => final(addDays(date, -n)) || !dates.includes(addDays(date, -n)))) continue;
-    for (const g of games.filter((x) => x.gameDateEst.startsWith(date)))
+    // the last games first: on a full night the top row lies under the toolbar
+    for (const g of games.filter((x) => x.gameDateEst.startsWith(date)).reverse())
       for (const tri of [g.awayTeam.teamTricode, g.homeTeam.teamTricode])
         if ([1, 2, 3].filter((n) => plays(tri, addDays(date, -n))).length >= 2) return { date, gameId: g.gameId, side: tri === g.homeTeam.teamTricode ? "home" : "away" };
   }

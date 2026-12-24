@@ -3,6 +3,18 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-24 — Batch Q: GT-122
+
+- Built: GT-122. Lines, shapes and texts start in yellow every time the whiteboard or a game board opens, on every page and on a new one. Another colour you pick holds until the next load. Things already on your pages keep their colour, and Saved boards keep their own pens.
+- Choices to know: words typed inside a box or on a note keep their normal colour (that is another setting; the item names only the main colour). Things that already took the picked colour now start yellow too: the "Today" stamp, pasted text and the two links on a halftime page.
+- An old test expected a new box to be black (markup 45): changed to yellow.
+- Test repaired after the full check, no app bug: stripscores 58 (3 of 3 ✓). On a full night it picked a game whose chip lay under the toolbar.
+- New on the now-and-then list: sportslatehover 132 (a pop-up closes a little too slowly, 1 run in 3). The same on the code before this batch. Cause not found.
+- Failing, known before: bets 40, gamebets 216, slate 995, slatemenu 150, slatepin 64, slateseries 39, sportslate 236, perf 63 and 429.
+- Ideas added: none. To judge by hand: nothing.
+- Batches still waiting: I (GT-103, blocked), K (GT-110, blocked), L (GT-112, can be built now), M (GT-113, can be built now: bettracker BT-184 shipped, v0.248.0), R (GT-123, blocked), S (GT-124, blocked).
+- Tests: unit ✓, e2e and speed 718 of 729 ✓, full check 44 min.
+
 ## 2026-12-24 — Batch P: GT-120, GT-121
 
 - Built: GT-120. A new stamp asks "Which category?": Enter takes the last one used, one click takes another, or type a new one. A click elsewhere leaves it in "Unsorted". "All stamps" is a big panel with every stamp under its category: pin, name, search, move, delete. A click puts a stamp on the page; dragged off the panel, the panel gets out of the way.

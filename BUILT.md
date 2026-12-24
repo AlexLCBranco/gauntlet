@@ -37,6 +37,7 @@ No version numbers here: gauntlet's package.json stays 0.1.0, so entries go unde
   The small bar (bold, italic, link, …) is gone while the mouse button is down; when you let go it sits above the whole text box, or below it when there is no room above, never on the words.
 
 ### Internal
+- Test repaired: the stretch pop-up (stripscores 58) picked a game whose chip lay under the toolbar on a full night
 - Test repaired: Shift + arrow on a Slate (slatehover 355) looked for the move after the page's edge had pulled the Slate back
 
 ## 2026-12-23
