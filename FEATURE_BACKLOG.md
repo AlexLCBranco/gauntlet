@@ -68,6 +68,16 @@ Blocked: waits for bettracker BT-202
 **Tests:** e2e with a saved copy of the list: open ones first; "Finished" opens; search finds a lost ladder; clicking it puts the card on the page.
 **Estimate:** build ~30 min · suite ~5 min
 
+### GT-124 — Rotation widgets from Hoop Rotations: a player's bars, one game, a team's first changes
+**In short:** Three new live widgets put Hoop Rotations on the whiteboard: a player's rotation bars, one game's rotation chart and a team's usual first changes, in place of pasted screenshots.
+**Batch:** S
+Blocked: waits for rotationkit RK-48
+**From I-24**
+**Why (owner, 2026-12-24):** "there should be rotationkit widgets in the gauntlet somehow im currrently having to paste dead screenshots"; "ok to all 3" views.
+**What:** A "Rotations" button in the toolbar with the other widgets. It asks which of the three, then what: a player (search by name) and a range; a game (team, then one of its played games, newest first; on a game board the board's own game is offered first); a team or player and a range. The widget is drawn by rotationkit's kit, loaded at run time like bettracker's (`src/bets/betKit.ts`: the manifest kept in this browser, the kit's files cached, a page without the widget loads nothing), from rotationkit's own site. It behaves like the other live widgets: resized from the corners with everything scaling, hover readouts that follow its size (GT-39), a refresh mark, its choices changeable afterwards from its menu, kept in saves, backups and saved boards, and when rotationkit cannot be reached the last picture it drew, marked as old. A player's bars and a team's boxes follow new games by themselves; a game's chart never changes. Adding one must be faster than pasting a screenshot: three clicks at most from the toolbar to the widget on the page.
+**Tests:** e2e with a saved copy of the kit and its data: add each of the three, change the player, resize to 60% and hover a stint; reload keeps them; with the kit unreachable the old picture shows with its mark; a page with none loads no kit file.
+**Estimate:** build ~90 min · suite ~10 min
+
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 ### GT-18 — Arrows attach to one card
