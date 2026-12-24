@@ -3,6 +3,18 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-24 — Batch L: GT-111
+
+- Built: GT-111. A game board has an "Angle" button. Pick the team, write why (or "From the note"), and the card shows which bet pays in each of the four outcomes. ML, Edge and Both put the bets on your plan in bettracker, and the card shows each one: Planned, Open, LIVE, Won, Lost.
+- "Edge" is a little different from the item: bettracker has no link that opens an empty plan line already filled in. So the click puts a line on your plan with your reason as its text, and opens the Planned tab in a new tab. You change the words there, or place it. "Both" uses your reason as the Edge bet's text too, and opens no tab.
+- Choices to know: Edge and Both wait until a reason is written. The same bet can't be planned twice from one card while it is still waiting. A copied card starts with no bets. If bettracker stops answering half way through Both, the first bet is taken off again.
+- Skipped: GT-112 (same batch), it waited for GT-111. It can be built next.
+- Failing, known before: bets 40, gamebets 216, slate 995, slatemenu 150, slatepin 64, slateseries 39, sportslate 236, perf 63 and 429.
+- Now and then, not from GT-111: slatehover 355 (1 in 10 on the code before it too: Shift + arrow does not move the Slate) and popupclicks 210 (alone 3 of 3 ✓). Neither was changed.
+- Ideas added: none. To judge by hand: only the card's look.
+- Batches still waiting: I (GT-103, blocked), K (GT-110, blocked), L (GT-112, can be built now), M (GT-113, waits for bettracker BT-184, which can be built now), O (GT-119), P (GT-120, 121).
+- Tests: unit ✓, e2e and speed 706 of 717 ✓, full check 40 min.
+
 ## 2026-12-24 — Batch N: GT-114, GT-115, GT-116, GT-117
 
 - Built: GT-114. Right-click a picture: "Add to stamps" is the first entry, also when the picture was not selected (the click selects it; that already worked). On other things it is a little lower in the menu.
