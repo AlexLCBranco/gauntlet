@@ -393,10 +393,20 @@ test("Slate ← / →: the selected widget steps its night (keys and ‹ ›, on
   await bar.getByTestId("slate-next").click();
   await expect.poll(async () => (await shape()).date).toBe(night.date);
 
-  // Shift+→ nudges, the night stays.
-  const x0 = (await shape()).x;
-  await page.keyboard.press("Shift+ArrowRight");
-  await expect.poll(async () => (await shape()).x).toBeGreaterThan(x0);
+  // Shift+→ nudges, the night stays. A new Slate is as wide as the page (GT-109), so the page's edge pulls it back about
+  // 35 ms after the nudge (keepInside.ts): the farthest it got is kept as it happens, not looked for afterwards.
+  const nudge = async (key: string) => {
+    const x = (await shape()).x;
+    await page.evaluate((id) => {
+      const w = window as any;
+      w.farthest = -Infinity;
+      w.stopWatching?.();
+      w.stopWatching = w.editor.store.listen(() => (w.farthest = Math.max(w.farthest, w.editor.getShape(id).x)), { scope: "document" });
+    }, s.id);
+    await page.keyboard.press(key);
+    await expect.poll(() => page.evaluate(() => (window as any).farthest as number)).toBeGreaterThan(x);
+  };
+  await nudge("Shift+ArrowRight");
   expect((await shape()).date).toBe(night.date);
   // With another item selected too, → nudges both.
   const other = await page.evaluate(() => {
@@ -407,9 +417,7 @@ test("Slate ← / →: the selected widget steps its night (keys and ‹ ›, on
   });
   await page.evaluate(({ a, b }) => void (window as any).editor.select(a, b), { a: s.id, b: other });
   await expect(bar).toHaveCount(0);
-  const x1 = (await shape()).x;
-  await page.keyboard.press("ArrowRight");
-  await expect.poll(async () => (await shape()).x).toBeGreaterThan(x1);
+  await nudge("ArrowRight");
   expect((await shape()).date).toBe(night.date);
 
   // Zoomed out to 25%: the bar keeps its size.
