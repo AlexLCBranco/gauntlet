@@ -6,6 +6,11 @@
   border-bottom: 3px solid currentColor;
   padding: 0 2px;
 }
+.gk-text-bar-case {
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1;
+}
 .gk-text-bar-pick {
   display: flex;
   flex-direction: column;

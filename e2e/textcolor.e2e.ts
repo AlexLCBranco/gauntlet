@@ -283,3 +283,43 @@ test("GT-102: with no room above the text, the bar is below it", async ({ page }
   const [b, t] = [(await bar.boundingBox())!, (await page.locator(`[data-shape-id="${id}"]`).boundingBox())!];
   expect(b.y).toBeGreaterThanOrEqual(t.y + t.height);
 });
+
+test("GT-116: Aa puts the picked words in capitals and back, in a text and in a note; the marks stay, and one undo brings the words back", async ({ page }) => {
+  await open(page);
+  const id = await makeText(page, "potato soup");
+  await pickWords(page, id, 1);
+  const aa = page.getByTestId("rich-text.case");
+  // right after the highlighter
+  const order = await page.locator('.gk-text-bar [data-testid^="rich-text."]').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.testid));
+  expect(order[order.indexOf("rich-text.case") - 1]).toBe("rich-text.highlight");
+  await page.getByTestId("rich-text.bold").click();
+  await aa.click();
+  await expect.poll(() => runs(page, id)).toEqual([{ text: "POTATO ", marks: ["bold"] }, { text: "soup", marks: [] }]);
+  // still picked: a second click brings them back, a third puts them in capitals again
+  await aa.click();
+  await expect.poll(async () => (await runs(page, id))[0]!.text).toBe("potato ");
+  await aa.click();
+  await expect.poll(async () => (await runs(page, id))[0]!.text).toBe("POTATO ");
+  await page.keyboard.press("Escape");
+  await expect(page.locator(`[data-shape-id="${id}"] .tl-rich-text`)).toHaveText("POTATO soup");
+  // one undo, one click taken back
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Control+z");
+  await expect.poll(() => runs(page, id)).toEqual([{ text: "potato ", marks: ["bold"] }, { text: "soup", marks: [] }]);
+
+  // a sticky note
+  const note = await ed(page, (e, richText: unknown) => {
+    const c = e.getViewportPageBounds().center;
+    e.createShape({ id: "shape:gt116-note", type: "note", x: c.x + 200, y: c.y - 200, props: { richText } });
+    return "shape:gt116-note";
+  }, plain("José scores"));
+  await ed(page, (e, id: string) => {
+    e.select(id);
+    e.setEditingShape(id);
+    e.setCurrentTool("select.editing_shape", { target: "shape", shape: e.getShape(id) });
+  }, note);
+  await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest(".ProseMirror"))).toBe(true);
+  await ed(page, (e) => void e.getRichTextEditor().commands.setTextSelection({ from: 1, to: 5 }));
+  await aa.click();
+  await expect.poll(() => runs(page, note)).toEqual([{ text: "JOSÉ scores", marks: [] }]);
+});

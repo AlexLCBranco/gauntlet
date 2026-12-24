@@ -15,6 +15,7 @@ import {
 import { checkUrl } from "../links/url";
 import { ColorRow } from "../style/ColorRow";
 import { placeBar } from "./barPlace";
+import { switchCase } from "./switchCase";
 import { cleanColor } from "./textColor";
 import "../style/style-panel.css";
 import "./textBar.css";
@@ -22,7 +23,7 @@ import "./textBar.css";
 // GT-40: the small bar over a part of a text picked while typing. It is
 // tldraw's own (its contextual toolbar and its buttons: bold, italic, code,
 // link, list, highlight), with what tldraw has no button for: underline,
-// strikethrough and a colour (./textColor.ts). Each changes only the
+// strikethrough, a colour (./textColor.ts) and capitals (GT-116). Each changes only the
 // picked words. With nothing picked there is no bar: the style panel
 // changes the whole text, as before.
 //
@@ -119,6 +120,7 @@ function Bar({ textEditor, pressed }: { textEditor: TiptapEditor; pressed: boole
       ) : (
         <>
           <DefaultRichTextToolbarContent textEditor={textEditor} onEditLinkStart={() => setMode("link")} />
+          <CaseButton textEditor={textEditor} />
           <Toggle textEditor={textEditor} name="underline" label="Underline" run={(c) => c.toggleUnderline()} />
           <Toggle textEditor={textEditor} name="strike" label="Strikethrough" run={(c) => c.toggleStrike()} />
           <ColourButton textEditor={textEditor} onOpen={() => setMode("colour")} />
@@ -204,6 +206,31 @@ function Toggle({ textEditor, name, label, run }: { textEditor: TiptapEditor; na
       onClick={() => textEditor.view && run(textEditor.chain().focus()).run()}
     >
       <TldrawUiButtonIcon small icon={name} />
+    </TldrawUiToolbarButton>
+  );
+}
+
+/** GT-116: the picked words in capitals, and back (./switchCase.ts). They stay picked, so a second click undoes the first. */
+function CaseButton({ textEditor }: { textEditor: TiptapEditor }) {
+  const run = () => {
+    if (!textEditor.view) return;
+    textEditor
+      .chain()
+      .focus()
+      .command(({ tr, commands }) => {
+        const picked = switchCase(tr);
+        if (!picked) return false;
+        // words like "example.com" are not made a link by this
+        tr.setMeta("preventAutolink", true);
+        return commands.setTextSelection(picked);
+      })
+      .run();
+  };
+  return (
+    <TldrawUiToolbarButton type="icon" title="Make the picked words BIG letters, or small letters again" data-testid="rich-text.case" role="option" onPointerDown={preventDefault} onClick={run}>
+      <span className="gk-text-bar-case" aria-hidden>
+        Aa
+      </span>
     </TldrawUiToolbarButton>
   );
 }

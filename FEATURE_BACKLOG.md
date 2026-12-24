@@ -70,14 +70,6 @@ Blocked: waits for bettracker BT-184
 **Tests:** unit: the lit cell for the four outcomes. e2e with saved copies: a finished game, click Yes, the cell lights and the answer is sent; the saved board shows the answered card.
 **Estimate:** build ~30 min · suite ~5 min
 
-### GT-116 — Text bar: switch the picked words between lower and UPPER case
-**In short:** One more button in the small text bar turns the picked words into capitals, and back.
-**Batch:** N
-**Why (owner, 2026-12-23, on the text bar's B I U S H buttons):** "one of these options should be the case switcher to change 'potato' to 'POTATO' or vice versa".
-**What:** An "Aa" button after the highlighter in the text bar (`src/text/TextBar.tsx`). With words picked: any lower-case letter in them → all capitals; all capitals already → all lower case. It changes the letters themselves (so copy and export keep them), keeps bold, colour and links, and one undo brings the words back. Works in plain text, in notes and wherever the bar shows.
-**Tests:** unit: "potato" → "POTATO" → "potato", mixed "Potato" → "POTATO", accents (é → É), marks kept. e2e: pick a word, click, undo.
-**Estimate:** build ~15–20 min · suite ~5 min
-
 ### GT-117 — A second page for a day says so, and stays on that day
 **In short:** Adding a page to a day's board is its own clear button, and the new page shows "Wed 23 Dec · page 2 of 2" and keeps that day whatever you put on it.
 **Batch:** N
