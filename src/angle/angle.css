@@ -1,0 +1,220 @@
+/* GT-111: the Angle card (AngleWidget.tsx), in the Play check's dark look: one width, as tall as what it says, scaled as
+   a whole like a picture. Colour only says which bets pay and how they went. */
+.gan {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 380px;
+  box-sizing: border-box;
+  transform-origin: 0 0;
+  padding: 8px 10px;
+  border: 1px solid #2a2f3a;
+  border-radius: 10px;
+  background: #151821;
+  font: 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: #e6e8ec;
+  text-align: left;
+}
+.gan button {
+  pointer-events: auto;
+  margin: 0;
+  padding: 2px 8px;
+  border: 1px solid #2a2f3a;
+  border-radius: 6px;
+  background: none;
+  color: #b4bcc9;
+  font: inherit;
+  cursor: pointer;
+}
+.gan button:hover:not(:disabled) {
+  border-color: #9aa3b2;
+  color: #e6e8ec;
+}
+.gan button:disabled {
+  cursor: default;
+}
+.gan button[aria-pressed="true"] {
+  border-color: #9aa3b2;
+  background: #2a2f3a;
+  color: #e6e8ec;
+}
+.gan a {
+  pointer-events: auto;
+  color: #8fc1ff;
+  text-decoration: none;
+}
+.gan a:hover {
+  text-decoration: underline;
+}
+.gan-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 22px;
+  font-size: 14px;
+}
+.gan .gan-refresh {
+  padding: 0 5px;
+  border-color: transparent;
+}
+.gan-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 5px;
+}
+.gan .gan-team {
+  font-weight: 600;
+}
+.gan-odds {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  color: #9aa3b2;
+  white-space: nowrap;
+}
+.gan-odds button {
+  font-variant-numeric: tabular-nums;
+}
+.gan .gan-odds button[data-typed] {
+  border-color: #4ea1ff;
+}
+.gan .gan-odds-type {
+  width: 52px;
+}
+.gan-why {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 6px;
+}
+.gan .gan-reason {
+  flex: 1;
+  min-width: 0;
+  color: #e6e8ec;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.gan .gan-reason.gan-none {
+  color: #7d8696;
+}
+.gan .gan-reason-type {
+  flex: 1;
+  min-width: 0;
+  padding: 3px 8px;
+}
+.gan .gan-note {
+  flex: none;
+  font-size: 11px;
+  line-height: 18px;
+}
+.gan-grid {
+  display: grid;
+  grid-template-columns: 84px 1fr 1fr;
+  gap: 3px;
+  margin-top: 7px;
+  font-size: 12px;
+}
+.gan-grid > * {
+  padding: 3px 6px;
+  border-radius: 5px;
+}
+.gan-grid > b {
+  color: #9aa3b2;
+  font-weight: 600;
+}
+.gan-grid > .gan-side {
+  padding-left: 0;
+}
+.gan-grid > [data-n] {
+  background: #1d2230;
+}
+.gan-grid > [data-n="0"] {
+  color: #9aa3b2;
+}
+.gan-grid > [data-n="1"] {
+  background: #1a3a2c;
+}
+.gan-grid > [data-n="2"] {
+  background: #1f6044;
+}
+.gan-sure span {
+  margin-right: auto;
+  color: #9aa3b2;
+}
+.gan .gan-sure button {
+  width: 26px;
+  padding: 0;
+}
+.gan-choices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  margin-top: 8px;
+}
+.gan .gan-choices button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 2px;
+  border-color: #3a4150;
+  background: #1f232c;
+  color: #e6e8ec;
+}
+.gan .gan-choices button:disabled {
+  opacity: 0.45;
+}
+.gan-choices small {
+  color: #9aa3b2;
+  font-size: 10.5px;
+  white-space: nowrap;
+}
+.gan-msg {
+  margin-top: 5px;
+  color: #9aa3b2;
+  font-size: 12px;
+}
+.gan-trouble {
+  color: #f0c95a;
+}
+.gan-list {
+  margin-top: 7px;
+}
+.gan-line {
+  display: grid;
+  grid-template-columns: 34px 1fr 40px 76px;
+  align-items: baseline;
+  gap: 6px;
+  padding: 3px 0;
+  border-top: 1px solid #232833;
+}
+.gan-line > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.gan-line i {
+  color: #9aa3b2;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 700;
+}
+.gan-num {
+  color: #9aa3b2;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.gan-line em {
+  color: #9aa3b2;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 600;
+  text-align: right;
+}
+.gan-line em[data-tone="win"] {
+  color: #34d399;
+}
+.gan-line em[data-tone="loss"],
+.gan-line em[data-tone="live"] {
+  color: #f87171;
+}

@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-24
+- GT-111 — Angle card: moneyline, the edge, or both, on a game board
+  A game board has an "Angle" button: pick the team, write why, and the card shows which bet pays in each of the four outcomes. "ML", "Edge" and "Both" put the bets on your plan in bettracker, and the card shows how each one is doing.
 - GT-117 — A second page for a day says so, and stays on that day
   When a page has a day, "+ Page for Wed 23 Dec" beside the arrows adds a page right after it: it says "page 2 of 2" and keeps that day whatever you put on it; the page list writes each day over its pages, and "+ Empty page" is there.
 - GT-116 — Text bar: switch the picked words between lower and UPPER case

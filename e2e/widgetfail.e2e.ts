@@ -20,6 +20,7 @@ const KINDS = [
   { kind: "injuries", type: "injuries", props: { w: 400, h: 200, date: "2026-12-07" } },
   { kind: "rosters", type: "rosters", props: { w: 340, h: 440, game: "0022600411", day: "2026-12-21" } },
   { kind: "plays", type: "play-check", props: { w: 460, h: 130, game: "0022600411", day: "2026-12-21" } },
+  { kind: "angle", type: "angle", props: { w: 380, h: 270, game: "0022600411", name: "Knicks @ Cavaliers", day: "2026-12-21" } },
   { kind: "embed", type: "web-embed", props: { w: 400, h: 260, url: "https://example.com/" } },
 ] as const;
 

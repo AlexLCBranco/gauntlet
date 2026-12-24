@@ -11,7 +11,7 @@ import { useNoteScroll } from "../slate/noteScroll";
 import { POP_SCALE_VAR } from "../slate/popScale";
 import { copyCardWidth, retrySlateData, storesOf, useNightOdds, useSlateData, watch } from "../slate/SlateWidget";
 import { slateDayOf, SLATE_TIME_ZONE } from "../slate/today";
-import { barGame } from "./barGame";
+import { barGame, barNote } from "./barGame";
 import { boardInfoOf } from "./boardInfo";
 import { useFactSheet } from "./factSheetLive";
 import { setGameScores } from "./gameBoards";
@@ -52,9 +52,18 @@ function Card({ kit, game, day, hideScore, editor }: Props & { kit: Kit }) {
   const [awayTri, homeTri] = [g?.awayTeam.teamTricode ?? "", g?.homeTeam.teamTricode ?? ""];
   // GT-89: for the widgets on the board
   const over = now?.status === "final";
+  const line = odds?.games[`${awayTri}@${homeTri}`];
+  const [awayOdds, homeOdds] = [line?.away ?? null, line?.home ?? null];
+  const tip = g?.startTimeUtc ? Date.parse(g.startTimeUtc) : 0;
   useEffect(() => {
-    if (data) barGame.set({ day: date, over, away: awayTri, home: homeTri });
-  }, [data, date, over, awayTri, homeTri]);
+    if (data) barGame.set({ day: date, over, away: awayTri, home: homeTri, tip, odds: { away: awayOdds, home: homeOdds } });
+  }, [data, date, over, awayTri, homeTri, tip, awayOdds, homeOdds]);
+  useEffect(() => {
+    barNote.now = () => {
+      const n = s.notes.get(game);
+      return n[n.shown];
+    };
+  }, [s, game]);
   useFactSheet(editor, root, now, names, odds);
   // GT-93: bettracker's day of the game (it runs until 5:00); the day's bets are asked by CardBetCounts below
   const bets = useDay(date);

@@ -209,6 +209,16 @@ const plays = icon(
   modifiedTabler,
 );
 
+/** Angle (GT-111): the four outcomes, the first one filled. */
+const angle = icon(
+  <g strokeWidth="1.25">
+    <rect x="2.5" y="2.5" width="15" height="15" rx="1.5" />
+    <path d="M10 2.5v15M2.5 10h15" />
+    <rect x="4.75" y="4.75" width="3" height="3" fill="currentColor" />
+  </g>,
+  modifiedTabler,
+);
+
 /** Stats (GT-35): a small table, a header line over three rows of numbers. */
 const stats = icon(
   <g strokeWidth="1.25">
@@ -242,6 +252,7 @@ export const TOOL_ICONS: Readonly<Record<string, ReactElement>> = {
   rosters,
   lines,
   plays,
+  angle,
   stats,
   asset: image,
   embed,

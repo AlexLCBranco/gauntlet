@@ -74,6 +74,7 @@ const WIDGETS: Record<string, { label: string; tint: string }> = {
   rosters: { label: "Rosters", tint: "#24507a" },
   lines: { label: "Lines", tint: "#3f5a24" },
   "play-check": { label: "Play check", tint: "#1f5c5a" },
+  angle: { label: "Angle", tint: "#5c3a1f" },
   "boardkit-board": { label: "Board", tint: "#3d3d70" },
   "boardkit-card": { label: "", tint: "#4a4a58" },
   "boardkit-free-card": { label: "Card", tint: "#4a4a58" },

@@ -1,3 +1,4 @@
+import { refreshPicksShown } from "../angle/angleData";
 import { askStore, visible, type Asked } from "./askStore";
 import { checkBetKit, getBetKit, type BetKit } from "./betKit";
 import { dayCardsAddress, isBetsDay, keepDay, keptDay, usableDay, type DayCards } from "./betsDay";
@@ -71,6 +72,7 @@ function tabBack() {
   days.refreshShown();
   refreshLaddersShown();
   refreshPlannedShown();
+  refreshPicksShown();
   void checkBetKit();
 }
 /** Call while a live Bets, Ladder or Planned widget is on screen (its effect); returns the stop. */

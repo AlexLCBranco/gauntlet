@@ -520,7 +520,7 @@ test("reorder: tools move within the bar, and within the menu", async ({ page })
   await dragTo(page, '[data-testid="tools.more.draw"]', { x: top.x + 40, y: top.y + 4 });
   expect(await menuOrder(page)).toEqual(["draw", "asset", "embed", "lasso", "markup", "text"]);
   expect(JSON.parse((await stored(page))!)).toEqual({
-    bar: ["select", "rectangle", "arrow", "line", "map", "|", "widgets", "board", "slate", "bets", "ladder", "planned", "injuries", "rosters", "lines", "plays", "stats", "stamps"],
+    bar: ["select", "rectangle", "arrow", "line", "map", "|", "widgets", "board", "slate", "bets", "ladder", "planned", "injuries", "rosters", "lines", "plays", "angle", "stats", "stamps"],
     more: ["draw", "asset", "embed", "lasso", "markup", "text"],
   });
 });

@@ -3,8 +3,9 @@ import { createPortal } from "react-dom";
 import { TldrawUiIcon, useEditor, useIsToolSelected, useTools, useTranslation, useValue, type TLUiToolItem } from "tldraw";
 
 import { dotsIcon, resetIcon, TOOL_ICONS } from "./toolbarIcons";
-import { BAR_SIZES, barWidth, DEFAULT_LAYOUT, fitBar, FIXED_ON_BAR, KEYS, LABELS, moveTool, SEPARATOR, tooltip, type BarSizes, type Place } from "./toolbarLayout";
+import { BAR_SIZES, barWidth, DEFAULT_LAYOUT, fitBar, FIXED_ON_BAR, GAME_ONLY, KEYS, LABELS, moveTool, SEPARATOR, tooltip, type BarSizes, type Place } from "./toolbarLayout";
 import { setToolbarLayout, toolbarLayout } from "./toolbarStore";
+import { CURRENT_GAME } from "../games/gameBoards";
 import { MARKUP_TOOL, markupKind } from "../markup/markup";
 
 /** Lit: the tool is on, or (Markup drawing arrows or lines) it's the kind
@@ -16,6 +17,9 @@ function useLit(item: TLUiToolItem) {
   return selected || markupDraws === item.id;
 }
 import "./toolbar.css";
+
+/** The tools this page has no button for. */
+const UNSEEN: ReadonlySet<string> = CURRENT_GAME ? new Set() : GAME_ONLY;
 
 /** A tool's name (toolbarLayout.ts), else tldraw's own label. */
 function useLabel() {
@@ -206,7 +210,7 @@ function useToolDrag(
       // The click that follows this release isn't a tool pick.
       swallow.current = true;
       setTimeout(() => (swallow.current = false), 0);
-      if (drop && target) setToolbarLayout(moveTool(toolbarLayout.get(), id, target.to, target.index));
+      if (drop && target) setToolbarLayout(moveTool(toolbarLayout.get(), id, target.to, target.index, UNSEEN));
       setState(null);
     };
     const up = () => end(true);
@@ -267,7 +271,7 @@ export function Toolbar() {
   // Never wider than the window allows: pinned tools that don't fit now
   // wait in the menu (fitBar), and a pin that wouldn't fit is refused.
   const { room, sizes } = useBarRoom(moreButton);
-  const { shown, spilled } = fitBar(layout.bar, room, sizes);
+  const { shown, spilled } = fitBar(layout.bar.filter((id) => !UNSEEN.has(id)), room, sizes);
   const inMenu = [...spilled, ...layout.more];
   const [full, setFull] = useState(false);
   const fullTimer = useRef(0);

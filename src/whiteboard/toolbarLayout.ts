@@ -5,8 +5,11 @@
     the right holds the rest. Always exactly these on the bar, at every
     window size: there is no overflow. */
 export const SEPARATOR = "|";
-export const BAR: readonly string[] = ["select", "rectangle", "arrow", "line", SEPARATOR, "widgets", "board", "map", "slate", "bets", "ladder", "planned", "injuries", "rosters", "lines", "plays", "stats", "stamps"];
+export const BAR: readonly string[] = ["select", "rectangle", "arrow", "line", SEPARATOR, "widgets", "board", "map", "slate", "bets", "ladder", "planned", "injuries", "rosters", "lines", "plays", "angle", "stats", "stamps"];
 export const MORE: readonly string[] = ["asset", "embed", "lasso", "markup", "text", "draw"];
+
+/** GT-111: the tools a game's board alone has: elsewhere they are in the arrangement, unseen. They have no key. */
+export const GAME_ONLY: ReadonlySet<string> = new Set(["angle"]);
 
 /** Each tool's name on the toolbar and in the ⋮ menu, as the owner named
     them (not tldraw's translations, which follow the browser's language). */
@@ -26,6 +29,7 @@ export const LABELS: Readonly<Record<string, string>> = {
   rosters: "Rosters",
   lines: "Lines",
   plays: "Play check",
+  angle: "Angle",
   stats: "Stats",
   stamps: "Stamps",
   asset: "Insert image",
@@ -143,13 +147,15 @@ export const FIXED_ON_BAR: ReadonlySet<string> = new Set(["select", SEPARATOR]);
 
 /** `id` moved to `to`, at `index` among that list's other items. The same
     layout when the move isn't allowed (Select or the separator into the
-    menu, an unknown id) or changes nothing. */
-export function moveTool(layout: Layout, id: string, to: Place, index: number): Layout {
+    menu, an unknown id) or changes nothing. `unseen`: tools not drawn now
+    (GAME_ONLY), so `index` does not count them. */
+export function moveTool(layout: Layout, id: string, to: Place, index: number, unseen: ReadonlySet<string> = new Set()): Layout {
   const from: Place | null = layout.bar.includes(id) ? "bar" : layout.more.includes(id) ? "more" : null;
   if (!from || id === SEPARATOR || (to === "more" && FIXED_ON_BAR.has(id))) return layout;
   const without = { bar: layout.bar.filter((x) => x !== id), more: layout.more.filter((x) => x !== id) };
   const list = [...without[to]];
-  list.splice(Math.max(0, Math.min(index, list.length)), 0, id);
+  const before = list.filter((x) => !unseen.has(x))[Math.max(0, index)];
+  list.splice(before === undefined ? list.length : list.indexOf(before), 0, id);
   const next = { ...without, [to]: list };
   return sameLayout(next, layout) ? layout : next;
 }

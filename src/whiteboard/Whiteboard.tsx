@@ -34,6 +34,8 @@ import { takeBackEmptyNewMaps } from "../maps/emptyNewMaps";
 import { keepCopiesIndependent } from "../widgets/copies";
 import { MapParts } from "../maps/linkkit";
 import { betsToolItem } from "../bets/AddBets";
+import { angleToolItem } from "../angle/AddAngle";
+import { keepAngleBets } from "../angle/keepBets";
 import { LadderPicker, ladderToolItem } from "../bets/AddLadder";
 import { plannedToolItem } from "../bets/AddPlanned";
 import { injuriesToolItem } from "../injuries/AddInjuries";
@@ -164,6 +166,8 @@ const overrides: TLUiOverrides = {
     tools.lines = linesToolItem(editor);
     // GT-92: the Play check button, next to Lines: one player's assists (or rebounds, steals, blocks) to tick off (src/plays/).
     tools.plays = playsToolItem(editor);
+    // GT-111: the Angle button, next to Play check, on a game's board only (src/angle/).
+    if (CURRENT_GAME) tools.angle = angleToolItem(editor, CURRENT_GAME);
     // GT-35: the Stats button, next to Bets: a player's last games from ESPN as a small table (src/stats/).
     tools.stats = statsToolItem(() => helpers.addDialog({ component: StatsDialog }));
     for (const [id, { kbd }] of Object.entries(KEYS)) if (tools[id]) tools[id] = { ...tools[id], kbd };
@@ -195,7 +199,7 @@ const overrides: TLUiOverrides = {
     if (actions["edit-link"]) actions["edit-link"] = { ...actions["edit-link"], kbd: "cmd+k,ctrl+k", onSelect: () => editSelectedLink(editor) };
     return actions;
   },
-  translations: { en: { "tool.lasso": "Lasso select", "tool.widgets": "Add widget", "tool.stamps": "Stamps","tool.board": "Board", "tool.map": "Map", "tool.slate": "Slate", "tool.bets": "Bets", "tool.ladder": "Ladder", "tool.planned": "Planned", "tool.injuries": "Injuries", "tool.rosters": "Rosters", "tool.lines": "Lines", "tool.plays": "Play check", "tool.stats": "Stats", "tool.markup": "Markup", "page-menu.create-new-page": "+ Empty page", ...LINK_TRANSLATIONS } },
+  translations: { en: { "tool.lasso": "Lasso select", "tool.widgets": "Add widget", "tool.stamps": "Stamps","tool.board": "Board", "tool.map": "Map", "tool.slate": "Slate", "tool.bets": "Bets", "tool.ladder": "Ladder", "tool.planned": "Planned", "tool.injuries": "Injuries", "tool.rosters": "Rosters", "tool.lines": "Lines", "tool.plays": "Play check", "tool.angle": "Angle", "tool.stats": "Stats", "tool.markup": "Markup", "page-menu.create-new-page": "+ Empty page", ...LINK_TRANSLATIONS } },
 };
 
 /** tldraw's selection handles, with grab zones that work at the page's edge. */
@@ -395,6 +399,7 @@ function setUp(editor: Editor) {
   const stopTakeBack = takeBackEmptyNewBoards(editor);
   const stopTakeBackMaps = takeBackEmptyNewMaps(editor);
   const stopCopies = keepCopiesIndependent(editor);
+  const stopAngleBets = keepAngleBets(editor);
   const stopApps = appsTogether();
   // Every page saves itself to the library in the save folder (GT-32; a lazy chunk: nothing of it slows the start).
   // GT-60: not a game board's: the 7-page rule and the move to Saved boards never touch it.
@@ -422,6 +427,7 @@ function setUp(editor: Editor) {
     stopSends?.();
     stopTakeBackMaps();
     stopCopies();
+    stopAngleBets();
     stopTakeBack();
     stopPageHistory();
     stopCards();

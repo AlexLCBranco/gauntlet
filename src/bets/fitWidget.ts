@@ -5,6 +5,7 @@ import { columnPlace, followColumn } from "../games/column";
 import { arrivalRoom, arriveDeltaNow } from "../pages/arrive";
 import { pageBox } from "../pages/keepFilled";
 import { SHEET } from "../pages/sheet";
+import type { AngleShape } from "../angle/AngleShape";
 import type { BetsShape } from "./BetsShape";
 import type { InjuriesShape } from "../injuries/InjuriesShape";
 import type { LinesShape } from "../lines/LinesShape";
@@ -13,13 +14,13 @@ import type { RostersShape } from "../rosters/RostersShape";
 import type { LadderShape } from "./LadderShape";
 import type { PlannedShape } from "./PlannedShape";
 
-type Fitted = BetsShape | LadderShape | PlannedShape | InjuriesShape | RostersShape | LinesShape | PlaysShape;
+type Fitted = BetsShape | LadderShape | PlannedShape | InjuriesShape | RostersShape | LinesShape | PlaysShape | AngleShape;
 
 /** GT-115: how a new Bets widget starts: a little smaller than bettracker draws it, and marked `small` for good (its
     narrow columns and cards: bets.css). One from before has no mark: it keeps its width. */
 export const NEW_BETS = { scale: 0.85, meta: { small: true } } as const;
 
-/** Keeps a Bets, Ladder, Planned, Injuries, Rosters, Lines or Play check widget's box the size of what is drawn (`el`), never an undo step.
+/** Keeps a Bets, Ladder, Planned, Injuries, Rosters, Lines, Play check or Angle widget's box the size of what is drawn (`el`), never an undo step.
     `start`: the most a new one is scaled, and what it is marked with. */
 export function fitWidget(editor: Editor, id: Fitted["id"], el: HTMLElement, start?: { readonly scale: number; readonly meta: object }) {
   const cur = editor.getShape<Fitted>(id);

@@ -32,26 +32,6 @@ Blocked: waits for calendarkit CK-170
 **Tests:** e2e with saved copies: hover the away team's name in the game bar, the strip shows 7 games with this one in the middle; same on a Slate card at 60% size.
 **Estimate:** build ~15–25 min · suite ~5 min
 
-### GT-111 — Angle card: moneyline, the edge, or both, on a game board
-**In short:** A new card on a game board: type the reason you like a team, see the four outcomes drawn for you, and click ML, Edge or Both to plan the bets.
-**Batch:** L
-Blocked: waits for bettracker BT-183
-**Why (owner, 2026-12-22):** "On a game board I keep deciding between: the team's moneyline, a specific bet on the team's main advantage (the reason I think they win), or both. Drawing this in Linkkit by hand is too slow. The decision has the same shape every time, so it should be a fixed card: I type one line and click."
-**Read in the code on 2026-12-23 (Claude chat):** game boards, their fixed game bar with the note and the odds, the Rosters widget with player status (GT-81 to GT-86) and writing to bettracker from a game board (GT-90) are all built. bettracker's planned pick is one line of text with rough odds and a day: it has no single / dutch / combination choice, that is chosen when the pick is placed. So "Edge" below opens bettracker's plan line, not a second form. Nothing of Linkkit is needed: the grid is four fixed cells.
-**What:**
-- "Angle" button with the other game-board widgets (game boards only, never the main whiteboard). Mouse only.
-- One text line, the reason ("Green + Steph out, Flagg drives free"), with a small "From the note" that copies the game bar's note into it.
-- Team picker: the board's two teams. Its moneyline odds come from the game bar and can be typed over.
-- A fixed 2x2 grid, drawn by the card, never edited: rows "Reason holds" / "Reason fails", columns "<Team> wins" / "<Team> loses"; each cell says which bet pays: ML pays where the team wins, Edge pays where the reason holds (so: both, ML only, Edge only, neither).
-- Confidence 1 to 5, passed to the picks.
-- Three buttons. "ML": one planned pick in bettracker (the team's moneyline, this game, the odds shown). "Edge": opens bettracker's plan line for this game in a new tab with the reason and the confidence filled in; what the edge bet is (single, dutch, combination) is chosen there when it is placed. "Both": two separate picks, ML and Edge, never one combination.
-- Every pick carries the game, the reason, the choice, the confidence and this board's address (BT-183).
-- The card lists the picks and bets it made with their live state (planned, open, LIVE, won, lost), like the board's Bets widget.
-- Compact; same look, sizing and scaling rules as the other live widgets. More than one card can be on a board.
-- bettracker not answering: the click says so and nothing is half-made; "Both" makes both picks or none.
-**Tests:** unit: the four cells for both teams; "Both" asks for exactly two separate picks; odds typed over win over the bar's. e2e with saved copies: add the card, pick a team, click ML, the pick shows on the card; bettracker down shows the message. Only the card's look is left to the owner's eye.
-**Estimate:** build ~75–90 min · suite ~5 min
-
 ### GT-112 — Angle cards tied to a player's status (scenarios)
 **In short:** Each Angle card can say "if Green is OUT" or "if Green plays", and the roster's status decides which card is lit.
 **Batch:** L
