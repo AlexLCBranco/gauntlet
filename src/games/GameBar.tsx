@@ -5,6 +5,7 @@ import type { Editor } from "tldraw";
 import { kitReady } from "../slate/kit";
 import { WidgetBoundary } from "../widgets/WidgetBoundary";
 import { backAddress, gameAddress, gameBoardIds, gameBoardsOfDay, gameLabel, longDay, readGameBoards, setGameScores, stepGame, subscribeGameBoards, type GameBoard } from "./gameBoards";
+import { NightButton } from "./NightButton";
 import "./games.css";
 
 /** The game's card, calendarkit's own code: loaded once the bar is there. */
@@ -98,7 +99,10 @@ export function GameBar({ game, editor }: { game: string; editor: Editor | null 
         <a href={backAddress(g?.day)} data-testid="game-strip-back">
           ‹ Back to whiteboard
         </a>
-        <GameName game={game} g={g} />
+        <span className="gs-bar-name">
+          <GameName game={game} g={g} />
+          {editor && <NightButton game={game} day={g?.day ?? ""} hideScore={!!g?.hideScore} editor={editor} />}
+        </span>
         <span className="gs-bar-day">
           {g?.day && <span data-testid="game-strip-day">{longDay(g.day)}</span>}
           <button type="button" data-testid="game-bar-scores" title={g?.hideScore ? "Show this game's score here" : "Hide this game's score here"} onClick={() => setGameScores(game, !g?.hideScore)}>

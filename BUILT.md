@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-24
+- GT-108 — Game board: a button with the night's whole slate
+  "Slate" beside the game's name shows all of that day's NBA games when the mouse is on it: time, teams, score, and a blue dot where there is a board; a click opens that game's board, or makes it.
 - GT-107 — Pages can be put in another order
   In the list that opens from "1 / 2", drag a page up or down (or ⋮, "Move up" / "Move down"): the numbers follow, so page 2 put on top is page 1, on the whiteboard and on a game board.
 - GT-105 — Planned widget: a day's planned picks on the page

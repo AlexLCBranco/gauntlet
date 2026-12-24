@@ -23,14 +23,6 @@ Blocked: waits for calendarkit CK-165
 **What:** take the calendarkit build that has CK-165 (the pinned package in `package.json`); `e2e/slatemenu.e2e.ts` names the old links ("Official NBA injury report"): change it to the new ones. GT-85's right-click entries for a Slate game follow the same list.
 **Tests:** the e2e above, on the new labels.
 
-### GT-108 — Game board: a button with the night's whole slate
-**In short:** A small button in a game board's top bar shows all of that day's games on hover, and a click on one goes to its board.
-**Batch:** K
-**Why (owner, 2026-12-22):** "a hoverable button with a full slate of the day here where i select which board i wanna go would help".
-**What:** Next to the ‹ game name › in the game bar, a "Slate" button. Hovering it (or a click) opens a list of that day's NBA games in start order: time, teams, score if hidden scores are off, a dot on the games that already have a board, the current game marked. A click on a game opens its board, making it first if it has none, exactly as "Board" on the Slate does. The list closes when the mouse leaves; Esc closes it.
-**Tests:** e2e with saved copies: the list shows the day's games with the current one marked; a click on a game with a board opens it; a click on one without makes it; the bar's height does not change.
-**Estimate:** build ~25–35 min · suite ~5 min
-
 ### GT-109 — A new Slate starts at 3 columns, as wide as the page, right under the toolbar
 **In short:** A Slate you add lands with 3 columns, filling the page's width, its top just under the toolbar.
 **Batch:** K

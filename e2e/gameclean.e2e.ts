@@ -171,3 +171,92 @@ test("GT-73: ☰ and the toolbar share their top and height; Add a page makes on
   await expect(page.getByTestId("page-position")).toBeVisible();
   await expect(add).toHaveCount(0);
 });
+
+/** GT-108: "Slate" in the bar: the whole day's games on hover, each one a click from its board. Before, only the games that had a board were listed. */
+test("GT-108: Slate in the bar lists the day's games in start order, this one marked; a click opens a game's board, or makes it", async ({ page }) => {
+  const { games } = await night(page, 2);
+  const [own, other, none] = games as [RawGame, RawGame, RawGame];
+  await page.goto(`/?game=${own.gameId}`);
+  await ready(page);
+  await expect(page.getByTestId("game-bar-card")).toHaveAttribute("data-state", "ready", { timeout: 30_000 });
+  const bar = await box(page.getByTestId("game-strip"));
+  expect(bar.height).toBe(72);
+  const slate = page.getByTestId("game-slate");
+  const list = page.getByTestId("game-slate-list");
+  const lines = page.getByTestId("game-slate-line");
+  const line = (id: string) => page.locator(`[data-testid="game-slate-line"][data-game="${id}"]`);
+  /** The mouse on the button, coming from the page. */
+  const hover = async () => {
+    await page.mouse.move(900, 600);
+    const b = await box(slate);
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 4 });
+  };
+
+  await hover();
+  await expect(lines).toHaveCount(games.length, { timeout: 20_000 });
+  // every game of the day, by its start
+  const start = new Map(games.map((g) => [g.gameId, g.gameDateTimeUTC]));
+  const shown = await lines.evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.game!));
+  expect([...shown].sort()).toEqual(games.map((g) => g.gameId).sort());
+  const starts = shown.map((id) => start.get(id)!);
+  expect(starts).toEqual([...starts].sort());
+  const time = new Date(own.gameDateTimeUTC).toLocaleTimeString("en-GB", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" });
+  await expect(line(own.gameId).locator("time")).toHaveText(time);
+  // this board's game marked, a dot on the two that have a board
+  await expect(list.locator('[aria-current="page"]')).toHaveCount(1);
+  await expect(line(own.gameId)).toContainText("(you are here)");
+  await expect(page.getByTestId("game-slate-dot")).toHaveCount(2);
+  await expect(line(other.gameId).getByTestId("game-slate-dot")).toHaveCount(1);
+  await expect(line(none.gameId).getByTestId("game-slate-dot")).toHaveCount(0);
+  // a finished night: the scores
+  await expect(line(none.gameId)).toContainText(/ \d{2,3} @ .+ \d{2,3}$/);
+  // the bar is as high as before, the list under it and wholly in the window
+  const l = await box(list);
+  expect((await box(page.getByTestId("game-strip"))).height).toBe(72);
+  expect(l.y).toBeGreaterThanOrEqual(72);
+  expect(l.x >= 0 && l.x + l.width <= 1600 && l.y + l.height <= 900).toBe(true);
+
+  // from the button to the list it stays; off both it goes
+  const own_ = await box(line(own.gameId));
+  await page.mouse.move(own_.x + 40, own_.y + own_.height / 2, { steps: 12 });
+  await page.waitForTimeout(500);
+  await expect(list).toBeVisible();
+  await page.mouse.move(900, 700, { steps: 4 });
+  await expect(list).toHaveCount(0);
+  // Escape closes it; a click on the button opens it again
+  await hover();
+  await expect(lines).toHaveCount(games.length);
+  await page.keyboard.press("Escape");
+  await expect(list).toHaveCount(0);
+  await slate.click();
+  await expect(lines).toHaveCount(games.length);
+
+  // a hidden score gives none of the night away
+  await page.mouse.move(900, 600);
+  await expect(list).toHaveCount(0);
+  await page.getByTestId("game-bar-scores").click();
+  await hover();
+  await expect(lines).toHaveCount(games.length);
+  await expect(line(none.gameId)).not.toContainText(/ \d{2,3}/);
+  await page.mouse.move(900, 600);
+  await expect(list).toHaveCount(0);
+  await page.getByTestId("game-bar-scores").click();
+
+  // a game with a board: its board opens
+  const boards = () => page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem("gauntlet:game-boards")!)));
+  const before = await boards();
+  await hover();
+  await line(other.gameId).click();
+  await page.waitForURL(`**/?game=${other.gameId}`);
+  await ready(page);
+  expect(await boards()).toEqual(before);
+  // one without: made, then opened, with its teams' names
+  await hover();
+  await expect(line(none.gameId)).toBeVisible({ timeout: 20_000 });
+  const words = (await line(none.gameId).locator("span").innerText()).replace(/ \d{2,3}(?= @|$)/g, "");
+  await line(none.gameId).click();
+  await page.waitForURL(`**/?game=${none.gameId}`);
+  await ready(page);
+  expect((await boards()).sort()).toEqual([...before, none.gameId].sort());
+  await expect(title(page)).toHaveText(words);
+});

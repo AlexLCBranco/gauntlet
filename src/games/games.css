@@ -86,13 +86,13 @@
   align-items: center;
   gap: 4px;
 }
-.gs-bar-where .gs-bar-name button {
+.gs-bar-where .gs-bar-name button.gs-game-title {
   padding: 0;
   border: 0;
   background: none;
   font-size: 15px;
 }
-.gs-bar-where .gs-bar-name button:hover {
+.gs-bar-where .gs-bar-name button.gs-game-title:hover {
   text-decoration: underline;
 }
 .gs-bar-where a.gs-bar-step {
@@ -138,6 +138,61 @@
 }
 .gs-bar-night a[aria-current] {
   color: #e6e8ec;
+}
+/* GT-108: "Slate" beside the game's name, and the list of the whole day's games under it */
+.gs-bar-where button.gs-bar-slate {
+  margin-left: 4px;
+}
+.gs-night-list {
+  left: auto;
+  max-height: calc(100vh - var(--gs-bar-h) - 24px);
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+.gs-night-list button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: #8fc1ff;
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.gs-night-list button:hover {
+  background: #242833;
+}
+.gs-night-list button[aria-current] {
+  background: #242833;
+  color: #e6e8ec;
+}
+.gs-night-list button.gs-bar-again {
+  display: inline;
+  padding: 0;
+  text-decoration: underline;
+}
+.gs-night-list button i {
+  flex: none;
+  display: flex;
+  width: 8px;
+}
+.gs-night-list time {
+  color: #9aa3b2;
+  font-variant-numeric: tabular-nums;
+}
+.gs-night-list button span b {
+  color: #e6e8ec;
+}
+.gs-night-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: #4c9ffe;
 }
 .gs-bar-day {
   display: flex;

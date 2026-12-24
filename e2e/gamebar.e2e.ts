@@ -112,7 +112,7 @@ test("GT-72: everything of the game's card works in the bar: odds, pop-ups, note
   await expect(card(page).getByTestId("slate-odds")).toHaveText(["2.15", "1.72"]);
   // the Slate's own top line is not there, but for "Underdog"
   await expect(bar(page).locator(".ck-slate-underdog")).toBeVisible();
-  expect(await bar(page).innerText()).not.toMatch(/SLATE/i);
+  expect(await page.getByTestId("game-bar-card").innerText()).not.toMatch(/SLATE/i);
   // nothing lies over anything: the parts of the bar, left to right
   const parts = await page.evaluate(() =>
     [".gs-bar-where", ".ck-slate-info", ".ck-gnote", ".ck-gnote-head", ".ck-marks", ".ck-slate-underdog", ".gs-bar-links"].map((s) => document.querySelector(`.gs-game-bar ${s}`)!.getBoundingClientRect()).map((r) => [r.left, r.right, r.top, r.bottom]),
