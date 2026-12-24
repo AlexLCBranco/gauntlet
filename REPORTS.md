@@ -3,6 +3,18 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-24 — Batch O: GT-119
+
+- Built: GT-119. Mark a player by hand, then "Why…" in his menu (a click on his name, or a right-click on his line): one line of text, or one click on "Twitter" or "Rest spot". A click away saves it. Full shows it after the mark, Small when the mouse is on the mark. The Injuries widget shows it on his line, and its right-click menu has "Why…" too.
+- Asked in the item: a hand mark could not hold text (only the status, the name and the team). Now it can. The marks were in the folder backup already, so the reasons are too.
+- Choices to know: going from Questionable to Out keeps the reason; only taking the mark off (the yellow dot, or "Back to the list's") removes it. A quick pick goes after what you typed, it does not replace it. In Full, a player marked Playing with a reason now shows the word "Playing" all the time.
+- Not in it: the saved facts of a past game list who was out, without your reason.
+- Failing, known before: bets 40, gamebets 216, slate 995, slatemenu 150, slatepin 64, slateseries 39, sportslate 236, perf 63 and 429.
+- Failed once, new on the list: keeppages 75 (moving old pages to Saved boards): the save wrote 1 page of 10. Alone it passed 3 of 3. GT-119 does not touch that code. Cause not found; nothing was changed.
+- Ideas added: none. To judge by hand: only the look.
+- Batches still waiting: I (GT-103, blocked), K (GT-110, blocked), L (GT-112, can be built now), M (GT-113, blocked), P (GT-120, 121).
+- Tests: unit 541 ✓, e2e and speed 708 of 718 ✓, full check 41 min.
+
 ## 2026-12-24 — Batch L: GT-111
 
 - Built: GT-111. A game board has an "Angle" button. Pick the team, write why (or "From the note"), and the card shows which bet pays in each of the four outcomes. ML, Edge and Both put the bets on your plan in bettracker, and the card shows each one: Planned, Open, LIVE, Won, Lost.
