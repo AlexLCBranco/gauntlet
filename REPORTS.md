@@ -14,7 +14,7 @@ ideas"), so the owner's Claude chat can read it without a paste.
 - Failing, known before: bets 40, gamebets 216, slate 995, slatemenu 150, slatepin 64, slateseries 39, sportslate 236, perf 63 and 429 (429 is as slow on the code before this batch). Now and then: whiteboard 333 (1 in 10; 2 in 10 before).
 - Test repaired after the full check, no app bug: slatehover 355 (12 of 12 ✓). A Slate as wide as the page can't be nudged with the arrow keys: the page's edge pulls it back at once.
 - Ideas added: none. To judge by hand: only the feel of the tray and the library.
-- Batches still waiting: I (GT-103, blocked), K (GT-110, blocked), L (GT-112, can be built now), M (GT-113, blocked).
+- Batches still waiting: I (GT-103, blocked), K (GT-110, blocked), L (GT-112, can be built now), M (GT-113, blocked), Q (GT-122, new, can be built now), R (GT-123, new, blocked).
 - Tests: unit ✓, e2e and speed 716 of 727 ✓, full check 47 min.
 
 ## 2026-12-24 — Batch O: GT-119

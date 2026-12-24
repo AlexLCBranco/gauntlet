@@ -50,6 +50,24 @@ Blocked: waits for bettracker BT-184
 **Tests:** unit: the lit cell for the four outcomes. e2e with saved copies: a finished game, click Yes, the cell lights and the answer is sent; the saved board shows the answered card.
 **Estimate:** build ~30 min · suite ~5 min
 
+### GT-122 — New things start in yellow
+**In short:** Whatever you draw or write next starts in the yellow of the colour row, every time the whiteboard opens.
+**Batch:** Q
+**Why (owner, 2026-12-24, with a picture of the Stroke row, the first swatch of its second row picked):** "DEFAULT COLOR ON THE GAUNTLKET SHOUL ALWAYS BE THIS YELLOW".
+**What:** The colour for the next shape (tldraw's colour style, value `yellow`: the swatch in his picture) is set to yellow when the whiteboard loads, on every page and on a new page, for stroke and text alike. Picking another colour works as now for what he draws next; the next load starts at yellow again ("always"). Shapes already on the page never change. Saved boards (`/library/`) keep their own pen colours. Claude chat's reading, not the owner's words: "always" = at every load, not locked.
+**Tests:** e2e: open the whiteboard, draw a line and type a text, both are yellow; pick red, draw, reload, the next line is yellow and the red one is still red.
+**Estimate:** build ~15 min · suite ~5 min
+
+### GT-123 — "Which ladder?": open ladders first, finished ones findable
+**In short:** The ladder list on the whiteboard shows the ladders still going first and lets you find one that is over.
+**Batch:** R
+Blocked: waits for bettracker BT-202
+**Why (owner, 2026-12-24):** "the alive ladders should be put first but i should have the option of finding a finished/dead ladder into the gauntlet somehow".
+**Read in the code (Claude chat):** the list is `src/bets/AddLadder.tsx`, fed by bettracker's ladder list, which today answers open ladders only.
+**What:** The list keeps the open ladders at the top as now. Under them a line "Finished" that opens the ladders that are over, newest first, each with its result (Won, Lost, Cashed out) and last day, and a search box (pick or name) for older ones. Clicking one puts its card on the page like an open one. With no open ladder the list opens on "Finished" instead of saying there is none.
+**Tests:** e2e with a saved copy of the list: open ones first; "Finished" opens; search finds a lost ladder; clicking it puts the card on the page.
+**Estimate:** build ~30 min · suite ~5 min
+
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 ### GT-18 — Arrows attach to one card
