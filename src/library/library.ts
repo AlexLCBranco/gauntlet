@@ -20,6 +20,7 @@ import { SLATE_TYPE } from "../slate/SlateShape";
 import { tellPageNote } from "../pages/dayLink";
 import { localDay, type DayFrom } from "../pages/pageDay";
 import { pageDayOf } from "../pages/pageDayLive";
+import { byArrival } from "../pages/pageOrder";
 import { drawThumb, thumbName } from "./thumb";
 import { KEEP_CHANGED, KEEP_KEY, MOVE_PAGE_EVENT, pagesToLeave, readKeep } from "./keep";
 import { listedDay } from "./list";
@@ -378,7 +379,8 @@ export function keepLibrary(editor: Editor, docDb: string): () => void {
    * (keep.ts). One page at a time, the whiteboard free between two (drawing never waits); one line at the end.
    */
   async function moveOldPages(folderName: string) {
-    const pages = editor.getPages().map((p) => ({ id: p.id, pinned: p.meta?.keep === true }));
+    // the oldest are those that came first, wherever they are in the list now (GT-107)
+    const pages = byArrival(editor.getPages().map((p) => ({ id: p.id, pinned: p.meta?.keep === true, came: p.meta?.came })));
     const { leave } = pagesToLeave(pages, readKeep(), editor.getCurrentPageId(), (id) => readyIn(folderName, id));
     const names: string[] = [];
     for (const id of leave as TLPageId[]) {

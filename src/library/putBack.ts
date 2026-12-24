@@ -118,7 +118,9 @@ export async function putBack(editor: Editor, docDb: string, copy: LibraryFile, 
   editor.run(() => {
     // The last page of the list (the newest): never one of the oldest that leave the whiteboard (step 5).
     // Its own meta (its day set by hand, the day it was made): never "made today" (GT-43, pageDayLive.ts keepMadeDays).
-    editor.createPage({ id: pageId, name: pageRecord.name, meta: { made: null, ...pageRecord.meta } });
+    // Its place among the pages is a new one (GT-107, `came`: src/pages/movePages.ts).
+    const { came: _came, ...meta } = pageRecord.meta;
+    editor.createPage({ id: pageId, name: pageRecord.name, meta: { made: null, ...meta } });
     placingLive(() => editor.store.put(all.filter((r) => r.typeName !== "page")));
   });
   if (show) {

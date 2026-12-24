@@ -57,6 +57,7 @@ import { brushPastEdges, controlsYield, EdgeSelectionForeground, trackBoxKey } f
 import { edgeWall } from "../pages/edgeWall";
 import { PAGE_CAMERA, keepFilled, showPageStart, zoomTo100 } from "../pages/keepFilled";
 import { keepInsideSheet } from "../pages/keepInside";
+import { keepPageOrder } from "../pages/movePages";
 import { PageArrows } from "../pages/PageArrows";
 import { DayLinkNote } from "../pages/DayLinkNote";
 import { openDayLink } from "../pages/dayLink";
@@ -314,6 +315,8 @@ function setUp(editor: Editor) {
   const noop = () => {};
   const game = !!CURRENT_GAME;
   const stopMade = game ? noop : keepMadeDays(editor);
+  // GT-107: a page moved in the Pages list is called by its place, and still leaves for Saved boards when it would have.
+  const stopPageOrder = keepPageOrder(editor, !game);
   const stopWishes = game ? noop : keepDayWishes(editor);
   const stopPictureDays = game ? noop : keepPictureDays(editor);
   if (!game) openDayLink(
@@ -429,6 +432,7 @@ function setUp(editor: Editor) {
     stopJournal();
     stopPage();
     stopMade();
+    stopPageOrder();
     stopWishes();
     stopPictureDays();
     stopTitle();

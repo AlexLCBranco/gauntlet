@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-24
+- GT-107 — Pages can be put in another order
+  In the list that opens from "1 / 2", drag a page up or down (or ⋮, "Move up" / "Move down"): the numbers follow, so page 2 put on top is page 1, on the whiteboard and on a game board.
 - GT-105 — Planned widget: a day's planned picks on the page
   A "Planned" button next to Ladder (key H) puts the day's planned picks on the page: each says Planned, Placed, Skipped or Not placed, and "Place" opens it in bettracker. Once the day is over the list stays as it was.
 - GT-102 — The text bar stays out of the way while selecting text

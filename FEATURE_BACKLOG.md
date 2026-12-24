@@ -23,14 +23,6 @@ Blocked: waits for calendarkit CK-165
 **What:** take the calendarkit build that has CK-165 (the pinned package in `package.json`); `e2e/slatemenu.e2e.ts` names the old links ("Official NBA injury report"): change it to the new ones. GT-85's right-click entries for a Slate game follow the same list.
 **Tests:** the e2e above, on the new labels.
 
-### GT-107 — Pages can be put in another order
-**In short:** Drag a page up or down in the Pages list to change its place, on the whiteboard and on a game board.
-**Batch:** K
-**Why (owner, 2026-12-22, on a game board):** "i should be able to change positions of pages cause this will be page 2 not page 1".
-**What:** In the Pages list a page is dragged to a new place; its ⋮ menu also has "Move up" and "Move down". Page numbers follow the place (as today). The order is saved, is in backups, and Ctrl+Z puts it back. On the main whiteboard the order does not change which pages move to Saved boards: that still goes by the page's day.
-**Tests:** unit: the new order and the numbers. e2e: drag page 2 above page 1 on a game board, reload, order kept; undo; a backup and restore keep it.
-**Estimate:** build ~30–40 min · suite ~5 min
-
 ### GT-108 — Game board: a button with the night's whole slate
 **In short:** A small button in a game board's top bar shows all of that day's games on hover, and a click on one goes to its board.
 **Batch:** K

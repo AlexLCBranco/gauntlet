@@ -202,6 +202,38 @@ test.describe("GT-51 the whiteboard keeps 7 pages", () => {
     expect(p95).toBeLessThan(40);
   });
 
+  test("GT-107: moving a page in the list does not change which pages leave: the ones that came first do", async ({ page }) => {
+    test.setTimeout(150_000);
+    await openWhiteboard(page);
+    const ids = await makePages(page, 8);
+    // the oldest page goes to the bottom of the list, the newest to the top
+    const move = async (n: number, entry: string, times: number) => {
+      for (let i = 0; i < times; i++) {
+        if (!(await page.getByTestId("page-menu.list").isVisible())) await page.getByTestId("page-position").click();
+        const at = entry === "Move down" ? n + i : n - i;
+        const item = page.getByTestId("page-menu.item").nth(at);
+        await item.hover();
+        await item.getByTestId("page-menu.item-submenu").click();
+        await page.getByRole("menuitem", { name: entry, exact: true }).click();
+      }
+    };
+    const pageIds = () => page.evaluate(() => ((window as any).editor.getPages() as any[]).map((p) => p.id as string));
+    await move(0, "Move down", 7);
+    await expect.poll(async () => (await pageIds()).at(-1)).toBe(ids[0]);
+    await move(6, "Move up", 6);
+    await expect.poll(async () => (await pageIds())[0]).toBe(ids[7]);
+    expect(await pageNames(page)).toEqual(["Page 1", "Page 2", "Page 3", "Page 4", "Page 5", "Page 6", "Page 7", "Page 8"]);
+    await page.keyboard.press("Escape");
+    // one more page: the newest, so two leave
+    await page.evaluate(() => void (window as any).editor.createPage({ name: "Page 9" }));
+    await useTestFolder(page);
+    await page.evaluate((id) => void (window as any).editor.setCurrentPage(id), ids[3]);
+    expect((await saveNow(page)).failed).toEqual({});
+    const left = await pageIds();
+    expect(left).toHaveLength(7);
+    expect(ids.filter((id) => !left.includes(id))).toEqual([ids[0], ids[1]]);
+  });
+
   test("a kept page stays, and the number is a setting", async ({ page }) => {
     test.setTimeout(150_000);
     await openWhiteboard(page);

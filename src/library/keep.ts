@@ -8,8 +8,8 @@
 // only once its copy in the library is checked and up to date (step 1). The
 // number is a setting (the "Saved boards" page), and a page kept with "Keep
 // this page in the whiteboard" (its meta `keep`) never leaves. "Oldest" is
-// the page list's order: the first pages are the oldest; a page put back
-// (step 4) becomes the last.
+// the order the pages came in: the page list's, or once a page was moved in
+// it (GT-107) their meta `came`; a page put back (step 4) becomes the last.
 
 /** localStorage: how many pages the whiteboard keeps (this browser). */
 export const KEEP_KEY = "gauntlet:library:keep";
@@ -59,7 +59,7 @@ export interface PageForKeep {
 /**
  * Which pages leave the whiteboard now, and which should but wait for a
  * checked copy. With more pages than `keep`, the oldest pages past the
- * number (list order; a kept page and the page shown now don't count as
+ * number (`pages`: the oldest first; a kept page and the page shown now don't count as
  * leaving: they are skipped) leave, each only when `copyReady` says its copy
  * is checked and up to date. A page that waits is never replaced by a newer
  * one.

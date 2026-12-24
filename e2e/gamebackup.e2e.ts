@@ -423,3 +423,67 @@ test("GT-61: opening a game board keeps the main whiteboard's smaller picture co
   await expect(page.getByTestId("game-boards-note")).toContainText("is deleted.");
   await expect.poll(cacheKeys).toEqual([mainKey]);
 });
+
+/**
+ * GT-107: a page dragged to another place in the Pages list. Before, the whiteboard's own names stayed on the pages
+ * ("Page 2" above "Page 1"), and nothing in the list said that a page can be dragged.
+ */
+test("GT-107: page 2 dragged above page 1 is page 1; kept by a reload, undone in one step, and a backup and restore keep it", async ({ page, browser, baseURL }) => {
+  test.setTimeout(240_000);
+  await page.goto("/backup/");
+  await page.evaluate((b) => localStorage.setItem("gauntlet:game-boards", JSON.stringify(b)), { "e2e-g1": BOARDS["e2e-g1"] });
+  await openGame(page, "e2e-g1");
+  /** The list's pages, top to bottom: the name, and which drawing is on it (its width). */
+  const order = (p: Page) => p.evaluate(() => ((window as any).editor.getPages() as any[]).map((x) => `${x.name}: ${[...(window as any).editor.getPageShapeIds(x.id)].map((id) => (window as any).editor.getShape(id).props.w)}`));
+  const where = page.getByTestId("page-position");
+  const draw = (w: number) => page.evaluate((w) => void (window as any).editor.createShape({ type: "geo", x: 300, y: 300, props: { w, h: 60 } }), w);
+  await draw(101);
+  await page.getByTestId("add-page").click();
+  await draw(102);
+  expect(await order(page)).toEqual(["Page 1: 101", "Page 2: 102"]);
+
+  const item = (name: string) => page.getByTestId("page-menu.item").filter({ hasText: new RegExp(`^${name}$`) });
+  await where.click();
+  await expect(page.getByTestId("page-menu.list")).toBeVisible();
+  const hint = await page.locator(".tlui-page-menu__wrapper").evaluate((el) => getComputedStyle(el, "::before").content);
+  expect(hint).toContain("Drag a page to change its place");
+  const [from, to] = [await box(item("Page 2")), await box(item("Page 1"))];
+  await page.mouse.move(from.x + 40, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(from.x + 40, to.y + 4, { steps: 12 });
+  await page.mouse.up();
+  const moved = ["Page 1: 102", "Page 2: 101"];
+  await expect.poll(() => order(page)).toEqual(moved);
+  // the page shown is still the one that was moved, now the first
+  await expect(page.getByTestId("page-position")).toContainText("1 / 2");
+  await page.keyboard.press("Escape");
+  await expect(page.getByTestId("page-menu.list")).toBeHidden();
+
+  // one undo puts it all back, one redo moves it again
+  await page.keyboard.press("Control+z");
+  await expect.poll(() => order(page)).toEqual(["Page 1: 101", "Page 2: 102"]);
+  await page.keyboard.press("Control+y");
+  await expect.poll(() => order(page)).toEqual(moved);
+
+  await whiteboardSaved(page, gameDb("e2e-g1"));
+  await page.reload();
+  await page.waitForFunction(() => "editor" in window);
+  expect(await order(page)).toEqual(moved);
+
+  const file = await saveBackup(page);
+  const empty = await browser.newContext();
+  await sendBypass(empty, baseURL);
+  const fresh = await empty.newPage();
+  await restoreFile(fresh, JSON.stringify(file));
+  await openGame(fresh, "e2e-g1");
+  expect(await order(fresh)).toEqual(moved);
+  await empty.close();
+
+  // the page's own menu moves it too
+  await openGame(page, "e2e-g1");
+  await where.click();
+  await item("Page 1").hover();
+  await item("Page 1").getByTestId("page-menu.item-submenu").click();
+  await page.getByRole("menuitem", { name: "Move down", exact: true }).click();
+  await expect.poll(() => order(page)).toEqual(["Page 1: 101", "Page 2: 102"]);
+});

@@ -3,6 +3,10 @@
 Finished work, moved out of HANDOFF.md word for word (newest first).
 HANDOFF.md keeps only what is still open.
 
+## Moved 2026-12-24 (Batch K)
+
+GT-91 BUILT (2026-12-22; GT-88 shipped 2026-12-22): src/games/HalftimeButton.tsx (page meta.halftime; the button waits for the bar's teams, barGame.ts away/home). column.ts: the page's things carry meta.column (0 on top); fitWidget.ts moves what still stands right under a widget along with its bottom edge, and sizePage lets the page grow. The column starts at x 228: the style panel covers what is left of 212. The Lines shape has a `title` (migration Title; "" = "Lines"); typeFirstLine opens its first line once it is drawn. gameLinks.ts = the two addresses (rotationkit's and bettracker's rules). e2e/halftime.e2e.ts.
+
 ## Moved 2026-12-23 (Batch A, GT-118)
 
 GT-88 BUILT (2026-12-22): src/lines/ (shape `lines`, all its words in the shape): lines.ts pure, LinesWidget.tsx, AddLines.tsx (key D; the bar needs a 780 px window now). src/widgets/TypeField.tsx = typing in a widget's own text in place (saves on every key, one undo step, ends on a press elsewhere; made for GT-90 too). There are 26 shape kinds now: TypeScript checks a union of at most 25 member by member, so updateShape with `type: shape.type` needs `as TLShapePartial`. words.ts reads the lines for the search in Saved boards. e2e/lines.e2e.ts.

@@ -68,6 +68,14 @@
 }
 .tlui-popover__content:has(.tlui-page-menu__wrapper) { --radix-popover-content-available-height: calc(100vh - var(--gauntlet-pages-bottom, 56px) - 80px) !important; }
 
+/* GT-107: the list says that its pages can be moved (once there are two). */
+.tlui-page-menu__wrapper:has(.tlui-page-menu__item + .tlui-page-menu__item)::before {
+  content: "Drag a page to change its place";
+  padding: 8px 12px 4px;
+  color: var(--tl-color-text-3);
+  font-size: 12px;
+}
+
 /* GT-43: the page's day, left of the arrows; "Change day" opens above it. */
 .gauntlet-pages__day-box { position: relative; }
 .gauntlet-pages__day {
