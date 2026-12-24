@@ -16,6 +16,7 @@ const KINDS = [
   { kind: "slate", type: "calendarkit-slate", props: { w: 400, h: 200, date: "2026-11-04" } },
   { kind: "bets", type: "bets-day", props: { w: 400, h: 200, date: "2026-12-07" } },
   { kind: "ladder", type: "bets-ladder", props: { w: 400, h: 200, ladder: "l1", name: "Ladder" } },
+  { kind: "planned", type: "bets-planned", props: { w: 400, h: 200, date: "2026-12-07" } },
   { kind: "injuries", type: "injuries", props: { w: 400, h: 200, date: "2026-12-07" } },
   { kind: "rosters", type: "rosters", props: { w: 340, h: 440, game: "0022600411", day: "2026-12-21" } },
   { kind: "plays", type: "play-check", props: { w: 460, h: 130, game: "0022600411", day: "2026-12-21" } },

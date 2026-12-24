@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-24
+- GT-105 — Planned widget: a day's planned picks on the page
+  A "Planned" button next to Ladder (key H) puts the day's planned picks on the page: each says Planned, Placed, Skipped or Not placed, and "Place" opens it in bettracker. Once the day is over the list stays as it was.
 - GT-102 — The text bar stays out of the way while selecting text
   The small bar (bold, italic, link, …) is gone while the mouse button is down; when you let go it sits above the whole text box, or below it when there is no room above, never on the words.
 

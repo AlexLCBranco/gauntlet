@@ -37,7 +37,7 @@ const place = (page: Page, type: string, locked = false) =>
         }
         props = { assetId, w: 600, h: 200 };
       }
-      if (type === "calendarkit-slate" || type === "bets-day" || type === "injuries") props = { date: "2026-12-10" };
+      if (type === "calendarkit-slate" || type === "bets-day" || type === "bets-planned" || type === "injuries") props = { date: "2026-12-10" };
       e.createShape({ type, x: 300, y: 300, isLocked: locked, props });
       const s = e.getCurrentPageShapes().find((x: any) => x.type === type);
       e.selectNone();
@@ -56,7 +56,7 @@ const screenBox = (page: Page, id: string) =>
     return { x: a.x, y: a.y, w: c.x - a.x, h: c.y - a.y };
   }, id);
 
-const KINDS = ["calendarkit-slate", "sport-slate", "bets-day", "bets-ladder", "injuries", "rosters", "play-check", "boardkit-board", "boardkit-free-card", "linkkit-map", "player-stats", "web-embed", "image"];
+const KINDS = ["calendarkit-slate", "sport-slate", "bets-day", "bets-ladder", "bets-planned", "injuries", "rosters", "play-check", "boardkit-board", "boardkit-free-card", "linkkit-map", "player-stats", "web-embed", "image"];
 
 for (const kind of KINDS) {
   test(`GT-55: double-clicking a ${kind} makes no text box`, async ({ page }) => {

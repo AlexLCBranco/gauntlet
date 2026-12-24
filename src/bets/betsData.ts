@@ -2,12 +2,13 @@ import { askStore, visible, type Asked } from "./askStore";
 import { checkBetKit, getBetKit, type BetKit } from "./betKit";
 import { dayCardsAddress, isBetsDay, keepDay, keptDay, usableDay, type DayCards } from "./betsDay";
 import { refreshLaddersShown } from "./ladderData";
+import { refreshPlannedShown } from "./plannedData";
 
 // GT-27: the days' bets the Bets widgets on screen draw (askStore.ts: one entry per day, asked once however many
 // widgets show it, at most every 30 seconds, never on a timer).
 //
 // GT-28, staying live: the days on screen are asked again when the tab comes back, when their page is opened and
-// on a widget's refresh mark. GT-79: the ladders on screen are asked again with them.
+// on a widget's refresh mark. GT-79, GT-105: the ladders and planned picks on screen are asked again with them.
 
 export type DayState = Asked<DayCards>;
 export { ASK_GAP_MS } from "./askStore";
@@ -60,7 +61,7 @@ export function askForWidget(kit: BetKit, date: string): void {
   days.refresh(kit, date);
 }
 
-// While any Bets or Ladder widget (or a Slate with NBA games, GT-71) is on screen: when the tab comes back, every day and
+// While any Bets, Ladder or Planned widget (or a Slate with NBA games, GT-71) is on screen: when the tab comes back, every day and
 // ladder on screen is asked again (so the cards show after logging in to bettracker in another tab, or settling a bet
 // there) and a newer kit is looked for.
 let watching = 0;
@@ -69,9 +70,10 @@ function tabBack() {
   askedAgain.forEach((f) => f());
   days.refreshShown();
   refreshLaddersShown();
+  refreshPlannedShown();
   void checkBetKit();
 }
-/** Call while a live Bets or Ladder widget is on screen (its effect); returns the stop. */
+/** Call while a live Bets, Ladder or Planned widget is on screen (its effect); returns the stop. */
 export function watchBets(): () => void {
   if (watching++ === 0) document.addEventListener("visibilitychange", tabBack);
   return () => {
@@ -79,10 +81,11 @@ export function watchBets(): () => void {
   };
 }
 
-/** The refresh mark: the day asked again, the ladders on screen with it (GT-79), and a newer kit looked for. */
+/** The refresh mark: the day asked again, the ladders and planned picks on screen with it (GT-79, GT-105), and a newer kit looked for. */
 export function refreshNow(kit: BetKit, date: string): void {
   askedAgain.forEach((f) => f());
   days.refresh(kit, date);
   refreshLaddersShown();
+  refreshPlannedShown();
   void checkBetKit();
 }

@@ -7,6 +7,7 @@ import { manifestKey, usableManifest, type Manifest } from "../slate/manifest";
 import type { DayCards } from "./betsDay";
 import type { BetsLayout } from "./BetsShape";
 import type { LadderAnswer } from "./ladder";
+import type { PlannedDay } from "./planned";
 
 // GT-27: bettracker's betkit, loaded at run time, the way calendarkit's and footykit's Slate kits are (../slate/kit.ts,
 // GT-5). The Bets widget draws its cards with bettracker's own code, from bettracker's site (/bets/betkit/, its
@@ -42,6 +43,11 @@ export interface BetKitModule {
   readonly LADDER_API?: number;
   readonly LadderCard?: ComponentType<{ ladder: LadderAnswer }>;
   readonly ladderUrl?: (id: string) => string;
+  /** GT-105, from bettracker BT-171 on (a kit kept from before has none of the three): the `api` of a day's planned picks
+      this kit draws, the picks drawn, and where a day's are read. */
+  readonly PLANNED_API?: number;
+  readonly PlannedCard?: ComponentType<{ day: PlannedDay }>;
+  readonly plannedUrl?: (date: string) => string;
 }
 export interface BetKit extends BetKitModule {
   /** The kit's bettracker version ("0.122.0"). */
@@ -174,7 +180,7 @@ async function loadLive(m: Manifest): Promise<BetKit> {
   if (mod.BETKIT_API !== BETKIT_API || typeof mod.BetCards !== "function" || typeof mod.dayCardsUrl !== "function" || typeof mod.DAY_CARDS_API !== "number") throw new Error("betkit: not the expected kit");
   if (m.css) await useStyle(m.css);
   void keepFiles(m);
-  return { BETKIT_API: mod.BETKIT_API, DAY_CARDS_API: mod.DAY_CARDS_API, BetCards: mod.BetCards, dayCardsUrl: mod.dayCardsUrl, LADDER_API: mod.LADDER_API, LadderCard: mod.LadderCard, ladderUrl: mod.ladderUrl, kitVersion: m.version, kitKey: manifestKey(m) };
+  return { BETKIT_API: mod.BETKIT_API, DAY_CARDS_API: mod.DAY_CARDS_API, BetCards: mod.BetCards, dayCardsUrl: mod.dayCardsUrl, LADDER_API: mod.LADDER_API, LadderCard: mod.LadderCard, ladderUrl: mod.ladderUrl, PLANNED_API: mod.PLANNED_API, PlannedCard: mod.PlannedCard, plannedUrl: mod.plannedUrl, kitVersion: m.version, kitKey: manifestKey(m) };
 }
 
 /** Loads the manifest's kit when it is not the one shown. True when the kit shown is now the manifest's. */

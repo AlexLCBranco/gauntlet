@@ -35,6 +35,7 @@ import { keepCopiesIndependent } from "../widgets/copies";
 import { MapParts } from "../maps/linkkit";
 import { betsToolItem } from "../bets/AddBets";
 import { LadderPicker, ladderToolItem } from "../bets/AddLadder";
+import { plannedToolItem } from "../bets/AddPlanned";
 import { injuriesToolItem } from "../injuries/AddInjuries";
 import { linesToolItem } from "../lines/AddLines";
 import { PlaysPicker, playsToolItem } from "../plays/AddPlays";
@@ -152,7 +153,9 @@ const overrides: TLUiOverrides = {
     tools.bets = betsToolItem(editor);
     // GT-79: the Ladder button, next to Bets: a list of the open ladders in bettracker, one click puts one on the page.
     tools.ladder = ladderToolItem();
-    // GT-80: the Injuries button, next to Ladder: who is hurt in the page's day's games (src/injuries/).
+    // GT-105: the Planned button, next to Ladder: the page's day's planned picks from bettracker.
+    tools.planned = plannedToolItem(editor);
+    // GT-80: the Injuries button, next to Planned: who is hurt in the page's day's games (src/injuries/).
     tools.injuries = injuriesToolItem(editor);
     // GT-81: the Rosters button, next to Injuries: both teams of a game and who is out (src/rosters/).
     tools.rosters = rostersToolItem(editor);
@@ -191,7 +194,7 @@ const overrides: TLUiOverrides = {
     if (actions["edit-link"]) actions["edit-link"] = { ...actions["edit-link"], kbd: "cmd+k,ctrl+k", onSelect: () => editSelectedLink(editor) };
     return actions;
   },
-  translations: { en: { "tool.lasso": "Lasso select", "tool.widgets": "Add widget", "tool.stamps": "Stamps","tool.board": "Board", "tool.map": "Map", "tool.slate": "Slate", "tool.bets": "Bets", "tool.ladder": "Ladder", "tool.injuries": "Injuries", "tool.rosters": "Rosters", "tool.lines": "Lines", "tool.plays": "Play check", "tool.stats": "Stats", "tool.markup": "Markup", ...LINK_TRANSLATIONS } },
+  translations: { en: { "tool.lasso": "Lasso select", "tool.widgets": "Add widget", "tool.stamps": "Stamps","tool.board": "Board", "tool.map": "Map", "tool.slate": "Slate", "tool.bets": "Bets", "tool.ladder": "Ladder", "tool.planned": "Planned", "tool.injuries": "Injuries", "tool.rosters": "Rosters", "tool.lines": "Lines", "tool.plays": "Play check", "tool.stats": "Stats", "tool.markup": "Markup", ...LINK_TRANSLATIONS } },
 };
 
 /** tldraw's selection handles, with grab zones that work at the page's edge. */

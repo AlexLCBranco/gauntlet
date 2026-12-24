@@ -29,6 +29,7 @@ const CONTENT: Record<string, string> = {
   // (GT-90: and a note being typed in)
   "bets-day": "a[href], button, textarea",
   "bets-ladder": "a[href], button",
+  "bets-planned": "a[href], button",
   injuries: "button",
   rosters: "a[href], button",
   lines: "button, textarea",

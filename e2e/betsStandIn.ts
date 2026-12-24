@@ -36,7 +36,22 @@ export function linkedLadder(id: string, title: string): LadderIn {
   return { ...a, ladder: { ...a.ladder, url: `/bets?sel=rollover%3A${id}`, from, rows: [rung[0]!, leg, rung[1]!] } } as LadderIn;
 }
 
+/** GT-105: a day's planned picks as bettracker answers them: "Pick 1..n", one per state. */
+export function planned(date: string, states: ("waiting" | "placed" | "skipped" | "not-placed")[]) {
+  const label = { waiting: "Planned", placed: "Placed", skipped: "Skipped", "not-placed": "Not placed" };
+  const picks = states.map((state, i) => {
+    const id = `${date}-${i + 1}`;
+    return { id, text: `Pick ${i + 1}`, state, pill: { label: label[state], tone: state === "waiting" ? "pending" : "neutral" }, odds: "1.80", why: "", ...(state === "waiting" ? { place: `/bets?place=${id}` } : state === "placed" ? { url: `/bets?sel=bet%3A${id}` } : {}) };
+  });
+  return { api: 1, date, picks, stamp: `${date}-${states.join()}` };
+}
+export type PlannedIn = ReturnType<typeof planned>;
+
 export interface StandIn {
+  /** GT-105: a day's planned picks, or a status (401: not logged in); unset: none. */
+  planned: Record<string, PlannedIn | number>;
+  /** Every day asked for its planned picks, in order. */
+  askedPlanned: string[];
   /** GT-79: the ladders by id: the answer, or a status (404: deleted). Every one but a status is in the list of open ones. */
   ladders: Record<string, LadderIn | number>;
   /** What the list answers instead (401, 500); 0: the list. */
@@ -58,7 +73,7 @@ export interface StandIn {
 }
 
 export async function standIn(page: Page, days: Record<string, Answer | number> = {}): Promise<StandIn> {
-  const s: StandIn = { ladders: {}, ladderList: 0, askedLadders: [], days, asked: [], requests: [], down: false, hold: null, kit: { version: "9.9.9", file: "fixture-kit-A", mark: "A" } };
+  const s: StandIn = { planned: {}, askedPlanned: [], ladders: {}, ladderList: 0, askedLadders: [], days, asked: [], requests: [], down: false, hold: null, kit: { version: "9.9.9", file: "fixture-kit-A", mark: "A" } };
   const [js, css] = await Promise.all([readFile(path.join(FIXTURES, "kit.js"), "utf8"), readFile(path.join(FIXTURES, "kit.css"), "utf8")]);
   await page.context().route(/\/bets(\/|$|\?)/, async (route) => {
     const url = new URL(route.request().url());
@@ -77,6 +92,13 @@ export async function standIn(page: Page, days: Record<string, Answer | number> 
       const a = s.days[date] ?? answer(date, 0);
       if (typeof a === "number") return route.fulfill({ status: a, json: { error: a === 401 ? "Not logged in" : "Broken" } });
       return route.fulfill({ json: a, headers: { ETag: `"${a.stamp}"`, "Cache-Control": "private, no-cache" } });
+    }
+    if (url.pathname === "/bets/api/planned") {
+      const date = url.searchParams.get("date") ?? "";
+      s.askedPlanned.push(date);
+      const a = s.planned[date] ?? planned(date, []);
+      if (typeof a === "number") return route.fulfill({ status: a, json: { error: "No" } });
+      return route.fulfill({ json: a });
     }
     if (url.pathname === "/bets/api/ladders") {
       const id = url.searchParams.get("id");

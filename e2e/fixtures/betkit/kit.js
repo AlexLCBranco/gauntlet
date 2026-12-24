@@ -20,6 +20,19 @@ export const LadderCard = ({ ladder: { ladder: l } }) =>
       ],
     }),
   });
+export const PLANNED_API = 1;
+export const plannedUrl = (date) => `/bets/api/planned?date=${encodeURIComponent(date)}`;
+export const PlannedCard = ({ day }) =>
+  jsx("div", {
+    className: "betkit",
+    children: jsx("div", {
+      className: "fx-list",
+      "data-testid": "planned-card",
+      children: day.picks.map((p) =>
+        jsxs("div", { className: "fx-row", "data-testid": "planned-row", "data-state": p.state, children: [jsx("i", { children: p.odds }), p.url ? jsx("a", { href: p.url, "data-testid": "planned-bet", children: p.text }) : jsx("b", { children: p.text }), jsx("span", { children: p.pill.label }), jsx("span", { children: p.place && jsx("a", { href: p.place, "data-testid": "planned-place", children: "Place" }) })] }, p.id),
+      ),
+    }),
+  });
 export const dayCardsUrl = (date) => `/bets/api/cards?date=${encodeURIComponent(date)}`;
 
 const Row = ({ of, kind, tag }) =>

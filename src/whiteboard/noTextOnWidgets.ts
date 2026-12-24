@@ -2,6 +2,7 @@ import type { Editor, StateNode, TLPointerEventInfo, TLShape } from "tldraw";
 
 import { BETS_TYPE } from "../bets/BetsShape";
 import { LADDER_TYPE } from "../bets/LadderShape";
+import { PLANNED_TYPE } from "../bets/PlannedShape";
 import { INJURIES_TYPE } from "../injuries/InjuriesShape";
 import { LINES_TYPE } from "../lines/LinesShape";
 import { PLAYS_TYPE } from "../plays/PlaysShape";
@@ -36,6 +37,7 @@ export const NO_TEXT_ON: ReadonlySet<string> = new Set([
   SPORT_SLATE_TYPE,
   BETS_TYPE,
   LADDER_TYPE,
+  PLANNED_TYPE,
   INJURIES_TYPE,
   ROSTERS_TYPE,
   LINES_TYPE,

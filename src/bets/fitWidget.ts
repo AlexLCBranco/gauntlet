@@ -11,10 +11,11 @@ import type { LinesShape } from "../lines/LinesShape";
 import type { PlaysShape } from "../plays/PlaysShape";
 import type { RostersShape } from "../rosters/RostersShape";
 import type { LadderShape } from "./LadderShape";
+import type { PlannedShape } from "./PlannedShape";
 
-type Fitted = BetsShape | LadderShape | InjuriesShape | RostersShape | LinesShape | PlaysShape;
+type Fitted = BetsShape | LadderShape | PlannedShape | InjuriesShape | RostersShape | LinesShape | PlaysShape;
 
-/** Keeps a Bets, Ladder, Injuries, Rosters, Lines or Play check widget's box the size of what is drawn (`el`), never an undo step. */
+/** Keeps a Bets, Ladder, Planned, Injuries, Rosters, Lines or Play check widget's box the size of what is drawn (`el`), never an undo step. */
 export function fitWidget(editor: Editor, id: Fitted["id"], el: HTMLElement) {
   const cur = editor.getShape<Fitted>(id);
   if (!cur || el.offsetWidth === 0) return;

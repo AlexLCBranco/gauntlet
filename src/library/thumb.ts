@@ -69,6 +69,7 @@ const WIDGETS: Record<string, { label: string; tint: string }> = {
   "sport-slate": { label: "Slate", tint: "#1d6b48" },
   "bets-day": { label: "Bets", tint: "#7a4a12" },
   "bets-ladder": { label: "Ladder", tint: "#7a4a12" },
+  "bets-planned": { label: "Planned", tint: "#7a4a12" },
   injuries: { label: "Injuries", tint: "#7a2430" },
   rosters: { label: "Rosters", tint: "#24507a" },
   lines: { label: "Lines", tint: "#3f5a24" },

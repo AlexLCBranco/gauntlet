@@ -165,6 +165,16 @@ const ladder = icon(
   modifiedTabler,
 );
 
+/** Planned (GT-105): a calendar page with a pick still to do. */
+const planned = icon(
+  <g strokeWidth="1.25">
+    <rect x="2.917" y="4.167" width="14.167" height="12.917" rx="1.5" />
+    <path d="M6.667 2.5v3.333M13.333 2.5v3.333M2.917 8.333h14.167M9.167 12.5h5" />
+    <circle cx="6.25" cy="12.5" r="0.833" />
+  </g>,
+  modifiedTabler,
+);
+
 /** Injuries (GT-80): a first-aid cross in a rounded box. */
 const injuries = icon(
   <g strokeWidth="1.25">
@@ -227,6 +237,7 @@ export const TOOL_ICONS: Readonly<Record<string, ReactElement>> = {
   slate,
   bets,
   ladder,
+  planned,
   injuries,
   rosters,
   lines,

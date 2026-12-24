@@ -1,11 +1,10 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useEditor } from "tldraw";
 
 import { frozenMark } from "../archive/format";
 import { getBundle } from "../archive/store";
 import { useLinkPress } from "../slate/linkPress";
 import { useInExport } from "../whiteboard/exportStyles";
-import { getBetKit, loadBetKit, startBetKitAgain, subscribeBetKit } from "./betKit";
 import { watchBets } from "./betsData";
 import { DrawBoundary } from "./DrawBoundary";
 import { fitWidget } from "./fitWidget";
@@ -13,6 +12,7 @@ import { usableLadder, type LadderAnswer } from "./ladder";
 import { askForLadder, drawsLadders, refreshLadder, useLadder, type LadderKit } from "./ladderData";
 import type { LadderShape } from "./LadderShape";
 import { BETS_LOGIN_URL } from "./urls";
+import { useKitThat } from "./useKitThat";
 import "./bets.css";
 
 // The Ladder widget's content (GT-79): loaded (lazily, by LadderShape.tsx) with the first one a page shows. The ladder
@@ -22,22 +22,8 @@ import "./bets.css";
 /** What the widget shows (its `data-state`). */
 type LadderView = "loading" | "ready" | "old" | "login" | "gone" | "failed";
 
-/** The kit when it draws ladders; `failed`: there is none (bettracker did not give one, or only one from before BT-147). */
-function useLadderKit(): { kit: LadderKit | null; failed: boolean; again: () => void } {
-  const ks = useSyncExternalStore(subscribeBetKit, getBetKit);
-  // the kit kept in this browser may be an older one: only once bettracker was asked for its own is there none
-  const [asked, setAsked] = useState(false);
-  const load = (start: () => Promise<void>) => {
-    setAsked(false);
-    void start().then(() => setAsked(true));
-  };
-  useEffect(() => load(loadBetKit), []);
-  const kit = ks.status === "ready" && drawsLadders(ks.kit) ? ks.kit : null;
-  return { kit, failed: asked && !kit, again: () => load(startBetKitAgain) };
-}
-
 export default function LadderWidget({ shape }: { shape: LadderShape }) {
-  const { kit, failed, again } = useLadderKit();
+  const { kit, failed, again } = useKitThat(drawsLadders);
   const f = frozenMark(shape.meta);
   const frozen = f?.kind === "ladder" && typeof f.bundle === "string" ? f.bundle : undefined;
   const shared = { shape, kit, kitFailed: failed, retryKit: failed ? again : undefined };

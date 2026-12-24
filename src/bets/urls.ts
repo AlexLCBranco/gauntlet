@@ -2,3 +2,5 @@
 export const BETS_URL = "/bets";
 export const BETS_LOGIN_URL = "/bets/login";
 export const BETS_LADDERS_URL = "/bets/ladders";
+/** Its Bets page, on the Planned tab. */
+export const BETS_PLANNED_URL = "/bets?tab=planned";

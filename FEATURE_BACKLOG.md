@@ -23,15 +23,6 @@ Blocked: waits for calendarkit CK-165
 **What:** take the calendarkit build that has CK-165 (the pinned package in `package.json`); `e2e/slatemenu.e2e.ts` names the old links ("Official NBA injury report"): change it to the new ones. GT-85's right-click entries for a Slate game follow the same list.
 **Tests:** the e2e above, on the new labels.
 
-### GT-105 — Planned widget: a day's planned picks on the page
-**In short:** A "Planned" button puts the day's planned picks on the page as a small live list.
-**Batch:** J
-**Unblocked (2026-12-23):** bettracker BT-171 shipped (v0.227.0)
-**Why (owner, 2026-12-22):** "planned bets should also get a widget in the gauntlet".
-**What:** A "Planned" button next to Ladder. It puts bettracker's planned-picks card (BT-171) on the page for the page's day (today when the page has none), sized and moved like the Bets widget, its day changeable like a Slate's. Lines of one height; "Place" opens bettracker in a new tab. It says "No planned picks on 23/12" when there are none. Live until the day is over, then it keeps its lines as they were.
-**Tests:** e2e with saved copies: add it, the day's picks show, change the day, the empty text; a saved board shows the kept lines.
-**Estimate:** build ~30–40 min · suite ~5 min
-
 ### GT-107 — Pages can be put in another order
 **In short:** Drag a page up or down in the Pages list to change its place, on the whiteboard and on a game board.
 **Batch:** K
