@@ -456,7 +456,7 @@ test("with the real bettracker at /bets: its own kit draws its own card; not log
     await expect(row).toBeVisible();
     await expect(row).toContainText("Gauntlet widget e2e");
     const look = await widget(page).getByTestId("bet-rows").evaluate((el) => ({ w: (el as HTMLElement).offsetWidth, bg: getComputedStyle(el).backgroundColor, radius: getComputedStyle(el).borderTopLeftRadius }));
-    expect(look.w).toBeGreaterThan(900);
+    expect(look.w).toBeGreaterThan(200);
     expect(look.bg).not.toBe("rgba(0, 0, 0, 0)");
     expect(look.radius).not.toBe("0px");
   } finally {

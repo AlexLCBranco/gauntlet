@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { useEditor, useValue, type Editor } from "tldraw";
 
 import { frozenMark } from "../archive/format";
@@ -14,7 +14,7 @@ import { askForWidget, refreshNow, useDay, watchBets } from "./betsData";
 import { dayMonthOf, dayResult, dayTitleOf, isBetsDay, MONEY_SIGN, signedMoney, usableDay, type DayCards, type MoneyKind } from "./betsDay";
 import { BETS_TYPE, type BetsLayout, type BetsShape } from "./BetsShape";
 import { DrawBoundary } from "./DrawBoundary";
-import { fitWidget } from "./fitWidget";
+import { fitWidget, NEW_BETS } from "./fitWidget";
 import { OneGameBets } from "./OneGameBets";
 import { cardsOnGame } from "./gameNotes";
 import { BETS_LOGIN_URL, BETS_URL } from "./urls";
@@ -131,7 +131,7 @@ function Bets({
   useLayoutEffect(() => {
     const el = content.current;
     if (!drawn || !el || inExport) return;
-    const measure = () => fitWidget(editor, shape.id, el);
+    const measure = () => fitWidget(editor, shape.id, el, NEW_BETS);
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
@@ -179,6 +179,8 @@ function Bets({
     </button>
   );
   const z = scale || 1;
+  // GT-115: a new widget (not sized yet) and every one placed since; one from before keeps its width
+  const small = !scale || shape.meta.small === true;
   return (
     <div
       ref={content}
@@ -190,8 +192,9 @@ function Bets({
       data-stamp={answer?.stamp}
       data-layout={layout}
       data-only={only || undefined}
+      data-small={small || undefined}
       data-waiting={waiting || undefined}
-      style={{ transform: `scale(${z})`, visibility: scale ? "visible" : "hidden" }}
+      style={{ transform: `scale(${z})`, visibility: scale ? "visible" : "hidden", "--gb-cards": only ? 1 : Math.max(1, Math.min(4, answer?.cards.length ?? 1)) } as CSSProperties}
       {...links}
     >
       <div className="gb-head">

@@ -70,14 +70,6 @@ Blocked: waits for bettracker BT-184
 **Tests:** unit: the lit cell for the four outcomes. e2e with saved copies: a finished game, click Yes, the cell lights and the answer is sent; the saved board shows the answered card.
 **Estimate:** build ~30 min · suite ~5 min
 
-### GT-115 — Bets widget: much smaller, in rows and in cards
-**In short:** A Bets widget arrives small enough to sit beside other things on the page, in both its views.
-**Batch:** N
-**Why (owner, 2026-12-23, on a day's Bets widget in rows):** "the bets widget has to be smaller to be more whiteboard friendly its way too big this view and the cards view".
-**What:** Rows view: tighter lines (less padding, the tags on the name's line instead of under it, the game column narrower) and a new widget arrives at about 55% of today's width for the same content, text still readable at 100% zoom. Cards view: the same cut. Widgets already on pages keep their size and get only the tighter lines. A child line of a dutch or rollover stays one line. Show before / after pictures of the owner's 22/12 day in the report; the exact size is his to judge.
-**Tests:** e2e: a new widget's width and a row's height are under the new limits in both views; nothing is cut with "…"; the saved-picture test updated.
-**Estimate:** build ~35 min · suite ~5 min
-
 ### GT-116 — Text bar: switch the picked words between lower and UPPER case
 **In short:** One more button in the small text bar turns the picked words into capitals, and back.
 **Batch:** N

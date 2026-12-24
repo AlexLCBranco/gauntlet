@@ -15,8 +15,13 @@ import type { PlannedShape } from "./PlannedShape";
 
 type Fitted = BetsShape | LadderShape | PlannedShape | InjuriesShape | RostersShape | LinesShape | PlaysShape;
 
-/** Keeps a Bets, Ladder, Planned, Injuries, Rosters, Lines or Play check widget's box the size of what is drawn (`el`), never an undo step. */
-export function fitWidget(editor: Editor, id: Fitted["id"], el: HTMLElement) {
+/** GT-115: how a new Bets widget starts: a little smaller than bettracker draws it, and marked `small` for good (its
+    narrow columns and cards: bets.css). One from before has no mark: it keeps its width. */
+export const NEW_BETS = { scale: 0.85, meta: { small: true } } as const;
+
+/** Keeps a Bets, Ladder, Planned, Injuries, Rosters, Lines or Play check widget's box the size of what is drawn (`el`), never an undo step.
+    `start`: the most a new one is scaled, and what it is marked with. */
+export function fitWidget(editor: Editor, id: Fitted["id"], el: HTMLElement, start?: { readonly scale: number; readonly meta: object }) {
   const cur = editor.getShape<Fitted>(id);
   if (!cur || el.offsetWidth === 0) return;
   const p = cur.props;
@@ -34,12 +39,15 @@ export function fitWidget(editor: Editor, id: Fitted["id"], el: HTMLElement) {
   if (!(p.scale > 0)) {
     // First sizing: bettracker's own size, or smaller when it would not fit in the window; it grows from where it was
     // put, kept inside the window.
-    const next = fitBoard(natural, 0, page, arrivalRoom(editor));
+    const room = arrivalRoom(editor);
+    const most = start?.scale ?? 1;
+    const next = fitBoard(natural, 0, page, { w: Math.min(room.w, natural.w * most), h: Math.min(room.h, natural.h * most) });
+    const marked = start && { meta: { ...cur.meta, ...start.meta } };
     // GT-91: in a halftime page's column its top left corner stays where it was put
-    if (columnPlace(cur) !== null) return resized({ props: next }, next.h);
+    if (columnPlace(cur) !== null) return resized({ props: next, ...marked }, next.h);
     const at = { x: cur.x + (p.w - next.w) / 2, y: cur.y + (p.h - next.h) / 2 };
     const d = arriveDeltaNow(editor, { ...at, w: next.w, h: next.h });
-    update({ x: at.x + d.x, y: at.y + d.y, props: next });
+    update({ x: at.x + d.x, y: at.y + d.y, props: next, ...marked });
     return;
   }
   const f = fitBoard(natural, p.scale, page);

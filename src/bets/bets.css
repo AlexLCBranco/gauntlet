@@ -84,6 +84,8 @@
   box-sizing: border-box;
   width: 22px;
   height: 22px;
+  /* no higher than the title's line: a picture (PNG) has no mark, and all under it stood 1 to 4 px higher there */
+  margin-block: -4px;
   padding: 0;
   border: 1px solid transparent;
   border-radius: 6px;
@@ -219,4 +221,80 @@
   background: #1d212c;
   color: #e6e8ec;
   cursor: pointer;
+}
+/* GT-115: smaller. bettracker's kit draws the rows and the cards (its src/betkit/Rows.tsx, Cards.tsx); what is changed
+   here is only their room, by the names it gives its parts (data-testid, data-col). Every widget: lower lines, a bet's
+   tags right after its name. */
+.gb-bets .betkit [data-testid="bet-row"] {
+  min-height: 24px !important; /* bettracker writes its own on the row */
+  padding-block: 1px;
+  line-height: 16px;
+}
+.gb-bets .betkit [data-testid="bet-row"] [data-testid$="-tag"] {
+  line-height: 12px;
+}
+.gb-bets .betkit [data-testid="bet-row"]:not([data-kind="piece"]) > [data-col="bet"] > .inline-flex {
+  display: inline;
+}
+.gb-bets .betkit [data-testid="bet-row"]:not([data-kind="piece"]) > [data-col="bet"] > .inline-flex > * + * {
+  margin-left: 4px;
+}
+.gb-bets .betkit [data-testid="bet-row"][data-kind="piece"] > [data-col="bet"] {
+  white-space: nowrap;
+}
+.gb-bets .betkit [data-testid="bet-card"] {
+  padding: 6px 9px;
+}
+/* A new widget (BetsWidget.tsx, `small`): every column as wide as what is in it, the bet and the game up to a limit
+   (longer: a second line, nothing is cut); one bet's own list (only this game) keeps the columns under each other. */
+.gb-bets[data-small] {
+  gap: 6px;
+}
+.gb-bets[data-small] .gb-head {
+  gap: 8px;
+  font-size: 14px;
+}
+.gb-bets[data-small] .betkit [data-testid="bet-rows"] {
+  display: grid;
+  grid-template-columns: repeat(6, auto);
+  column-gap: 8px;
+}
+.gb-bets[data-small] .gb-game .betkit [data-testid="bet-rows"] {
+  grid-template-columns: auto minmax(290px, auto) minmax(100px, auto) minmax(38px, auto) minmax(80px, auto) minmax(62px, auto);
+}
+.gb-bets[data-small] .betkit [data-testid="bet-row"] {
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid !important;
+  column-gap: 8px;
+  padding-inline: 7px;
+}
+.gb-bets[data-small] .betkit [data-testid="bet-row"]:not([data-kind="piece"]) > [data-col="bet"] {
+  max-width: 290px;
+}
+.gb-bets[data-small] .betkit [data-testid="bet-row"] > [data-col="game"] {
+  max-width: 120px;
+  line-height: 13px;
+}
+.gb-bets[data-small] .betkit [data-testid="bet-row"] > [data-col="result"] {
+  max-width: 130px;
+}
+.gb-bets[data-small] .betkit [data-testid="card-sheet"] {
+  grid-template-columns: repeat(var(--gb-cards), 188px) !important;
+  gap: 10px !important;
+}
+.gb-bets[data-small] .betkit [data-testid="bet-card"] {
+  width: 188px !important;
+}
+.gb-bets[data-small] .betkit [data-testid="bet-card"] > div:first-child {
+  column-gap: 4px;
+}
+.gb-bets[data-small] .betkit [data-testid="bet-card"] .rounded-full {
+  padding: 0 6px;
+  font-size: 10px;
+  line-height: 16px;
+}
+/* a long tag ("Dutch · Single player") beside the result: it wraps rather than push it out of the card */
+.gb-bets[data-small] .betkit [data-testid="bet-card"] [data-testid="card-tag"] {
+  letter-spacing: 0;
+  white-space: normal;
 }

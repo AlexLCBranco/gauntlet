@@ -114,7 +114,11 @@ test("with the real bettracker: a new widget shows a day as rows of one height, 
     await expect(rows).toHaveCount(19); // 16 bets, the rollover and its two pieces
     const seen = await rows.evaluateAll((els) => els.map((el) => ({ h: (el as HTMLElement).offsetHeight, text: el.textContent ?? "", tag: /LIVE|PRE/.test(el.querySelector('[data-col="when"]')!.textContent ?? "") })));
     expect(seen.filter((r) => !r.tag), "rows with neither LIVE nor PRE").toEqual([]);
-    expect([...new Set(seen.map((r) => r.h))], JSON.stringify(seen)).toHaveLength(1);
+    // one height, but for the rollover with a PRE and a LIVE piece: it has both tags, one over the other
+    const both = seen.filter((r) => r.text.startsWith("PRELIVE"));
+    expect(both).toHaveLength(1);
+    expect(both[0]!.h).toBeLessThan(40);
+    expect([...new Set(seen.filter((r) => r !== both[0]).map((r) => r.h))], JSON.stringify(seen)).toHaveLength(1);
     // no part of the widget scrolls or is cut, and its box is as tall as what is in it
     const scrolls = await w.evaluate((el) => [el, ...el.querySelectorAll("*")].filter((e) => e.scrollHeight > e.clientHeight + 1 && /auto|scroll|hidden/.test(getComputedStyle(e).overflowY)).map((e) => e.className));
     expect(scrolls).toEqual([]);
@@ -128,6 +132,76 @@ test("with the real bettracker: a new widget shows a day as rows of one height, 
     await page.getByTestId("bets-layout-cards").click();
     await expect(w.getByTestId("bet-card")).toHaveCount(17);
     await expect(rows).toHaveCount(0);
+  } finally {
+    await real.cleanUp();
+  }
+});
+
+test("GT-115: with the real bettracker, a new widget is about half as wide as before, as rows and as cards, with low lines and nothing cut; one from before keeps its width and gets the low lines", async ({ page }) => {
+  test.skip(!process.env.BETS_PASSWORD, "needs the local bettracker's test password (npm run e2e)");
+  const D = "2000-04-03";
+  await openBoard(page);
+  const real = await realBets(page);
+  const on = (game: string) => ({ legs: [{ sport: "basketball", league: "NBA", game, selection: "", market: "", odds: null, result: "pending", actual: "" }] });
+  try {
+    const dutchId = `e2e-dutch-${Date.now()}`;
+    const rolloverId = `e2e-roll-${Date.now()}`;
+    const long = "Spurs Live ML (DOWN 4 4ISH LEFT IN DA 3RD)";
+    await real.make([
+      bet(D, "Grizzlies ML", { stake: 1000, result: "lost", ...on("Grizzlies @ Pistons") }),
+      bet(D, "Acuff 10 ass", { dutchId, stake: 428.57, odds: 4, result: "lost", ...on("Kings @ Suns") }),
+      bet(D, "Acuff 30 pts", { dutchId, stake: 571.43, odds: 3, result: "won", ...on("Kings @ Suns") }),
+      bet(D, long, { rolloverId, stake: 1400, result: "won", banked: true, ...on("Raptors @ Spurs") }),
+      bet(D, "Brunson 14 2h pts", { stake: 1000, label: "Injury", ...on("Knicks @ Bucks") }),
+    ]);
+    await place(page, D);
+    const w = widget(page);
+    await expect(w).toHaveAttribute("data-state", "ready", { timeout: 20_000 });
+    await expect(cardsOf(page)).toHaveCount(4);
+    /** What sticks out of its row or card, or is cut with "…". */
+    const cut = (id: string) =>
+      widget(page, id).evaluate((el) =>
+        [...el.querySelectorAll('[data-testid="bet-row"], [data-testid="bet-card"]')].flatMap((box) => {
+          const b = box.getBoundingClientRect();
+          return [...box.querySelectorAll("*")].filter((x) => x.getBoundingClientRect().right > b.right + 0.5 || getComputedStyle(x).textOverflow === "ellipsis").map((x) => x.textContent);
+        }),
+      );
+    const rowsOf = (id: string) => widget(page, id).getByTestId("bet-row").evaluateAll((els) => els.map((el) => ({ piece: (el as HTMLElement).dataset.kind === "piece", h: (el as HTMLElement).offsetHeight, text: el.textContent })));
+
+    // rows: 983 wide before
+    const rows = (await shapeOf(page))!;
+    expect(rows.props.w).toBeLessThan(983 * 0.58);
+    expect(rows.meta.small).toBe(true);
+    // still readable at 100%: a bet's name is over 10 px
+    expect(await cardsOf(page).first().locator('[data-col="bet"]').evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThan(10 / rows.props.scale);
+    const lines = await rowsOf("shape:bets");
+    // a dutch's and a rollover's pieces: one line each, also a long one (44 high before)
+    expect(lines.filter((l) => l.piece)).toHaveLength(3);
+    for (const l of lines) expect(l.h, l.text!).toBeLessThanOrEqual(l.piece || !l.text!.includes(long) ? 26 : 40);
+    // the dutch's tag is on its name's line, and its columns are under each other
+    const dutch = w.locator('[data-kind="dutch"]');
+    const [name, tag] = [(await dutch.locator('[data-col="bet"]').boundingBox())!, (await dutch.getByTestId("card-tag").boundingBox())!];
+    expect(name.height).toBeLessThan(tag.height * 1.8);
+    expect(new Set(await w.locator('[data-col="game"]').evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().left)))).size).toBe(1);
+    expect(await cut("shape:bets")).toEqual([]);
+
+    // cards: 4 side by side were 1216 wide
+    await page.evaluate((D) => void (window as any).editor.createShape({ id: "shape:cards", type: "bets-day", x: 200, y: 500, props: { date: D, layout: "cards" } }), D);
+    await expect(widget(page, "shape:cards")).toBeVisible();
+    await expect(widget(page, "shape:cards").getByTestId("bet-card")).toHaveCount(4);
+    expect((await shapeOf(page, "shape:cards"))!.props.w).toBeLessThan(1216 * 0.58);
+    expect(new Set(await tops(page, "shape:cards")).size).toBe(1);
+    expect(await cut("shape:cards")).toEqual([]);
+
+    // one from before: its size stays; only its lines are lower
+    await page.evaluate((D) => void (window as any).editor.createShape({ id: "shape:old", type: "bets-day", x: 300, y: 300, props: { date: D, scale: 0.8, w: 983 * 0.8, h: 400 } }), D);
+    await expect(widget(page, "shape:old").getByTestId("bet-row")).toHaveCount(7);
+    await expect.poll(async () => (await shapeOf(page, "shape:old"))!.props.h).toBeLessThan(300);
+    const old = (await shapeOf(page, "shape:old"))!;
+    expect(old.props.scale).toBe(0.8);
+    expect(Math.abs(old.props.w - 983 * 0.8)).toBeLessThan(1);
+    expect(old.meta.small).toBeUndefined();
+    for (const l of await rowsOf("shape:old")) if (l.piece) expect(l.h, l.text!).toBeLessThanOrEqual(26);
   } finally {
     await real.cleanUp();
   }

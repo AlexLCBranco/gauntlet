@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-24
+- GT-115 — Bets widget: much smaller, in rows and in cards
+  A new Bets widget takes about half the width it did, with low lines, a bet's tags beside its name and narrow cards; the ones already on your pages stay as wide as they were and only get the lower lines.
 - GT-114 — Right-click: "Add to stamps"
   Right-click a picture and "Add to stamps" is at the top of the menu (on other things a little lower); it puts a copy in the stamps tray. It was called "Add to tray".
 - GT-109 — A new Slate starts at 3 columns, as wide as the page, right under the toolbar

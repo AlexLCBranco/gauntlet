@@ -198,7 +198,9 @@ test("GT-27: a Bets widget is exported to PNG exactly as the screen shows it (ti
   await expect.poll(() => page.evaluate(() => (window as any).editor.getShape("shape:bets").props.scale)).toBeGreaterThan(0);
   const at = await page.evaluate(() => {
     const editor = (window as any).editor;
-    editor.updateShape({ id: "shape:bets", type: "bets-day", x: 40, y: 120 });
+    // at full size: a new one is drawn at 85% (GT-115), where the browser smooths the letters a little differently in a picture
+    const from = editor.getShape("shape:bets").props;
+    editor.updateShape({ id: "shape:bets", type: "bets-day", x: 40, y: 120, props: { scale: 1, w: from.w / from.scale, h: from.h / from.scale } });
     editor.selectNone();
     editor.setCamera({ x: 0, y: 0, z: 1 });
     const p = editor.getShape("shape:bets").props;
@@ -208,8 +210,12 @@ test("GT-27: a Bets widget is exported to PNG exactly as the screen shows it (ti
   expect(origin.x + at.w).toBeLessThan(1920);
   expect(origin.y + at.h).toBeLessThan(1080);
   await page.mouse.move(1910, 1070);
+  // The screen's letters have coloured edges (for its red, green and blue dots), a picture's are grey: nearly all of a
+  // small widget is letters (GT-115), so it is drawn on a layer of its own for the shot, where they are grey too.
+  const layer = await page.addStyleTag({ content: ".gb-bets { will-change: transform, opacity; }" });
   await page.waitForTimeout(600);
   const shot = await page.screenshot({ clip: { x: origin.x, y: origin.y, width: at.w, height: at.h }, animations: "disabled", caret: "hide" });
+  await layer.evaluate((el) => (el as Element).remove());
   const before = await page.evaluate(() => (window as any).editor.getShape("shape:bets").props);
   const exported = await page.evaluate(async (at) => {
     const editor = (window as any).editor;
@@ -224,10 +230,7 @@ test("GT-27: a Bets widget is exported to PNG exactly as the screen shows it (ti
   await page.waitForTimeout(300);
   // exporting leaves the widget's size as it was
   expect(await page.evaluate(() => (window as any).editor.getShape("shape:bets").props)).toEqual(before);
-  // tldraw's picture may start a pixel above the screen's (cards had it too, before GT-77): lined up first, so
-  // that what is compared is what is drawn
-  let share = 1;
-  for (const y of [0, -1]) share = Math.min(share, await difference(page, shot, exported, { x: 0, y, w: at.w, h: at.h }, testInfo, `bets-day${y}`));
+  const share = await difference(page, shot, exported, { x: 0, y: 0, w: at.w, h: at.h }, testInfo, "bets-day");
   console.log("bets export vs screen, share of pixels off:", share);
   expect(share).toBeLessThan(0.02);
 });
