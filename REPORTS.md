@@ -3,6 +3,13 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-23 — Fix: the two Slate copy tests (slate 256)
+
+- The two tests that compare the Slate with calendarkit's copy pass again. No bug in the app: calendarkit moved its copy button into the Share menu (CK-103, 16 Dec), and the tests waited 4 minutes each for the old button. They take about 15 and 7 seconds now, and give up after 10 seconds if the button moves again.
+- Failing, known before: bets 40, edges 211, gamebets 216, slate 990 (was 988), slatemenu 150, slatepin 64, slateseries 39, sportslate 236, perf 63 and 429. Now and then: slatehover 632 (was 623), perf 266.
+- The tests used a copy of calendarkit's finished build v1.198.0. Ideas added: none. To test by hand: nothing.
+- Tests: unit 438 ✓, scripts 55 ✓, e2e 672 of 681 ✓, speed 7 of 10 ✓, full check 41 min (the "s" part 5.2 min, was 9.6 to 9.9; waited 2 min for calendarkit's check).
+
 ## 2026-12-23 — Batch A: GT-118
 
 - Built: GT-118, finished from the files an earlier session had left. `npm run e2e:all` is the whole check before a push: one build, one set of servers, every test once, in 8 parts that each have their own time limit. A part over its limit is stopped and named. Nothing changes on screen.

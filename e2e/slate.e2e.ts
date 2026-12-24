@@ -224,8 +224,10 @@ async function calendarkitCopy(browser: Browser, baseURL: string, night: Night, 
     });
     obs.observe(document.body, { childList: true, subtree: true });
   });
+  // The copy is a line of the Share menu (calendarkit CK-103, v1.157.0).
+  await page.getByTestId("share-button").click({ timeout: 10_000 });
   const button = page.getByTestId("copy-view");
-  await button.click();
+  await button.click({ timeout: 10_000 });
   await page.waitForFunction(() => (window as any).__png, null, { timeout: 60_000 });
   const ratio = Number((await button.getAttribute("data-captured"))!.split("@")[1]);
   const stage = (await page.evaluate(() => (window as any).__stage)) as { x: number; y: number; w: number; h: number; text: string }[];
