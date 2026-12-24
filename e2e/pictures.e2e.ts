@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 
 import { expect, test, type Page } from "./test";
 
-import { whiteboardSaved } from "./helpers";
+import { whiteboardSaved, noCategory } from "./helpers";
 
 /**
  * Images on the page (speed session, Part 2; src/images/, src/stamps/).
@@ -86,6 +86,7 @@ test.describe("pictures", () => {
     });
     await page.getByTestId("tools.stamps").click();
     await page.getByTestId("stamps-add-selection").click();
+    await noCategory(page);
     const sticker = page.getByTestId("stamps-tray").getByTestId("stamp");
     await expect(sticker).toHaveCount(1);
     const before = await page.evaluate(() => (window as any).editor.getCurrentPageShapes().length);
@@ -174,6 +175,7 @@ test.describe("pictures", () => {
     });
     await page.getByTestId("tools.stamps").click();
     await page.getByTestId("stamps-add-selection").click();
+    await noCategory(page);
     await expect(page.getByTestId("stamps-tray").getByTestId("stamp")).toHaveCount(1);
     // Rewritten as the code before 2026-11-12 stored it.
     const oldChars = await page.evaluate(async () => {

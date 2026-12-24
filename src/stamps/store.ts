@@ -1,6 +1,7 @@
 import { atom, type Editor, type TLAsset, type TLContent, type TLShapeId } from "tldraw";
 
 import { markChanged } from "../backup/save";
+import { EMPTY_SHELF, putNextTo, readShelf, withoutStamp, withUse, type Shelf } from "./shelf";
 
 // The stamps tray (owner, Edges round item 6, v0): the owner's own stickers
 // (team logos, a "tv" tag, icons), the same on every page, kept apart from
@@ -14,6 +15,12 @@ import { markChanged } from "../backup/save";
 // of every save file, rewritten with every change; as Blobs the folder save
 // keeps each once, as a file of its own. A tray kept the old way is
 // converted when it is read (`modern`), and saved back once.
+//
+// GT-120: names, categories and pins are a small record of their own beside
+// the stamps (`SHELF_KEY`, shelf.ts), so changing one writes no picture. The
+// backup copies whole databases, so it is carried like the rest. Every change
+// is made on what is stored at that moment, and other tabs (a game board) are
+// told: two open tabs never write over each other's stamps.
 
 export interface Stamp {
   readonly id: string;
@@ -39,6 +46,7 @@ interface StoredStamp {
 export const STAMPS_DB = "gauntlet-stamps";
 const STORE = "tray";
 const KEY = "stamps";
+const SHELF_KEY = "shelf";
 
 const done = <T>(r: IDBRequest<T>): Promise<T> =>
   new Promise((resolve, reject) => {
@@ -54,6 +62,8 @@ function openDb(): Promise<IDBDatabase> {
 
 /** The tray, in its order (newest added last). Empty until loaded. */
 export const stamps = atom<readonly Stamp[]>("stamps", []);
+/** Their names, categories and pins. */
+export const shelf = atom<Shelf>("stamps shelf", EMPTY_SHELF);
 let loaded: Promise<void> | null = null;
 
 const dataToBlob = async (data: string): Promise<Blob> => (await fetch(data)).blob();
@@ -89,25 +99,32 @@ async function modern(s: StoredStamp): Promise<{ stamp: Stamp; changed: boolean 
       thumb = null;
     }
   } else thumb = s.thumb ?? null;
-  return { stamp: { id: s.id, content: { ...s.content, assets }, pictures, thumb, thumbUrl: thumb ? URL.createObjectURL(thumb) : "" }, changed };
+  return { stamp: toStamp({ id: s.id, content: { ...s.content, assets }, pictures, thumb }), changed };
 }
 
-/** Reads the tray from the browser (once per page). */
+/** The pictures' addresses, by stamp: made once each. */
+const urls = new Map<string, { thumb: Blob; url: string }>();
+function toStamp({ id, content, pictures, thumb }: Omit<Stamp, "thumbUrl">): Stamp {
+  const had = urls.get(id);
+  if (!thumb) return { id, content, pictures, thumb, thumbUrl: "" };
+  if (had && had.thumb.size === thumb.size && had.thumb.type === thumb.type) return { id, content, pictures, thumb: had.thumb, thumbUrl: had.url };
+  const url = URL.createObjectURL(thumb);
+  urls.set(id, { thumb, url });
+  return { id, content, pictures, thumb, thumbUrl: url };
+}
+
+/** Reads the tray from the browser (once per page; again when another tab changed it). */
 export function loadStamps(): Promise<void> {
   loaded ??= (async () => {
     try {
-      const db = await openDb();
-      let stored: StoredStamp[] = [];
-      try {
-        const v = (await done(db.transaction(STORE, "readonly").objectStore(STORE).get(KEY))) as StoredStamp[] | undefined;
-        stored = Array.isArray(v) ? v : [];
-      } finally {
-        db.close();
-      }
-      const read = await Promise.all(stored.map(modern));
+      const { stored, info } = await inStore("readonly", async (store) => ({ stored: await done(store.get(KEY)), info: await done(store.get(SHELF_KEY)) }));
+      const read = await Promise.all((Array.isArray(stored) ? (stored as StoredStamp[]) : []).map(modern));
       stamps.set(read.map((r) => r.stamp));
+      shelf.set(readShelf(info));
       // Stored the old way: written back the new way, once.
-      if (read.some((r) => r.changed)) await save(stamps.get());
+      const news = new Map(read.filter((r) => r.changed).map((r) => [r.stamp.id, r.stamp]));
+      if (news.size) await change((list) => list.map((s) => news.get(s.id) ?? s));
+      void shrinkOld();
     } catch (error) {
       console.error("Gauntlet: the stamps tray could not be read", error);
     }
@@ -115,27 +132,103 @@ export function loadStamps(): Promise<void> {
   return loaded;
 }
 
-async function save(next: readonly Stamp[]): Promise<void> {
-  stamps.set(next);
-  const stored: StoredStamp[] = next.map(({ id, content, pictures, thumb }) => ({ id, content, pictures, thumb }));
+const others = typeof BroadcastChannel === "undefined" ? null : new BroadcastChannel("gauntlet-stamps");
+others?.addEventListener("message", () => {
+  if (!loaded) return;
+  loaded = null;
+  void loadStamps();
+});
+
+async function inStore<T>(mode: IDBTransactionMode, work: (store: IDBObjectStore) => Promise<T>): Promise<T> {
   const db = await openDb();
   try {
-    const tx = db.transaction(STORE, "readwrite");
-    tx.objectStore(STORE).put(stored, KEY);
-    await new Promise<void>((resolve, reject) => {
+    const tx = db.transaction(STORE, mode);
+    const ended = new Promise<void>((resolve, reject) => {
       tx.oncomplete = () => resolve();
       tx.onerror = tx.onabort = () => reject(tx.error);
     });
+    const [value] = await Promise.all([work(tx.objectStore(STORE)), ended]);
+    return value;
   } finally {
     db.close();
   }
+}
+
+type StampList = readonly Omit<Stamp, "thumbUrl">[];
+
+/** Changes what is stored: the stamps (null: only how they are sorted), and their names, categories and pins. */
+async function change(list: ((now: StampList) => StampList) | null, info?: (now: Shelf) => Shelf): Promise<void> {
+  await inStore("readwrite", async (store) => {
+    if (list) {
+      const now = (await done(store.get(KEY))) as StampList | undefined;
+      const next = list(Array.isArray(now) ? now : []).map(({ id, content, pictures, thumb }) => ({ id, content, pictures, thumb }));
+      store.put(next, KEY);
+      stamps.set(next.map(toStamp));
+    }
+    if (info) {
+      const next = info(readShelf(await done(store.get(SHELF_KEY))));
+      store.put(next, SHELF_KEY);
+      shelf.set(next);
+    }
+  });
+  others?.postMessage("changed");
   // The folder save (src/backup/save.ts) watches localStorage; this is in
   // IndexedDB, so it is told.
   markChanged();
 }
 
+/** Names, categories and pins (shelf.ts). */
+export const changeShelf = (info: (now: Shelf) => Shelf): Promise<void> => change(null, info);
+
 const newId = () => `stamp-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-const stampOf = (content: TLContent, pictures: Record<string, Blob>, thumb: Blob | null): Stamp => ({ id: newId(), content, pictures, thumb, thumbUrl: thumb ? URL.createObjectURL(thumb) : "" });
+
+/** The biggest side of a stamp's small picture: twice a library tile, for sharp screens. */
+const THUMB_PX = 256;
+/** A picture to show in the tray and the library, never bigger than it is shown: hundreds are drawn at once. */
+async function smallPicture(blob: Blob): Promise<Blob> {
+  try {
+    const bitmap = await createImageBitmap(blob);
+    try {
+      const k = THUMB_PX / Math.max(bitmap.width, bitmap.height);
+      if (k >= 1) return blob;
+      const canvas = new OffscreenCanvas(Math.max(1, Math.round(bitmap.width * k)), Math.max(1, Math.round(bitmap.height * k)));
+      const ctx = canvas.getContext("2d")!;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      return await canvas.convertToBlob({ type: "image/png" });
+    } finally {
+      bitmap.close();
+    }
+  } catch {
+    // A kind it can't draw (an SVG): shown as it is.
+    return blob;
+  }
+}
+
+/** Bigger than any picture `smallPicture` makes. */
+const BIG_THUMB = 300_000;
+/** Before GT-120 a dropped photo was shown in the tray in full size: made small once, quietly, after the tray is read. */
+async function shrinkOld(): Promise<void> {
+  const small = new Map<string, Blob>();
+  for (const s of stamps.get()) {
+    if (!s.thumb || s.thumb.size <= BIG_THUMB) continue;
+    const thumb = await smallPicture(s.thumb);
+    if (thumb !== s.thumb) small.set(s.id, thumb);
+  }
+  if (small.size) await change((list) => list.map((s) => (small.has(s.id) ? { ...s, thumb: small.get(s.id)! } : s))).catch(() => {});
+}
+
+/** A new stamp, at the end; its id. */
+async function keep(content: TLContent, pictures: Record<string, Blob>, picture: Blob | null): Promise<string> {
+  const id = newId();
+  const thumb = picture && (await smallPicture(picture));
+  await loadStamps();
+  await change(
+    (list) => [...list, { id, content, pictures, thumb }],
+    (info) => withUse(info, [id], Date.now()),
+  );
+  return id;
+}
 
 /** `content` standing on its own: every picture the page stores (or holds
     as data: text) taken along as a Blob, since the page's own storage would
@@ -158,28 +251,22 @@ async function standAlone(editor: Editor, content: TLContent): Promise<{ content
   return { content: { ...content, assets }, pictures };
 }
 
-/** The selected items as a new sticker, at the end of the tray. */
-export async function addSelection(editor: Editor): Promise<boolean> {
+/** The selected items as a new sticker, at the end of the tray: its id. */
+export async function addSelection(editor: Editor): Promise<string | null> {
   const ids = editor.getSelectedShapeIds();
-  if (ids.length === 0) return false;
-  return addShapes(editor, ids);
-}
-
-async function addShapes(editor: Editor, ids: TLShapeId[]): Promise<boolean> {
+  if (ids.length === 0) return null;
   const content = editor.getContentFromCurrentPage(ids);
-  if (!content) return false;
+  if (!content) return null;
   const image = await editor.toImage(ids, { format: "png", background: false, scale: 1, padding: 4 }).catch(() => null);
-  await loadStamps();
   const alone = await standAlone(editor, content);
-  await save([...stamps.get(), stampOf(alone.content, alone.pictures, image?.blob ?? null)]);
-  return true;
+  return keep(alone.content, alone.pictures, image?.blob ?? null);
 }
 
 /** A picture file (pasted or dropped into the tray) as a new sticker: put
     on the page for a moment to become tldraw content, then taken off again
     (neither is an undo step). The picture itself never enters a record. */
-export async function addImageFile(editor: Editor, file: File): Promise<boolean> {
-  if (!file.type.startsWith("image/")) return false;
+export async function addImageFile(editor: Editor, file: File): Promise<string | null> {
+  if (!file.type.startsWith("image/")) return null;
   const url = URL.createObjectURL(file);
   const size = await new Promise<{ w: number; h: number }>((resolve) => {
     const img = new Image();
@@ -204,10 +291,8 @@ export async function addImageFile(editor: Editor, file: File): Promise<boolean>
     },
     { history: "ignore" },
   );
-  if (!content) return false;
-  await loadStamps();
-  await save([...stamps.get(), stampOf(content, { [assetId as string]: file }, file)]);
-  return true;
+  if (!content) return null;
+  return keep(content, { [assetId as string]: file }, file);
 }
 
 /**
@@ -240,15 +325,16 @@ export async function placeStamp(editor: Editor, stamp: Stamp, point: { x: numbe
 }
 
 export async function deleteStamp(id: string): Promise<void> {
-  await save(stamps.get().filter((s) => s.id !== id));
+  await change((list) => list.filter((s) => s.id !== id), (info) => withoutStamp(info, id));
+  const had = urls.get(id);
+  if (had) URL.revokeObjectURL(had.url);
+  urls.delete(id);
 }
 
-/** Moves sticker `id` to place `to` (0-based) in the tray. */
-export async function moveStamp(id: string, to: number): Promise<void> {
-  const list = [...stamps.get()];
-  const from = list.findIndex((s) => s.id === id);
-  if (from < 0) return;
-  const [s] = list.splice(from, 1);
-  list.splice(Math.max(0, Math.min(to, list.length)), 0, s!);
-  await save(list);
+/** Moves sticker `id` next to another (before it, or after it); at the end without one. */
+export async function moveStamp(id: string, target: string | null, after = false): Promise<void> {
+  await change((list) => {
+    const byId = new Map(list.map((s) => [s.id, s]));
+    return byId.has(id) ? putNextTo([...byId.keys()], id, target, after).map((x) => byId.get(x)!) : list;
+  });
 }

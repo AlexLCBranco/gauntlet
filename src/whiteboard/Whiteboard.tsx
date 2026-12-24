@@ -52,6 +52,8 @@ import { markChanged, setAppSaveFailing } from "../backup/save";
 import { keepPicturesOutOfRecords } from "../images/dataUrls";
 import { smallerPictures } from "../images/smaller";
 import { pasteMiddleOffPage, pasteWidgets } from "../widgets/pasteWidget";
+import { AskCategory } from "../stamps/AskCategory";
+import { StampLibrary } from "../stamps/StampLibrary";
 import { StampsTray, stampsToolItem } from "../stamps/StampsTray";
 import { trackPointerOverPage, WidgetPicker, widgetsToolItem } from "../widgets/WidgetPicker";
 import { useSaveHealth } from "../boards/boardkit";
@@ -229,6 +231,8 @@ function InFront() {
       <RostersPicker />
       <PlaysPicker />
       <StampsTray />
+      <StampLibrary />
+      <AskCategory />
       <ImportNotice />
       <BoardFileNotice />
       <DayLinkNote />

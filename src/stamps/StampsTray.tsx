@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { atom, createShapeId, toRichText, useEditor, useValue, type Editor, type TLUiToolItem } from "tldraw";
+import { atom, useEditor, useValue, type TLUiToolItem } from "tldraw";
 
 import { lastPointOnPage } from "../widgets/WidgetPicker";
-import { addImageFile, addSelection, deleteStamp, loadStamps, moveStamp, placeStamp, stamps, type Stamp } from "./store";
+import { addSelectionAndAsk } from "./AskCategory";
+import { dropPoint, pressTile, putDown, usePicturesInto } from "./put";
+import { showLibrary } from "./StampLibrary";
+import { deleteStamp, loadStamps, moveStamp, stamps, type Stamp } from "./store";
 import { todayLabel } from "./today";
 import "./stamps.css";
 
@@ -33,42 +36,12 @@ export function stampsToolItem(): TLUiToolItem {
   };
 }
 
-/** GT-3: today's date (day/month, São Paulo) as a normal text, its middle
-    at `point`, selected: fixed text, edited like any other. One undo step. */
-export function placeToday(editor: Editor, point: { x: number; y: number }, now: number = Date.now()) {
-  const id = createShapeId();
-  editor.markHistoryStoppingPoint("place today's date");
-  editor.run(() => {
-    editor.createShape({ id, type: "text", x: point.x, y: point.y, props: { richText: toRichText(todayLabel(now)) } });
-    const b = editor.getShapePageBounds(id);
-    if (b) editor.updateShape({ id, type: "text", x: point.x - b.w / 2, y: point.y - b.h / 2 });
-    editor.select(id);
-  });
-  editor.setCurrentTool("select");
-}
-
-/** After a placing: keys go to the whiteboard (Enter types in what was
-    placed, Delete deletes it), not to the toolbar's Stamps button, which
-    keeps the keyboard focus after it is clicked (HANDOFF, "Broken"). */
-function focusPage(editor: Editor) {
-  editor.focus();
-  editor.getContainer().focus({ preventScroll: true });
-}
-
-/** Where a drag from the tray would drop: a page point, or null when the
-    pointer is not over the page (on the tray, a toolbar, outside). */
-function dropPoint(editor: Editor, x: number, y: number): { x: number; y: number } | null {
-  const el = document.elementFromPoint(x, y);
-  if (!el || !editor.getContainer().contains(el) || el.closest(".tlui-layout, .gs-tray, .gw-picker")) return null;
-  return editor.screenToPage({ x, y });
-}
-
 export function StampsTray() {
   const editor = useEditor();
   const open = useValue(trayOpen);
   const list = useValue(stamps);
   const box = useRef<HTMLDivElement>(null);
-  const [drag, setDrag] = useState<{ stamp: Stamp | null; x: number; y: number; moved: boolean } | null>(null);
+  const [drag, setDrag] = useState<{ stamp: Stamp | null; x: number; y: number } | null>(null);
   // The date the Today item shows (and drops), checked again each time the tray opens.
   const [today, setToday] = useState(() => todayLabel());
   const [busy, setBusy] = useState(false);
@@ -79,91 +52,28 @@ export function StampsTray() {
     }
   }, [open]);
 
-  // Paste a picture into the tray: while the pointer is over it.
-  useEffect(() => {
-    if (!open) return;
-    const paste = (e: ClipboardEvent) => {
-      const el = box.current;
-      if (!el || !el.matches(":hover")) return;
-      const file = [...(e.clipboardData?.files ?? [])].find((f) => f.type.startsWith("image/"));
-      if (!file) return;
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      void addImageFile(editor, file);
-    };
-    window.addEventListener("paste", paste, true);
-    return () => window.removeEventListener("paste", paste, true);
-  }, [open, editor]);
-
-  // A picture dropped on the tray: seen first (capture, on the window),
-  // before tldraw takes a drop anywhere in its container onto the page.
-  useEffect(() => {
-    if (!open) return;
-    const onTray = (e: DragEvent) => !!box.current && e.target instanceof Node && box.current.contains(e.target);
-    const over = (e: DragEvent) => {
-      if (!onTray(e)) return;
-      e.preventDefault();
-      e.stopPropagation();
-    };
-    const drop = (e: DragEvent) => {
-      if (!onTray(e)) return;
-      const files = [...(e.dataTransfer?.files ?? [])].filter((f) => f.type.startsWith("image/"));
-      e.preventDefault();
-      e.stopPropagation();
-      void (async () => {
-        for (const f of files) await addImageFile(editor, f);
-      })();
-    };
-    window.addEventListener("dragover", over, true);
-    window.addEventListener("drop", drop, true);
-    return () => {
-      window.removeEventListener("dragover", over, true);
-      window.removeEventListener("drop", drop, true);
-    };
-  }, [open, editor]);
+  usePicturesInto(editor, box, open);
 
   if (!open) return null;
 
   const begin = (e: React.PointerEvent, stamp: Stamp | null) => {
     if (e.button !== 0 || (e.target as Element).closest(".gs-stamp-del")) return;
-    e.preventDefault();
-    e.stopPropagation();
-    const start = { x: e.clientX, y: e.clientY };
-    let moved = false;
-    setDrag({ stamp, x: e.clientX, y: e.clientY, moved: false });
-    const move = (m: PointerEvent) => {
-      moved ||= Math.hypot(m.clientX - start.x, m.clientY - start.y) > 4;
-      setDrag({ stamp, x: m.clientX, y: m.clientY, moved });
-    };
-    const up = (u: PointerEvent) => {
-      window.removeEventListener("pointermove", move, true);
-      window.removeEventListener("pointerup", up, true);
-      setDrag(null);
-      if (!moved) {
-        if (stamp) void placeStamp(editor, stamp, lastPointOnPage(editor));
-        else placeToday(editor, lastPointOnPage(editor));
-        focusPage(editor);
-        return;
-      }
-      // Let go over the tray: reorder, before the sticker under the pointer.
-      const over = document.elementFromPoint(u.clientX, u.clientY)?.closest<HTMLElement>("[data-stamp]");
-      if (over && box.current?.contains(over)) {
-        if (!stamp) return;
-        const ids = stamps.get().map((s) => s.id);
-        const to = ids.indexOf(over.dataset.stamp!);
-        const from = ids.indexOf(stamp.id);
-        if (to >= 0 && to !== from) void moveStamp(stamp.id, to);
-        return;
-      }
-      const at = dropPoint(editor, u.clientX, u.clientY);
-      if (at) {
-        if (stamp) void placeStamp(editor, stamp, at);
-        else placeToday(editor, at);
-        focusPage(editor);
-      }
-    };
-    window.addEventListener("pointermove", move, true);
-    window.addEventListener("pointerup", up, true);
+    pressTile(e, {
+      click: () => putDown(editor, stamp, lastPointOnPage(editor)),
+      move: (m) => setDrag({ stamp, x: m.clientX, y: m.clientY }),
+      drop: (u) => {
+        // Let go over the tray: reorder, before the sticker under the pointer (after it, when it came from before it).
+        const over = document.elementFromPoint(u.clientX, u.clientY)?.closest<HTMLElement>("[data-stamp]");
+        if (over && box.current?.contains(over)) {
+          const ids = stamps.get().map((s) => s.id);
+          if (stamp) void moveStamp(stamp.id, over.dataset.stamp!, ids.indexOf(stamp.id) < ids.indexOf(over.dataset.stamp!));
+          return;
+        }
+        const at = dropPoint(editor, u.clientX, u.clientY);
+        if (at) putDown(editor, stamp, at);
+      },
+      end: () => setDrag(null),
+    });
   };
 
   return (
@@ -185,13 +95,16 @@ export function StampsTray() {
           title="Keep what is selected as a sticker"
           onClick={async () => {
             setBusy(true);
-            await addSelection(editor);
+            await addSelectionAndAsk(editor);
             setBusy(false);
           }}
         >
           + Add selection
         </button>
       </div>
+      <button type="button" className="gs-tray-all" data-testid="stamps-all" onClick={() => (showLibrary(lastPointOnPage(editor)), trayOpen.set(false))}>
+        All stamps
+      </button>
       <div className="gs-tray-grid">
         <div className="gs-stamp gs-stamp-today" data-testid="stamp-today" onPointerDown={(e) => begin(e, null)} title={`Today's date (${today}): click to put it on the page, or drag it there`}>
           <span className="gs-today-label">Today</span>
@@ -216,8 +129,8 @@ export function StampsTray() {
           ))}
       </div>
       {list.length === 0 && <div className="gs-tray-empty">Select something and press “+ Add selection”, or paste or drop a picture here.</div>}
-      {drag?.moved && !drag.stamp && <span className="gs-stamp-ghost gs-today-ghost" style={{ left: drag.x, top: drag.y }}>{today}</span>}
-      {drag?.moved && drag.stamp?.thumbUrl && <img className="gs-stamp-ghost" src={drag.stamp.thumbUrl} alt="" style={{ left: drag.x, top: drag.y }} />}
+      {drag && !drag.stamp && <span className="gs-stamp-ghost gs-today-ghost" style={{ left: drag.x, top: drag.y }}>{today}</span>}
+      {drag?.stamp?.thumbUrl && <img className="gs-stamp-ghost" src={drag.stamp.thumbUrl} alt="" style={{ left: drag.x, top: drag.y }} />}
     </div>
   );
 }

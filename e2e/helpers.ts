@@ -147,3 +147,10 @@ export async function expectNote(field: Locator, text: string) {
 
 /** A Slate note's text field (an editable box since calendarkit CK-56 / footykit FK-114). */
 export const NOTE_FIELD = '[data-testid="note-text"][contenteditable="true"]';
+
+/** GT-120: a stamp just added asks for its category: left in "Unsorted". */
+export async function noCategory(page: Page) {
+  await expect(page.getByTestId("stamp-category")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByTestId("stamp-category")).toHaveCount(0);
+}

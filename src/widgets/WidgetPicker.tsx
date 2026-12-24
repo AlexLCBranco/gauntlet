@@ -56,6 +56,9 @@ export function trackPointerOverPage(editor: Editor): () => void {
   return () => window.removeEventListener("pointermove", move, true);
 }
 
+/** Where the pointer last was in the window, over anything (client px). */
+export const pointerInWindow = (): { x: number; y: number } => lastClient ?? { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+
 /** The page point under the cursor, if it is over the visible page. */
 export function cursorOnPage(editor: Editor): { x: number; y: number } | null {
   if (!overPage) return null;

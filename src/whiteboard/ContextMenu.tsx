@@ -1,14 +1,14 @@
 import { DefaultContextMenu, DefaultContextMenuContent, GroupMenuItem, TldrawUiMenuGroup, TldrawUiMenuItem, UngroupMenuItem, useEditor, useValue, type TLUiContextMenuProps } from "tldraw";
 
 import { LinkMenuItems } from "../links/LinkMenuItems";
-import { addSelection } from "../stamps/store";
+import { addSelectionAndAsk } from "../stamps/AskCategory";
 import { WidgetMenuItems } from "../widgets/rightClick";
 
 /** "Add to stamps" (the stamps tray, Edges round item 6; its name and place: GT-114): what is selected becomes a
-    sticker. */
+    sticker, and a small box asks for its category (GT-120). */
 function StampMenuItem() {
   const editor = useEditor();
-  return <TldrawUiMenuItem id="add-to-stamps" label={"Add to stamps" as never} onSelect={() => void addSelection(editor)} />;
+  return <TldrawUiMenuItem id="add-to-stamps" label={"Add to stamps" as never} onSelect={() => void addSelectionAndAsk(editor)} />;
 }
 
 /** tldraw's right-click menu with Group and Ungroup first, as in

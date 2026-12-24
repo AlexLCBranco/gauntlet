@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 
 import { expect, test, type Page } from "./test";
 
-import { whiteboardSaved } from "./helpers";
+import { whiteboardSaved, noCategory } from "./helpers";
 
 /**
  * The stamps tray v0 (owner, Edges round item 6; src/stamps/). Fresh
@@ -67,13 +67,16 @@ test("add from the selection, a pasted and a dropped picture; place by click (wh
   await openTray(page);
   await expect(tray(page)).toContainText("Select something");
   await page.getByTestId("stamps-add-selection").click();
+  await noCategory(page);
   await expect(stickers(page)).toHaveCount(1);
 
   // Paste (the pointer over the tray) and drop.
   await stickers(page).first().hover();
   await pictureInto(page, "paste");
+  await noCategory(page);
   await expect(stickers(page)).toHaveCount(2);
   await pictureInto(page, "drop");
+  await noCategory(page);
   await expect(stickers(page)).toHaveCount(3);
 
   // Click: a copy where the pointer last was on the page.
@@ -137,6 +140,7 @@ test("the tray is in the backup file and comes back with a restore into a fresh 
   await labelledBox(page);
   await openTray(page);
   await page.getByTestId("stamps-add-selection").click();
+  await noCategory(page);
   await expect(stickers(page)).toHaveCount(1);
   await page.goto("/backup/");
   const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Save a backup" }).click()]);
@@ -167,6 +171,7 @@ test("no slowdown with 50 stickers: opening the tray and zooming the page with i
   // 50 stickers (set up: one added, then copied in the tray's store).
   await openTray(page);
   await page.getByTestId("stamps-add-selection").click();
+  await noCategory(page);
   await expect(stickers(page)).toHaveCount(1);
 
   const measure = async () => {
@@ -217,6 +222,7 @@ test("no slowdown with 50 stickers: opening the tray and zooming the page with i
   const empty = await measure();
 
   await page.getByTestId("stamps-add-selection").click();
+  await noCategory(page);
   await expect(stickers(page)).toHaveCount(1);
   await page.evaluate(async () => {
     const db: IDBDatabase = await new Promise((r) => { const o = indexedDB.open("gauntlet-stamps", 1); o.onsuccess = () => r(o.result); });
@@ -340,12 +346,14 @@ test("GT-114: right-click a picture that is not selected: \"Add to stamps\" is f
   await expect(stamp).toHaveCount(1);
   expect(await page.evaluate(() => (window as any).editor.getSelectedShapeIds())).toEqual(["shape:pic"]);
   await stamp.click();
+  await noCategory(page);
   await expect(stickers(page)).toHaveCount(1);
   await expect(stickers(page).locator("img")).toBeVisible();
 
   await page.locator('[data-shape-id="shape:words"]').click({ button: "right" });
   await expect(stamp).toHaveCount(1);
   await stamp.click();
+  await noCategory(page);
   await expect(stickers(page)).toHaveCount(2);
 
   // nothing under the pointer: nothing to make a stamp of

@@ -29,7 +29,7 @@
 }
 .gs-tray-add:disabled { opacity: 0.5; }
 .gs-tray-empty { color: #8a8a96; padding: 4px 2px; }
-.gs-tray-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; overflow-y: auto; }
+.gs-tray-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; overflow: hidden auto; }
 .gs-stamp {
   position: relative;
   aspect-ratio: 1;
@@ -65,3 +65,105 @@
 .gs-today-label { font-size: 10px; color: #8a8a96; text-transform: uppercase; letter-spacing: 0.04em; }
 .gs-today-date { font-size: 14px; font-weight: 600; color: #e3e3e8; }
 .gs-today-ghost { display: grid; place-items: center; width: auto; height: auto; padding: 4px 8px; border-radius: 6px; background: #232a3a; color: #e3e3e8; font-weight: 600; }
+.gs-tray-all { height: 26px; margin-bottom: 6px; font: inherit; }
+
+/* GT-120: "Which category?" (AskCategory.tsx), and the chips. */
+.gs-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.gs-chips-ask { max-height: 170px; margin: 2px 0 6px; overflow: hidden auto; }
+.gw-pop .gs-chip,
+.gs-chip {
+  display: block;
+  max-width: 180px;
+  padding: 4px 10px;
+  overflow: hidden;
+  border: 1px solid #3a3946;
+  border-radius: 999px;
+  background: #232329;
+  color: #e3e3e8;
+  font: 13px/1.3 system-ui, sans-serif;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.gs-chip:hover { background: #363541; }
+.gw-pop .gs-chip[aria-pressed="true"],
+.gs-chip[aria-pressed="true"] { border-color: #a8a5ff; background: #403e6a; color: #fff; }
+.gs-ask-new { display: flex; gap: 4px; }
+.gw-pop .gs-ask-ok { flex: none; background: #403e6a; color: #e0dfff; }
+.gw-pop .gs-ask-ok:disabled { opacity: 0.5; }
+.gw-pop .gs-delete { color: #ff8383; }
+
+/* GT-120: the library (StampLibrary.tsx): over the page, with some page left around it to drag a stamp to. */
+.gs-library { pointer-events: auto; color: #e3e3e8; font: 13px/1.3 system-ui, sans-serif; }
+.gs-library-back { position: fixed; inset: 0; background: rgb(0 0 0 / 0.45); }
+.gs-library-panel {
+  position: fixed;
+  top: 60px;
+  bottom: 60px;
+  left: 50%;
+  width: min(1000px, calc(100vw - 96px));
+  margin-left: calc(min(1000px, 100vw - 96px) / -2);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+/* a stamp taken off the panel: all of the page is there to put it on */
+.gs-library[data-out] { pointer-events: none; }
+.gs-library[data-out] .gs-library-back,
+.gs-library[data-out] .gs-library-panel { opacity: 0; pointer-events: none; }
+.gs-library-head { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid #2e2e36; }
+.gs-library-head b { font-size: 15px; white-space: nowrap; }
+.gs-library-head .gw-search { flex: 1; min-width: 0; margin: 0; }
+.gs-library-head .gs-tray-add { flex: none; background: #403e6a; }
+.gs-library-close { flex: none; width: 30px; height: 30px; font-size: 20px; line-height: 1; }
+.gs-library-body { display: flex; flex: 1; min-height: 0; }
+.gs-library-nav { flex: none; width: 190px; box-sizing: border-box; padding: 8px; overflow: hidden auto; overscroll-behavior: contain; border-right: 1px solid #2e2e36; }
+.gs-library-go { position: relative; display: flex; border-radius: 6px; }
+.gs-library-go > button:first-child { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 28px 0 8px; font: inherit; text-align: left; }
+.gs-library-go span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gs-library-go small { color: #8a8a96; font-size: 12px; }
+.gs-library-go-more { position: absolute; top: 4px; right: 2px; width: 22px; height: 24px; padding: 0; opacity: 0; }
+.gs-library-go:hover .gs-library-go-more,
+.gs-library-go-more:focus-visible { opacity: 1; }
+.gs-library-list { flex: 1; min-width: 0; padding: 4px 14px 14px; overflow: hidden auto; overscroll-behavior: contain; }
+.gs-library-list section { padding: 4px; border-radius: 8px; }
+.gs-library-list h3 { margin: 8px 0; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.gs-library-empty { margin: 4px 0 10px; color: #8a8a96; }
+.gs-library-grid { display: grid; grid-template-columns: repeat(auto-fill, 120px); gap: 10px; }
+.gs-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 120px;
+  height: 120px;
+  padding: 6px;
+  border-radius: 8px;
+  background: #1b1b1f;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  /* hundreds of them: only the ones in view are drawn */
+  content-visibility: auto;
+  contain-intrinsic-size: 120px 120px;
+}
+.gs-tile:hover { background: #2e2d39; }
+.gs-tile-pic { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; }
+.gs-tile-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: scale-down; pointer-events: none; }
+.gs-tile-name { overflow: hidden; margin-top: 3px; color: #c8c8d0; font-size: 12px; line-height: 15px; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+.gauntlet-island .gs-tile-pin,
+.gauntlet-island .gs-tile-more { position: absolute; top: 3px; width: 24px; height: 24px; padding: 0; background: #2e2d39; font-size: 13px; line-height: 1; opacity: 0; }
+.gs-tile-pin { left: 3px; }
+.gs-tile-more { right: 3px; }
+.gauntlet-island .gs-tile:hover .gs-tile-pin,
+.gauntlet-island .gs-tile:hover .gs-tile-more,
+.gauntlet-island .gs-tile button:focus-visible { opacity: 1; }
+.gauntlet-island .gs-tile-pin[aria-pressed="true"] { background: #403e6a; opacity: 1; }
+/* where a dragged stamp would go */
+.gs-tile[data-drop="before"] { box-shadow: -4px 0 0 -1px #a8a5ff; }
+.gs-tile[data-drop="after"] { box-shadow: 4px 0 0 -1px #a8a5ff; }
+.gs-library [data-drop="in"] { background: #403e6a; }
+.gs-library-ghost { position: fixed; top: 0; left: 0; width: 80px; height: 80px; display: none; opacity: 0.85; pointer-events: none; }
+.gs-library-ghost[data-on] { display: block; }
+.gs-library-ghost img { width: 100%; height: 100%; object-fit: scale-down; }

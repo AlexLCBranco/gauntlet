@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-24
+- GT-120 — Stamps: categories, pins and a big library
+  A new stamp asks for its category (or goes to "Unsorted"), and "All stamps" opens a big panel with every stamp under its category: pin, name, move, search or delete them there, click one to put it on the page, or drag it there.
 - GT-119 — Rosters: say why you marked a player
   After you mark a player Questionable, Out or Playing, "Why…" in his menu takes a short reason (or one click on "Twitter" or "Rest spot"): it stands after the mark in Full, shows when the mouse is on the mark in Small, and is on the Injuries widget too; taking the mark off removes it.
 - GT-111 — Angle card: moneyline, the edge, or both, on a game board
