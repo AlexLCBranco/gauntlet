@@ -21,6 +21,7 @@ No version numbers here: gauntlet's package.json stays 0.1.0, so entries go unde
   They waited 4 minutes each for a button that had moved into calendarkit's Share menu; now they pass, in about 15 seconds.
 - GT-118 — The full check is one command with a time limit that fits it
   `npm run e2e:all` runs every test once, in fixed parts that each have their own time limit, and says how many minutes it took.
+- Full checks that wait stand in line, first come first served; a session the build runner started goes first (`scripts/full-check.mjs`, backlogkit BL-77)
 - Only one full check runs on the PC at a time: a second one waits its turn (`scripts/full-check.mjs`, backlogkit BL-76)
 
 ## 2026-12-22
