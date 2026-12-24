@@ -70,6 +70,23 @@ Blocked: waits for rotationkit RK-48
 **Tests:** e2e with a saved copy of the kit and its data: add each of the three, change the player, resize to 60% and hover a stint; reload keeps them; with the kit unreachable the old picture shows with its mark; a page with none loads no kit file.
 **Estimate:** build ~90 min · suite ~10 min
 
+### GT-95 — Game board: the season series in the game bar, and a box you can pin
+**In short:** A game board's bar always shows which game of the season series this is and who leads, with one small square a game; a click pins the full series box on the board until you close it.
+**Batch:** T
+**Why (owner):** 2026-12-21: "the matchups would be very important normally this is the 4th game between them and i think it deserves a fixed spot on the screen here but since brunson aint playing theres a huge chunk of shit that wont matter". 2026-12-24, on calendarkit's season-series pop-up ("DEN – GSW · 4 meetings · GSW leads 2–0", one square a game): "i think this thing should be always on the screen on individual game boards or maybe like a clickable widget that cdan stay on screen gimme some options". Given three options in chat, he took Claude chat's pick: "3 ok to ur suggestion" (always in the bar, and a click pins the big one).
+**Read (Claude chat):** the picture he means is calendarkit's own pop-up (`src/slate/series.tsx` in that repo, already in the Slate kit this repo installs), not a new drawing. The game bar is `src/games/GameBar.tsx`, 72 px high (GT-72). Not checked: whether the bar has the room at his window size (about 1900 wide).
+**What:**
+1. In the game bar, always: "Game 3 of 4 · GSW leads 2–0" and one small square per game of the series, a played one in its winner's colour with the winner's letters, tonight's outlined, one to come grey. "First game between them this season." when there is none before. The bar stays 72 px and nothing in it is cut: if the words do not fit at 1900 wide, the squares stay and the words go to the hover; say in the report which it was.
+2. Hover on it: calendarkit's full series pop-up, as on the Slate.
+3. A click pins that pop-up as a small box on the board: it can be dragged, stays where it was put on every page of that board, and stays after a reload, until its ✕. One per board. It is not a thing on the page: it is not in a copied or saved picture and the marquee does not pick it.
+4. In the pinned box, under the games, one plain line per player marked Out on the rosters (GT-81): "Brunson played all 3" or "Brunson played 1 of 3", so he sees how much the earlier games still say. From Hoop Rotations' team file (the server answer of GT-81); no roster or no file: the line is not drawn, never a guess. Checked on 2026-12-21: 7 Nov Knicks 109-97 in Cleveland, 11 Nov Cavaliers 115-107 in New York, 25 Nov Knicks 121-102 in New York; Brunson played in all three.
+5. Each game in the box opens that game on Hoop Rotations, as the squares do on the Slate today.
+6. The placed "Series" widget this item used to be is not built: the bar and the box take its place. GT-98's row of one-click widgets leaves "Series" out.
+
+Claude chat's addition, not the owner's words on 2026-12-24: part 4 (it was in this item since 2026-12-21 and in the pick as written here, but the chat's short list did not spell it out). Say so in the report.
+**Tests:** unit from a saved schedule and team file: the lead line and squares for a 2–0 series with two to come; the first-meeting text; the "played" line. e2e: a game board's bar shows the squares at 1920 wide and is 72 px high; hover shows the pop-up; a click pins it, a drag moves it, a reload keeps it, ✕ removes it; never on the main whiteboard.
+**Estimate:** build ~75 min · suite ~10 min
+
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 ### GT-18 — Arrows attach to one card
@@ -94,15 +111,6 @@ answering, don't build: put a `Blocked:` note with this question.
 - Links to watch a game are not in it: no source is known (I-21).
 **Tests:** unit from saved team files: the 8 games and 3-5 for Brunson; two players ticked = only games neither played. e2e: add from a roster with one Out player; untick; a game line opens Hoop Rotations' game address (caught, not followed).
 
-### GT-95 — "Series" widget: this season's games between the two teams
-**In short:** A small widget lists this season's earlier games between the two teams and says which of tonight's missing players played in them.
-**Why (owner, 2026-12-21):** "the matchups would be very important normally this is the 4th game between them and i think it deserves a fixed spot on the screen here but since brunson aint playing theres a huge chunk of shit that wont matter". The widget is Claude chat's proposal; the owner has not said "go". Where its fixed spot is (in the game bar or on the page) is for him to say when he does.
-**What:** one line on top, "Knicks lead 2-1"; then each earlier game: day, score, where ("7 Nov · Knicks 109-97 · in Cleveland"), each opening that game on Hoop Rotations. Under the list, one plain line per player marked Out on the rosters (GT-81): "Brunson played all 3" or "Brunson played 1 of 3", so he sees at once how much the earlier games still say.
-- From Hoop Rotations' team file (the server answer of GT-81). Checked on 2026-12-21: 7 Nov Knicks 109-97 in Cleveland, 11 Nov Cavaliers 115-107 in New York, 25 Nov Knicks 121-102 in New York; Brunson played in all three.
-**Owner, 2026-12-24, on calendarkit's season-series pop-up ("DEN – GSW · 4 meetings · GSW leads 2–0", one square a game):** "i think this thing should be always on the screen on individual game boards or maybe like a clickable widget that cdan stay on screen gimme some options". So he wants it on game boards, and the picture he means is calendarkit's own pop-up (`src/slate/series.tsx` there, already in the Slate kit this repo installs), not a new drawing.
-**Open question, asked in chat on 2026-12-24, not answered yet:** where it lives. The options given: (A) always in the game bar: "Game 3 of 4 · GSW leads 2–0" and four small squares, tonight's outlined; hover opens calendarkit's full pop-up. (B) a "Series" button in the bar like "Slate" (GT-108): hover shows the pop-up, a click pins it as a small box that can be dragged and stays on every page of the board until closed. (C) the widget of this item, placed on the page, with the "Brunson played 2 of 3" line. Claude chat's pick: A and B together (the squares in the bar, a click pins the big one), the "played" line inside the pinned box. Not checked: whether the 72 px bar has the room for A at his window size. If the owner says "go" without picking, don't build: put a `Blocked:` note with this question.
-**Tests:** unit from a saved team file: the three games, the lead line, the "played" line. e2e: on a game board with and without earlier games ("First game between them this season.").
-
 ### GT-96 — "Last night" widget: did a team on a back-to-back rest its main players
 **In short:** For a team playing the second night in a row, a small widget shows each main player's minutes last night next to his usual minutes.
 **Why (owner, 2026-12-21):** "cavaliers are on the second night of a b2b inside a 6in9 did they prepare for this game by managing their main guys last game". The widget is Claude chat's proposal; the owner has not said "go".
@@ -120,7 +128,7 @@ answering, don't build: put a `Blocked:` note with this question.
 ### GT-98 — Empty game board: one-click widgets for this game
 **In short:** An empty page of a game board shows a short row of widgets to add for that game in one click.
 **Why (owner, 2026-12-21, on a new game board being only the bar and an empty page):** "yeah im open to suggestions here too man i get thi (img 1) and thats it"; later "i think it should be a bunch of possible widgets depending on the search and we only gonna get this right after a big sample size". No fixed first page is laid out (I-22). This row is Claude chat's suggestion; the owner has not said "go".
-**What:** on a game board's page with nothing on it, a quiet row in the middle: "Rosters", "Bets on this game", "Lines", "Stat card", and each widget for a game board that exists when this is built (Play check, Without, Series, Last night). A click puts that widget on the page for this game and the row goes away; it is back only while the page is empty. It is never shown on the main whiteboard.
+**What:** on a game board's page with nothing on it, a quiet row in the middle: "Rosters", "Bets on this game", "Lines", "Stat card", and each widget for a game board that exists when this is built (Play check, Without, Last night; not Series: GT-95 put it in the game bar). A click puts that widget on the page for this game and the row goes away; it is back only while the page is empty. It is never shown on the main whiteboard.
 **Tests:** e2e: the row on an empty game-board page; one click adds the widget for the board's game; gone once the page has anything; back after the page is emptied; never on the main whiteboard.
 
 ### GT-99 — Rosters after the game: minutes each player really played
