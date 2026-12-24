@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { canRename, categoryOf, deleteCategory, EMPTY_SHELF, isTaken, putNextTo, readShelf, renameCategory, sections, toCategory, typedCategory, withName, withoutStamp, withPin, type Shelf } from "./shelf";
+import { canRename, categoryOf, deleteCategory, EMPTY_SHELF, isTaken, putNextTo, quickRow, readShelf, renameCategory, sections, toCategory, typedCategory, withName, withoutStamp, withPin, withUse, type Shelf } from "./shelf";
 
 const ids = ["a", "b", "c"];
 const view = (s: Shelf, search?: string) => Object.fromEntries(sections(ids, s, search).map((x) => [x.title, x.ids]));
@@ -67,5 +67,21 @@ describe("GT-120: stamps in categories, with names and pins", () => {
     expect(putNextTo(ids, "a", "b", true)).toEqual(["b", "a", "c"]);
     expect(putNextTo(ids, "a", null)).toEqual(["b", "c", "a"]);
     expect(putNextTo(ids, "b", "b")).toEqual(ids);
+  });
+});
+
+describe("GT-121: the quick tray's row", () => {
+  it("pinned first, in the owner's order, whatever was used; then the last used; then the newest", () => {
+    const s = withUse(withPin(withPin(EMPTY_SHELF, "c"), "a"), ["b"], 5);
+    expect(quickRow(["a", "b", "c", "d", "e"], s, s.of, 8)).toEqual(["c", "a", "b", "e", "d"]);
+    expect(quickRow(["a", "b", "c", "d", "e"], s, s.of, 3)).toEqual(["c", "a", "b"]);
+    const later = withUse(withUse(s, ["a"], 8), ["d"], 9);
+    expect(quickRow(["a", "b", "c", "d", "e"], later, later.of, 8)).toEqual(["c", "a", "d", "b", "e"]);
+  });
+  it("while the tray is open a use moves nothing; one added meanwhile comes in first", () => {
+    const s = withUse(withUse(EMPTY_SHELF, ["a"], 1), ["b"], 2);
+    const now = withUse(withUse(s, ["a"], 3), ["n"], 4);
+    expect(quickRow(["a", "b"], now, s.of, 8)).toEqual(["b", "a"]);
+    expect(quickRow(["a", "b", "n"], now, s.of, 8)).toEqual(["n", "b", "a"]);
   });
 });

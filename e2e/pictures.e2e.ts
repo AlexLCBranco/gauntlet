@@ -90,9 +90,9 @@ test.describe("pictures", () => {
     const sticker = page.getByTestId("stamps-tray").getByTestId("stamp");
     await expect(sticker).toHaveCount(1);
     const before = await page.evaluate(() => (window as any).editor.getCurrentPageShapes().length);
-    await page.mouse.move(400, 600);
     await sticker.click();
     await page.mouse.move(1000, 700);
+    await page.keyboard.press("y");
     await sticker.click();
     await expect.poll(() => page.evaluate(() => (window as any).editor.getCurrentPageShapes().length)).toBe(before + 2);
     await assetsStored(page);
@@ -221,7 +221,6 @@ test.describe("pictures", () => {
     await expect.poll(async () => (await tray()).hasDataUrl).toBe(false);
     expect(await tray()).toMatchObject({ pictures: 1, thumb: true });
     expect((await tray()).chars).toBeLessThan(oldChars / 2);
-    await page.mouse.move(700, 600);
     await sticker.click();
     await assetsStored(page);
     await expect.poll(() => drawn(page), { timeout: 15_000 }).toEqual([400]);

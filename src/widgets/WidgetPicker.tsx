@@ -49,7 +49,7 @@ export function trackPointerOverPage(editor: Editor): () => void {
     // all under .tlui-layout) nor on a picker or dialog of ours.
     const t = e.target instanceof Element ? e.target : null;
     lastClient = { x: e.clientX, y: e.clientY };
-    overPage = !!t && editor.getContainer().contains(t) && !t.closest(".tlui-layout, .gw-picker, .gb-picker, .gs-tray, [role='menu'], [role='dialog']");
+    overPage = !!t && editor.getContainer().contains(t) && !t.closest(".tlui-layout, .gw-picker, .gb-picker, [role='menu'], [role='dialog']");
     if (overPage) lastOnPage = { ...lastClient };
   };
   window.addEventListener("pointermove", move, true);

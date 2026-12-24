@@ -5,7 +5,7 @@ import { InLayer } from "../slate/popLayer";
 import { Pop } from "../widgets/Pop";
 import { addSelectionAndAsk, CategoryChoice } from "./AskCategory";
 import { dropPoint, pressTile, putDown, usePicturesInto } from "./put";
-import { canRename, categoryAt, categoryOf, deleteCategory, keyOf, NAME_MAX, renameCategory, sections, toCategory, withName, withoutPin, withPin } from "./shelf";
+import { canRename, categoryAt, categoryOf, deleteCategory, NAME_MAX, renameCategory, sections, toCategory, withName, withoutPin, withPin } from "./shelf";
 import { changeShelf, deleteStamp, loadStamps, moveStamp, shelf, stamps, type Stamp } from "./store";
 import "./stamps.css";
 
@@ -348,6 +348,3 @@ function Library({ at, section }: { at: { x: number; y: number }; section?: stri
     </InLayer>
   );
 }
-
-/** The section of a category ("" is Unsorted), for `showLibrary`. */
-export { keyOf as sectionOf };

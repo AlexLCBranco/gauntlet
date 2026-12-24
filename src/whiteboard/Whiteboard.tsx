@@ -149,7 +149,7 @@ const overrides: TLUiOverrides = {
       if (own) tools[id] = { ...own, onSelect: (source) => (editor.getCurrentToolId() === MARKUP_TOOL ? startMarkup(editor, id) : own.onSelect(source)) };
     }
     tools.widgets = widgetsToolItem(editor);
-    tools.stamps = stampsToolItem();
+    tools.stamps = stampsToolItem(editor);
     tools.board = boardToolItem(editor);
     tools.map = mapToolItem(editor);
     // The Slate button asks which Slate (NBA, Football, both): src/slate/SlateKinds.tsx.

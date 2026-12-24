@@ -121,6 +121,16 @@ export function deleteCategory(shelf: Shelf, category: string): Shelf {
   return { ...shelf, categories: shelf.categories.filter((c) => c !== category), last: shelf.last === category ? "" : shelf.last, of };
 }
 
+/** GT-121: the quick tray's row: the pinned ones in the owner's order, then the last ones used (one never used: the
+    newest first). `used`: when each was last used, as it was when the tray opened, so no tile moves under the mouse. */
+export function quickRow(ids: readonly string[], shelf: Shelf, used: Shelf["of"], max: number): string[] {
+  const there = new Set(ids);
+  const pins = shelf.pins.filter((id) => there.has(id));
+  const when = (id: string) => (used[id] ?? shelf.of[id])?.used ?? 0;
+  const rest = ids.filter((id) => !pins.includes(id)).reverse().sort((a, b) => when(b) - when(a));
+  return [...pins, ...rest].slice(0, max);
+}
+
 /** A part of the library: the pinned ones, a category's, or the unsorted. */
 export interface Section {
   /** "pinned", "unsorted", or "in:" and the category. */

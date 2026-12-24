@@ -50,20 +50,6 @@ Blocked: waits for bettracker BT-184
 **Tests:** unit: the lit cell for the four outcomes. e2e with saved copies: a finished game, click Yes, the cell lights and the answer is sent; the saved board shows the answered card.
 **Estimate:** build ~30 min · suite ~5 min
 
-### GT-121 — Stamps: a small quick tray where the mouse is
-**In short:** Y opens a small tray right at the mouse, with your pinned and last used stamps and the categories.
-**Batch:** P
-**Why (owner, 2026-12-23):** "there should be a quick little trey with most used stamps and categories"; pinned by him then the last ones used, in place of a row the app picks ("ok"); where it opens: "no idea yet what do u suggest", then "ok" to at the mouse.
-**What:**
-- It replaces today's tray. Y opens it at the pointer; the toolbar's Stamps button opens it under the button. Near an edge it moves so that all of it is on the page.
-- One row of tiles (about 64px, up to 8): "Today", then the pinned stamps in the owner's order, then the last ones used that are not pinned. The app never reorders the pinned ones.
-- Under the row, the categories as chips: a click shows that category's stamps in the row; when there are more than fit, "See all" opens the library (GT-120) on that category.
-- "All stamps" opens the library.
-- A click on a stamp puts it where the pointer was when the tray opened, and the tray closes. Shift + click keeps it open for more. A drag puts it where it is let go. Esc or a click elsewhere closes it.
-- No sideways scrollbar; nothing cut.
-**Tests:** e2e: Y at a point, click a pinned stamp: it lands at that point and the tray is gone; Shift + click twice leaves two stamps and the tray open; opened near the right edge, the whole tray is inside the page; a category chip changes the row.
-**Estimate:** build ~60–75 min · suite ~5 min
-
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 ### GT-18 — Arrows attach to one card

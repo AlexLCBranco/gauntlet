@@ -5,6 +5,7 @@ HANDOFF.md keeps only what is still open.
 
 ## From HANDOFF (2026-12-24)
 
+- GT-115 BUILT (2026-12-24): a new Bets widget is drawn at 85% (NEW_BETS, src/bets/fitWidget.ts) and marked meta `small`: narrow columns (subgrid) and 188 px cards, by CSS over bettracker's kit, which names its parts data-testid / data-col (src/bets/bets.css, "GT-115"): a kit row with a 7th column needs that CSS changed. One from before (no mark) keeps its width, with the low lines. e2e/betslayout.e2e.ts.
 - GT-116 BUILT (2026-12-24): "Aa" in the text bar = src/text/switchCase.ts (changes the letters; the style panel's Aa / AA / aa only shows them so). e2e/textcolor.e2e.ts.
 - GT-114 BUILT (2026-12-24): "Add to stamps" (src/whiteboard/ContextMenu.tsx), in the menu's first group when only pictures are picked. e2e/stamps.e2e.ts.
 - GT-109 DONE 2026-12-24 (a new Slate: 3 columns, page wide, under the toolbar: src/slate/wide.ts, meta `wide` until its first cards are drawn; the size remembered per kind is gone; a day of 1-2 games keeps 3-column card size; e2e/slatekinds.e2e.ts)
