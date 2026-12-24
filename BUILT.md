@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-24
+- GT-114 — Right-click: "Add to stamps"
+  Right-click a picture and "Add to stamps" is at the top of the menu (on other things a little lower); it puts a copy in the stamps tray. It was called "Add to tray".
 - GT-109 — A new Slate starts at 3 columns, as wide as the page, right under the toolbar
   Any Slate you add fills the page from left to right in 3 columns, just under the toolbar; Slates already on your pages stay as they are.
 - GT-108 — Game board: a button with the night's whole slate

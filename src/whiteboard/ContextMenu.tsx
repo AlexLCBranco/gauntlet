@@ -4,34 +4,40 @@ import { LinkMenuItems } from "../links/LinkMenuItems";
 import { addSelection } from "../stamps/store";
 import { WidgetMenuItems } from "../widgets/rightClick";
 
-/** "Add to tray" (the stamps tray, Edges round item 6): what is selected
-    becomes a sticker. */
-function TrayMenuItem() {
+/** "Add to stamps" (the stamps tray, Edges round item 6; its name and place: GT-114): what is selected becomes a
+    sticker. */
+function StampMenuItem() {
   const editor = useEditor();
-  const any = useValue("anything selected", () => editor.getSelectedShapeIds().length > 0, [editor]);
-  if (!any) return null;
-  return (
-    <TldrawUiMenuGroup id="gauntlet-tray">
-      <TldrawUiMenuItem id="add-to-tray" label={"Add to tray" as never} onSelect={() => void addSelection(editor)} />
-    </TldrawUiMenuGroup>
-  );
+  return <TldrawUiMenuItem id="add-to-stamps" label={"Add to stamps" as never} onSelect={() => void addSelection(editor)} />;
 }
 
 /** tldraw's right-click menu with Group and Ungroup first, as in
     Excalidraw (owner, toolbar rework step 4): tldraw has them only inside
     its Edit submenu. Each shows only when it applies. Then the item's link
     (src/links/; owner, 2026-10-23). A live widget's own items stand on top
-    (GT-84, src/widgets/rightClick.tsx). */
+    (GT-84, src/widgets/rightClick.tsx). On a picture "Add to stamps" is in the
+    first group; on anything else it comes after the link. */
 export function ContextMenu(props: TLUiContextMenuProps) {
+  const editor = useEditor();
+  const picked = useValue("what can be a stamp", () => {
+    const all = editor.getSelectedShapes();
+    if (!all.length) return null;
+    return all.every((s) => s.type === "image") ? "pictures" : "things";
+  }, [editor]);
   return (
     <DefaultContextMenu {...props}>
       <WidgetMenuItems />
       <TldrawUiMenuGroup id="gauntlet-group">
+        {picked === "pictures" && <StampMenuItem />}
         <GroupMenuItem />
         <UngroupMenuItem />
       </TldrawUiMenuGroup>
       <LinkMenuItems />
-      <TrayMenuItem />
+      {picked === "things" && (
+        <TldrawUiMenuGroup id="gauntlet-stamps">
+          <StampMenuItem />
+        </TldrawUiMenuGroup>
+      )}
       <DefaultContextMenuContent />
     </DefaultContextMenu>
   );

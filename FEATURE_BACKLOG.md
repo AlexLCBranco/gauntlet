@@ -70,15 +70,6 @@ Blocked: waits for bettracker BT-184
 **Tests:** unit: the lit cell for the four outcomes. e2e with saved copies: a finished game, click Yes, the cell lights and the answer is sent; the saved board shows the answered card.
 **Estimate:** build ~30 min · suite ~5 min
 
-### GT-114 — Right-click: "Add to stamps"
-**In short:** The right-click entry that makes a stamp is called "Add to stamps" instead of "Add to tray".
-**Batch:** N
-**Why (owner, 2026-12-23, on a pasted picture):** "right clicking on an image hasb to have add to stamps as an option".
-**Read in the code (Claude chat):** it exists: right-click on anything selected has "Add to tray" (`src/whiteboard/ContextMenu.tsx`), which makes a stamp of it. The owner did not find it under that name.
-**What:** Rename the entry to "Add to stamps" and, on a picture, put it in the first group of the menu. Check it shows when a picture is right-clicked without being selected first (the click should select it); fix if not.
-**Tests:** e2e: right-click an unselected picture, "Add to stamps" is there, a click puts it in the stamps tray.
-**Estimate:** build ~10 min · suite ~5 min
-
 ### GT-115 — Bets widget: much smaller, in rows and in cards
 **In short:** A Bets widget arrives small enough to sit beside other things on the page, in both its views.
 **Batch:** N

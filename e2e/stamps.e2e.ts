@@ -320,3 +320,36 @@ test("GT-3: just before midnight in São Paulo it is still that day there (alrea
   await tray(page).getByTestId("stamp-today").click();
   await expect.poll(async () => (await texts(page)).map((x) => x.text)).toEqual(["4/11"]);
 });
+
+test("GT-114: right-click a picture that is not selected: \"Add to stamps\" is first in the menu, and a click puts the picture in the tray; on a text it is there too", async ({ page }) => {
+  await open(page);
+  await page.evaluate((b64) => {
+    const e = (window as any).editor;
+    e.createAssets([{ id: "asset:pic", type: "image", typeName: "asset", props: { name: "logo.png", src: `data:image/png;base64,${b64}`, w: 8, h: 8, mimeType: "image/png", isAnimated: false }, meta: {} }]);
+    e.createShape({ id: "shape:pic", type: "image", x: 300, y: 300, props: { assetId: "asset:pic", w: 200, h: 150 } });
+    e.createShape({ id: "shape:words", type: "text", x: 700, y: 300, props: { richText: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "Lakers" }] }] } } });
+    e.selectNone();
+  }, PNG);
+  await openTray(page);
+  await expect(stickers(page)).toHaveCount(0);
+  const menu = page.getByTestId("context-menu");
+  const stamp = menu.getByRole("menuitem", { name: "Add to stamps" });
+
+  await page.locator('[data-shape-id="shape:pic"]').click({ button: "right" });
+  await expect(menu.getByRole("menuitem").first()).toHaveText("Add to stamps");
+  await expect(stamp).toHaveCount(1);
+  expect(await page.evaluate(() => (window as any).editor.getSelectedShapeIds())).toEqual(["shape:pic"]);
+  await stamp.click();
+  await expect(stickers(page)).toHaveCount(1);
+  await expect(stickers(page).locator("img")).toBeVisible();
+
+  await page.locator('[data-shape-id="shape:words"]').click({ button: "right" });
+  await expect(stamp).toHaveCount(1);
+  await stamp.click();
+  await expect(stickers(page)).toHaveCount(2);
+
+  // nothing under the pointer: nothing to make a stamp of
+  await page.mouse.click(900, 700, { button: "right" });
+  await expect(menu).toBeVisible();
+  await expect(stamp).toHaveCount(0);
+});

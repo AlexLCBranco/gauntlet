@@ -10,7 +10,7 @@ import "./stamps.css";
 // closed by its toolbar button (key Y). A click on a sticker puts a copy
 // where the pointer last was on the page (else the middle of the view); a
 // drag puts it where it is let go. "+ Add selection" (or right-click →
-// "Add to tray") keeps what is selected; a picture pasted or dropped onto
+// "Add to stamps") keeps what is selected; a picture pasted or dropped onto
 // the tray becomes a sticker. × deletes; drag within the tray reorders.
 
 export const trayOpen = atom("stamps tray open", false);
