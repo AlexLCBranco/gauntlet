@@ -1,19 +1,20 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEventHandler, type ReactNode } from "react";
 import {
-  Box,
   DefaultRichTextToolbarContent,
   TldrawUiButtonIcon,
-  TldrawUiContextualToolbar,
+  TldrawUiToolbar,
   TldrawUiToolbarButton,
   preventDefault,
   track,
   useEditor,
+  usePassThroughWheelEvents,
   useValue,
   type TiptapEditor,
 } from "tldraw";
 
 import { checkUrl } from "../links/url";
 import { ColorRow } from "../style/ColorRow";
+import { placeBar } from "./barPlace";
 import { cleanColor } from "./textColor";
 import "../style/style-panel.css";
 import "./textBar.css";
@@ -29,52 +30,71 @@ import "./textBar.css";
 // link field is not exported, so the bar itself is rebuilt here from
 // tldraw's exported parts (as its DefaultRichTextToolbar does it), with a
 // link field of the whiteboard's own (http and https only, ../links/url.ts).
+//
+// GT-102: tldraw places its bar right over the picked words, so on a text of
+// more than one line it lay on the lines above them. This one is placed by
+// ./barPlace.ts, outside the whole text box, and is not in the page at all
+// while the mouse button is down on the whiteboard.
 
 type Mode = "buttons" | "link" | "colour";
 
 export const TextBar = track(function TextBar() {
   const editor = useEditor();
   const textEditor = useValue("text editor", () => editor.getRichTextEditor(), [editor]);
+  const pressed = usePressedOnCanvas();
   if (editor.getInstanceState().isCoarsePointer || !textEditor) return null;
-  return <Bar textEditor={textEditor} />;
+  return <Bar textEditor={textEditor} pressed={pressed} />;
 });
 
-function Bar({ textEditor }: { textEditor: TiptapEditor }) {
+/** The mouse button is down, and went down on the whiteboard (not on a bar or panel over it). */
+function usePressedOnCanvas() {
+  const [pressed, setPressed] = useState(false);
+  useEffect(() => {
+    const down = (e: PointerEvent) => {
+      if (e.button === 0 && e.target instanceof Element && e.target.closest(".tl-canvas")) setPressed(true);
+    };
+    const up = () => setPressed(false);
+    // A button let go outside the window, or at the end of dragging picked words, sends no pointerup.
+    const move = (e: PointerEvent) => {
+      if (!(e.buttons & 1)) up();
+    };
+    window.addEventListener("pointerdown", down, true);
+    window.addEventListener("pointerup", up, true);
+    window.addEventListener("pointermove", move, true);
+    window.addEventListener("dragend", up, true);
+    return () => {
+      window.removeEventListener("pointerdown", down, true);
+      window.removeEventListener("pointerup", up, true);
+      window.removeEventListener("pointermove", move, true);
+      window.removeEventListener("dragend", up, true);
+    };
+  }, []);
+  return pressed;
+}
+
+function Bar({ textEditor, pressed }: { textEditor: TiptapEditor; pressed: boolean }) {
   const editor = useEditor();
   const [mode, setMode] = useState<Mode>("buttons");
-  const [selection, setSelection] = useState<unknown>(null);
   const [, redraw] = useState(0);
-  const last = useRef<Box | undefined>(undefined);
 
   useEffect(() => {
-    const onSelection = () => {
-      setSelection(textEditor.state.selection);
-      setMode("buttons");
-    };
     const onUpdate = () => redraw((n) => n + 1);
+    const onSelection = () => {
+      setMode("buttons");
+      onUpdate();
+    };
     textEditor.on("selectionUpdate", onSelection);
     textEditor.on("update", onUpdate);
-    setSelection(textEditor.state.selection);
     return () => {
       textEditor.off("selectionUpdate", onSelection);
       textEditor.off("update", onUpdate);
     };
   }, [textEditor]);
 
-  const getSelectionBounds = useCallback(() => {
-    // While a field of the bar has the keys, the page's selection is in that
-    // field: the bar stays where it was.
-    if (mode !== "buttons") return last.current;
-    const sel = (editor.getContainer().ownerDocument.defaultView ?? window).getSelection();
-    if (!selection || !sel || sel.rangeCount === 0 || sel.isCollapsed) return;
-    const boxes: Box[] = [];
-    for (let i = 0; i < sel.rangeCount; i++) {
-      const r = sel.getRangeAt(i).getBoundingClientRect();
-      boxes.push(new Box(r.x, r.y, r.width, r.height));
-    }
-    last.current = Box.Common(boxes);
-    return last.current;
-  }, [editor, selection, mode]);
+  // A press in the text closes the bar's link or colour field.
+  useEffect(() => {
+    if (pressed) setMode("buttons");
+  }, [pressed]);
 
   // One undo step per change: while typing, tldraw keeps the whole time in
   // the text as one step; a press on one of the bar's style buttons starts
@@ -89,9 +109,9 @@ function Bar({ textEditor }: { textEditor: TiptapEditor }) {
     textEditor.commands.focus();
   };
 
+  if (pressed || textEditor.isDestroyed || textEditor.state.selection.empty) return null;
   return (
-    <TldrawUiContextualToolbar className="tlui-rich-text__toolbar gk-text-bar" getSelectionBounds={getSelectionBounds} changeOnlyWhenYChanges label="Change the picked words">
-      <div className="gk-text-bar-row" onPointerDownCapture={newStep}>
+    <Placed onPointerDownCapture={newStep}>
       {mode === "link" ? (
         <LinkField textEditor={textEditor} onDone={back} />
       ) : mode === "colour" ? (
@@ -104,8 +124,64 @@ function Bar({ textEditor }: { textEditor: TiptapEditor }) {
           <ColourButton textEditor={textEditor} onOpen={() => setMode("colour")} />
         </>
       )}
-      </div>
-    </TldrawUiContextualToolbar>
+    </Placed>
+  );
+}
+
+/** The bar itself, in tldraw's look, outside the box of the text being typed in. */
+function Placed({ children, onPointerDownCapture }: { children: ReactNode; onPointerDownCapture: PointerEventHandler }) {
+  const editor = useEditor();
+  const ref = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
+  usePassThroughWheelEvents(ref);
+  useLayoutEffect(() => {
+    const el = ref.current!;
+    const measure = () => setSize((was) => (was?.w === el.offsetWidth && was.h === el.offsetHeight ? was : { w: el.offsetWidth, h: el.offsetHeight }));
+    measure();
+    const seen = new ResizeObserver(measure);
+    seen.observe(el);
+    return () => seen.disconnect();
+  }, []);
+
+  const at = useValue(
+    "text bar place",
+    () => {
+      const id = editor.getEditingShapeId();
+      const b = id && editor.getShapePageBounds(id);
+      if (!b || !size) return null;
+      const zoom = editor.getZoomLevel();
+      const from = editor.pageToViewport({ x: b.x, y: b.y });
+      const v = editor.getViewportScreenBounds();
+      const tools = editor.getContainer().querySelector(".gk-toolbar")?.getBoundingClientRect();
+      const words = window.getSelection();
+      const picked = words?.rangeCount ? words.getRangeAt(0).getBoundingClientRect() : null;
+      return placeBar(
+        { x: from.x, y: from.y, w: b.w * zoom, h: b.h * zoom },
+        size,
+        v,
+        tools ? [{ x: tools.x - v.x, y: tools.y - v.y, w: tools.width, h: tools.height }] : [],
+        picked ? picked.y + picked.height / 2 - v.y : 0,
+      );
+    },
+    [editor, size],
+  );
+
+  return (
+    <div
+      ref={ref}
+      className="tlui-contextual-toolbar tlui-rich-text__toolbar gk-text-bar"
+      data-testid="contextual-toolbar"
+      data-visible={!!at}
+      data-interactive={!!at}
+      style={{ transform: at ? `translate(${at.x}px, ${at.y}px)` : undefined }}
+      onPointerDown={editor.markEventAsHandled}
+    >
+      <TldrawUiToolbar orientation="horizontal" className="tlui-menu" label="Change the picked words" tooltipSide="top">
+        <div className="gk-text-bar-row" onPointerDownCapture={onPointerDownCapture}>
+          {children}
+        </div>
+      </TldrawUiToolbar>
+    </div>
   );
 }
 

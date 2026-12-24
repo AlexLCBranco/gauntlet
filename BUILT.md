@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-23
+- GT-102 — The text bar stays out of the way while selecting text
+  The small bar (bold, italic, link, …) is gone while the mouse button is down; when you let go it sits above the whole text box, or below it when there is no room above, never on the words.
 - Fix: a bet's note typed in two quick goes keeps its last words
   Click back into a note right after leaving it and what you add is saved in bettracker too (before, it could end up under the note as "You wrote: …", not saved), and the old text no longer comes back for a while after a save.
 - GT-92 — Play check: every assist (or rebound, steal, block) of one player in a game, to tick off

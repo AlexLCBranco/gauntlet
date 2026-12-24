@@ -192,3 +192,90 @@ test("the PNG export draws the coloured words, and a text from before opens unch
   await page.keyboard.press("Escape");
   await expect.poll(() => redPixels(true)).toBeGreaterThan(50);
 });
+
+test("GT-102: the bar is gone while the mouse picks words, then sits outside the text box", async ({ page }) => {
+  await open(page);
+  const lines = ["the first line of words", "the second line of words", "the third line of words"];
+  const id = await makeText(page, "", { type: "doc", content: lines.map((l) => plain(l).content[0]) });
+  const bar = page.locator(".gk-text-bar");
+  const shape = page.locator(`[data-shape-id="${id}"]`);
+  const box = (await shape.boundingBox())!;
+  const lineY = (n: number) => box.y + (box.height * (n + 0.5)) / 3;
+  const picked = () =>
+    ed(page, (e) => {
+      const t = e.getRichTextEditor();
+      const { from, to } = t.state.selection;
+      return t.state.doc.textBetween(from, to, "|") as string;
+    });
+  const outside = async () => {
+    await expect(bar).toHaveAttribute("data-visible", "true");
+    const [b, t] = [(await bar.boundingBox())!, (await shape.boundingBox())!];
+    expect(b.y + b.height <= t.y || b.y >= t.y + t.height, `bar ${JSON.stringify(b)} on text ${JSON.stringify(t)}`).toBe(true);
+    return b;
+  };
+  /** Picks words with a real drag; the bar must not be in the page until the button is up. */
+  const drag = async (line: number, from: number, to: number) => {
+    await page.mouse.move(box.x + from, lineY(line));
+    await page.mouse.down();
+    await expect(bar).toHaveCount(0);
+    await page.mouse.move(box.x + to, lineY(line), { steps: 8 });
+    await expect.poll(picked).not.toBe("");
+    await page.waitForTimeout(250); // longer than tldraw's bar waited before it came up
+    await expect(bar).toHaveCount(0);
+    await page.mouse.up();
+  };
+
+  await page.mouse.dblclick(box.x + 10, lineY(1));
+  await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest(".ProseMirror"))).toBe(true);
+  await page.mouse.click(box.x + box.width - 4, lineY(2));
+  await expect.poll(picked).toBe("");
+  await expect(bar).toHaveCount(0);
+
+  await drag(1, 4, box.width * 0.6);
+  expect(lines[1]).toContain(await picked());
+  const first = await outside();
+
+  // Shift + arrows: the selection grows, the bar stays put
+  const before = (await picked()).length;
+  await page.keyboard.press("Shift+ArrowRight");
+  await page.keyboard.press("Shift+ArrowDown");
+  await expect.poll(async () => (await picked()).length).toBeGreaterThan(before);
+  expect(await outside()).toEqual(first);
+
+  // the first line, where the bar used to lie after picking on the second
+  await drag(0, 4, box.width * 0.6);
+  const words = await picked();
+  expect(lines[0]).toContain(words);
+  await outside();
+  await page.getByTestId("rich-text.bold").click();
+  await page.getByTestId("rich-text.highlight").click();
+  await expect.poll(async () => (await runs(page, id)).find((r) => r.text === words)?.marks).toEqual(["bold", "highlight"]);
+  await outside();
+  await page.keyboard.press("Delete");
+  await expect.poll(() => runs(page, id)).toEqual([{ text: lines[0]!.replace(words, ""), marks: [] }]);
+  await expect(bar).toHaveCount(0);
+
+  // a double click still held: no bar either
+  await page.mouse.move(box.x + 30, lineY(1));
+  await page.mouse.down();
+  await page.mouse.up();
+  await page.mouse.down({ clickCount: 2 });
+  await expect.poll(picked).not.toBe("");
+  await expect(bar).toHaveCount(0);
+  await page.mouse.up({ clickCount: 2 });
+  await outside();
+});
+
+test("GT-102: with no room above the text, the bar is below it", async ({ page }) => {
+  await open(page);
+  const id = await makeText(page, "one two three four");
+  await ed(page, (e, id: string) => {
+    const v = e.getViewportPageBounds();
+    e.updateShape({ id, type: "text", x: v.center.x - 100, y: v.minY + 70 });
+  }, id);
+  await pickWords(page, id, 2);
+  const bar = page.locator(".gk-text-bar");
+  await expect(bar).toHaveAttribute("data-visible", "true");
+  const [b, t] = [(await bar.boundingBox())!, (await page.locator(`[data-shape-id="${id}"]`).boundingBox())!];
+  expect(b.y).toBeGreaterThanOrEqual(t.y + t.height);
+});
