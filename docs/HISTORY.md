@@ -5,6 +5,7 @@ HANDOFF.md keeps only what is still open.
 
 ## From HANDOFF (2026-12-24)
 
+- GT-114 BUILT (2026-12-24): "Add to stamps" (src/whiteboard/ContextMenu.tsx), in the menu's first group when only pictures are picked. e2e/stamps.e2e.ts.
 - GT-109 DONE 2026-12-24 (a new Slate: 3 columns, page wide, under the toolbar: src/slate/wide.ts, meta `wide` until its first cards are drawn; the size remembered per kind is gone; a day of 1-2 games keeps 3-column card size; e2e/slatekinds.e2e.ts)
 - GT-108 BUILT (2026-12-24): src/games/NightButton.tsx (in GameBar.tsx; hover or click, a portal under the bar, 250 ms to cross from one to the other) and NightList.tsx (lazy: the kit's schedule and the bar's shared odds request; nightLine.ts pure). Scores are left out while this board hides its own, or for a game whose own board hides it. e2e/gameclean.e2e.ts.
 - GT-107 BUILT (2026-12-24): tldraw's own page list already moved pages; new is src/pages/movePages.ts (an after-change handler, in the move's undo step): the names "Page n" stay in their places and the pages move under them (pageOrder.ts, pure), and on the main whiteboard every page gets meta `came` at the first move, so which pages leave for Saved boards still goes by the order they came in (library.ts byArrival; it never went by the page's day). e2e/gamebackup.e2e.ts, keeppages.e2e.ts.

@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-24
+- GT-119 — Rosters: say why you marked a player
+  After you mark a player Questionable, Out or Playing, "Why…" in his menu takes a short reason (or one click on "Twitter" or "Rest spot"): it stands after the mark in Full, shows when the mouse is on the mark in Small, and is on the Injuries widget too; taking the mark off removes it.
 - GT-111 — Angle card: moneyline, the edge, or both, on a game board
   A game board has an "Angle" button: pick the team, write why, and the card shows which bet pays in each of the four outcomes. "ML", "Edge" and "Both" put the bets on your plan in bettracker, and the card shows how each one is doing.
 - GT-117 — A second page for a day says so, and stays on that day

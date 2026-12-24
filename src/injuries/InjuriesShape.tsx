@@ -44,6 +44,7 @@ const line = T.object({
   back: T.string,
   game: T.number,
   mine: T.literal(true).optional(),
+  note: T.string.optional(),
 });
 
 /**

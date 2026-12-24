@@ -1,14 +1,15 @@
-import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from "react";
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useEditor, useValue, type Editor } from "tldraw";
 
 import { fitWidget } from "../bets/fitWidget";
 import { DateBar } from "../slate/DateBar";
 import { getKit, kitReady, subscribeKit } from "../slate/kit";
 import { retrySlateData, useSlateData } from "../slate/SlateWidget";
-import { MARK_TIP, markItems } from "../rosters/markItems";
+import { MARK_TIP, markItems, whyTip } from "../rosters/markItems";
 import { setMark, useDayMarks } from "../rosters/marks";
 import { useButtonPress } from "../rosters/press";
 import { nextMark, triOf, type DayMarks, type LineStatus as RosterStatus } from "../rosters/rosters";
+import { WhyPop } from "../rosters/WhyPop";
 import { slateDateLabel, slateDayOf, stepSlateDate } from "../slate/today";
 import { teamAbbr } from "../stats/espn";
 import { useInExport } from "../whiteboard/exportStyles";
@@ -140,15 +141,24 @@ function Injuries({
   const canMark = !!ownMarks && !inExport;
   const hasLines = view === "ready" || view === "old" || (view === "over" && !!lines);
 
+  /** GT-119: whose "Why…" is open, and where. */
+  const [why, setWhy] = useState<{ player: string; x: number; y: number } | null>(null);
+  const whyLine = why && shown.find((l) => l.id === why.player);
+
   // GT-85: a line's right-click menu, and the widget's
   useRightClick(shape.id, !inExport, {
     thing: (el) => {
-      const player = el.closest<HTMLElement>("[data-player]")?.dataset.player;
+      const row = el.closest<HTMLElement>("[data-player]");
+      const player = row?.dataset.player;
       const l = shown.find((x) => x.id === player);
       if (!l) return null;
       const on = starred(l);
       const items: MenuItem[] = [{ id: "watch", label: on ? "Stop watching" : "Watch", tip: on ? "Take his star away" : "He goes on top, with a star", run: () => setWatched(l, !on) }];
-      if (canMark) items.push(...markItems(date, triOf(l.team), { full: l.full, status: rosterStatus(l), mine: l.mine }));
+      const openWhy = () => {
+        const b = row!.querySelector(".gin-name")!.getBoundingClientRect();
+        setWhy({ player: l.id, x: b.left, y: b.bottom + 4 });
+      };
+      if (canMark) items.push(...markItems(date, triOf(l.team), { full: l.full, status: rosterStatus(l), mine: l.mine }, openWhy));
       return { title: l.full, items };
     },
     widget: () => {
@@ -243,20 +253,27 @@ function Injuries({
                   </span>
                   <span className="gin-status">
                     {canMark ? (
-                      <button type="button" data-do="mark" data-testid="injuries-status" title={`${s.tip} Click to mark ${MARK_TIP[nextMark(rosterStatus(l))]}.`} aria-label={`${l.full}: ${s.word}`}>
+                      <button type="button" data-do="mark" data-testid="injuries-status" title={`${whyTip(l.note)}${s.tip} Click to mark ${MARK_TIP[nextMark(rosterStatus(l))]}.`} aria-label={`${l.full}: ${s.word}`}>
                         {s.word}
                       </button>
                     ) : (
-                      <span title={s.tip}>{s.word}</span>
+                      <span title={whyTip(l.note) + s.tip}>{s.word}</span>
                     )}
                     {l.mine &&
                       (canMark ? (
-                        <button type="button" className="gin-dot" data-do="unmark" data-testid="injuries-dot" title="You set this. Click to go back to what ESPN says." aria-label={`Go back to what ESPN says about ${l.full}`} />
+                        <button type="button" className="gin-dot" data-do="unmark" data-testid="injuries-dot" title={`${whyTip(l.note)}You set this. Click to go back to what ESPN says.`} aria-label={`Go back to what ESPN says about ${l.full}`} />
                       ) : (
-                        <span className="gin-dot" data-testid="injuries-dot" title="You set this." />
+                        <span className="gin-dot" data-testid="injuries-dot" title={`${whyTip(l.note)}You set this.`} />
                       ))}
                   </span>
-                  <span className="gin-why">{l.why}</span>
+                  <span className="gin-why">
+                    {l.why}
+                    {l.note && (
+                      <span className={l.why ? "gin-note gin-after" : "gin-note"} data-testid="injuries-note" title="Why you marked him">
+                        {l.note}
+                      </span>
+                    )}
+                  </span>
                   <span className="gin-at" title="When ESPN last changed it">
                     {now === null ? "" : ago(l.at, now)}
                   </span>
@@ -282,6 +299,7 @@ function Injuries({
       <div className={view === "old" ? "gin-foot gin-old" : "gin-foot"} data-testid="injuries-foot">
         {view === "old" ? "ESPN did not answer. This is the last list it gave." : view === "over" && lines ? "Injuries from ESPN, as they were on this day." : "Injuries from ESPN"}
       </div>
+      {why && whyLine?.mine && canMark && <WhyPop key={why.player} editor={editor} at={why} day={date} full={whyLine.full} note={whyLine.note} close={() => setWhy(null)} testid="injuries-menu-why" />}
       {!readonly && lone && scale > 0 && !inExport && (
         <DateBar editor={editor} id={shape.id} unit="day" step={(dir) => stepInjuries(editor, shape.id, dir)}>
           <button

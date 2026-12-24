@@ -1,13 +1,15 @@
 import { useState } from "react";
 
+import { WHY_TIP } from "./markItems";
 import { MAX_WITHOUT, missing, playerLinks, SEASONS, statmuseUrl, tickedFirst, type Season } from "./links";
 import { nickname, STATUS_WORD, UNDER_MIN, type Line } from "./rosters";
 
 // GT-82: the Rosters widget's small menus, in the layer above the whiteboard, beside the button that opened them
 // (../widgets/Pop.tsx).
 
-/** What a click on a player's name offers; `hide`: GT-83, takes him off the list (none: he can't be hidden here). */
-export function PlayerMenu({ line, team, lines, close, hide }: { line: Line; team: string; lines: readonly Line[]; close: () => void; hide?: () => void }) {
+/** What a click on a player's name offers; `hide`: GT-83, takes him off the list (none: he can't be hidden here);
+    `why`: GT-119, opens "Why…" (none: he is not marked by hand). */
+export function PlayerMenu({ line, team, lines, close, hide, why }: { line: Line; team: string; lines: readonly Line[]; close: () => void; hide?: () => void; why?: () => void }) {
   return (
     <>
       <p>{line.full}</p>
@@ -16,6 +18,11 @@ export function PlayerMenu({ line, team, lines, close, hide }: { line: Line; tea
           {l.label} ↗
         </a>
       ))}
+      {why && (
+        <button type="button" role="menuitem" data-testid="rosters-why" title={WHY_TIP} onClick={why}>
+          Why…
+        </button>
+      )}
       {hide && (
         <button
           type="button"

@@ -1,4 +1,4 @@
-import type { DayMarks } from "../rosters/rosters";
+import type { DayMarks, OwnMark } from "../rosters/rosters";
 import { teamAbbr, TEAMS } from "../stats/espn";
 import { foldName, samePlayer } from "./names";
 
@@ -106,6 +106,8 @@ export interface Line {
   readonly game: number;
   /** GT-86: the status is the owner's own mark, not ESPN's. */
   readonly mine?: true;
+  /** GT-119: why the owner marked him. */
+  readonly note?: string;
 }
 /** A game's two teams, by ESPN's short names. */
 export type Game = readonly [away: string, home: string];
@@ -121,7 +123,7 @@ function withMarks(list: readonly Entry[], own: DayMarks): Entry[] {
     const team = teamAbbr(mark.team) ?? mark.team;
     const same = all.filter((p) => foldName(p.full) === name);
     const p = same.length > 1 ? same.find((x) => x.team === team) : same[0];
-    const line = { team, status: mark.status, at: "", back: "", mine: true as const };
+    const line = { team, status: mark.status, at: "", back: "", mine: true as const, ...(mark.note && { note: mark.note }) };
     // why he is hurt stays, unless he plays; when ESPN changed it and when he is back are ESPN's news, not his mark's
     if (p) all[all.indexOf(p)] = { ...p, ...line, why: mark.status === "playing" ? "" : p.why };
     else if (mark.status !== "playing") all.push({ id: `mark:${name}`, name: shortName(mark.full), full: mark.full, why: "", ...line });
@@ -140,17 +142,19 @@ export function dayLines(players: readonly Injury[], marks: Marks, games: readon
       all
         .filter((p) => p.team === team)
         .sort((a, b) => WORST_FIRST.indexOf(a.status) - WORST_FIRST.indexOf(b.status))
-        .map((p) => ({ id: p.id, team, name: p.name, full: p.full, status: p.status, why: p.why, at: p.at, back: p.back, game, ...(p.mine && { mine: p.mine }) })),
+        .map((p) => ({ id: p.id, team, name: p.name, full: p.full, status: p.status, why: p.why, at: p.at, back: p.back, game, ...(p.mine && { mine: p.mine }), ...(p.note && { note: p.note }) })),
     ),
   );
 }
 
+/** A watched player on no line: marked as playing, with its reason, or on no list. */
+const playingOr = (mark?: OwnMark) => (mark ? { status: "playing" as const, mine: true as const, ...(mark.note && { note: mark.note }) } : { status: "none" as const });
 /** The watched players' lines (one on no list has a line too, when his team plays), and everybody else's. */
 export function splitWatched(lines: readonly Line[], watched: readonly Watched[], games: readonly Game[], own: DayMarks = {}): { top: Line[]; rest: Line[] } {
   const isTop = (l: Line) => watched.some((w) => samePlayer(w, l));
   const extra = watched
     .filter((w, i) => !lines.some((l) => samePlayer(w, l)) && watched.findIndex((x) => samePlayer(x, w)) === i)
-    .map((w): Line => ({ ...w, ...(own[foldName(w.full)] ? { status: "playing", mine: true } : { status: "none" }), why: "", at: "", back: "", game: games.findIndex((g) => g.includes(w.team)) }))
+    .map((w): Line => ({ ...w, ...playingOr(own[foldName(w.full)]), why: "", at: "", back: "", game: games.findIndex((g) => g.includes(w.team)) }))
     .filter((l) => l.game >= 0);
   const top = [...lines.filter(isTop), ...extra].sort((a, b) => a.game - b.game);
   return { top, rest: lines.filter((l) => !isTop(l)) };

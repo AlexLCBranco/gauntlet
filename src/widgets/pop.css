@@ -48,6 +48,16 @@
   margin: 0;
   accent-color: #4ea1ff;
 }
+.gw-pop input.gw-pop-text {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 5px 8px;
+  border: 1px solid #2a2f3a;
+  border-radius: 5px;
+  background: #0f1117;
+  color: #e6e8ec;
+  font: inherit;
+}
 .gw-pop small {
   margin-left: auto;
   color: #9aa3b2;

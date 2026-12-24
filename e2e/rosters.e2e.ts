@@ -149,6 +149,107 @@ test("GT-86: a mark on the Rosters is on the Injuries and back; cleared in one i
   await expect(line(page, "Brunson")).toHaveAttribute("data-status", "out");
 });
 
+test("GT-119: Why…: a reason typed after a mark, kept by a click away; in Full, over the mark in Small, on the Injuries; gone with the mark", async ({ page }) => {
+  await feed(page);
+  await addOnGameBoard(page);
+  await page.evaluate((date) => {
+    const e = (window as any).editor;
+    const r = e.getCurrentPageShapes().find((s: any) => s.type === "rosters");
+    e.createShape({ id: "shape:inj", type: "injuries", x: r.x + r.props.w + 60, y: r.y, props: { date, scale: 1 } });
+    e.selectNone();
+    e.zoomToFit();
+  }, DAY);
+  const inj = page.getByTestId("injuries-widget");
+  const hurt = (name: string) => inj.getByTestId("injuries-line").filter({ hasText: name });
+  await expect(inj).toHaveAttribute("data-state", "ready", { timeout: 20_000 });
+  const hart = line(page, "Hart");
+  const pop = page.getByTestId("rosters-menu-why");
+  const text = page.getByTestId("why-text");
+
+  // nothing to say why about before he is marked by hand
+  await hart.getByTestId("rosters-name").click();
+  await expect(page.getByTestId("rosters-hide")).toBeVisible();
+  await expect(page.getByTestId("rosters-why")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+
+  await hart.getByTestId("rosters-status").click();
+  await hart.getByTestId("rosters-name").click();
+  await page.getByTestId("rosters-why").click();
+  await expect(text).toBeFocused();
+  // letters are the field's, not the whiteboard's keys
+  await page.keyboard.type("spare spot");
+  await page.mouse.click(60, 900);
+  await expect(pop).toHaveCount(0);
+  expect(await marks(page)).toEqual({ [DAY]: { "josh hart": { status: "questionable", full: "Josh Hart", team: "NYK", note: "spare spot" } } });
+  expect((await shapes(page)).length).toBe(1);
+
+  // Small: only over the mark; the Injuries: on his line
+  await expect(hart.getByTestId("rosters-note")).toHaveCount(0);
+  await expect(hart.getByTestId("rosters-status")).toHaveAttribute("title", /^Why: spare spot\n/);
+  await expect(hurt("J. Hart").getByTestId("injuries-note")).toHaveText("spare spot");
+
+  // Full: after the mark; a long one takes more lines and is never cut
+  await w(page).getByTestId("rosters-size").click();
+  await expect(hart.getByTestId("rosters-note")).toHaveText("spare spot");
+  const [pill, note] = [await box(hart.locator(".gro-pill")), await box(hart.getByTestId("rosters-note"))];
+  expect(note.x).toBeGreaterThanOrEqual(pill.x + pill.width);
+  const long = "a 3in4 where the 1st and 3rd game are tv games and the 2nd one is a forgettable one";
+  await hart.getByTestId("rosters-name").click({ button: "right" });
+  await page.getByTestId("thing-why").click();
+  await expect(text).toHaveValue("spare spot");
+  await text.fill(long);
+  await page.getByTestId("why-rest").click();
+  await expect(text).toHaveValue(`${long}, Rest spot`);
+  await page.keyboard.press("Enter");
+  await expect(pop).toHaveCount(0);
+  for (const l of [hart.getByTestId("rosters-note"), hurt("J. Hart").getByTestId("injuries-note")]) {
+    await expect(l).toHaveText(`${long}, Rest spot`);
+    const fit = await l.evaluate((e) => ({ lines: (e as HTMLElement).offsetHeight / 16, cut: e.scrollWidth > (e as HTMLElement).offsetWidth, row: e.closest<HTMLElement>("[data-player]")!.offsetHeight - (e as HTMLElement).offsetHeight }));
+    expect(fit.lines).toBeGreaterThan(1.5);
+    expect(fit.cut).toBe(false);
+    expect(fit.row).toBeGreaterThanOrEqual(0);
+  }
+  await noScroll(page);
+
+  // from the Injuries, with a quick pick; another status keeps it
+  await hurt("J. Hart").locator(".gin-name").click({ button: "right" });
+  await page.getByTestId("thing-why").click();
+  await expect(page.getByTestId("injuries-menu-why")).toBeVisible();
+  await text.fill("");
+  await page.getByTestId("why-twitter").click();
+  await page.keyboard.press("Escape");
+  await expect(hart.getByTestId("rosters-note")).toHaveText("Twitter");
+  await hurt("J. Hart").getByTestId("injuries-status").click();
+  await expect(hart).toHaveAttribute("data-status", "out");
+  await expect(hart.getByTestId("rosters-note")).toHaveText("Twitter");
+
+  await whiteboardSaved(page, GAME_DB);
+  await page.reload();
+  await expect(hart.getByTestId("rosters-note")).toHaveText("Twitter", { timeout: 20_000 });
+  await expect(hurt("J. Hart").getByTestId("injuries-note")).toHaveText("Twitter", { timeout: 20_000 });
+
+  // the mark goes, and the reason with it: marked again, it has none
+  await hart.getByTestId("rosters-dot").click();
+  await expect(hart.getByTestId("rosters-note")).toHaveCount(0);
+  await expect(hurt("J. Hart")).toHaveCount(0);
+  await hart.getByTestId("rosters-status").click();
+  await expect(hart.getByTestId("rosters-dot")).toBeVisible();
+  await expect(hart.getByTestId("rosters-note")).toHaveCount(0);
+
+  // a started roster keeps the reason it had, and can't be changed
+  await hart.getByTestId("rosters-name").click();
+  await page.getByTestId("rosters-why").click();
+  await page.getByTestId("why-twitter").click();
+  await page.keyboard.press("Enter");
+  const tip = (await shapes(page))[0].props.tip as number;
+  await page.clock.fastForward(tip - BEFORE.getTime() + 60_000);
+  await expect(w(page)).toHaveAttribute("data-state", "kept");
+  await expect(hart.getByTestId("rosters-note")).toHaveText("Twitter");
+  await hart.getByTestId("rosters-name").click();
+  await expect(page.getByTestId("rosters-menu-player")).toBeVisible();
+  await expect(page.getByTestId("rosters-why")).toHaveCount(0);
+});
+
 test("from the start on it stays as it was and asks nothing", async ({ page }) => {
   const f = await feed(page);
   await addOnGameBoard(page);

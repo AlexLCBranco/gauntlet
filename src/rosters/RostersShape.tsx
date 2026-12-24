@@ -45,6 +45,7 @@ const line = T.object({
   status: T.literalEnum("", "out", "doubtful", "questionable", "probable", "maybe"),
   why: T.string,
   mine: T.boolean,
+  note: T.string.optional(),
 });
 
 /**

@@ -82,9 +82,33 @@ export interface OwnMark {
   readonly full: string;
   /** The NBA's short name of his team. */
   readonly team: string;
+  /** GT-119: why he marked him, in his own words. It goes when the mark goes. */
+  readonly note?: string;
 }
 /** A day's marks, by the player's folded name. */
 export type DayMarks = Readonly<Record<string, OwnMark>>;
+
+/** The day's marks with this player marked; null: his mark taken off, and its reason with it. Another status keeps the reason. */
+export function withMark(marks: DayMarks, team: string, full: string, status: Mark | null): DayMarks {
+  const { [foldName(full)]: was, ...others } = marks;
+  return status ? { ...others, [foldName(full)]: { status, full, team, ...(was?.note && { note: was.note }) } } : others;
+}
+/** The day's marks with the reason of a player's mark; "": none. No mark, no reason. */
+export function withNote(marks: DayMarks, full: string, text: string): DayMarks {
+  const mark = marks[foldName(full)];
+  if (!mark) return marks;
+  const { note: _was, ...rest } = mark;
+  const note = text.trim();
+  return { ...marks, [foldName(full)]: note ? { ...rest, note } : rest };
+}
+/** The reasons one click writes. */
+export const QUICK_WHY = ["Twitter", "Rest spot"] as const;
+/** A quick reason goes after what is typed already, once. */
+export function withPick(text: string, pick: string): string {
+  const t = text.trim();
+  if (!t) return pick;
+  return t.toLowerCase().includes(pick.toLowerCase()) ? t : `${t}, ${pick}`;
+}
 
 /** What a line shows: "" = he plays. ESPN's in-between words ("Doubtful", "Maybe") stay as ESPN says them. */
 export type LineStatus = "" | Status;
@@ -101,6 +125,8 @@ export interface Line extends Player {
   readonly why: string;
   /** The status is the owner's, not the list's. */
   readonly mine: boolean;
+  /** GT-119: why the owner marked him; missing: he did not say. */
+  readonly note?: string;
 }
 
 /** One team's lines, in minutes order, whoever is Out at the end. */
@@ -109,7 +135,7 @@ export function teamLines(roster: Roster, injuries: readonly Injury[], marks: Da
     const hurt = injuryOf(p, roster.team, injuries);
     const mark = marks[foldName(p.full)];
     const status: LineStatus = mark ? (mark.status === "playing" ? "" : mark.status) : (hurt?.status ?? "");
-    return { id: p.id, name: p.name, full: p.full, gp: p.gp, min: p.min, status, why: status ? (hurt?.why ?? "") : "", mine: !!mark };
+    return { id: p.id, name: p.name, full: p.full, gp: p.gp, min: p.min, status, why: status ? (hurt?.why ?? "") : "", mine: !!mark, ...(mark?.note && { note: mark.note }) };
   });
   return [...lines.filter((l) => l.status !== "out"), ...lines.filter((l) => l.status === "out")];
 }

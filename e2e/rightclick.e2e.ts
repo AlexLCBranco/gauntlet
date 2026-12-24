@@ -247,7 +247,7 @@ test("Injuries: the rules of a right-click; Watch and Stop watching; the widget'
   await items(page).filter({ hasText: "Out" }).click();
   await expect(of("E. Mobley")).toHaveAttribute("data-status", "out");
   await rightClick(page, of("E. Mobley"));
-  await expect(items(page)).toHaveText(["Stop watching", "Playing", "Questionable", "Out", "Back to the list's"]);
+  await expect(items(page)).toHaveText(["Stop watching", "Playing", "Questionable", "Out", "Why…", "Back to the list's"]);
   await items(page).last().click();
   await expect(of("E. Mobley")).toHaveAttribute("data-status", "questionable");
   await rightClick(page, of("E. Mobley"));

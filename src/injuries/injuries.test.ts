@@ -37,6 +37,14 @@ describe("GT-86: the owner's marks over ESPN's list", () => {
     const [hart] = dayLines([], NO_MARKS, GAMES, T, mark("Josh Hart", "out"));
     expect([hart!.name, hart!.game]).toEqual(["J. Hart", 0]);
   });
+  it("GT-119: the reason is on his line: one on ESPN's list, one on no list, and a watched one who plays", () => {
+    const why = (full: string, status: "playing" | "out") => ({ [full.toLowerCase()]: { status, full, team: "NYK", note: "Twitter" } });
+    const notes = (own: Parameters<typeof dayLines>[4]) => dayLines(list, NO_MARKS, GAMES, T, own).map((l) => [l.full, l.note]);
+    expect(notes(why("Jalen Brunson", "out"))).toEqual([["Jalen Brunson", "Twitter"]]);
+    expect(notes(why("Josh Hart", "out"))).toEqual([["Jalen Brunson", undefined], ["Josh Hart", "Twitter"]]);
+    const own = why("Josh Hart", "playing");
+    expect(splitWatched(dayLines(list, NO_MARKS, GAMES, T, own), [{ id: "77", name: "J. Hart", full: "Josh Hart", team: "NY" }], GAMES, own).top.map((l) => l.note)).toEqual(["Twitter"]);
+  });
   it("two of one name: the mark is for the one on its team; his own mark is never New", () => {
     const two = [...list, { ...p("2", "DAL"), full: "Jalen Brunson" }];
     expect(said(mark("Jalen Brunson", "questionable"), two).map((l) => l[2])).toEqual(["questionable", "out"]);

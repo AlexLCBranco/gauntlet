@@ -70,7 +70,7 @@
   grid-column: 1 / -1;
   grid-template-columns: subgrid;
   align-items: center;
-  height: 22px;
+  min-height: 22px;
   white-space: nowrap;
 }
 /* the whole line, its gaps too: a right-click anywhere on it is the player's (GT-85) */
@@ -141,6 +141,22 @@
 .gin-row[data-status="playing"] .gin-status,
 .gin-row[data-status="back"] .gin-status {
   color: #4ade80;
+}
+.gin-why {
+  display: flex;
+  align-items: baseline;
+}
+/* GT-119: why the owner marked him, after ESPN's own reason; a long one takes more lines, never "…" */
+.gin-note {
+  max-width: 200px;
+  color: #c3c9d4;
+  font-size: 12px;
+  line-height: 16px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.gin-after {
+  margin-left: 6px;
 }
 .gin-msg {
   display: flex;

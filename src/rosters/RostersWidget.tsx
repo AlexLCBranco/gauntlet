@@ -11,7 +11,7 @@ import { slateDayOf } from "../slate/today";
 import { useInExport } from "../whiteboard/exportStyles";
 import { Pop } from "../widgets/Pop";
 import { useRightClick, type MenuItem } from "../widgets/rightClick";
-import { MARK_TIP, markItems } from "./markItems";
+import { MARK_TIP, markItems, whyTip } from "./markItems";
 import { setMark, useDayMarks } from "./marks";
 import { useButtonPress } from "./press";
 import { askRoster, useRoster } from "./rosterData";
@@ -20,6 +20,7 @@ import { missing, playerLinks } from "./links";
 import { PlayerMenu, WidgetMenu, WithoutMenu } from "./RosterMenus";
 import { asOf, nextMark, nickname, rosterKey, seasonOf, STATUS_WORD, teamColor, teamLines, UNDER_MIN, underMin, type Line } from "./rosters";
 import { ROSTERS_TYPE, type RostersShape } from "./RostersShape";
+import { WhyPop } from "./WhyPop";
 import "./rosters.css";
 
 // GT-81: the Rosters widget's content. Live until the game starts: the teams and the start are the schedule's, the
@@ -171,7 +172,7 @@ function Rosters({
   const content = useRef<HTMLDivElement>(null);
   const { scale, full } = shape.props;
   /** The menu that is open (GT-82), beside `button`. */
-  const [menu, setMenu] = useState<{ kind: "player" | "without" | "widget"; side?: string; player?: number; button: HTMLElement } | null>(null);
+  const [menu, setMenu] = useState<{ kind: "player" | "why" | "without" | "widget"; side?: string; player?: number; button: HTMLElement } | null>(null);
   const close = () => setMenu(null);
   const drawn = !!away || (!!message && !message.endsWith("…"));
 
@@ -207,7 +208,7 @@ function Rosters({
       const items: MenuItem[] = playerLinks(l, s.team, s.lines).map((x) => ({ id: x.id, label: x.label, href: x.url }));
       if (markDay && s.off.includes(l)) items.push({ id: "show", label: "Show", tip: `Put ${l.name} back on the list`, apart: true, run: () => setHidden(s.team, [l.id], false) });
       else if (markDay) {
-        items.push(...markItems(markDay, s.team, l));
+        items.push(...markItems(markDay, s.team, l, () => setMenu({ kind: "why", side: s.side, player: l.id, button: row!.querySelector<HTMLElement>(".gro-name")! })));
         items.push({ id: "hide", label: "Hide", tip: `Take ${l.name} off every ${nickname(s.team)} roster until you bring him back`, apart: true, run: () => setHidden(s.team, [l.id], true) });
       }
       return { title: l.full, items };
@@ -306,9 +307,10 @@ function Rosters({
           <WidgetMenu left={underLeft} hideUnder={hideUnder} close={close} />
         </Pop>
       )}
-      {menu && menuSide && !inExport && (menu.kind === "without" || menuLine) && (
+      {menu?.kind === "why" && markDay && menuLine?.mine && !inExport && <WhyPop key={menuLine.id} editor={editor} button={menu.button} day={markDay} full={menuLine.full} note={menuLine.note} close={close} testid="rosters-menu-why" />}
+      {menu && menu.kind !== "why" && menuSide && !inExport && (menu.kind === "without" || menuLine) && (
         <Pop key={`${menu.kind} ${menu.side} ${menu.player}`} editor={editor} button={menu.button} close={close} label={menuLine?.full ?? "Stats without"} testid={`rosters-menu-${menu.kind}`}>
-          {menuLine ? <PlayerMenu line={menuLine} team={menuSide.team} lines={menuSide.lines} close={close} hide={markDay && menuSide.lines.includes(menuLine) ? () => setHidden(menuSide.team, [menuLine.id], true) : undefined} /> : <WithoutMenu team={menuSide.team} lines={menuSide.lines} close={close} />}
+          {menuLine ? <PlayerMenu line={menuLine} team={menuSide.team} lines={menuSide.lines} close={close} why={markDay && menuLine.mine ? () => setMenu({ ...menu, kind: "why" }) : undefined} hide={markDay && menuSide.lines.includes(menuLine) ? () => setHidden(menuSide.team, [menuLine.id], true) : undefined} /> : <WithoutMenu team={menuSide.team} lines={menuSide.lines} close={close} />}
         </Pop>
       )}
     </div>
@@ -317,7 +319,7 @@ function Rosters({
 
 function PlayerLine({ line: l, side, full, cut, canMark, hidden }: { line: Line; side: string; full: boolean; cut: boolean; canMark: boolean; hidden?: boolean }) {
   const word = STATUS_WORD(l.status);
-  const tip = l.status ? STATUS[l.status].tip : "He plays.";
+  const tip = whyTip(l.note) + (l.status ? STATUS[l.status].tip : "He plays.");
   const pill = (
     <span className="gro-pill">
       {word}
@@ -327,7 +329,7 @@ function PlayerLine({ line: l, side, full, cut, canMark, hidden }: { line: Line;
   return (
     <>
       {cut && <div className="gro-cut" data-testid="rosters-cut" />}
-      <div className="gro-row" data-testid="rosters-line" data-side={side} data-player={l.id} data-status={l.status || "playing"} data-mine={l.mine || undefined} data-hidden={hidden || undefined}>
+      <div className="gro-row" data-testid="rosters-line" data-side={side} data-player={l.id} data-status={l.status || "playing"} data-mine={l.mine || undefined} data-why={(full && !!l.note) || undefined} data-hidden={hidden || undefined}>
         <button type="button" className="gro-name" data-do="menu" data-testid="rosters-name" title={`${l.full}: open his stats`}>
           {full ? l.full : l.name}
         </button>
@@ -339,20 +341,25 @@ function PlayerLine({ line: l, side, full, cut, canMark, hidden }: { line: Line;
           )}
           {!hidden && l.mine &&
             (canMark ? (
-              <button type="button" className="gro-dot" data-do="unmark" data-testid="rosters-dot" title="You set this. Click to go back to what ESPN says." aria-label={`Go back to what ESPN says about ${l.full}`} />
+              <button type="button" className="gro-dot" data-do="unmark" data-testid="rosters-dot" title={`${whyTip(l.note)}You set this. Click to go back to what ESPN says.`} aria-label={`Go back to what ESPN says about ${l.full}`} />
             ) : (
-              <span className="gro-dot" data-testid="rosters-dot" title="You set this." />
+              <span className="gro-dot" data-testid="rosters-dot" title={`${whyTip(l.note)}You set this.`} />
             ))}
           {hidden ? null : canMark ? (
             <button type="button" className="gro-mark" data-do="mark" data-testid="rosters-status" title={`${tip} Click to mark ${MARK_TIP[nextMark(l.status)]}.`} aria-label={`${l.full}: ${word}`}>
               {pill}
             </button>
           ) : (
-            l.status && (
+            (l.status || (full && l.note)) && (
               <span className="gro-mark" data-testid="rosters-status" title={tip}>
                 {pill}
               </span>
             )
+          )}
+          {full && !hidden && l.note && (
+            <span className="gro-note" data-testid="rosters-note">
+              {l.note}
+            </span>
           )}
         </span>
         {full && <span className="gro-num">{l.gp === 1 ? "1 game" : `${l.gp} games`}</span>}

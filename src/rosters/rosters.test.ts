@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { Injury } from "../injuries/injuries";
 import { foldName } from "../injuries/names";
 import { TEAMS } from "../stats/espn";
-import { asOf, injuryOf, nextMark, nickname, seasonOf, teamLines, triOf, usableRoster, type DayMarks, type Roster } from "./rosters";
+import { asOf, injuryOf, nextMark, nickname, seasonOf, teamLines, triOf, usableRoster, withMark, withNote, withPick, type DayMarks, type Roster } from "./rosters";
 
 const p = (id: number, full: string, min: number, gp = 10) => ({ id, name: full.split(" ").at(-1)!, full, gp, min });
 const nyk: Roster = { api: 1, season: "2026-27", team: "NYK", stamp: "s", players: [p(1, "Jalen Brunson", 35.3), p(2, "Karl-Anthony Towns", 32.9), p(3, "Pacôme Dadiet", 9.1), p(4, "New Guy", 0, 0)] };
@@ -35,6 +35,27 @@ describe("GT-81: the lines", () => {
   });
   it("a click goes Playing → Questionable → Out → Playing; ESPN's in-between words go to Out", () => {
     expect([nextMark(""), nextMark("questionable"), nextMark("out"), nextMark("doubtful"), nextMark("maybe")]).toEqual(["questionable", "out", "playing", "out", "out"]);
+  });
+});
+
+describe("GT-119: why he is marked", () => {
+  const marked = withMark({}, "NYK", "Jalen Brunson", "questionable");
+  const why = withNote(marked, "Jalen Brunson", "  spare spot, 3in4 ");
+  it("the reason is saved with its mark, is on his line, and goes when the mark goes", () => {
+    expect(why).toEqual({ "jalen brunson": { status: "questionable", full: "Jalen Brunson", team: "NYK", note: "spare spot, 3in4" } });
+    expect(teamLines(nyk, [], why).map((l) => l.note)).toEqual(["spare spot, 3in4", undefined, undefined, undefined]);
+    const off = withMark(why, "NYK", "Jalen Brunson", null);
+    expect(off).toEqual({});
+    // marked again later: no old reason
+    expect(withMark(off, "NYK", "Jalen Brunson", "out")["jalen brunson"]).not.toHaveProperty("note");
+  });
+  it("another status keeps the reason; an emptied one is gone; no mark, no reason", () => {
+    expect(withMark(why, "NYK", "Jalen Brunson", "out")["jalen brunson"]).toMatchObject({ status: "out", note: "spare spot, 3in4" });
+    expect(withNote(why, "Jalen Brunson", " ")).toEqual(marked);
+    expect(withNote({}, "Jalen Brunson", "Twitter")).toEqual({});
+  });
+  it("a quick reason goes after what is typed, once", () => {
+    expect([withPick("", "Twitter"), withPick("Shams said it", "Twitter"), withPick("twitter", "Twitter")]).toEqual(["Twitter", "Shams said it, Twitter", "twitter"]);
   });
 });
 
