@@ -14,7 +14,7 @@ ideas"), so the owner's Claude chat can read it without a paste.
 - Now and then: notescroll 124 failed once in the full check, then passed 3 of 3 alone. perf 266 (hover speed with 3 Slates, known unsteady) read 30 ms, limit 25; not run again. It measures the main whiteboard, which has none of this.
 - Went wrong: the first test run stopped at the build (a type error in the new unit test, fixed). A copy of calendarkit's build (v1.218.2) was used, because that repo has unfinished edits.
 - Ideas added: none. To judge by hand: only the look and feel of the box.
-- Batches still waiting: K (GT-110), blocked until calendarkit CK-170.
+- Batches still waiting: K (GT-110). It can be built now: calendarkit CK-170 shipped (v1.215.0).
 - Tests: unit ✓, e2e and speed 737 of 750 ✓, full check 45 min, live ✓ (Nuggets @ Warriors: "Game 3 of 4 · GSW leads 2–0").
 
 ## 2026-12-25 — Batch S: GT-124
