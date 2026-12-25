@@ -25,6 +25,38 @@ Blocked: waits for calendarkit CK-170
 **Tests:** e2e with saved copies: hover the away team's name in the game bar, the strip shows 7 games with this one in the middle; same on a Slate card at 60% size.
 **Estimate:** build ~15–25 min · suite ~5 min
 
+### GT-125 — Stats card: "Change" opens the Stats window with this card's choices
+**In short:** A stats card has a "Change" button that reopens the Stats window filled in with everything you picked, to change it or to add a second card from it.
+**Batch:** L
+**Why (owner, 2026-12-25, in Claude chat, on the Murray vs Warriors card and the Stats window):** "there should be a button inside the widget where i get to get everything that i selected from the widget on the second screen cause lets say i wanted the same widget but with steals now i would have to re type everything in the search".
+**What:**
+1. "Change" in the card's title line (beside refresh) and in its right-click menu opens the Stats window with this card's answers: what to see, player or team, without which player, against which team, how many games or all season, and the numbers picked.
+2. Two buttons there: "Change this card" (the card is redrawn in place, same spot and size, one undo step) and "Add as a new card" (this one stays, the new one lands beside it).
+3. Cancel changes nothing. A card saved before this item opens the window with what its question can still tell.
+
+**Not confirmed by the owner (Claude chat chose; say so in the report):** the second button, "Add as a new card".
+**Tests:** unit: a card's question fills every field of the window and comes back unchanged. e2e with saved ESPN copies: Change, add steals, "Change this card" shows STL in place; "Add as a new card" leaves two cards; undo.
+**Estimate:** build ~35 min · suite ~5 min
+
+### GT-126 — "Your bets" on a game: a ladder being played says "Lives" in blue
+**In short:** In a game's "Your bets" list, a ladder that is still alive says "Lives" in blue instead of nothing.
+**Batch:** L
+Blocked: waits for bettracker BT-228
+**Why (owner, 2026-12-25, in Claude chat, on the list where "Ladder ×2 3.43 H$ 3.495,04" had no word after it):** "ladder should say 'lives' in blue".
+**Read in the code (Claude chat, 2026-12-25):** `src/bets/gameBets.ts` gives an open bet an empty result; BT-228 makes bettracker's answer say "Lives" (tone "alive") for a playing ladder, and "Dead" and "Cashed <amount>".
+**What:** Show the pill bettracker sends for a ladder: "Lives" in blue while played, "Dead" in red, "Cashed <amount>" as cash-outs are drawn. Other open bets stay as today. Same on a saved board and in the right-click list.
+**Tests:** unit on `gameBets` with a saved answer holding a living, a dead and a cashed ladder; e2e: the blue "Lives" on the Slate's list.
+**Estimate:** build ~15–20 min · suite ~5 min
+
+### GT-127 — Rotation widgets look made for the whiteboard
+**In short:** A rotation widget on the whiteboard is readable at the size it lands, with its own compact look instead of a shrunken copy of the website.
+**Batch:** L
+Blocked: waits for rotationkit RK-49
+**Why (owner, 2026-12-25, in Claude chat, on a player's bars widget drawn small and unreadable on a page):** "doesnt work in a gauntlet setting it has to look differently than the website".
+**What:** Take rotationkit with RK-49. The three widgets (GT-124) land at a size where their text reads at 100% zoom on a 1900 x 870 page, keep that look when resized (the content scales with the widget, as the Slate does), and the kept picture (shown when Hoop Rotations does not answer) is of the new look. Pop-ups follow the widget's size (GT-39).
+**Tests:** e2e with saved copies: a new player widget's smallest text is at least 11 px tall on screen at 100% zoom @size; resized to half, everything is still inside the frame; the kept picture after a refresh.
+**Estimate:** build ~20–30 min · suite ~5 min
+
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 ### GT-18 — Arrows attach to one card
