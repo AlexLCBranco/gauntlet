@@ -3,6 +3,19 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-25 — Batch R: GT-123
+
+- Built: GT-123 (bettracker BT-202 had shipped, v0.262.0). In "Which ladder?" the ladders still going come first. Under them "Finished" opens the ones that are over, newest first, with result and last day, and a search box finds older ones by pick or name. With no ladder going, the finished ones show at once.
+- Choices to know: the search looks only in the finished ladders. The newest 50 show; a line says how many older ones there are. With no ladder at all it says "You have no ladders yet."
+- Fixed on the way: ladder 197, on the failing list, expected 3 rows; since bettracker BT-205 there are 5.
+- Failing, known before: bets 40, edges 211, gamebets 216, slate 995, slatepin 64, slateseries 39, sportslate 236, perf 63 and 429.
+- New failures, the same without GT-123: slatehover 525 and savedboards 158 (the streak pop-up does not open; probably calendarkit CK-178, v1.218.0, not live yet: its new day squares open over the card), textcolor 287 (the Aa button in a note; the PC was very busy). Causes not proven.
+- Now and then: gamenotes 111 and stamps 440 failed once in the full check, then 3 of 3 alone.
+- Went wrong: one test run did not start, because bettracker's server did not come up while another session was editing bettracker. After that a clean copy of its main was used. For calendarkit a copy of its build (v1.218.0) was used.
+- Ideas added: none. To judge by hand: nothing.
+- Batches still waiting: K (GT-110), S (GT-124) and T (GT-95). All three can be built now.
+- Tests: unit 504 ✓, e2e and speed 723 of 737 ✓, full check 47 min.
+
 ## 2026-12-25 — Batch I: GT-103
 
 - Built: GT-103 (calendarkit CK-165 had shipped, v1.210.0). A Slate game's little menu has NBA.com, and Hoop Rotations once the game is over. Player props and the injury links are gone.
