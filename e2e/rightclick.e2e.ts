@@ -167,6 +167,7 @@ for (const kind of ["nba", "nba+football"] as const)
     const labels = await items(page).allTextContents();
     expect(labels[0]).toBe("Both schedules ↗");
     expect(labels.slice(-2)).toEqual(["Board", "Hart over 7.5 rebounds · 1.50 · R$ 10,00 ↗"]);
+    expect(labels.slice(1, -2)).toEqual(["NBA.com ↗"]); // GT-103; the game is not over
     // no pop-up of a chip under or beside the open menu
     const chip = await box(card.locator("[data-game-links]"));
     await page.mouse.move(chip.x - 30, chip.y);

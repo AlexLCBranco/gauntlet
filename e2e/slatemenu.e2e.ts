@@ -4,9 +4,9 @@ import { expect, test, type BrowserContext, type Locator, type Page } from "./te
  * GT-24, the game's menu button, a small down arrow (calendarkit CK-47, CK-119): every NBA card on the
  * whiteboard has calendarkit's own game button, on the NBA Slate and on the
  * NBA + Football Slate (notes hidden or on show). Pointing at it opens
- * calendarkit's little window of links (player props, each team's injuries,
- * the official injury report) in the page's one popup layer; a link opens in
- * a new tab; a pan closes the window; a drag from the button still moves the
+ * calendarkit's little window of links to that very game (GT-103, calendarkit
+ * CK-165: Hoop Rotations once it is over, and NBA.com) in the page's one popup
+ * layer; a link opens in a new tab; a pan closes the window; a drag from the button still moves the
  * Slate. On a very cold game the button is "❄" and the window says how cold.
  */
 
@@ -41,23 +41,23 @@ const EMPTY = { x: 1700, y: 950 };
 
 /** The pages the window's links lead to: none is really opened. */
 const noOutside = (context: BrowserContext) =>
-  Promise.all(["https://www.espn.com/**", "https://sportsbook.fanduel.com/**", "https://official.nba.com/**"].map((u) => context.route(u, (r) => r.fulfill({ contentType: "text/html", body: "<title>out</title>" }))));
+  Promise.all(["https://www.nba.com/**", "https://rotationkit.vercel.app/**"].map((u) => context.route(u, (r) => r.fulfill({ contentType: "text/html", body: "<title>out</title>" }))));
 
 /** An NBA + Football Slate of `date` on the left and the NBA Slate of the same night on the right. */
-async function open(page: Page, date: string, mixProps: object = {}) {
+async function open(page: Page, date: string, now = `${date}T15:00:00Z`) {
   await page.route("**/football/api/day**", (r) => r.fulfill({ status: 404, body: "" }));
   await page.route("**/calendar/api/odds**", (r) => r.fulfill({ status: 404, body: "" }));
-  await page.clock.install({ time: new Date(`${date}T15:00:00Z`) });
+  await page.clock.install({ time: new Date(now) });
   await page.goto("/");
   await page.waitForFunction(() => "editor" in window);
   await expect(page.getByTestId("sheet")).toBeVisible();
   await page.evaluate(
-    ({ date, mixProps }) => {
+    ({ date }) => {
       const e = (window as any).editor;
-      e.createShape({ id: "shape:mix", type: "sport-slate", x: 40, y: 110, props: { date, sports: "nba+football", scale: 0.4, ...mixProps }, meta: { corner: true } });
+      e.createShape({ id: "shape:mix", type: "sport-slate", x: 40, y: 110, props: { date, sports: "nba+football", scale: 0.4 }, meta: { corner: true } });
       e.createShape({ id: "shape:nba", type: "calendarkit-slate", x: 1000, y: 110, props: { date, scale: 0.4 }, meta: { corner: true } });
     },
-    { date, mixProps },
+    { date },
   );
   await expect(mix(page)).toHaveAttribute("data-state", "ready", { timeout: 30_000 });
   await expect(single(page)).toHaveAttribute("data-state", "ready", { timeout: 30_000 });
@@ -78,8 +78,10 @@ async function hover(page: Page, l: Locator) {
 const selected = (page: Page) => page.evaluate(() => (window as any).editor.getSelectedShapeIds() as string[]);
 const shapeAt = (page: Page, id: string) => page.evaluate((id) => { const s = (window as any).editor.getShape(id); return { x: s.x as number, y: s.y as number }; }, id);
 
-/** The button on a card opens the window with its four links; the second link (the away team's injuries) opens in a new tab. */
-async function buttonWorks(page: Page, context: BrowserContext, card: Locator) {
+const NBA_COM = /^https:\/\/www\.nba\.com\/game\/[a-z]{3}-vs-[a-z]{3}-(\d{10})$/;
+
+/** The button on a card opens the window with the links to that game (`over`: Hoop Rotations too); the last one, NBA.com, opens in a new tab. */
+async function buttonWorks(page: Page, context: BrowserContext, card: Locator, id: string, over = false) {
   const button = card.getByTestId("game-menu");
   await expect(button).toHaveCount(1);
   await expect(button.getByTestId("game-menu-chevron")).toBeVisible();
@@ -87,8 +89,8 @@ async function buttonWorks(page: Page, context: BrowserContext, card: Locator) {
   const pop = page.locator(POPUP);
   await expect(pop).toBeVisible();
   const links = pop.locator("a.ck-game-link");
-  await expect(links).toHaveCount(4);
-  expect(await links.allInnerTexts()).toEqual([expect.stringMatching(/^Player props ↗$/), expect.stringMatching(/^[A-Z]{3} injuries ↗$/), expect.stringMatching(/^[A-Z]{3} injuries ↗$/), expect.stringMatching(/^Official NBA injury report ↗$/)]);
+  await expect(links).toHaveText(over ? ["Hoop Rotations ↗", "NBA.com ↗"] : ["NBA.com ↗"]);
+  if (over) await expect(links.first()).toHaveAttribute("href", `https://rotationkit.vercel.app/?game=${id}`);
   // the window is whole inside the browser window; the Slate is drawn at 0.4, so the window at half size, the
   // smallest it goes (GT-39)
   const box = (await pop.boundingBox())!;
@@ -96,15 +98,15 @@ async function buttonWorks(page: Page, context: BrowserContext, card: Locator) {
   expect(box.x + box.width).toBeLessThanOrEqual(1920);
   expect(box.y + box.height).toBeLessThanOrEqual(1080);
   expect(await pop.evaluate((el) => el.getBoundingClientRect().width / (el as HTMLElement).offsetWidth)).toBeCloseTo(0.5, 2);
-  const to = await centerOf(links.nth(1));
+  const to = await centerOf(links.last());
   await page.mouse.move(to.x, to.y, { steps: 6 });
   await page.waitForTimeout(300);
   await expect(pop).toBeVisible();
   const [tab] = await Promise.all([context.waitForEvent("page"), page.mouse.click(to.x, to.y)]);
   await tab.waitForLoadState();
-  expect(tab.url()).toMatch(/^https:\/\/www\.espn\.com\/nba\/team\/injuries\/_\/name\/[a-z]+\/[a-z0-9-]+$/);
+  expect(NBA_COM.exec(tab.url())?.[1], tab.url()).toBe(id);
   await tab.close();
-  expect(page.url()).not.toContain("espn");
+  expect(page.url()).not.toContain("nba.com");
   await page.mouse.move(EMPTY.x, EMPTY.y, { steps: 2 });
   await expect(page.locator(POPUP)).toHaveCount(0);
   expect(await selected(page)).toEqual([]);
@@ -117,7 +119,7 @@ test('GT-24 "⋯": every NBA card of the NBA Slate has calendarkit\'s game butto
   const w = single(page);
   await expect(w.getByTestId("game-menu")).toHaveCount(ids.length);
   for (const id of ids) await expect(w.locator(`.ck-slate-card[data-game-id="${id}"]`).getByTestId("game-menu")).toHaveCount(1);
-  await buttonWorks(page, context, w.locator(`.ck-slate-card[data-game-id="${ids[0]}"]`));
+  await buttonWorks(page, context, w.locator(`.ck-slate-card[data-game-id="${ids[0]}"]`), ids[0]!);
 
   const button = w.locator(`.ck-slate-card[data-game-id="${ids[1]}"]`).getByTestId("game-menu");
 
@@ -147,7 +149,7 @@ test('GT-24 "⋯": every NBA card of the NBA Slate has calendarkit\'s game butto
   expect(context.pages()).toHaveLength(1);
 });
 
-test('GT-24 "⋯": on the NBA + Football Slate every NBA card has the same button and window, notes hidden or on show; a football card has none', async ({ page, context }) => {
+test('GT-24 "⋯": on the NBA + Football Slate every NBA card has the same button and window, notes hidden or on show; a football card keeps footykit\'s own', async ({ page, context }) => {
   const { date, ids } = await bothDay(page);
   await noOutside(context);
   await open(page, date);
@@ -159,10 +161,10 @@ test('GT-24 "⋯": on the NBA + Football Slate every NBA card has the same butto
       await expect(w).toHaveAttribute("data-notes", "shown");
       await expect(w.locator(".ck-gnote").first()).toBeVisible();
     }
-    await expect(w.getByTestId("game-menu"), `notes ${notes}`).toHaveCount(ids.length);
-    await expect(w.locator('[data-testid="sport-slate-cell"][data-sport="football"]').getByTestId("game-menu")).toHaveCount(0);
+    await expect(w.locator('[data-testid="sport-slate-cell"][data-sport="nba"]').getByTestId("game-menu"), `notes ${notes}`).toHaveCount(ids.length);
+    await expect(w.locator('[data-testid="sport-slate-cell"][data-sport="football"] [data-game-links]')).toHaveCount(0);
     for (const id of ids) await expect(nbaCell(id).getByTestId("game-menu")).toHaveCount(1);
-    await buttonWorks(page, context, nbaCell(ids[0]!));
+    await buttonWorks(page, context, nbaCell(ids[0]!), ids[0]!);
     // the button is inside its card: nothing is pushed out of the cell
     const cell = (await nbaCell(ids[0]!).boundingBox())!;
     const b = (await nbaCell(ids[0]!).getByTestId("game-menu").boundingBox())!;
@@ -172,6 +174,27 @@ test('GT-24 "⋯": on the NBA + Football Slate every NBA card has the same butto
     expect(b.y + b.height).toBeLessThanOrEqual(cell.y + cell.height);
   }
 });
+
+for (const kit of ["live", "pinned"] as const)
+  test(`GT-103: once a game is over its window has Hoop Rotations and NBA.com, and a right-click on the card the same two (${kit} kit)`, async ({ page, context }) => {
+    const { date, ids } = await bothDay(page);
+    await noOutside(context);
+    if (kit === "pinned") await page.route("**/calendar/slatekit/manifest.json", (r) => r.fulfill({ status: 404, body: "" }));
+    await open(page, date, new Date(Date.parse(`${date}T15:00:00Z`) + 2 * 86_400_000).toISOString());
+    const id = ids[0]!;
+    for (const card of [single(page).locator(`.ck-slate-card[data-game-id="${id}"]`), mix(page).locator(`[data-testid="sport-slate-cell"][data-sport="nba"][data-id="${id}"]`)]) {
+      await buttonWorks(page, context, card, id, true);
+      await card.getByTestId("game-menu").click({ button: "right" });
+      const items = page.getByTestId("thing-menu").getByRole("menuitem");
+      await expect(items.filter({ hasText: "Hoop Rotations" })).toHaveAttribute("href", `https://rotationkit.vercel.app/?game=${id}`);
+      await expect(items.filter({ hasText: "NBA.com" })).toHaveAttribute("href", NBA_COM);
+      await expect(items.filter({ hasText: /injur|props/i })).toHaveCount(0);
+      await page.keyboard.press("Escape");
+      await expect(items).toHaveCount(0);
+      await page.mouse.move(EMPTY.x, EMPTY.y);
+      await expect(page.locator(POPUP)).toHaveCount(0);
+    }
+  });
 
 test('GT-24 "⋯": a very cold game\'s button is "❄" on both Slates, and its window says how cold it feels', async ({ page, context }) => {
   const { date, ids } = await bothDay(page);
@@ -196,7 +219,7 @@ test('GT-24 "⋯": a very cold game\'s button is "❄" on both Slates, and its w
     const line = page.locator(POPUP).getByTestId("cold-line");
     await expect(line).toBeVisible();
     await expect(line).toContainText("Feels like −20 °C at tip-off in");
-    await expect(page.locator(`${POPUP} a.ck-game-link`)).toHaveCount(4);
+    await expect(page.locator(`${POPUP} a.ck-game-link`)).toHaveText(["NBA.com ↗"]);
     await page.mouse.move(EMPTY.x, EMPTY.y, { steps: 2 });
     await expect(page.locator(POPUP)).toHaveCount(0);
   }

@@ -155,7 +155,7 @@ test("a game's bets: their number in its green menu button on every NBA Slate ki
     expect((await lines.allInnerTexts()).map((t) => t.split(/\n+/))).toEqual([["Tatum 25+ pts", "1.90", "R$ 100,00", "Won"], ["Night dutch", "1.75", "H$ 50,00"]]);
     // above the links, which are all still there
     const links = page.locator(`${POPUP} a.ck-game-link`);
-    await expect(links).toHaveCount(4);
+    await expect(links).toHaveText(["NBA.com ↗"]); // GT-103; the game is not over
     expect((await lines.last().boundingBox())!.y).toBeLessThan((await links.first().boundingBox())!.y);
     const to = (await lines.last().boundingBox())!;
     await page.mouse.move(to.x + 20, to.y + to.height / 2, { steps: 6 });
@@ -168,7 +168,7 @@ test("a game's bets: their number in its green menu button on every NBA Slate ki
   // a game with no bets: the pop-up as it was
   await page.mouse.move(960, 1000);
   await menuOf(page, NBA, c.gameId).hover();
-  await expect(page.locator(`${POPUP} a.ck-game-link`)).toHaveCount(4);
+  await expect(page.locator(`${POPUP} a.ck-game-link`)).toHaveText(["NBA.com ↗"]);
   await expect(page.getByTestId("game-bets")).toHaveCount(0);
 
   // with the notes on show the cards are drawn again: the numbers stay

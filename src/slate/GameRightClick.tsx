@@ -30,7 +30,7 @@ export function GameRightClick({ editor, id, on, kit, data, info, date, frozen, 
       const names = g && info(g.gameId);
       if (!kit || !g || !names) return null;
       const items: MenuItem[] = [{ id: "matchup", label: MATCHUP_TIP, href: matchupUrl(g.gameId) }];
-      kit.gameLinks?.(g.awayTeam.teamId, g.homeTeam.teamId).forEach((l, i) => items.push({ id: `link-${i}`, label: l.label, href: l.url }));
+      kit.gameLinks?.(g, Date.now()).forEach((l, i) => items.push({ id: `link-${i}`, label: l.label, href: l.url }));
       // GT-73: not on that game's own board
       if (g.gameId !== CURRENT_GAME) items.push({ id: "board", label: "Board", tip: gameBoardIds().has(g.gameId) ? "Open this game's board" : "Make a board for this game", apart: true, run: () => openGameBoard(editor, g.gameId, info) });
       betsOfGame(bets, g).forEach((b, i) => items.push({ id: `bet-${i}`, label: [b.text, b.odds, b.stake, b.result].filter(Boolean).join(" · "), tip: "Open this bet in bettracker", href: betUrl(date, b), apart: i ? undefined : "Your bets" }));

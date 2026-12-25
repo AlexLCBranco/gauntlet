@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-25
+- GT-103 — Slate widget: the game menu's new links
+  A Slate game's little menu has NBA.com, and Hoop Rotations once the game is over; a right-click on the game shows the same links (it had stopped opening its menu). StatsHub is not there: calendarkit left it out.
 - GT-113 — Angle card after the game: "Did the reason hold?"
   When the game is over the card shows the final score and ticks "won" or "lost" by itself; one click on Yes or No lights the one box that came true and puts the answer on that card's bets in bettracker.
 - GT-112 — Angle cards tied to a player's status (scenarios)

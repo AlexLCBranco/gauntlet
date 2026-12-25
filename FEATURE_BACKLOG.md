@@ -16,13 +16,6 @@ Dropped, never built, IDs not to be reused: GT-65 (2026-12-16, the "GAME Spurs @
 
 ## Ready
 
-### GT-103 — Slate widget: the game menu's new links
-**In short:** The Slate widget's little game menu shows calendarkit's new links (Hoop Rotations, StatsHub, NBA.com).
-**Batch:** I
-Blocked: waits for calendarkit CK-165
-**What:** take the calendarkit build that has CK-165 (the pinned package in `package.json`); `e2e/slatemenu.e2e.ts` names the old links ("Official NBA injury report"): change it to the new ones. GT-85's right-click entries for a Slate game follow the same list.
-**Tests:** the e2e above, on the new labels.
-
 ### GT-110 — Hover a team's name: its week of games, on the Slate and in the game bar
 **In short:** Hovering a team's name on a Slate card or in a game board's top bar shows that team's seven games around this one.
 **Batch:** K
