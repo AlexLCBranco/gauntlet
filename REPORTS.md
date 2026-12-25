@@ -3,6 +3,17 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-25 — Batch L: GT-112
+
+- Built: GT-112. "If…" on an Angle card lists both teams' players, each with "is out" and "plays": one click ties the card to him. The card then says "if Hart is OUT" and why it counts or not ("He plays, so this card does not count."). The status on the Rosters, on the Injuries widget or ESPN's own change moves it. A dimmed card can still be read and clicked.
+- Choices to know: only Out and Playing decide. Questionable does not, and neither do ESPN's Doubtful, Probable and Maybe: the card stays normal. From the start of the game the card stays as it was, like the Rosters. A click on "if Hart is OUT" changes the "if" or removes it. The bets a card puts on your plan do not carry the "if".
+- Failing, known before: bets 40, gamebets 216, slate 995, slatemenu 150, slatepin 64, slateseries 39, sportslate 236, perf 63 and 429.
+- Also failing, the same on the code before this batch: edges 211 (at 50% a Slate's top-right corner is under its Board button, so it moves instead of resizing) and ladder 197 (a ladder of 3 rows now draws 5; probably bettracker's new header line per rung, BT-205). Neither was changed.
+- calendarkit had another session at work, so the full check used a copy of its build (v1.207.1).
+- Ideas added: none. To judge by hand: only the look of the dimmed card.
+- Batches still waiting: I (GT-103, blocked), K (GT-110, blocked), M (GT-113), R (GT-123), S (GT-124) and T (GT-95). M, R, S and T can be built now: bettracker BT-184 (v0.248.0), BT-202 (v0.262.0) and rotationkit RK-48 (v0.30.0) have shipped.
+- Tests: unit ✓, e2e and speed 720 of 731 ✓, full check 44 min.
+
 ## 2026-12-24 — Batch Q: GT-122
 
 - Built: GT-122. Lines, shapes and texts start in yellow every time the whiteboard or a game board opens, on every page and on a new one. Another colour you pick holds until the next load. Things already on your pages keep their colour, and Saved boards keep their own pens.
