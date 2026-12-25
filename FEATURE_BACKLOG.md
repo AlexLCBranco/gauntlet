@@ -32,15 +32,6 @@ Blocked: waits for calendarkit CK-170
 **Tests:** e2e with saved copies: hover the away team's name in the game bar, the strip shows 7 games with this one in the middle; same on a Slate card at 60% size.
 **Estimate:** build ~15–25 min · suite ~5 min
 
-### GT-112 — Angle cards tied to a player's status (scenarios)
-**In short:** Each Angle card can say "if Green is OUT" or "if Green plays", and the roster's status decides which card is lit.
-**Batch:** L
-Blocked: waits for GT-111
-**Why (owner, 2026-12-22):** "Each card can be tied to a player status from the Rosters widget ... Changing the status on the roster marks which card is active; the others stay visible but dimmed." The owner wrote that this waits for the Rosters widget: it is built (GT-81, statuses shared by GT-86), so only GT-111 is in the way.
-**What:** On a card, "If…": pick a player of either team and "is out" or "plays". The card shows it as a chip ("if Green is OUT"). The status comes from the same place the Rosters widget reads and writes, so a click on the roster, on the Injuries widget or ESPN's own change all move it. A card whose condition is true is normal; one whose condition is false is dimmed but readable and still clickable. Questionable counts as not decided: both cards stay normal. A card with no condition is never dimmed.
-**Tests:** unit: lit or dimmed for Out, Playing, Questionable and no condition. e2e: two cards on one player, change his status on the Rosters, the lit one swaps.
-**Estimate:** build ~35 min · suite ~5 min
-
 ### GT-113 — Angle card after the game: "Did the reason hold?"
 **In short:** When the game is over the card asks one yes / no question and fills in the win or loss by itself.
 **Batch:** M

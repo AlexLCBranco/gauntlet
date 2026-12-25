@@ -6,6 +6,10 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
+## 2026-12-25
+- GT-112 — Angle cards tied to a player's status (scenarios)
+  "If…" on an Angle card picks a player and "is out" or "plays". The status on the Rosters decides: the card that counts stays bright, the other one is dimmed, and each says why.
+
 ## 2026-12-24
 - GT-122 — New things start in yellow
   Whatever you draw or write next is yellow each time the whiteboard or a game board opens; another colour you pick stays until you open it again, and things already on your pages keep their colour.

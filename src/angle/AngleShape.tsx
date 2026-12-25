@@ -4,7 +4,7 @@ import { BaseBoxShapeUtil, HTMLContainer, T, resizeBox, type RecordProps, type T
 import { ExportStyles } from "../whiteboard/exportStyles";
 import { retryableLazy } from "../widgets/lazyWidget";
 import { WidgetBoundary } from "../widgets/WidgetBoundary";
-import type { AnglePick, Side } from "./angle";
+import type { AnglePick, Side, When } from "./angle";
 
 export const ANGLE_TYPE = "angle";
 
@@ -25,6 +25,8 @@ declare module "tldraw" {
       bar: { away: number; home: number };
       /** The picks it put on bettracker's plan, oldest first, with what became of them. */
       picks: AnglePick[];
+      /** GT-112: the card counts only if this player is out, or plays; missing: it always counts. */
+      when?: When | undefined;
       /** The box on the page: natural size x `scale` (boards/fit.ts). */
       w: number;
       h: number;
@@ -49,6 +51,14 @@ const pick = T.object({
   state: T.literalEnum("waiting", "placed", "skipped", "not-placed", "gone"),
   bets: T.arrayOf(placed),
 });
+const when = T.object({
+  full: T.string,
+  name: T.string,
+  team: T.string,
+  is: T.literalEnum("out", "plays"),
+  saw: T.literalEnum("", "plays", "out", "doubtful", "questionable", "probable", "maybe"),
+  tip: T.number,
+});
 
 /**
  * GT-111: why he likes a team, the four outcomes and which bet pays in each, and the buttons that put the bets on
@@ -66,6 +76,7 @@ export class AngleShapeUtil extends BaseBoxShapeUtil<AngleShape> {
     typed: odds,
     bar: odds,
     picks: T.arrayOf(pick),
+    when: when.optional(),
     w: T.number,
     h: T.number,
     scale: T.number,

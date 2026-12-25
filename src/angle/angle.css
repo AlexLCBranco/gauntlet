@@ -57,6 +57,67 @@
   padding: 0 5px;
   border-color: transparent;
 }
+/* GT-112: "If…"; a card that does not count now is dimmed, but for the line that says why */
+.gan .gan-if-add {
+  margin-left: auto;
+  font-size: 12px;
+}
+.gan .gan-if button {
+  flex: none;
+  max-width: 200px;
+  border-color: #4a6fa5;
+  background: #1c2a40;
+  color: #cfe2ff;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.gan-if span {
+  min-width: 0;
+  color: #b4bcc9;
+  font-size: 12px;
+}
+.gan[data-lit="off"] > :not(.gan-if) {
+  opacity: 0.6;
+}
+/* faded once, not twice */
+.gan[data-lit="off"] .gan-choices button:disabled {
+  opacity: 0.75;
+}
+.gw-pop:has(> .gan-pick) {
+  max-width: none;
+}
+.gan-pick {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 14px;
+}
+.gan-pick b {
+  display: block;
+  padding: 2px 8px;
+}
+.gan-pick-row {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12.5px;
+}
+.gan-pick-row span {
+  flex: 1;
+  padding: 0 8px;
+  white-space: nowrap;
+}
+.gw-pop .gan-pick-row button {
+  padding: 2px 7px;
+  color: #9aa3b2;
+  white-space: nowrap;
+}
+.gw-pop .gan-pick-row button:hover {
+  color: #e6e8ec;
+}
+.gw-pop .gan-pick-row button[aria-pressed="true"] {
+  background: #1d4ed8;
+  color: #fff;
+}
 .gan-row {
   display: flex;
   align-items: center;

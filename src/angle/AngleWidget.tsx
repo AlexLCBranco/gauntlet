@@ -8,11 +8,13 @@ import { barGame, barNote } from "../games/barGame";
 import { CURRENT_GAME, gameAddress } from "../games/gameBoards";
 import { useButtonPress } from "../rosters/press";
 import { useLinkPress } from "../slate/linkPress";
+import { slateDayOf } from "../slate/today";
 import { useInExport } from "../whiteboard/exportStyles";
 import { doneTyping, TypeField } from "../widgets/TypeField";
-import { CELLS, CHOICES, linesOf, mlOdds, newPicks, oddsText, oneLine, paysText, readOdds, settled, stops, teamsOf, withAnswer, type AnglePick, type Choice, type Side } from "./angle";
+import { CELLS, CHOICES, linesOf, litOf, mlOdds, newPicks, oddsText, oneLine, paysText, readOdds, settled, stops, teamsOf, whenNow, whenText, withAnswer, type AnglePick, type Choice, type Side } from "./angle";
 import { plan, refreshPick, takeBack, usePick, type Planned } from "./angleData";
 import { ANGLE_TYPE, type AngleShape } from "./AngleShape";
+import { IfPop, WatchPlayer } from "./IfPlayer";
 import "./angle.css";
 
 // GT-111: the Angle card's content. All it says is the shape's own (AngleShape.tsx); the odds and the note come from the
@@ -42,17 +44,27 @@ export default function AngleWidget({ shape }: { shape: AngleShape }) {
   const [trouble, setTrouble] = useState<{ text: string; login?: boolean } | null>(null);
   /** ⟳ was clicked: the bets that are over are asked for too. */
   const [all, setAll] = useState(false);
+  /** GT-112: the button that opened "If…". */
+  const [asking, setAsking] = useState<HTMLElement | null>(null);
 
   // the bar on top, when it is this game's
   const shown = barGame.use();
   const bar = still && p.game === CURRENT_GAME ? shown : null;
-  const live = useOn(bar?.tip ?? 0) && !bar?.over;
+  const when = p.when;
+  const tip = bar ? bar.tip : (when?.tip ?? 0);
+  const on = useOn(tip);
+  const live = !!bar && on && !bar.over;
   const [barAway, barHome] = [bar?.odds.away ?? p.bar.away, bar?.odds.home ?? p.bar.home];
   const day = bar?.day || p.day;
   const quietly = (props: Partial<AngleShape["props"]>) => editor.run(() => editor.updateShape<AngleShape>({ id: shape.id, type: ANGLE_TYPE, props }), { history: "ignore" });
   useEffect(() => {
     if (bar && (barAway !== p.bar.away || barHome !== p.bar.home || day !== p.day)) quietly({ bar: { away: barAway, home: barHome }, day });
+    if (bar && when && when.tip !== bar.tip) quietly({ when: { ...when, tip: bar.tip } });
   });
+  // GT-112: his status is followed until the game starts, then it stays, as on the Rosters
+  const started = on || (!tip && !!day && day < slateDayOf());
+  const follow = still && !!when && (!started || !when.saw) && (p.game !== CURRENT_GAME || !!bar || tip > 0);
+  const lit = litOf(when);
   const oddsOf = (side: Side) => mlOdds(side, p.typed, { away: barAway, home: barHome });
   const odds = p.side ? oddsOf(p.side) : null;
 
@@ -99,6 +111,7 @@ export default function AngleWidget({ shape }: { shape: AngleShape }) {
     if (what === "side") return change({ side: button.dataset.side as Side });
     if (what === "sure") return change({ sure: Number(button.dataset.n) === p.sure ? 0 : Number(button.dataset.n) });
     if (what === "reason" || what === "odds") return setOpen(what);
+    if (what === "if") return setAsking(asking === button ? null : button);
     if (what === "choice") return void press(button.dataset.choice as Choice);
     if (what === "refresh") {
       setAll(true);
@@ -123,6 +136,7 @@ export default function AngleWidget({ shape }: { shape: AngleShape }) {
       className="gan"
       data-testid="angle-widget"
       data-side={p.side || undefined}
+      data-lit={lit}
       style={{ transform: `scale(${p.scale || 1})`, visibility: p.scale ? "visible" : "hidden" }}
       {...links}
       onPointerDownCapture={(e) => {
@@ -136,12 +150,26 @@ export default function AngleWidget({ shape }: { shape: AngleShape }) {
     >
       <div className="gan-head">
         <b data-testid="angle-title">Angle{p.name && ` · ${p.name}`}</b>
+        {still && !when && (
+          <button type="button" className="gan-if-add" data-do="if" data-testid="angle-if" title="Make this card count only if a player is out, or only if he plays">
+            If…
+          </button>
+        )}
         {still && lines.length > 0 && (
           <button type="button" className="gan-refresh" data-do="refresh" data-testid="angle-refresh" title="Ask bettracker how these bets are doing" aria-label="Ask bettracker how these bets are doing">
             ⟳
           </button>
         )}
       </div>
+
+      {when && (
+        <div className="gan-row gan-if">
+          <button type="button" data-do="if" data-testid="angle-if" disabled={!still} title={still ? "Click to change or remove it" : undefined}>
+            {whenText(when)}
+          </button>
+          <span data-testid="angle-if-now">{whenNow(when)}</span>
+        </div>
+      )}
 
       <div className="gan-row">
         {SIDES.map((side) => (
@@ -273,6 +301,17 @@ export default function AngleWidget({ shape }: { shape: AngleShape }) {
         const next = withAnswer(now()?.picks ?? [], x.id, to);
         if (next) quietly({ picks: next });
       }} />)}
+      {follow && <WatchPlayer when={when} day={day} started={started} found={(saw) => {
+        const w = now()?.when;
+        if (w && w.full === when.full && w.saw !== saw) quietly({ when: { ...w, saw } });
+      }} />}
+      {still && asking && (
+        <IfPop editor={editor} button={asking} game={p.game} teams={[teams.away, teams.home]} when={when} close={() => setAsking(null)} pick={(to) => {
+          // the same player keeps his status
+          change({ when: to && { ...to, saw: when?.full === to.full ? when.saw : "", tip } });
+          setAsking(null);
+        }} />
+      )}
     </div>
   );
 }

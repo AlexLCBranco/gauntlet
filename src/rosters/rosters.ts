@@ -60,6 +60,8 @@ const TEAM_COLOR: Readonly<Record<string, string>> = {
   ORL: "#0077c0", PHI: "#006bb6", PHX: "#e56020", POR: "#e03a3e", SAC: "#5a2d81", SAS: "#6b7177", TOR: "#ce1141",
   UTA: "#4b2e83", WAS: "#e31837",
 };
+/** The NBA's short name for a nickname ("Knicks" → "NYK"); "" when it is no team's. */
+export const triOfNickname = (short: string) => Object.keys(TEAM_COLOR).find((tri) => nickname(tri) === short) ?? "";
 /** The NBA's short name ("NYK") for ESPN's ("NY"). */
 export const triOf = (abbr: string) => Object.keys(TEAM_COLOR).find((tri) => teamAbbr(tri) === abbr) ?? abbr;
 export const teamColor = (tri: string) => TEAM_COLOR[tri] ?? "#3a3f4a";
@@ -117,6 +119,13 @@ export const STATUS_WORD = (s: LineStatus) => (s ? STATUS[s].word : "Playing");
 /** What a click on a status makes of it: playing → questionable → out → playing. */
 export const nextMark = (s: LineStatus): Mark => (s === "" ? "questionable" : s === "out" ? "playing" : "out");
 
+/** A player's status: the owner's mark, else ESPN's list. `team`: the NBA's short name. */
+export function statusOf(p: Pick<Player, "full">, team: string, injuries: readonly Injury[], marks: DayMarks): LineStatus {
+  const mark = marks[foldName(p.full)];
+  if (mark) return mark.status === "playing" ? "" : mark.status;
+  return injuryOf(p, team, injuries)?.status ?? "";
+}
+
 // ---- The lines ----
 
 export interface Line extends Player {
@@ -134,7 +143,7 @@ export function teamLines(roster: Roster, injuries: readonly Injury[], marks: Da
   const lines = roster.players.map((p): Line => {
     const hurt = injuryOf(p, roster.team, injuries);
     const mark = marks[foldName(p.full)];
-    const status: LineStatus = mark ? (mark.status === "playing" ? "" : mark.status) : (hurt?.status ?? "");
+    const status = statusOf(p, roster.team, injuries, marks);
     return { id: p.id, name: p.name, full: p.full, gp: p.gp, min: p.min, status, why: status ? (hurt?.why ?? "") : "", mine: !!mark, ...(mark?.note && { note: mark.note }) };
   });
   return [...lines.filter((l) => l.status !== "out"), ...lines.filter((l) => l.status === "out")];

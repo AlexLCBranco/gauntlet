@@ -1,7 +1,7 @@
 import { bet, realBets } from "./betsReal";
 import { standIn } from "./betsStandIn";
 import { whiteboardSaved } from "./helpers";
-import { DAY, GAME, GAME_DB, openGameBoard } from "./rostersStandIn";
+import { addOnGameBoard, DAY, feed, GAME, GAME_DB, line, openGameBoard } from "./rostersStandIn";
 import { useTestFolder } from "./savedDays";
 import { expect, test, type Page } from "./test";
 
@@ -286,6 +286,143 @@ test("GT-111: the button is on game boards only, the box follows the words, and 
   await tabBack(page);
   await page.waitForTimeout(300);
   expect(p.asked).toEqual([]);
+});
+
+const now = (page: Page) => w(page).evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.lit));
+/** "If…" on card `i`: a player and "is out" or "plays". */
+async function when(page: Page, i: number, answer: string) {
+  await w(page).nth(i).getByTestId("angle-if").click();
+  await page.getByTestId("angle-if-menu").getByRole("button", { name: answer, exact: true }).click();
+  await expect(page.getByTestId("angle-if-menu")).toHaveCount(0);
+}
+
+test("GT-112: two cards on one player: the Rosters' status decides which is lit; ESPN's change too; from the start on it stays", async ({ page }) => {
+  await game(page);
+  await planOf(page);
+  const f = await feed(page);
+  await addOnGameBoard(page);
+  await page.getByTestId("tools.angle").click();
+  await expect(w(page)).toBeVisible({ timeout: 20_000 });
+  // three cards beside the roster
+  await page.evaluate(() => {
+    const e = (window as any).editor;
+    const of = (t: string) => e.getCurrentPageShapes().find((s: any) => s.type === t);
+    const r = of("rosters");
+    e.updateShape({ id: r.id, type: r.type, x: 60, y: 120 });
+    const a = of("angle");
+    e.updateShape({ id: a.id, type: a.type, x: 520, y: 120 });
+    e.duplicateShapes([a.id], { x: 420, y: 0 });
+    e.duplicateShapes([a.id], { x: 0, y: 400 });
+    e.selectNone();
+    e.zoomToFit();
+  });
+  await expect(w(page)).toHaveCount(3);
+  const height = async () => (await w(page).nth(0).evaluate((el) => (el as HTMLElement).offsetHeight));
+  const plain = await height();
+
+  await when(page, 0, "Josh Hart is out");
+  await when(page, 1, "Josh Hart plays");
+  const chip = (i: number) => w(page).nth(i).getByTestId("angle-if");
+  const says = (i: number) => w(page).nth(i).getByTestId("angle-if-now");
+  await expect(chip(0)).toHaveText("if Hart is OUT");
+  await expect(chip(1)).toHaveText("if Hart plays");
+  await expect.poll(() => now(page)).toEqual(["off", "on", "on"]);
+  await expect(says(0)).toHaveText("He plays, so this card does not count.");
+  expect(await height()).toBeGreaterThan(plain);
+  const faded = (i: number) => w(page).nth(i).getByTestId("angle-grid").evaluate((el) => Number(getComputedStyle(el).opacity));
+  expect([await faded(0), await faded(1), await faded(2)]).toEqual([0.6, 1, 1]);
+  if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}-if-1.png` });
+
+  // a click on the roster: Questionable leaves both normal, Out swaps them
+  const status = line(page, "Hart").getByTestId("rosters-status");
+  await status.click();
+  await expect.poll(() => now(page)).toEqual(["open", "open", "on"]);
+  await status.click();
+  await expect.poll(() => now(page)).toEqual(["on", "off", "on"]);
+  // a dimmed card can still be used
+  await w(page).nth(1).getByTestId("angle-home").click();
+  await expect(w(page).nth(1)).toHaveAttribute("data-side", "home");
+
+  // the open list marks the choice; Escape closes it; one asked for nothing new (the roster had both teams)
+  await chip(1).click();
+  const menu = page.getByTestId("angle-if-menu");
+  await expect(menu.locator('[aria-pressed="true"]')).toHaveAccessibleName("Josh Hart plays");
+  await expect(menu.getByTestId("angle-if-player")).toHaveCount(36);
+  if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}-if-2.png` });
+  await page.keyboard.press("Escape");
+  await expect(menu).toHaveCount(0);
+  expect([...f.asked].sort()).toEqual(["CLE", "NYK"]);
+
+  // ESPN's own change moves it: Mobley, Questionable there, is ruled out
+  await when(page, 1, "Evan Mobley is out");
+  await expect.poll(() => now(page)).toEqual(["on", "open", "on"]);
+  f.hurt.find((h) => h.full === "Evan Mobley")!.status = "out";
+  f.stamp = "two";
+  await page.clock.fastForward(31_000);
+  await tabBack(page);
+  await expect.poll(() => now(page)).toEqual(["on", "on", "on"]);
+  // his mark wins over ESPN
+  await line(page, "Mobley").getByTestId("rosters-status").click();
+  await expect.poll(() => now(page)).toEqual(["on", "off", "on"]);
+
+  // one undo takes the condition back as it was; removing it lights the card
+  await page.keyboard.press("Control+z");
+  await expect(chip(1)).toHaveText("if Hart plays");
+  await expect.poll(() => now(page)).toEqual(["on", "off", "on"]);
+  await chip(1).click();
+  await page.getByTestId("angle-if-none").click();
+  await expect(chip(1)).toHaveText("If…");
+  await expect.poll(() => now(page)).toEqual(["on", "on", "on"]);
+  await when(page, 1, "Josh Hart plays");
+  await expect.poll(() => now(page)).toEqual(["on", "off", "on"]);
+
+  await whiteboardSaved(page, GAME_DB);
+  await page.reload();
+  await expect(w(page)).toHaveCount(3, { timeout: 20_000 });
+  await expect.poll(() => now(page)).toEqual(["on", "off", "on"]);
+
+  // from the start on nothing moves it, whatever is marked later
+  await page.clock.fastForward("08:00:00");
+  await expect(page.getByTestId("rosters-widget")).toHaveAttribute("data-state", "kept");
+  const mark = (status: string) =>
+    page.evaluate(([day, s]) => {
+      const all = JSON.stringify({ [day!]: { "josh hart": { status: s, full: "Josh Hart", team: "NYK" } } });
+      localStorage.setItem("gauntlet:player-marks", all);
+      window.dispatchEvent(new StorageEvent("storage", { key: "gauntlet:player-marks" }));
+    }, [DAY, status]);
+  await mark("playing");
+  await page.waitForTimeout(300);
+  expect(await now(page)).toEqual(["on", "off", "on"]);
+  // read only, as Saved boards draws it
+  await page.evaluate(() => (window as any).editor.updateInstanceState({ isReadonly: true }));
+  await expect(chip(0)).toBeDisabled();
+  await expect(chip(0)).toHaveText("if Hart is OUT");
+  await expect(w(page).nth(2).getByTestId("angle-if")).toHaveCount(0);
+  expect(await now(page)).toEqual(["on", "off", "on"]);
+});
+
+test("GT-112: ESPN silent: not known yet, so not dimmed; the players' list silent says so and tries again", async ({ page }) => {
+  await game(page);
+  await planOf(page);
+  const f = await feed(page);
+  f.down = f.espnDown = true;
+  await openGameBoard(page);
+  await add(page);
+  await at(page, "if").click();
+  const menu = page.getByTestId("angle-if-menu");
+  await expect(menu).toContainText("The list of players did not load.");
+  f.down = false;
+  await page.clock.fastForward(31_000);
+  for (const i of [1, 0]) await menu.getByTestId("angle-if-retry").nth(i).click();
+  await expect(menu.getByTestId("angle-if-player")).toHaveCount(36);
+  await menu.getByRole("button", { name: "Jalen Brunson plays", exact: true }).click();
+  await expect(at(page, "if-now")).toHaveText("We don't know yet if he plays.");
+  expect(await now(page)).toEqual(["open"]);
+  f.espnDown = false;
+  await page.clock.fastForward(31_000);
+  await tabBack(page);
+  await expect(at(page, "if-now")).toHaveText("He is Out, so this card does not count.");
+  expect(await now(page)).toEqual(["off"]);
 });
 
 test("GT-111: with the real bettracker: Both puts two picks on its plan; one placed there is Open on the card", async ({ page }) => {

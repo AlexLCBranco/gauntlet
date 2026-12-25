@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { CELLS, linesOf, mlOdds, newPicks, oneLine, paysText, readAnswer, readOdds, settled, stops, teamsOf, withAnswer, type Card, type AnglePick } from "./angle";
+import { CELLS, linesOf, litOf, mlOdds, newPicks, oneLine, paysText, readAnswer, readOdds, settled, stops, teamsOf, whenNow, whenText, withAnswer, type Card, type AnglePick, type Saw } from "./angle";
 
 const teams = teamsOf("Knicks @ Cavaliers");
 const card = (more: Partial<Card> = {}): Card => ({ game: "Knicks @ Cavaliers", day: "2026-12-21", team: teams.home, odds: 1.72, reason: "Brunson out", sure: 4, board: "https://x.test/?game=1", ...more });
@@ -8,6 +8,23 @@ let n = 0;
 const ids = () => `id${++n}`;
 const pick = (more: Partial<AnglePick> = {}): AnglePick => ({ id: "a", bet: "ML", choice: "ML", text: "Cavaliers ML", odds: 1.72, state: "waiting", bets: [], ...more });
 const bet = (result: string) => ({ id: "b", text: "Cavs ML", odds: 1.8, result, url: "/bets?sel=bet%3Ab" });
+
+describe("GT-112: a card tied to a player's status", () => {
+  it("lit or dimmed: Out and Playing decide, everything between does not, no condition is never dimmed", () => {
+    const both = (saw: Saw) => [litOf({ is: "out", saw }), litOf({ is: "plays", saw })];
+    expect(both("out")).toEqual(["on", "off"]);
+    expect(both("plays")).toEqual(["off", "on"]);
+    for (const saw of ["questionable", "doubtful", "probable", "maybe", ""] as const) expect(both(saw)).toEqual(["open", "open"]);
+    expect(litOf(undefined)).toBe("on");
+  });
+  it("its words", () => {
+    expect([whenText({ name: "Green", is: "out" }), whenText({ name: "Green", is: "plays" })]).toEqual(["if Green is OUT", "if Green plays"]);
+    expect(whenNow({ is: "out", saw: "out" })).toBe("He is Out, so this card counts.");
+    expect(whenNow({ is: "out", saw: "plays" })).toBe("He plays, so this card does not count.");
+    expect(whenNow({ is: "plays", saw: "questionable" })).toBe("He is Questionable: not decided yet.");
+    expect(whenNow({ is: "plays", saw: "" })).toBe("We don't know yet if he plays.");
+  });
+});
 
 describe("GT-111: the Angle card", () => {
   it("the four cells, and the picks behind them, for both teams", () => {

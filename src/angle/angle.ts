@@ -1,3 +1,5 @@
+import { STATUS, type Status } from "../injuries/injuries";
+
 // Pure, no DOM, no tldraw; tested in angle.test.ts. GT-111: the Angle card on a game's board: why he likes a team, which
 // bet pays in each of the four outcomes, and the picks it puts on bettracker's plan (its BT-183).
 
@@ -42,6 +44,37 @@ export const oddsText = (n: number | null) => (n ? n.toFixed(2) : "");
 export function teamsOf(name: string): { away: string; home: string } {
   const [away = "", home = ""] = name.split(" @ ");
   return { away, home };
+}
+
+// ---- GT-112: "if Green is OUT" ----
+
+/** A player's status as the card last saw it; "": not known yet. */
+export type Saw = "" | "plays" | Status;
+/** When a card counts: one player, and what he must do. */
+export interface When {
+  readonly full: string;
+  /** As the roster writes him ("Green", "F. Wagner"). */
+  readonly name: string;
+  /** The NBA's short name of his team. */
+  readonly team: string;
+  readonly is: "out" | "plays";
+  readonly saw: Saw;
+  /** When the game starts (ms; 0 = not known): from then on `saw` stays, as on the Rosters. */
+  readonly tip: number;
+}
+/** "on": it counts; "off": it does not (dimmed); "open": not decided. Only Out and Playing decide. */
+export type Lit = "on" | "off" | "open";
+export function litOf(when: Pick<When, "is" | "saw"> | undefined): Lit {
+  if (!when) return "on";
+  return when.saw === "out" || when.saw === "plays" ? (when.saw === when.is ? "on" : "off") : "open";
+}
+export const whenText = (w: Pick<When, "name" | "is">) => (w.is === "out" ? `if ${w.name} is OUT` : `if ${w.name} plays`);
+/** Why the card is lit or dimmed, in plain words. */
+export function whenNow(w: Pick<When, "is" | "saw">): string {
+  if (!w.saw) return "We don't know yet if he plays.";
+  const he = w.saw === "plays" ? "He plays" : `He is ${STATUS[w.saw].word}`;
+  const lit = litOf(w);
+  return lit === "open" ? `${he}: not decided yet.` : `${he}, so this card ${lit === "on" ? "counts" : "does not count"}.`;
 }
 
 /** A pick on the card. `state` and `bets` are what bettracker last said of it. */
