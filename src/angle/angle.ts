@@ -77,6 +77,34 @@ export function whenNow(w: Pick<When, "is" | "saw">): string {
   return lit === "open" ? `${he}: not decided yet.` : `${he}, so this card ${lit === "on" ? "counts" : "does not count"}.`;
 }
 
+// ---- GT-113: after the game ----
+
+/** The final score. */
+export type Final = TeamOdds;
+/** Did the team he likes win; null: no team picked, or no score that says it. */
+export const wonOf = (side: "" | Side, final: Final | undefined): boolean | null =>
+  !side || !final || final.away === final.home ? null : final[side] > final[side === "away" ? "home" : "away"];
+
+/** His answer to "Did the reason hold?" */
+export interface Held {
+  /** null: taken back. */
+  readonly is: boolean | null;
+  /** The bets in bettracker that have been told it. */
+  readonly told: string[];
+}
+/** What the game made of a cell: it came true, it can't any more, or it waits for his answer (or for the game). */
+export function cameOf(c: Pick<Cell, "holds" | "wins">, won: boolean | null, held: boolean | null): "yes" | "no" | "open" {
+  if (won === null) return "open";
+  if (c.wins !== won || (held !== null && c.holds !== held)) return "no";
+  return held === null ? "open" : "yes";
+}
+/** The placed bets that have not been told his answer yet, and the picks they came from. */
+export function untold(picks: readonly AnglePick[], held: Held | undefined): { picks: string[]; bets: string[] } {
+  const waits = (b: PlacedBet) => !!held && !held.told.includes(b.id);
+  const of = picks.filter((p) => p.state === "placed" && p.bets.some(waits));
+  return { picks: of.map((p) => p.id), bets: of.flatMap((p) => p.bets.filter(waits).map((b) => b.id)) };
+}
+
 /** A pick on the card. `state` and `bets` are what bettracker last said of it. */
 export interface AnglePick {
   readonly id: string;

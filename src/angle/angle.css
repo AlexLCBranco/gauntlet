@@ -200,6 +200,34 @@
 .gan-grid > [data-n="2"] {
   background: #1f6044;
 }
+/* GT-113: after the game: the column that happened, then the one cell that came true */
+.gan-final {
+  margin-top: 7px;
+  font-weight: 600;
+}
+.gan-grid > b[data-came="yes"] {
+  color: #e6e8ec;
+}
+.gan-grid > [data-came="no"] {
+  opacity: 0.4;
+}
+.gan-grid > span[data-came="yes"] {
+  outline: 2px solid #f0c95a;
+  color: #fff;
+  font-weight: 700;
+}
+.gan-held b {
+  margin-right: auto;
+}
+.gan .gan-held button {
+  min-width: 52px;
+  border-color: #4a6fa5;
+}
+.gan .gan-held button[aria-pressed="true"] {
+  border-color: #f0c95a;
+  background: #1d4ed8;
+  color: #fff;
+}
 .gan-sure span {
   margin-right: auto;
   color: #9aa3b2;

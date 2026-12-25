@@ -12,6 +12,8 @@ export const barGame = shared<{
   /** GT-111: when it starts (ms; 0 = not known), and each team's odds to win (null: none now). */
   readonly tip: number;
   readonly odds: { readonly away: number | null; readonly home: number | null };
+  /** GT-113: the final score, once it is over. */
+  readonly score: { readonly away: number; readonly home: number } | null;
 } | null>(() => null);
 
 /** GT-111: the note of this board's game that the bar shows (read when asked for: it changes with every key typed). */

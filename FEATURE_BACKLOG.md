@@ -32,15 +32,6 @@ Blocked: waits for calendarkit CK-170
 **Tests:** e2e with saved copies: hover the away team's name in the game bar, the strip shows 7 games with this one in the middle; same on a Slate card at 60% size.
 **Estimate:** build ~15–25 min · suite ~5 min
 
-### GT-113 — Angle card after the game: "Did the reason hold?"
-**In short:** When the game is over the card asks one yes / no question and fills in the win or loss by itself.
-**Batch:** M
-Blocked: waits for bettracker BT-184
-**Why (owner, 2026-12-22):** "One click on the card: 'Did the reason hold?' Yes / No. Win or loss fills in by itself from the final score. The answered card stays on the saved board for revisiting."
-**What:** Once the game is final the card shows the final score, marks the grid's column that happened (team won / lost), and asks "Did the reason hold?" with Yes and No. One click lights the one cell that came true and sends the answer to every bet the card made (BT-184). The answer can be changed. The card, answered or not, is kept as it was on the saved board.
-**Tests:** unit: the lit cell for the four outcomes. e2e with saved copies: a finished game, click Yes, the cell lights and the answer is sent; the saved board shows the answered card.
-**Estimate:** build ~30 min · suite ~5 min
-
 ### GT-123 — "Which ladder?": open ladders first, finished ones findable
 **In short:** The ladder list on the whiteboard shows the ladders still going first and lets you find one that is over.
 **Batch:** R

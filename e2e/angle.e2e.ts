@@ -20,15 +20,15 @@ const lines = (page: Page) => w(page).getByTestId("angle-line");
 const shapes = (page: Page) => page.evaluate(() => (window as any).editor.getCurrentPageShapes().filter((s: any) => s.type === "angle")) as Promise<any[]>;
 const tabBack = (page: Page) => page.evaluate(() => void document.dispatchEvent(new Event("visibilitychange")));
 
-/** The schedule with the game still to come, the bar's odds and a note in the bar. */
-async function game(page: Page) {
+/** The schedule with the game still to come, the bar's odds and a note in the bar. `finals`: ESPN's final scores, once put there. */
+async function game(page: Page, finals: Record<string, object> = {}) {
   const raw = await (await page.request.get("/calendar/data/schedule.json")).json();
   const g = raw.leagueSchedule.gameDates.flatMap((d: any) => d.games).find((x: any) => x.gameId === GAME);
   Object.assign(g, { gameStatus: 1, gameStatusText: "7:00 pm ET" });
   g.awayTeam.score = g.homeTeam.score = 0;
   await page.context().route("**/calendar/data/schedule.json**", (r) => r.fulfill({ json: raw }));
   await page.context().route("**/calendar/api/odds**", (r) =>
-    r.fulfill({ json: { date: DAY, games: { "NYK@CLE": { away: 2.15, home: 1.72, provider: "Test" } }, finals: {}, live: false } }),
+    r.fulfill({ json: { date: DAY, games: { "NYK@CLE": { away: 2.15, home: 1.72, provider: "Test" } }, finals, live: false } }),
   );
   await page.goto("/library/");
   await page.evaluate(([id, pre]) => localStorage.setItem("ck:notes:v1", JSON.stringify({ [id!]: { pre, live: "", post: "", shown: "pre" } })), [GAME, NOTE]);
@@ -425,9 +425,111 @@ test("GT-112: ESPN silent: not known yet, so not dimmed; the players' list silen
   expect(await now(page)).toEqual(["off"]);
 });
 
+test("GT-113: the game over: the score, the column that happened, one question; Yes lights one cell and tells every bet; changed, taken back, sent again; kept read only", async ({ page }) => {
+  const finals: Record<string, object> = {};
+  await game(page, finals);
+  const p = await planOf(page);
+  const told: { picks: string[]; held: boolean | null }[] = [];
+  const answer = { status: 200 };
+  await page.context().route("**/bets/api/planned", async (r) => {
+    const body = r.request().postDataJSON();
+    told.push(body);
+    return answer.status === 200 ? r.fulfill({ json: { held: body.held, bets: body.picks.map((x: string) => `b-${x}`) } }) : r.fulfill({ status: answer.status, json: { error: "No" } });
+  });
+  await openGameBoard(page);
+  await add(page);
+  await at(page, "home").click();
+  await why(page, "Mitchell drives free");
+  await at(page, "both").click();
+  await expect(lines(page)).toHaveCount(2);
+  const [ml, edge] = p.puts.map((x) => x.id) as [string, string];
+  await expect(at(page, "held")).toHaveCount(0);
+  await expect(at(page, "final")).toHaveCount(0);
+
+  // over: Knicks 99, Cavaliers 110; only the ML bet was placed so far
+  p.said[ml] = placed(ml, "won");
+  finals["NYK@CLE"] = { away: 99, home: 110, statusText: "Final" };
+  await page.clock.fastForward("08:00:00");
+  await tabBack(page);
+  await expect(at(page, "final")).toHaveText("Final score: Knicks 99, Cavaliers 110", { timeout: 20_000 });
+  await expect(at(page, "column")).toHaveText(["✓ Cavaliers won", "Cavaliers loses"]);
+  const came = () => w(page).getByTestId("angle-cell").evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.came));
+  expect(await came()).toEqual(["open", "no", "open", "no"]);
+  await expect(at(page, "held")).toContainText("Did the reason hold?");
+  await expect(lines(page).getByTestId("angle-state")).toHaveText(["Won", "Planned"]);
+  expect(told).toEqual([]);
+  if (process.env.SHOT) await w(page).screenshot({ path: `${process.env.SHOT}-held-1.png` });
+
+  await at(page, "held-yes").click();
+  await expect.poll(came).toEqual(["yes", "no", "no", "no"]);
+  await expect.poll(() => told).toEqual([{ picks: [ml], held: true }]);
+  if (process.env.SHOT) await w(page).screenshot({ path: `${process.env.SHOT}-held-2.png` });
+  // the other bet placed later is told too, alone
+  p.said[edge] = placed(edge, "won");
+  await page.clock.fastForward(31_000);
+  await tabBack(page);
+  await expect.poll(() => told.slice(1)).toEqual([{ picks: [edge], held: true }]);
+
+  // another answer, for both; bettracker silent: said, and sent again when the tab comes back
+  answer.status = 502;
+  told.length = 0;
+  await at(page, "held-no").click();
+  await expect.poll(came).toEqual(["no", "no", "yes", "no"]);
+  await expect(at(page, "message")).toContainText("Your answer is saved on this card. bettracker did not answer");
+  answer.status = 200;
+  await tabBack(page);
+  await expect(at(page, "message")).toHaveCount(0);
+  expect(told).toEqual([{ picks: [ml, edge], held: false }, { picks: [ml, edge], held: false }]);
+  // logged out
+  answer.status = 401;
+  await at(page, "held-yes").click();
+  await expect(at(page, "login")).toHaveAttribute("href", "/bets/login");
+  answer.status = 200;
+  await tabBack(page);
+  await expect(at(page, "message")).toHaveCount(0);
+
+  // an undo of the reason leaves the answer and the score; a click on the lit answer takes it back
+  await page.keyboard.press("Control+z");
+  await expect(at(page, "reason")).toHaveText("Why will they win?");
+  await expect(at(page, "final")).toBeVisible();
+  await page.keyboard.press("Control+Shift+z");
+  await expect(at(page, "held-yes")).toHaveAttribute("aria-pressed", "true");
+  told.length = 0;
+  await at(page, "held-yes").click();
+  await expect.poll(came).toEqual(["open", "no", "open", "no"]);
+  await expect.poll(() => told).toEqual([{ picks: [ml, edge], held: null }]);
+  await at(page, "held-yes").click();
+  await expect.poll(() => told.length).toBe(2);
+
+  // the other team lost
+  await at(page, "away").click();
+  await expect(at(page, "column")).toHaveText(["Knicks wins", "✓ Knicks lost"]);
+  expect(await came()).toEqual(["no", "yes", "no", "no"]);
+  await at(page, "home").click();
+  // his hidden score is not told here either
+  await page.getByTestId("game-bar-scores").click();
+  await expect(at(page, "final")).toHaveText("The game is over. You hid its score.");
+  expect(await came()).toEqual(["open", "open", "open", "open"]);
+  await page.getByTestId("game-bar-scores").click();
+  await expect.poll(came).toEqual(["yes", "no", "no", "no"]);
+
+  // kept: after a reload nothing is sent again; read only, as Saved boards draws it, it is as he left it
+  await page.waitForTimeout(300);
+  await whiteboardSaved(page, GAME_DB);
+  told.length = 0;
+  await page.reload();
+  await expect(at(page, "held-yes")).toHaveAttribute("aria-pressed", "true", { timeout: 20_000 });
+  await page.evaluate(() => (window as any).editor.updateInstanceState({ isReadonly: true }));
+  await expect(at(page, "held-yes")).toBeDisabled();
+  await expect(at(page, "final")).toHaveText("Final score: Knicks 99, Cavaliers 110");
+  expect(await came()).toEqual(["yes", "no", "no", "no"]);
+  expect(told).toEqual([]);
+});
+
 test("GT-111: with the real bettracker: Both puts two picks on its plan; one placed there is Open on the card", async ({ page }) => {
   test.skip(!process.env.BETS_PASSWORD, "needs the local bettracker's test password (npm run e2e)");
-  await game(page);
+  const finals: Record<string, object> = {};
+  await game(page, finals);
   const real = await realBets(page);
   await openGameBoard(page);
   await add(page);
@@ -449,6 +551,15 @@ test("GT-111: with the real bettracker: Both puts two picks on its plan; one pla
     await tabBack(page);
     // the server goes by the real day: once the game day is past, the one still on the plan is "Not placed"
     await expect(lines(page).getByTestId("angle-state")).toHaveText(["Open", /^(Planned|Not placed)$/], { timeout: 20_000 });
+    // GT-113: the game over, his answer is on the bet there
+    finals["NYK@CLE"] = { away: 99, home: 110, statusText: "Final" };
+    await page.clock.fastForward("08:00:00");
+    await tabBack(page);
+    const held = async () => ((await (await page.request.get(`/bets/api/planned?pick=${ids[0]}`)).json()) as { bets: { held: boolean | null }[] }).bets.map((b) => b.held);
+    for (const [press, is] of [["held-yes", true], ["held-no", false], ["held-no", null]] as const) {
+      await at(page, press).click({ timeout: 20_000 });
+      await expect.poll(held).toEqual([is]);
+    }
   } finally {
     for (const id of ids) await page.request.delete("/bets/api/planned-bets", { data: { id } });
     await real.cleanUp();

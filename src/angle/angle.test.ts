@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { CELLS, linesOf, litOf, mlOdds, newPicks, oneLine, paysText, readAnswer, readOdds, settled, stops, teamsOf, whenNow, whenText, withAnswer, type Card, type AnglePick, type Saw } from "./angle";
+import { cameOf, CELLS, linesOf, litOf, mlOdds, newPicks, oneLine, paysText, readAnswer, readOdds, settled, stops, teamsOf, untold, whenNow, whenText, withAnswer, wonOf, type Card, type AnglePick, type Saw } from "./angle";
 
 const teams = teamsOf("Knicks @ Cavaliers");
 const card = (more: Partial<Card> = {}): Card => ({ game: "Knicks @ Cavaliers", day: "2026-12-21", team: teams.home, odds: 1.72, reason: "Brunson out", sure: 4, board: "https://x.test/?game=1", ...more });
@@ -23,6 +23,29 @@ describe("GT-112: a card tied to a player's status", () => {
     expect(whenNow({ is: "out", saw: "plays" })).toBe("He plays, so this card does not count.");
     expect(whenNow({ is: "plays", saw: "questionable" })).toBe("He is Questionable: not decided yet.");
     expect(whenNow({ is: "plays", saw: "" })).toBe("We don't know yet if he plays.");
+  });
+});
+
+describe("GT-113: after the game", () => {
+  it("who won, for the team he likes; nothing without a team or a score", () => {
+    expect([wonOf("home", { away: 99, home: 101 }), wonOf("away", { away: 99, home: 101 })]).toEqual([true, false]);
+    expect([wonOf("", { away: 99, home: 101 }), wonOf("home", undefined), wonOf("home", { away: 0, home: 0 })]).toEqual([null, null, null]);
+  });
+  it("the one lit cell for each of the four outcomes; before the answer the other column is out, before the score nothing is", () => {
+    const came = (won: boolean | null, held: boolean | null) => CELLS.map((c) => cameOf(c, won, held));
+    expect(came(true, true)).toEqual(["yes", "no", "no", "no"]);
+    expect(came(false, true)).toEqual(["no", "yes", "no", "no"]);
+    expect(came(true, false)).toEqual(["no", "no", "yes", "no"]);
+    expect(came(false, false)).toEqual(["no", "no", "no", "yes"]);
+    expect(came(true, null)).toEqual(["open", "no", "open", "no"]);
+    expect(came(null, true)).toEqual(["open", "open", "open", "open"]);
+  });
+  it("which bets have not been told the answer: only placed ones, each once", () => {
+    const at = (id: string, b: string) => pick({ id, state: "placed", bets: [{ ...bet("won"), id: b }] });
+    const all = [at("a", "b1"), at("c", "b2"), pick({ id: "d" })];
+    expect(untold(all, undefined)).toEqual({ picks: [], bets: [] });
+    expect(untold(all, { is: true, told: [] })).toEqual({ picks: ["a", "c"], bets: ["b1", "b2"] });
+    expect(untold(all, { is: null, told: ["b1"] })).toEqual({ picks: ["c"], bets: ["b2"] });
   });
 });
 

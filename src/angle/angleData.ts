@@ -26,8 +26,8 @@ export function refreshPicksShown() {
   answers.refreshShown();
 }
 
-const send = (method: "PUT" | "DELETE", body: object) =>
-  fetch(PLAN_URL, { method, credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(ANSWER_MS) });
+const send = (method: "PUT" | "DELETE", body: object, url = PLAN_URL) =>
+  fetch(url, { method, credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(ANSWER_MS) });
 
 /**
  * Picks that may be on the plan though their click failed (bettracker went silent in the middle of it): taken off as soon
@@ -51,6 +51,18 @@ export function takeBack(): Promise<void> {
 }
 
 export type Planned = "ok" | "login" | "refused" | "down";
+
+/** GT-113: did the reason hold (null: no answer any more), put on every bet placed from these picks (bettracker's BT-184). */
+export async function tellHeld(picks: readonly string[], held: boolean | null): Promise<Planned> {
+  try {
+    const r = await send("PUT", { picks, held }, "/bets/api/planned");
+    // its own answer repeats it; a site that is down may answer a page
+    const said = (await r.json().catch(() => null)) as { held?: unknown } | null;
+    return r.status === 401 ? "login" : r.status === 400 ? "refused" : r.ok && said?.held === held ? "ok" : "down";
+  } catch {
+    return "down";
+  }
+}
 
 /**
  * Puts the picks on bettracker's plan: all of them or none. The ids are made here, so one whose answer got lost can still

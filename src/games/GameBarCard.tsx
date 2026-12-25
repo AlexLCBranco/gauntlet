@@ -54,10 +54,11 @@ function Card({ kit, game, day, hideScore, editor }: Props & { kit: Kit }) {
   const over = now?.status === "final";
   const line = odds?.games[`${awayTri}@${homeTri}`];
   const [awayOdds, homeOdds] = [line?.away ?? null, line?.home ?? null];
+  const [awayScore, homeScore] = [now?.awayTeam.score ?? 0, now?.homeTeam.score ?? 0];
   const tip = g?.startTimeUtc ? Date.parse(g.startTimeUtc) : 0;
   useEffect(() => {
-    if (data) barGame.set({ day: date, over, away: awayTri, home: homeTri, tip, odds: { away: awayOdds, home: homeOdds } });
-  }, [data, date, over, awayTri, homeTri, tip, awayOdds, homeOdds]);
+    if (data) barGame.set({ day: date, over, away: awayTri, home: homeTri, tip, odds: { away: awayOdds, home: homeOdds }, score: over ? { away: awayScore, home: homeScore } : null });
+  }, [data, date, over, awayTri, homeTri, tip, awayOdds, homeOdds, awayScore, homeScore]);
   useEffect(() => {
     barNote.now = () => {
       const n = s.notes.get(game);

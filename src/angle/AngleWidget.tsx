@@ -1,18 +1,18 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useEditor, useValue } from "tldraw";
 
-import { watchBets } from "../bets/betsData";
+import { askedAgain, watchBets } from "../bets/betsData";
 import { fitWidget } from "../bets/fitWidget";
 import { BETS_LOGIN_URL, BETS_PLANNED_URL } from "../bets/urls";
 import { barGame, barNote } from "../games/barGame";
-import { CURRENT_GAME, gameAddress } from "../games/gameBoards";
+import { CURRENT_GAME, gameAddress, readGameBoards, subscribeGameBoards } from "../games/gameBoards";
 import { useButtonPress } from "../rosters/press";
 import { useLinkPress } from "../slate/linkPress";
 import { slateDayOf } from "../slate/today";
 import { useInExport } from "../whiteboard/exportStyles";
 import { doneTyping, TypeField } from "../widgets/TypeField";
-import { CELLS, CHOICES, linesOf, litOf, mlOdds, newPicks, oddsText, oneLine, paysText, readOdds, settled, stops, teamsOf, whenNow, whenText, withAnswer, type AnglePick, type Choice, type Side } from "./angle";
-import { plan, refreshPick, takeBack, usePick, type Planned } from "./angleData";
+import { cameOf, CELLS, CHOICES, linesOf, litOf, mlOdds, newPicks, oddsText, oneLine, paysText, readOdds, settled, stops, teamsOf, untold, whenNow, whenText, withAnswer, wonOf, type AnglePick, type Choice, type Side } from "./angle";
+import { plan, refreshPick, takeBack, tellHeld, usePick, type Planned } from "./angleData";
 import { ANGLE_TYPE, type AngleShape } from "./AngleShape";
 import { IfPop, WatchPlayer } from "./IfPlayer";
 import "./angle.css";
@@ -28,6 +28,13 @@ const TROUBLE: Record<Exclude<Planned, "ok">, string> = {
   refused: "bettracker did not take it, so nothing was planned.",
   down: "bettracker did not answer, so nothing was planned. Try again.",
 };
+/** GT-113: his answer is on the card, but not on the bets. */
+const NOT_TOLD: Record<Exclude<Planned, "ok">, string> = {
+  login: "Your answer is saved on this card. bettracker wants your password before it takes it.",
+  refused: "Your answer is saved on this card, but bettracker did not take it.",
+  down: "Your answer is saved on this card. bettracker did not answer, so it is sent again when you come back to this tab.",
+};
+const YES_NO = [true, false];
 
 export default function AngleWidget({ shape }: { shape: AngleShape }) {
   const editor = useEditor();
@@ -59,12 +66,18 @@ export default function AngleWidget({ shape }: { shape: AngleShape }) {
   const quietly = (props: Partial<AngleShape["props"]>) => editor.run(() => editor.updateShape<AngleShape>({ id: shape.id, type: ANGLE_TYPE, props }), { history: "ignore" });
   useEffect(() => {
     if (bar && (barAway !== p.bar.away || barHome !== p.bar.home || day !== p.day)) quietly({ bar: { away: barAway, home: barHome }, day });
+    const s = bar?.score;
+    if (s && s.away !== s.home && (s.away !== p.final?.away || s.home !== p.final?.home)) quietly({ final: { ...s } });
     if (bar && when && when.tip !== bar.tip) quietly({ when: { ...when, tip: bar.tip } });
   });
   // GT-112: his status is followed until the game starts, then it stays, as on the Rosters
   const started = on || (!tip && !!day && day < slateDayOf());
   const follow = still && !!when && (!started || !when.saw) && (p.game !== CURRENT_GAME || !!bar || tip > 0);
   const lit = litOf(when);
+  // GT-113: the score, unless he hid this game's; then nothing here may tell who won
+  const hidden = useSyncExternalStore(subscribeGameBoards, () => !!readGameBoards()[p.game]?.hideScore);
+  const won = hidden ? null : wonOf(p.side, p.final);
+  const held = p.held?.is ?? null;
   const oddsOf = (side: Side) => mlOdds(side, p.typed, { away: barAway, home: barHome });
   const odds = p.side ? oddsOf(p.side) : null;
 
@@ -106,15 +119,49 @@ export default function AngleWidget({ shape }: { shape: AngleShape }) {
     if (choice === "Edge") window.open(BETS_PLANNED_URL, "_blank", "noopener");
   };
 
+  // GT-113: the bets that have not been told his answer are: at once, when one is placed later, and again when the tab
+  // comes back. One at a time, so the last answer is the one that stays.
+  const owed = untold(p.picks, p.held);
+  const owes = owed.bets.join(" ");
+  const telling = useRef(false);
+  const [notTold, setNotTold] = useState<Exclude<Planned, "ok"> | null>(null);
+  const [turn, setTurn] = useState(0);
+  useEffect(() => {
+    if (!still || !owes || telling.current) return;
+    telling.current = true;
+    void tellHeld(owed.picks, held).then((got) => {
+      telling.current = false;
+      const h = now()?.held;
+      const last = h?.is === held;
+      if (last && got === "ok") quietly({ held: { is: held, told: [...new Set([...h.told, ...owes.split(" ")])] } });
+      setNotTold(got === "ok" ? null : got);
+      // another answer, or another bet, came in the meantime
+      if (!last || (got === "ok" && untold(now()?.picks ?? [], now()?.held).bets.length)) setTurn((n) => n + 1);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- sent for another answer, another bet or another try only
+  }, [still, owes, held, turn]);
+  useEffect(() => {
+    if (!still) return;
+    const again = () => setTurn((n) => n + 1);
+    askedAgain.add(again);
+    return () => void askedAgain.delete(again);
+  }, [still]);
+
   const presses = useButtonPress(editor, (what, button) => {
     if (!still) return;
     if (what === "side") return change({ side: button.dataset.side as Side });
     if (what === "sure") return change({ sure: Number(button.dataset.n) === p.sure ? 0 : Number(button.dataset.n) });
+    if (what === "held") {
+      const is = button.dataset.held === "yes";
+      // never an undo step: the bets are told (keepBets.ts); a click on the lit one takes the answer back
+      return quietly({ held: { is: held === is ? null : is, told: [] } });
+    }
     if (what === "reason" || what === "odds") return setOpen(what);
     if (what === "if") return setAsking(asking === button ? null : button);
     if (what === "choice") return void press(button.dataset.choice as Choice);
     if (what === "refresh") {
       setAll(true);
+      setTurn((n) => n + 1);
       return p.picks.forEach((x) => refreshPick(x.id));
     }
     if (what === "note") {
@@ -130,6 +177,8 @@ export default function AngleWidget({ shape }: { shape: AngleShape }) {
   // what to do next, one thing at a time
   const hint = !team ? "Pick the team you like." : !oneLine(p.reason) ? "Write your reason to use Edge and Both." : why.find((w) => w.includes("too long"));
   const typing = still ? open : null;
+  const said = busy ? "Asking bettracker…" : trouble ? trouble.text : notTold && owes ? NOT_TOLD[notTold] : hint;
+  const login = !busy && (trouble ? trouble.login : notTold === "login" && !!owes);
   return (
     <div
       ref={content}
@@ -235,14 +284,32 @@ export default function AngleWidget({ shape }: { shape: AngleShape }) {
         )}
       </div>
 
+      {p.final && (
+        <div className="gan-final" data-testid="angle-final">
+          {hidden ? "The game is over. You hid its score." : `Final score: ${teams.away} ${p.final.away}, ${teams.home} ${p.final.home}`}
+        </div>
+      )}
       <div className="gan-grid" data-testid="angle-grid">
         <span />
-        <b>{team || "Team"} wins</b>
-        <b>{team || "Team"} loses</b>
+        {YES_NO.map((wins) => (
+          <b key={String(wins)} data-testid="angle-column" data-came={won === null ? undefined : won === wins ? "yes" : "no"}>
+            {won === wins ? `✓ ${team} ${wins ? "won" : "lost"}` : `${team || "Team"} ${wins ? "wins" : "loses"}`}
+          </b>
+        ))}
         {CELLS.map((c) => (
-          <Cell key={`${c.holds} ${c.wins}`} head={c.wins ? (c.holds ? "Reason holds" : "Reason fails") : ""} n={c.pays.length} text={paysText(c)} />
+          <Cell key={`${c.holds} ${c.wins}`} head={c.wins ? (c.holds ? "Reason holds" : "Reason fails") : ""} n={c.pays.length} text={paysText(c)} came={cameOf(c, won, held)} />
         ))}
       </div>
+      {p.final && team && oneLine(p.reason) && (
+        <div className="gan-row gan-held" data-testid="angle-held">
+          <b>Did the reason hold?</b>
+          {YES_NO.map((v) => (
+            <button key={String(v)} type="button" data-do="held" data-held={v ? "yes" : "no"} data-testid={`angle-held-${v ? "yes" : "no"}`} aria-pressed={held === v} disabled={!still} title={!still ? undefined : held === v ? "Click to take your answer back" : v ? "Yes, my reason came true" : "No, my reason did not come true"}>
+              {v ? "Yes" : "No"}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="gan-row gan-sure">
         <span>How sure are you?</span>
@@ -263,10 +330,10 @@ export default function AngleWidget({ shape }: { shape: AngleShape }) {
           ))}
         </div>
       )}
-      {still && (busy || trouble || hint) && (
-        <div className={trouble && !busy ? "gan-msg gan-trouble" : "gan-msg"} data-testid="angle-message">
-          {busy ? "Asking bettracker…" : (trouble?.text ?? hint)}
-          {!busy && trouble?.login && (
+      {still && said && (
+        <div className={!busy && said !== hint ? "gan-msg gan-trouble" : "gan-msg"} data-testid="angle-message">
+          {said}
+          {login && (
             <>
               {" "}
               <a href={BETS_LOGIN_URL} target="_blank" rel="noopener" draggable={false} data-testid="angle-login">
@@ -317,11 +384,11 @@ export default function AngleWidget({ shape }: { shape: AngleShape }) {
 }
 
 /** A cell of the grid, with its row's name before the first of a row. */
-function Cell({ head, n, text }: { head: string; n: number; text: string }) {
+function Cell({ head, n, text, came }: { head: string; n: number; text: string; came: ReturnType<typeof cameOf> }) {
   return (
     <>
       {head && <b className="gan-side">{head}</b>}
-      <span data-n={n} data-testid="angle-cell">
+      <span data-n={n} data-came={came} data-testid="angle-cell">
         {text}
       </span>
     </>

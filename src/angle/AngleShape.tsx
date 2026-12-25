@@ -4,7 +4,7 @@ import { BaseBoxShapeUtil, HTMLContainer, T, resizeBox, type RecordProps, type T
 import { ExportStyles } from "../whiteboard/exportStyles";
 import { retryableLazy } from "../widgets/lazyWidget";
 import { WidgetBoundary } from "../widgets/WidgetBoundary";
-import type { AnglePick, Side, When } from "./angle";
+import type { AnglePick, Final, Held, Side, When } from "./angle";
 
 export const ANGLE_TYPE = "angle";
 
@@ -27,6 +27,9 @@ declare module "tldraw" {
       picks: AnglePick[];
       /** GT-112: the card counts only if this player is out, or plays; missing: it always counts. */
       when?: When | undefined;
+      /** GT-113: the final score once the game is over, and whether the reason held; missing: not yet. */
+      final?: Final | undefined;
+      held?: Held | undefined;
       /** The box on the page: natural size x `scale` (boards/fit.ts). */
       w: number;
       h: number;
@@ -77,6 +80,8 @@ export class AngleShapeUtil extends BaseBoxShapeUtil<AngleShape> {
     bar: odds,
     picks: T.arrayOf(pick),
     when: when.optional(),
+    final: odds.optional(),
+    held: T.object({ is: T.boolean.nullable(), told: T.arrayOf(T.string) }).optional(),
     w: T.number,
     h: T.number,
     scale: T.number,
