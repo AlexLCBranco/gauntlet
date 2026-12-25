@@ -14,6 +14,8 @@ export interface Player {
   /** Games played for this team this season, and minutes in one. */
   readonly gp: number;
   readonly min: number;
+  /** GT-95: a "1" for each of the roster's `games` he played in, else "0". Missing in an answer kept from before. */
+  readonly on?: string;
 }
 export interface Roster {
   readonly api: 1;
@@ -32,7 +34,7 @@ const isPlayed = (v: unknown): v is PlayedGame => Array.isArray(v) && v.length =
 
 const isPlayer = (v: unknown): v is Player => {
   const p = v as Record<string, unknown> | null;
-  return !!p && ["id", "gp", "min"].every((k) => typeof p[k] === "number") && typeof p.name === "string" && typeof p.full === "string";
+  return !!p && ["id", "gp", "min"].every((k) => typeof p[k] === "number") && typeof p.name === "string" && typeof p.full === "string" && (p.on === undefined || typeof p.on === "string");
 };
 /** "2026-27/NYK": what a roster is asked for by. */
 export const rosterKey = (season: string, team: string) => `${season}/${team}`;

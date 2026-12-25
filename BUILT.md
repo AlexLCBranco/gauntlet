@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-25
+- GT-95 — Game board: the season series in the game bar, and a box you can pin
+  The bar says which game of the season this is between the two teams and who leads, with a small square a game; hovering shows every game, and a click keeps them in a box on the board, with who is out tonight and how many of the earlier games they played, until its ✕.
 - GT-124 — Rotation widgets from Hoop Rotations: a player's bars, one game, a team's first changes
   A "Rotations" button (Q) puts a player's rotation bars, one game's chart or a team's (or player's) first changes on the page in three clicks; they follow new games by themselves, and show the last picture, marked old, when Hoop Rotations does not answer.
 - GT-123 — "Which ladder?": open ladders first, finished ones findable

@@ -308,6 +308,109 @@
 .gs-bar-card .ck-slate-header .ck-slate-underdog {
   margin: 0;
 }
+/* GT-95: the season series: its words, and one small square a game */
+.gs-bar-series {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 12px;
+  border: 0;
+  border-right: 1px solid #2a2f3a;
+  background: none;
+  color: #e6e8ec;
+  font: 13px/1.2 system-ui, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.gs-bar-series:hover {
+  background: #1f232c;
+}
+.gs-series-squares {
+  display: flex;
+  gap: 4px;
+}
+.gs-series-squares i {
+  box-sizing: border-box;
+  width: 32px;
+  height: 22px;
+  border-radius: 4px;
+  background: #3a3f4a;
+  color: #fff;
+  font: 700 11px/22px system-ui, sans-serif;
+  text-align: center;
+}
+.gs-series-squares i[data-here] {
+  outline: 2px solid #4c9ffe;
+}
+
+/* GT-95: the season series' box on the board (GameSeries.tsx): over the drawings, under the menus. */
+.gs-series-box.ck-root {
+  position: fixed;
+  z-index: 290;
+  box-sizing: border-box;
+  width: max-content;
+  height: auto;
+  min-height: 0;
+  max-width: calc(100vw - 16px);
+  padding: 8px 10px 10px;
+  border: 1px solid var(--ck-border, #2a2f3a);
+  border-radius: 8px;
+  background: var(--ck-surface, #171a21);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.45);
+  color: var(--ck-text, #e6e8ec);
+  font-size: 12px;
+  line-height: normal;
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+}
+.gs-series-box[data-moving] {
+  cursor: grabbing;
+}
+.gs-series-box .ck-series-head {
+  margin-right: 26px;
+}
+.gs-series-box .ck-series-row {
+  flex-wrap: wrap;
+}
+.gs-series-close {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--ck-muted, #8b93a3);
+  font-size: 13px;
+  cursor: pointer;
+}
+.gs-series-close:hover {
+  background: #33333b;
+  color: #e6e8ec;
+}
+/* "Hide score": tonight's result, and who leads once it counts */
+.gs-series-box[data-hide] .ck-series-current :is(.ck-series-win, .ck-series-score),
+.gs-series-box[data-hide="lead"] .ck-series-status {
+  visibility: hidden;
+}
+.gs-series-out {
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.gs-series-out p {
+  margin: 0;
+  color: var(--ck-muted, #8b93a3);
+  font-size: 12px;
+}
+
 .gs-bar-links {
   flex: none;
   /* three links, then "Past boards" and "SelfChat" beside them: the bar has room for three lines */

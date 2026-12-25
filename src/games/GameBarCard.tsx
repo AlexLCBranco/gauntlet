@@ -14,15 +14,16 @@ import { slateDayOf, SLATE_TIME_ZONE } from "../slate/today";
 import { barGame, barNote } from "./barGame";
 import { boardInfoOf } from "./boardInfo";
 import { useFactSheet } from "./factSheetLive";
-import { setGameScores } from "./gameBoards";
+import { setGameScores, type SeriesBox } from "./gameBoards";
 import { selfChatUrl } from "./gameLinks";
+import { GameSeries } from "./GameSeries";
 import { PastBoards } from "./PastBoards";
 
 // GT-72: the game in the bar on top of its board: calendarkit's own card of that one game (its kit's SlateCopy, as the
 // Slate widget draws it, with the same hover pop-ups, links, notes, odds and bets), only laid out wide by games.css.
 // A card that changes in calendarkit changes here too.
 
-type Props = { game: string; day: string; hideScore: boolean; editor: Editor };
+type Props = { game: string; day: string; hideScore: boolean; box?: SeriesBox; editor: Editor };
 
 export default function GameBarCard(p: Props) {
   const kit = useSyncExternalStore(subscribeKit, getKit);
@@ -30,7 +31,7 @@ export default function GameBarCard(p: Props) {
   return kit && <Card key={kit.kitKey} kit={kit} {...p} />;
 }
 
-function Card({ kit, game, day, hideScore, editor }: Props & { kit: Kit }) {
+function Card({ kit, game, day, hideScore, box, editor }: Props & { kit: Kit }) {
   const root = useRef<HTMLDivElement>(null);
   const s = storesOf(kit);
   const d = useSlateData(kit);
@@ -109,6 +110,7 @@ function Card({ kit, game, day, hideScore, editor }: Props & { kit: Kit }) {
       <CardBetCounts root={root} data={data} date={date} off={false} />
       {hover.node}
     </div>
+    {data && g && <GameSeries kit={kit} editor={editor} data={data} g={now ?? g} tip={tip} hideScore={hideScore} box={box} hover={hover.handlers} />}
     {g && (
       <nav className="gs-bar-links" aria-label="CalendarKit pages, past boards and SelfChat">
         {([["away", g.awayTeam.teamId], ["home", g.homeTeam.teamId]] as const).map(

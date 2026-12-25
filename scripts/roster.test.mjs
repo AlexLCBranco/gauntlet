@@ -78,3 +78,11 @@ test("anything but a season and a team is refused, and asks nothing", async () =
     assert.equal(r.statusCode, 400);
   }
 });
+
+test("GT-95: each player has one mark for each of the team's games: Brunson played the three against Cleveland before 21 December", () => {
+  const r = rosterAnswer(saved.teams.NYK, saved.players, "2026-27", "NYK");
+  for (const p of r.players) assert.match(p.on, /^[01]{29}$/);
+  const brunson = r.players.find((p) => p.full === "Jalen Brunson").on;
+  assert.equal([...brunson].filter((x) => x === "1").length, 28);
+  assert.deepEqual(r.games.map((g, i) => (g.includes("CLE") ? brunson[i] : "")).join("").slice(0, 3), "111");
+});

@@ -113,7 +113,7 @@ export function GameBar({ game, editor }: { game: string; editor: Editor | null 
       {editor && (
         <WidgetBoundary kind="slate">
           <Suspense fallback={<p className="gs-bar-note">Loading the game…</p>}>
-            <GameBarCard game={game} day={g?.day ?? ""} hideScore={!!g?.hideScore} editor={editor} />
+            <GameBarCard game={game} day={g?.day ?? ""} hideScore={!!g?.hideScore} box={g?.series} editor={editor} />
           </Suspense>
         </WidgetBoundary>
       )}

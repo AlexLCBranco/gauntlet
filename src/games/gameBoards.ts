@@ -19,7 +19,21 @@ export type GameBoard = {
   made: number;
   /** GT-72: the game's score is hidden in the bar on top of its board ("Hide score"). */
   hideScore?: boolean;
+  /** GT-95: the season series' box is on the board. */
+  series?: SeriesBox;
 };
+
+/** GT-95: a player who is out, as the series' box names him. */
+export type OutPlayer = { id: number; name: string; full: string; team: string };
+/** GT-95: where the season series' box stands (window pixels), and who was out when last seen before the game's start. */
+export type SeriesBox = { x: number; y: number; out?: OutPlayer[] };
+
+function seriesBoxOf(v: unknown): SeriesBox | undefined {
+  const b = v as Partial<SeriesBox> | null | undefined;
+  if (!b || !Number.isFinite(b.x) || !Number.isFinite(b.y)) return undefined;
+  const out = Array.isArray(b.out) ? b.out.filter((p) => p && typeof p.id === "number" && [p.name, p.full, p.team].every((x) => typeof x === "string")) : undefined;
+  return { x: b.x!, y: b.y!, ...(out && { out }) };
+}
 
 /** An NBA game id as it may stand in an address and a database name (letters, digits, - and _). */
 export const isGameId = (id: string | null | undefined): id is string => !!id && /^[\w-]{1,40}$/.test(id);
@@ -88,7 +102,8 @@ export function readGameBoards(store: Store | null = local()): Record<string, Ga
     const out: Record<string, GameBoard> = {};
     for (const [id, g] of Object.entries(all as Record<string, Partial<GameBoard>>)) {
       if (!isGameId(id) || !g || typeof g !== "object") continue;
-      out[id] = { away: String(g.away ?? ""), home: String(g.home ?? ""), day: String(g.day ?? ""), made: Number(g.made) || 0, ...(g.hideScore ? { hideScore: true } : {}) };
+      const series = seriesBoxOf(g.series);
+      out[id] = { away: String(g.away ?? ""), home: String(g.home ?? ""), day: String(g.day ?? ""), made: Number(g.made) || 0, ...(g.hideScore ? { hideScore: true } : {}), ...(series && { series }) };
     }
     return out;
   } catch {
@@ -120,6 +135,19 @@ export function setGameScores(id: string, hideScore: boolean, store: Store | nul
   const all = readGameBoards(store);
   if (!all[id]) return;
   write({ ...all, [id]: { ...all[id]!, hideScore } }, store);
+}
+
+/** GT-95: puts the season series' box on the game's board, or changes it. */
+export function setSeriesBox(id: string, box: SeriesBox, store: Store | null = local()) {
+  const all = readGameBoards(store);
+  if (all[id]) write({ ...all, [id]: { ...all[id]!, series: box } }, store);
+}
+/** GT-95: takes the box off the board (its ✕). */
+export function closeSeriesBox(id: string, store: Store | null = local()) {
+  const all = readGameBoards(store);
+  if (!all[id]?.series) return;
+  const { series: _gone, ...rest } = all[id]!;
+  write({ ...all, [id]: rest }, store);
 }
 
 const listeners = new Set<() => void>();

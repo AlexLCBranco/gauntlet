@@ -30,7 +30,7 @@ export { InLayer, popLayer };
     popup): after a pan or zoom the browser hovers what is under the still
     pointer again, which cancelled that grace and kept the popup (GT-9). */
 const noPopup = () => {};
-function closePopupsNow(kit: Kit) {
+export function closePopupsNow(kit: Kit) {
   // GT-63: by force, so a pinned popup (calendarkit CK-88) closes too
   kit.claimPopup(noPopup, true);
   kit.releasePopup(noPopup);

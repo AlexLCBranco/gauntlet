@@ -77,10 +77,7 @@ export function teamRoster(games, team, teamsOf) {
 }
 
 /** GT-87: the team's games played this season (not the preseason), oldest first: [id, day, away team, home team]. */
-const playedGames = (games) =>
-  games
-    .filter((g) => !String(g.id).startsWith("001") && [g.id, g.date, g.away?.tri, g.home?.tri].every((x) => typeof x === "string" && x))
-    .map((g) => [g.id, g.date, g.away.tri, g.home.tri]);
+const playedGames = (games) => games.filter((g) => !String(g.id).startsWith("001") && [g.id, g.date, g.away?.tri, g.home?.tri].every((x) => typeof x === "string" && x));
 
 /** The two files as the widget's short lines, or null when they are not what Hoop Rotations makes. Pure. */
 export function rosterAnswer(games, index, season, team) {
@@ -88,8 +85,11 @@ export function rosterAnswer(games, index, season, team) {
   if (!Array.isArray(games) || !games.every((g) => g && Array.isArray(g.players) && g.players.every(isPlayer) && (g.inactive ?? []).every(isPlayer))) return null;
   if (!Array.isArray(index) || !index.every((e) => Array.isArray(e) && Array.isArray(e[2]))) return null;
   const teams = new Map(index.map((e) => [e[0], e[2]]));
-  const players = teamRoster(games, team, (id) => teams.get(id) ?? []);
-  const played = playedGames(games);
+  const kept = playedGames(games);
+  const played = kept.map((g) => [g.id, g.date, g.away.tri, g.home.tri]);
+  // GT-95: `on`: a "1" for each of those games he played in, for either team, else "0"
+  const inGame = kept.map((g) => new Set(g.players.filter((p) => p.played).map((p) => p.id)));
+  const players = teamRoster(games, team, (id) => teams.get(id) ?? []).map((p) => ({ ...p, on: inGame.map((ids) => (ids.has(p.id) ? "1" : "0")).join("") }));
   return { api: 1, season, team, stamp: createHash("sha1").update(JSON.stringify([players, played])).digest("hex").slice(0, 16), players, games: played };
 }
 
