@@ -5,7 +5,7 @@
     the right holds the rest. Always exactly these on the bar, at every
     window size: there is no overflow. */
 export const SEPARATOR = "|";
-export const BAR: readonly string[] = ["select", "rectangle", "arrow", "line", SEPARATOR, "widgets", "board", "map", "slate", "bets", "ladder", "planned", "injuries", "rosters", "lines", "plays", "angle", "stats", "stamps"];
+export const BAR: readonly string[] = ["select", "rectangle", "arrow", "line", SEPARATOR, "widgets", "board", "map", "slate", "bets", "ladder", "planned", "injuries", "rosters", "lines", "plays", "angle", "stats", "rotations", "stamps"];
 export const MORE: readonly string[] = ["asset", "embed", "lasso", "markup", "text", "draw"];
 
 /** GT-111: the tools a game's board alone has: elsewhere they are in the arrangement, unseen. They have no key. */
@@ -31,6 +31,7 @@ export const LABELS: Readonly<Record<string, string>> = {
   plays: "Play check",
   angle: "Angle",
   stats: "Stats",
+  rotations: "Rotations",
   stamps: "Stamps",
   asset: "Insert image",
   embed: "Web embed",
@@ -75,6 +76,8 @@ export const KEYS: Readonly<Record<string, { kbd: string; hint: string }>> = {
   plays: { kbd: "f", hint: "F" },
   // N: tldraw's note key; the note tool is gone here (REMOVED). N for numbers.
   stats: { kbd: "n", hint: "N" },
+  // Q: tldraw's tool lock key; the lock is gone here. Q for the four Quarters (R is Rectangle's, O is Rosters').
+  rotations: { kbd: "q", hint: "Q" },
   // Y: no tldraw or Excalidraw key.
   stamps: { kbd: "y", hint: "Y" },
   asset: { kbd: "cmd+u,ctrl+u,9", hint: "9" },

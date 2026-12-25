@@ -39,6 +39,7 @@ import { angleToolItem } from "../angle/AddAngle";
 import { keepAngleBets } from "../angle/keepBets";
 import { LadderPicker, ladderToolItem } from "../bets/AddLadder";
 import { plannedToolItem } from "../bets/AddPlanned";
+import { RotationsPicker, rotationsToolItem } from "../rotations/AddRotations";
 import { injuriesToolItem } from "../injuries/AddInjuries";
 import { linesToolItem } from "../lines/AddLines";
 import { PlaysPicker, playsToolItem } from "../plays/AddPlays";
@@ -173,6 +174,8 @@ const overrides: TLUiOverrides = {
     if (CURRENT_GAME) tools.angle = angleToolItem(editor, CURRENT_GAME);
     // GT-35: the Stats button, next to Bets: a player's last games from ESPN as a small table (src/stats/).
     tools.stats = statsToolItem(() => helpers.addDialog({ component: StatsDialog }));
+    // GT-124: the Rotations button, next to Stats: Hoop Rotations' bars, game charts and first changes (src/rotations/).
+    tools.rotations = rotationsToolItem();
     for (const [id, { kbd }] of Object.entries(KEYS)) if (tools[id]) tools[id] = { ...tools[id], kbd };
     return tools;
   },
@@ -202,7 +205,7 @@ const overrides: TLUiOverrides = {
     if (actions["edit-link"]) actions["edit-link"] = { ...actions["edit-link"], kbd: "cmd+k,ctrl+k", onSelect: () => editSelectedLink(editor) };
     return actions;
   },
-  translations: { en: { "tool.lasso": "Lasso select", "tool.widgets": "Add widget", "tool.stamps": "Stamps","tool.board": "Board", "tool.map": "Map", "tool.slate": "Slate", "tool.bets": "Bets", "tool.ladder": "Ladder", "tool.planned": "Planned", "tool.injuries": "Injuries", "tool.rosters": "Rosters", "tool.lines": "Lines", "tool.plays": "Play check", "tool.angle": "Angle", "tool.stats": "Stats", "tool.markup": "Markup", "page-menu.create-new-page": "+ Empty page", ...LINK_TRANSLATIONS } },
+  translations: { en: { "tool.lasso": "Lasso select", "tool.widgets": "Add widget", "tool.stamps": "Stamps","tool.board": "Board", "tool.map": "Map", "tool.slate": "Slate", "tool.bets": "Bets", "tool.ladder": "Ladder", "tool.planned": "Planned", "tool.injuries": "Injuries", "tool.rosters": "Rosters", "tool.lines": "Lines", "tool.plays": "Play check", "tool.angle": "Angle", "tool.stats": "Stats", "tool.rotations": "Rotations", "tool.markup": "Markup", "page-menu.create-new-page": "+ Empty page", ...LINK_TRANSLATIONS } },
 };
 
 /** tldraw's selection handles, with grab zones that work at the page's edge. */
@@ -231,6 +234,7 @@ function InFront() {
       <LadderPicker />
       <RostersPicker />
       <PlaysPicker />
+      <RotationsPicker />
       <StampsTray />
       <StampLibrary />
       <AskCategory />

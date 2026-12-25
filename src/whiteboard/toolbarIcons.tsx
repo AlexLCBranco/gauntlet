@@ -228,6 +228,19 @@ const stats = icon(
   modifiedTabler,
 );
 
+/** Rotations (GT-124): players' time on the court, as bars. */
+const rotations = icon(
+  <g strokeWidth="1.25">
+    <path d="M2.5 3.333v13.334" />
+    <rect x="5" y="3.75" width="6.25" height="2.917" rx="0.833" />
+    <rect x="13.333" y="3.75" width="4.167" height="2.917" rx="0.833" />
+    <rect x="8.333" y="8.542" width="6.667" height="2.917" rx="0.833" />
+    <rect x="5" y="13.333" width="3.333" height="2.917" rx="0.833" />
+    <rect x="11.25" y="13.333" width="6.25" height="2.917" rx="0.833" />
+  </g>,
+  modifiedTabler,
+);
+
 const markup = icon(
   <g strokeWidth="1.25">
     <path d="m11.667 4.167 4.166 4.166-6.666 6.667H5v-4.167l6.667-6.666Z" />
@@ -254,6 +267,7 @@ export const TOOL_ICONS: Readonly<Record<string, ReactElement>> = {
   plays,
   angle,
   stats,
+  rotations,
   asset: image,
   embed,
   lasso,

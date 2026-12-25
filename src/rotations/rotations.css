@@ -1,0 +1,63 @@
+/* GT-124: the Rotations widget (RotationsWidget.tsx). What is in ".rotakit" is Hoop Rotations' own, with its own
+   stylesheet; the title line and the messages are the Bets widget's (../bets/bets.css). */
+.grt > [hidden] {
+  display: none;
+}
+.grt .grt-change {
+  height: 22px;
+  /* no higher than the title's line (as .gb-refresh) */
+  margin-block: -4px;
+  padding: 0 8px;
+}
+
+/* The button's list (RotationsPicker.tsx), in the Ladder list's look (../bets/addLadder.css). */
+.grt-ranges {
+  display: flex;
+  gap: 6px;
+  padding: 0 0 8px;
+}
+.grt-ranges button,
+.grt-back {
+  padding: 4px 8px;
+  border: 1px solid #3a3946;
+  border-radius: 6px;
+  background: #1b1b1f;
+  color: #e3e3e8;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.grt-ranges button:hover,
+.grt-back:hover {
+  border-color: #a8a5ff;
+}
+.grt-ranges button[aria-pressed="true"] {
+  border-color: #a8a5ff;
+  background: #403e6a;
+}
+.grt-picker .gw-search {
+  flex: none;
+  box-sizing: border-box;
+  width: 100%;
+}
+.grt-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 6px;
+}
+.grt-top .gs-kinds-title {
+  padding: 0;
+}
+.grt-columns {
+  display: flex;
+  gap: 8px;
+  min-height: 0;
+}
+.grt-columns .gw-list {
+  flex: 1;
+  min-width: 0;
+}
+.grt-columns .gl-item[data-open] {
+  background: #2e2d39;
+}

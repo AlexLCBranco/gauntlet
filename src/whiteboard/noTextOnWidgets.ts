@@ -7,6 +7,7 @@ import { PLANNED_TYPE } from "../bets/PlannedShape";
 import { INJURIES_TYPE } from "../injuries/InjuriesShape";
 import { LINES_TYPE } from "../lines/LinesShape";
 import { PLAYS_TYPE } from "../plays/PlaysShape";
+import { ROTATIONS_TYPE } from "../rotations/RotationsShape";
 import { ROSTERS_TYPE } from "../rosters/RostersShape";
 import { BOARD_TYPE } from "../boards/BoardShape";
 import { CARD_TYPE } from "../cards/CardShape";
@@ -41,6 +42,7 @@ export const NO_TEXT_ON: ReadonlySet<string> = new Set([
   PLANNED_TYPE,
   INJURIES_TYPE,
   ROSTERS_TYPE,
+  ROTATIONS_TYPE,
   LINES_TYPE,
   PLAYS_TYPE,
   ANGLE_TYPE,

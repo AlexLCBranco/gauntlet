@@ -80,6 +80,7 @@ const WIDGETS: Record<string, { label: string; tint: string }> = {
   "boardkit-free-card": { label: "Card", tint: "#4a4a58" },
   "linkkit-map": { label: "Map", tint: "#5a2f6e" },
   "player-stats": { label: "Stats", tint: "#2c5a63" },
+  rotations: { label: "Rotations", tint: "#8a4a1a" },
   "web-embed": { label: "Web page", tint: "#3a3a44" },
 };
 

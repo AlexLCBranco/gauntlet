@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-25
+- GT-124 — Rotation widgets from Hoop Rotations: a player's bars, one game, a team's first changes
+  A "Rotations" button (Q) puts a player's rotation bars, one game's chart or a team's (or player's) first changes on the page in three clicks; they follow new games by themselves, and show the last picture, marked old, when Hoop Rotations does not answer.
 - GT-123 — "Which ladder?": open ladders first, finished ones findable
   Under the ladders still going, a line "Finished" opens the ones that are over, newest first, each with its result and last day; a search box finds older ones by pick or name, and a click puts the card on the page.
 - GT-103 — Slate widget: the game menu's new links

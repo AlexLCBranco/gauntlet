@@ -11,8 +11,8 @@ export interface Manifest {
   css: string | null;
 }
 
-/** A kit's folder on this site: calendarkit's, footykit's (GT-14), or bettracker's (GT-27). */
-export type KitBase = "calendar" | "football" | "bets";
+/** A kit's folder on this site: calendarkit's, footykit's (GT-14), or bettracker's (GT-27); Hoop Rotations' (GT-124) is on its own site. */
+export type KitBase = "calendar" | "football" | "bets" | "rotakit";
 
 /** The kit's own files only: same site, under its folder (/calendar/ or /football/), no other host (code is run from here). */
 const ours = (u: unknown, base: KitBase): u is string => typeof u === "string" && u.startsWith(`/${base}/`) && /^\/[\w./-]+(\?[\w=&.-]*)?$/.test(u) && !u.includes("..");

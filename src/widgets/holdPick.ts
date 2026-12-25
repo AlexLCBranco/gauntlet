@@ -36,6 +36,8 @@ const CONTENT: Record<string, string> = {
   "play-check": "button",
   angle: "a[href], button, textarea",
   "player-stats": "a[href], button",
+  // (a game's row opens the game)
+  rotations: "a[href], button, .clickable",
 };
 
 /** How far (screen px) a press may move and still be a click, as tldraw counts it: more is a drag, the widget is picked

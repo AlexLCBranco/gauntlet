@@ -6,7 +6,7 @@ describe("toolbar layout", () => {
   const onBar = BAR.filter((id) => id !== SEPARATOR);
 
   it("is the owner's: four drawing tools, a separator, Board, Map and Slate; the ⋮ menu in order", () => {
-    expect(BAR).toEqual(["select", "rectangle", "arrow", "line", SEPARATOR, "widgets", "board", "map", "slate", "bets", "ladder", "planned", "injuries", "rosters", "lines", "plays", "angle", "stats", "stamps"]);
+    expect(BAR).toEqual(["select", "rectangle", "arrow", "line", SEPARATOR, "widgets", "board", "map", "slate", "bets", "ladder", "planned", "injuries", "rosters", "lines", "plays", "angle", "stats", "rotations", "stamps"]);
     expect(MORE).toEqual(["asset", "embed", "lasso", "markup", "text", "draw"]);
   });
 
@@ -40,15 +40,15 @@ describe("arranging the toolbar (step 3)", () => {
 
   it("pins a menu tool onto the bar at the drop place, and unpins a bar tool into the menu", () => {
     const pinned = moveTool(D, "lasso", "bar", 1);
-    expect(pinned.bar).toEqual(["select", "lasso", "rectangle", "arrow", "line", SEPARATOR, "widgets", "board", "map", "slate", "bets", "ladder", "planned", "injuries", "rosters", "lines", "plays", "angle", "stats", "stamps"]);
+    expect(pinned.bar).toEqual(["select", "lasso", "rectangle", "arrow", "line", SEPARATOR, "widgets", "board", "map", "slate", "bets", "ladder", "planned", "injuries", "rosters", "lines", "plays", "angle", "stats", "rotations", "stamps"]);
     expect(pinned.more).toEqual(["asset", "embed", "markup", "text", "draw"]);
     const unpinned = moveTool(D, "rectangle", "more", 0);
-    expect(unpinned.bar).toEqual(["select", "arrow", "line", SEPARATOR, "widgets", "board", "map", "slate", "bets", "ladder", "planned", "injuries", "rosters", "lines", "plays", "angle", "stats", "stamps"]);
+    expect(unpinned.bar).toEqual(["select", "arrow", "line", SEPARATOR, "widgets", "board", "map", "slate", "bets", "ladder", "planned", "injuries", "rosters", "lines", "plays", "angle", "stats", "rotations", "stamps"]);
     expect(unpinned.more[0]).toBe("rectangle");
   });
 
   it("reorders within the bar and within the menu", () => {
-    expect(moveTool(D, "map", "bar", 0).bar).toEqual(["map", "select", "rectangle", "arrow", "line", SEPARATOR, "widgets", "board", "slate", "bets", "ladder", "planned", "injuries", "rosters", "lines", "plays", "angle", "stats", "stamps"]);
+    expect(moveTool(D, "map", "bar", 0).bar).toEqual(["map", "select", "rectangle", "arrow", "line", SEPARATOR, "widgets", "board", "slate", "bets", "ladder", "planned", "injuries", "rosters", "lines", "plays", "angle", "stats", "rotations", "stamps"]);
     expect(moveTool(D, "draw", "more", 0).more).toEqual(["draw", "asset", "embed", "lasso", "markup", "text"]);
     // An index past the end goes last.
     expect(moveTool(D, "select", "bar", 99).bar.at(-1)).toBe("select");
@@ -58,7 +58,7 @@ describe("arranging the toolbar (step 3)", () => {
     const at = D.bar.indexOf("stats");
     // on the whiteboard Stats is dropped before Stamps: its place among the buttons drawn is one less
     const to = moveTool(D, "map", "bar", at - 1, GAME_ONLY).bar;
-    expect(to.slice(to.indexOf("stats"))).toEqual(["stats", "map", "stamps"]);
+    expect(to.slice(to.indexOf("stats"))).toEqual(["stats", "map", "rotations", "stamps"]);
   });
 
   it("Select and the separator never go into the menu; a move that changes nothing returns the same layout", () => {
@@ -73,7 +73,7 @@ describe("arranging the toolbar (step 3)", () => {
     for (const bad of [null, "x", 3, {}, { bar: "x", more: [] }]) expect(normalizeLayout(bad)).toBe(D);
     const fixed = normalizeLayout({ bar: ["lasso", "lasso", "zzz", "rectangle"], more: ["select", "asset", 7] });
     // Select back on the bar; every tool once; missing ones right after the tool they follow in the default.
-    expect(fixed.bar).toEqual(["lasso", "rectangle", "arrow", "line", SEPARATOR, "widgets", "board", "map", "slate", "bets", "ladder", "planned", "injuries", "rosters", "lines", "plays", "angle", "stats", "stamps", "select"]);
+    expect(fixed.bar).toEqual(["lasso", "rectangle", "arrow", "line", SEPARATOR, "widgets", "board", "map", "slate", "bets", "ladder", "planned", "injuries", "rosters", "lines", "plays", "angle", "stats", "rotations", "stamps", "select"]);
     expect(fixed.more).toEqual(["asset", "embed", "markup", "text", "draw"]);
     const all = [...fixed.bar, ...fixed.more];
     expect(new Set(all).size).toBe(all.length);
@@ -81,19 +81,19 @@ describe("arranging the toolbar (step 3)", () => {
     // GT-27: a tool newer than the stored layout (Bets) lands right after the tool it follows in the default (Slate),
     // wherever the owner put that one; with Slate in the menu, at the bar's end
     const moved = normalizeLayout({ bar: ["select", "slate", "rectangle", SEPARATOR, "stamps"], more: ["board", "map", "widgets", "arrow", "line", ...D.more] });
-    expect(moved.bar).toEqual(["select", "slate", "bets", "ladder", "planned", "injuries", "rosters", "lines", "plays", "angle", "stats", "rectangle", SEPARATOR, "stamps"]);
+    expect(moved.bar).toEqual(["select", "slate", "bets", "ladder", "planned", "injuries", "rosters", "lines", "plays", "angle", "stats", "rotations", "rectangle", SEPARATOR, "stamps"]);
     const away = normalizeLayout({ bar: ["select", SEPARATOR, "stamps"], more: ["slate", "board", "map", "widgets", "arrow", "line", "rectangle", ...D.more] });
-    expect(away.bar).toEqual(["select", SEPARATOR, "stamps", "bets", "ladder", "planned", "injuries", "rosters", "lines", "plays", "angle", "stats"]);
+    expect(away.bar).toEqual(["select", SEPARATOR, "stamps", "bets", "ladder", "planned", "injuries", "rosters", "lines", "plays", "angle", "stats", "rotations"]);
   });
 });
 
 describe("the bar never overflows", () => {
-  const ALL = ["select", "rectangle", "arrow", "line", SEPARATOR, "widgets", "board", "map", "slate", "bets", "ladder", "planned", "injuries", "rosters", "lines", "plays", "angle", "stats", "stamps", "asset", "embed", "lasso", "markup", "text", "draw"];
+  const ALL = ["select", "rectangle", "arrow", "line", SEPARATOR, "widgets", "board", "map", "slate", "bets", "ladder", "planned", "injuries", "rosters", "lines", "plays", "angle", "stats", "rotations", "stamps", "asset", "embed", "lasso", "markup", "text", "draw"];
 
-  it("measures as toolbar.css draws it: the default bar is 733 px, everything pinned 973 px; 40 px more with a game board's Angle button", () => {
-    expect(barWidth(visibleBar(BAR.filter((id) => !GAME_ONLY.has(id))))).toBe(733);
-    expect(barWidth(visibleBar(BAR))).toBe(773);
-    expect(barWidth(visibleBar(ALL))).toBe(1013);
+  it("measures as toolbar.css draws it: the default bar is 773 px, everything pinned 1013 px; 40 px more with a game board's Angle button", () => {
+    expect(barWidth(visibleBar(BAR.filter((id) => !GAME_ONLY.has(id))))).toBe(773);
+    expect(barWidth(visibleBar(BAR))).toBe(813);
+    expect(barWidth(visibleBar(ALL))).toBe(1053);
   });
 
   it("the separator shows only between two tools", () => {
@@ -103,10 +103,10 @@ describe("the bar never overflows", () => {
   });
 
   it("with room, everything shows; short of room, the last pinned tools wait in the menu, in bar order; Select always stays", () => {
-    expect(fitBar(ALL, 1013)).toEqual({ shown: ALL, spilled: [] });
-    const narrow = fitBar(ALL, 780);
+    expect(fitBar(ALL, 1053)).toEqual({ shown: ALL, spilled: [] });
+    const narrow = fitBar(ALL, 820);
     expect(narrow.spilled).toEqual(["asset", "embed", "lasso", "markup", "text", "draw"]);
-    expect(barWidth(narrow.shown)).toBeLessThanOrEqual(780);
+    expect(barWidth(narrow.shown)).toBeLessThanOrEqual(820);
     const tiny = fitBar(ALL, 10);
     expect(tiny.shown).toEqual(["select"]);
     expect(tiny.spilled).toEqual(ALL.filter((id) => id !== "select" && id !== SEPARATOR));

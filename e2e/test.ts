@@ -34,6 +34,8 @@ export const test = base.extend({
     await context.route(/\/api\/roster\?/, (r) => r.fulfill({ status: 502, json: { error: "Hoop Rotations did not answer" } }));
     // GT-92: the Play check widget's plays are ESPN's (through this site's own function)
     await context.route(/\/api\/plays\?/, (r) => r.fulfill({ status: 502, json: { error: "ESPN did not answer" } }));
+    // GT-124: the Rotations widget's kit and data are Hoop Rotations' own; no test reaches them (a saved copy: e2e/rotationsStandIn.ts)
+    await context.route(/^https:\/\/rotationkit\.vercel\.app\/(rotakit|data)\//, (r) => r.abort("connectionrefused"));
     context.on("response", (r) => {
       if (r.request().resourceType() === "document" && isCheckpoint(site, r.url(), r.status())) {
         fs.mkdirSync(path.dirname(CHECKPOINT_FILE), { recursive: true });
