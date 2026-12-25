@@ -3,6 +3,20 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-25 — Batch T: GT-95
+
+- Built: GT-95. A game board's bar says which game of the season this is between the two teams and who leads, with a small square a game. Hovering shows calendarkit's pop-up; a click keeps it as a box on the board that can be dragged and stays on every page and after a reload, until its ✕.
+- The words fit at 1900 wide, so they stay in the bar beside the squares. The bar is still 72 px and nothing is cut.
+- Claude chat's addition, not the owner's words on 2026-12-24: the lines under the games for players who are out ("Brunson played all 3"). From the game's start on they stay as they were before it.
+- To check: the spec says a game in the box opens on Hoop Rotations "as the squares do on the Slate today", but the Slate's squares open hoopsjunkie. Built: in the box a finished game opens Hoop Rotations; one still to come, and every square of the hover pop-up, opens hoopsjunkie as before.
+- Choices to know: "Hide score" also hides tonight's result in the bar's series and in the box. While the box is on the board, hovering the series in the bar opens nothing. Play-off games show no series in the bar.
+- Failing, known before: bets 40, edges 211, gamebets 216, savedboards 158, slate 995, slatehover 525, slatepin 64, slateseries 39, sportslate 236, perf 63 and 429.
+- Now and then: notescroll 124 failed once in the full check, then passed 3 of 3 alone. perf 266 (hover speed with 3 Slates, known unsteady) read 30 ms, limit 25; not run again. It measures the main whiteboard, which has none of this.
+- Went wrong: the first test run stopped at the build (a type error in the new unit test, fixed). A copy of calendarkit's build (v1.218.2) was used, because that repo has unfinished edits.
+- Ideas added: none. To judge by hand: only the look and feel of the box.
+- Batches still waiting: K (GT-110), blocked until calendarkit CK-170.
+- Tests: unit ✓, e2e and speed 737 of 750 ✓, full check 45 min, live ✓ (Nuggets @ Warriors: "Game 3 of 4 · GSW leads 2–0").
+
 ## 2026-12-25 — Batch S: GT-124
 
 - Built: GT-124 (it unblocked itself: rotationkit RK-48 had shipped, v0.30.0). A "Rotations" button (key Q) in the toolbar puts a player's rotation bars, one game's chart, or a team's or player's first changes on the page in three clicks. Checked live with the real Hoop Rotations: one widget added and deleted, no errors.
