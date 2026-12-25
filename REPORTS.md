@@ -3,6 +3,19 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-25 — Batch I: GT-103
+
+- Built: GT-103 (calendarkit CK-165 had shipped, v1.210.0). A Slate game's little menu has NBA.com, and Hoop Rotations once the game is over. Player props and the injury links are gone.
+- Not there: StatsHub, which the item names. calendarkit left it out: StatsHub's game pages use a number the schedule does not have.
+- A live bug found and fixed: since calendarkit v1.210.0, a right-click on a Slate game did not open the game's menu (both schedules, links, Board, your bets). calendarkit had changed how its list of links is asked for. It opens again, with the same new links.
+- Tests: slatemenu 152 (was 150), on the failing list for weeks, is fixed: it expected football cards to have no menu button, but they have footykit's own. New: the links after a game, with calendarkit's live code and with the spare copy.
+- Failing, known before: bets 40, edges 211, gamebets 216, ladder 197, slate 995, slatepin 64, slateseries 39, sportslate 236, perf 63 and 429.
+- New on the now-and-then list: footyglitch 72 (a football pop-up did not open; once in the full check, then 5 of 5 alone). Cause not found.
+- calendarkit had another session at work, so a copy of its build (v1.217.0) was used. By mistake I put an empty check in the PC's waiting line for a few minutes; I stopped it before it ran.
+- Ideas added: none. To judge by hand: nothing.
+- Batches still waiting: K (GT-110), R (GT-123), S (GT-124) and T (GT-95). All four can be built now: calendarkit CK-170 (v1.215.0), bettracker BT-202 (v0.262.0) and rotationkit RK-48 (v0.30.0) have shipped.
+- Tests: unit ✓, e2e and speed 723 of 734 ✓, full check 49 min (waited 4 min for calendarkit's check).
+
 ## 2026-12-25 — Batch M: GT-113
 
 - Built: GT-113 (bettracker BT-184 had shipped, v0.248.0). When the game is over the Angle card shows the final score, ticks the column that happened ("✓ Cavaliers won") and asks "Did the reason hold?". Yes or No lights the one box that came true and puts the answer on every bet placed from that card.
