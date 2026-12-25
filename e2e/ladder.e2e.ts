@@ -1,14 +1,14 @@
 import { readFile } from "node:fs/promises";
 
 import { bet, realBets } from "./betsReal";
-import { answer, ladder, openBoard, place as placeBets, standIn, widget as betsWidget } from "./betsStandIn";
+import { answer, finishedLadder, ladder, openBoard, place as placeBets, standIn, widget as betsWidget } from "./betsStandIn";
 import { whiteboardSaved } from "./helpers";
 import { expect, test, type Page } from "./test";
 
 /**
  * GT-79: the Ladder widget (src/bets/LadderWidget.tsx, AddLadder.tsx): a ladder from bettracker, picked from the list of
- * open ones, drawn with bettracker's own code. bettracker is a stand-in (e2e/betsStandIn.ts), but for the last test:
- * the real local one, with a throwaway ladder made and deleted. Fresh browser profile.
+ * open ones (GT-123: or the finished ones under them), drawn with bettracker's own code. bettracker is a stand-in
+ * (e2e/betsStandIn.ts), but for the last two tests: the real local one, with throwaway ladders made and deleted. Fresh browser profile.
  */
 
 test.use({ timezoneId: "America/Sao_Paulo", viewport: { width: 1600, height: 1000 } });
@@ -82,7 +82,7 @@ test("the list says so when there are no open ladders, when bettracker wants its
   const s = await standIn(page);
   await openBoard(page);
   await page.getByTestId("tools.ladder").click();
-  await expect(picker(page)).toContainText("You have no open ladders.");
+  await expect(picker(page)).toContainText("You have no ladders yet.");
   await page.keyboard.press("Escape");
   await expect(picker(page)).toHaveCount(0);
 
@@ -104,6 +104,82 @@ test("the list says so when there are no open ladders, when bettracker wants its
   s.down = false;
   await picker(page).getByTestId("ladder-picker-retry").click();
   await expect(picker(page).getByTestId("ladder-pick")).toHaveCount(1);
+});
+
+const open = (page: Page) => picker(page).getByTestId("ladder-pick");
+const over = (page: Page) => picker(page).getByTestId("ladder-pick-finished");
+const search = (page: Page) => picker(page).getByTestId("ladder-search");
+
+test("GT-123: the open ladders come first; \"Finished\" opens the ones that are over, newest first, with result and last day; a search finds an older lost one; a click puts its card on the page", async ({ page }) => {
+  const s = await standIn(page);
+  s.ladders = { old: finishedLadder("old", "Autumn run", "Lost", "2026-10-03"), won: finishedLadder("won", "To 20k", "Won", "2026-12-20"), l1: ladder("l1", "Going"), cash: finishedLadder("cash", "Small one", "Cashed out", "2026-12-01") };
+  s.finishedListed = 2;
+  await openBoard(page);
+  await page.getByTestId("tools.ladder").click();
+  await expect(open(page).locator("b")).toHaveText(["Going"]);
+  await expect(over(page)).toHaveCount(0);
+  await expect(search(page)).toHaveCount(0);
+
+  const line = picker(page).getByTestId("ladder-finished");
+  await expect(line).toHaveText("▸ Finished");
+  expect((await line.boundingBox())!.y).toBeGreaterThan((await open(page).boundingBox())!.y);
+  await line.click();
+  await expect(over(page).locator("b")).toHaveText(["To 20k", "Small one"]);
+  await expect(over(page).getByTestId("ladder-ending")).toHaveText(["Won · last bet Sun, Dec 20, 2026", "Cashed out · last bet Tue, Dec 1, 2026"]);
+  await expect(picker(page).getByTestId("ladder-more")).toHaveText("1 older ladder is not shown here. Type a pick or a name to find it.");
+  await expect(open(page)).toHaveCount(1);
+  if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}-finished.png` });
+
+  // typed at once (the box has the keyboard), asked once; the whiteboard's own keys stay out of it
+  await expect(search(page)).toBeFocused();
+  await page.keyboard.type("autumn rung", { delay: 20 });
+  await expect(over(page).locator("b")).toHaveText(["Autumn run"]);
+  await expect(over(page).getByTestId("ladder-ending")).toHaveText("Lost · last bet Sat, Oct 3, 2026");
+  expect(s.searches).toEqual(["autumn rung"]);
+  await over(page).click();
+  await expect(picker(page)).toHaveCount(0);
+  await expect(widgets(page)).toHaveAttribute("data-ladder", "old");
+  await expect(widgets(page).getByTestId("ladder-row")).toHaveCount(2);
+
+  // with the keys: ↓ to the line, Enter opens it, Enter again takes the newest; the line folds again on a click
+  await page.keyboard.press("j");
+  await expect(open(page)).toHaveCount(1);
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(over(page)).toHaveCount(2);
+  await line.click();
+  await expect(over(page)).toHaveCount(0);
+  await line.click();
+  await page.keyboard.press("Enter");
+  await expect(page.locator('[data-testid="ladder-widget"][data-ladder="won"]').getByTestId("ladder-row")).toHaveCount(2);
+});
+
+test("GT-123: with no open ladder the list opens on the finished ones; a search with nothing found, and one bettracker does not answer, say so", async ({ page }) => {
+  const s = await standIn(page);
+  s.ladders = { a: finishedLadder("a", "To 20k", "Won", "2026-12-20"), b: finishedLadder("b", "Small one", "Lost", "2026-12-01") };
+  await openBoard(page);
+  await page.getByTestId("tools.ladder").click();
+  await expect(over(page).locator("b")).toHaveText(["To 20k", "Small one"]);
+  await expect(picker(page)).not.toContainText("You have no");
+  await expect(picker(page).getByTestId("ladder-more")).toHaveCount(0);
+
+  await search(page).fill("nobody");
+  await expect(picker(page)).toContainText("No finished ladder has “nobody” in it.");
+  // Enter with nothing found puts nothing on the page
+  await page.keyboard.press("Enter");
+  await expect(picker(page)).toBeVisible();
+  expect(await shapes(page)).toEqual([]);
+
+  s.down = true;
+  await search(page).fill("small");
+  await expect(picker(page)).toContainText("bettracker did not answer.");
+  s.down = false;
+  await picker(page).getByTestId("ladder-search-retry").click();
+  await expect(over(page).locator("b")).toHaveText(["Small one"]);
+  await search(page).fill("");
+  await expect(over(page)).toHaveCount(2);
+  await page.keyboard.press("Escape");
+  await expect(picker(page)).toHaveCount(0);
 });
 
 test("one request per ladder for the page, at most every 30 seconds, never on a timer; refreshed with the Bets widgets; a finished ladder stays, a deleted one says so", async ({ page }) => {
@@ -194,6 +270,27 @@ test("a board file keeps the ladder as it was; Go live shows it as it is now", a
   await expect(widgets(page).getByTestId("ladder-row")).toHaveCount(5);
 });
 
+test("GT-123: with the real bettracker: a throwaway ladder that is lost is found by its pick and its card put on the page", async ({ page }) => {
+  test.skip(!process.env.BETS_PASSWORD, "needs the local bettracker's test password (npm run e2e)");
+  await openBoard(page);
+  const real = await realBets(page);
+  const id = `gt123-${Date.now()}`;
+  try {
+    await real.make([bet("2000-01-05", `${id} dead`, { rolloverId: id, money: "hypothetical", ladder: { goalRungs: null, goalAmount: null, taken: false }, result: "lost" })]);
+    await page.getByTestId("tools.ladder").click();
+    await expect(picker(page)).toHaveAttribute("data-state", "ready");
+    if (await picker(page).getByTestId("ladder-finished").count()) await picker(page).getByTestId("ladder-finished").click();
+    await search(page).fill(id);
+    await expect(over(page)).toHaveCount(1);
+    await expect(over(page).getByTestId("ladder-ending")).toHaveText("Lost · last bet Wed, Jan 5, 2000");
+    await over(page).click();
+    await expect(widgets(page).getByTestId("ladder-card")).toBeVisible({ timeout: 20_000 });
+    await expect(widgets(page)).toContainText(/dead/i);
+  } finally {
+    await real.cleanUp();
+  }
+});
+
 test("with the real bettracker: a throwaway ladder is picked from the list, its rows and amounts show with no scroll bar, a corner drag scales it, it survives a reload, and once deleted it says so", async ({ page }) => {
   test.skip(!process.env.BETS_PASSWORD, "needs the local bettracker's test password (npm run e2e)");
   await openBoard(page);
@@ -209,7 +306,8 @@ test("with the real bettracker: a throwaway ladder is picked from the list, its 
     await mine.click();
     const w = widgets(page);
     await expect(w.getByTestId("ladder-card")).toBeVisible({ timeout: 20_000 });
-    await expect(w.getByTestId("ladder-row")).toHaveCount(3);
+    // two rungs, each with its bet on a line of its own (bettracker BT-205), and the planned pick
+    await expect(w.getByTestId("ladder-row")).toHaveCount(5);
     await expect(w).toContainText(/2\.800,00/);
     await expect(w).toContainText(/5\.320,00/);
     await expect(w.getByTestId("ladder-next")).toContainText(/10\.799,60/);
@@ -239,7 +337,7 @@ test("with the real bettracker: a throwaway ladder is picked from the list, its 
     await whiteboardSaved(page);
     await page.reload();
     await page.waitForFunction(() => "editor" in window);
-    await expect(widgets(page).getByTestId("ladder-row")).toHaveCount(3);
+    await expect(widgets(page).getByTestId("ladder-row")).toHaveCount(5);
   } finally {
     await real.cleanUp();
   }

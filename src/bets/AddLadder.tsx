@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { atom, createShapeId, useEditor, useValue, type Editor, type TLUiToolItem } from "tldraw";
 
 import { pageBox } from "../pages/keepFilled";
 import { insideDelta, SHEET } from "../pages/sheet";
 import { placed } from "../slate/AddSlate";
-import type { OpenLadder } from "./ladder";
+import { slateDateLabel } from "../slate/today";
+import type { FinishedLadder, LadderList, OpenLadder } from "./ladder";
 import { listLadders } from "./ladderData";
 import { LADDER_TYPE, type LadderShape } from "./LadderShape";
 import { BETS_LADDERS_URL, BETS_LOGIN_URL } from "./urls";
@@ -13,6 +14,8 @@ import "./addLadder.css";
 
 // GT-79: the toolbar's "Ladder" button (key J), next to Bets: a list of the open ladders in bettracker, by name; a
 // click on one (or ↑ ↓ and Enter) puts it on the page. bettracker is asked for the list when it opens, only then.
+// GT-123: under them the line "Finished" opens the ladders that are over, with a search box (bettracker searches: it
+// gives only the newest 50 by itself). With no open ladder they show at once.
 
 const pickerOpen = atom("ladder picker open", false);
 
@@ -36,6 +39,8 @@ export function insertLadder(editor: Editor, ladder: Pick<OpenLadder, "id" | "ti
 /** The button, on the bar or in the ⋮ menu. */
 const BUTTON = '[data-testid="tools.ladder"], [data-testid="tools.more.ladder"]';
 const WIDTH = 340;
+/** A search is asked this long after the last letter typed (ms): one request per search, not one per letter. */
+const TYPED = 300;
 
 export function LadderPicker() {
   return useValue(pickerOpen) ? <OpenPicker /> : null;
@@ -45,13 +50,27 @@ function OpenPicker() {
   const editor = useEditor();
   const box = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
-  const [got, setGot] = useState<readonly OpenLadder[] | "loading" | "login" | "failed">("loading");
+  const [got, setGot] = useState<LadderList | "loading" | "login" | "failed">("loading");
   const [lit, setLit] = useState(0);
+  const [unfolded, setUnfolded] = useState(false);
+  const [words, setWords] = useState("");
+  const [found, setFound] = useState<LadderList | "loading" | "failed">("loading");
+  const [again, setAgain] = useState(0);
   const list = typeof got === "string" ? null : got;
+  const open = list?.open ?? [];
+  const anyOver = !!list && list.finished.length > 0;
+  const showOver = anyOver && (unfolded || !open.length);
+  const search = showOver ? words.trim() : "";
+  const over = search ? found : list;
+  const finished = showOver && over && typeof over === "object" ? over.finished : [];
+  /** What ↑ ↓ go through, in order: the open ladders, the "Finished" line (only under open ones), the finished ladders. */
+  const rows: readonly (OpenLadder | "finished")[] = [...open, ...(anyOver && open.length ? (["finished"] as const) : []), ...finished];
+  const firstOver = open.length ? open.length + 1 : 0;
 
   const alive = useRef(true);
   const ask = useCallback(() => {
     setGot("loading");
+    setLit(0);
     void listLadders().then((l) => {
       if (alive.current) setGot(l);
     });
@@ -63,6 +82,22 @@ function OpenPicker() {
       alive.current = false;
     };
   }, [ask]);
+  useEffect(() => {
+    if (!search) return;
+    let old = false;
+    setFound("loading");
+    const wait = setTimeout(() => {
+      void listLadders(search).then((l) => {
+        if (old) return;
+        if (l === "login") setGot(l);
+        else setFound(l);
+      });
+    }, TYPED);
+    return () => {
+      old = true;
+      clearTimeout(wait);
+    };
+  }, [search, again]);
 
   useLayoutEffect(() => {
     const shown = [...document.querySelectorAll(BUTTON), document.querySelector(".gk-toolbar")].map((el) => el?.getBoundingClientRect()).find((r) => r && r.width > 0);
@@ -74,8 +109,14 @@ function OpenPicker() {
     pickerOpen.set(false);
     insertLadder(editor, l);
   };
-  const now = useRef({ list, lit, got, pick });
-  now.current = { list, lit, got, pick };
+  const fold = () => {
+    setUnfolded(!unfolded);
+    setWords("");
+    setLit(unfolded ? open.length : firstOver);
+  };
+  const press = (row: OpenLadder | "finished") => (row === "finished" ? fold() : pick(row));
+  const now = useRef({ rows, lit, got, press });
+  now.current = { rows, lit, got, press };
   useEffect(() => {
     const close = (e: PointerEvent) => {
       const t = e.target as Element;
@@ -84,19 +125,20 @@ function OpenPicker() {
     // The keys are the list's while it is open (before the whiteboard's own).
     const key = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
-      const { list, lit, pick } = now.current;
+      const { rows, lit, press } = now.current;
       if (e.key === "Escape") pickerOpen.set(false);
-      else if (!list?.length) return;
-      else if (e.key === "Enter") pick(list[Math.min(lit, list.length - 1)]!);
-      else if (e.key === "ArrowDown") setLit((lit + 1) % list.length);
-      else if (e.key === "ArrowUp") setLit((lit + list.length - 1) % list.length);
+      else if (!rows.length) return;
+      else if (e.key === "Enter" && rows[lit]) press(rows[lit]);
+      else if (e.key === "ArrowDown") setLit(lit + 1 < rows.length ? lit + 1 : 0);
+      else if (e.key === "ArrowUp") setLit((lit > 0 ? Math.min(lit, rows.length) : rows.length) - 1);
       else return;
       e.preventDefault();
       e.stopPropagation();
     };
     // Back from logging in, or from starting a ladder, in bettracker's tab
     const back = () => {
-      if (document.visibilityState === "visible" && (now.current.got === "login" || now.current.list?.length === 0)) ask();
+      const { got } = now.current;
+      if (document.visibilityState === "visible" && (got === "login" || (typeof got === "object" && !got.open.length && !got.finished.length))) ask();
     };
     window.addEventListener("pointerdown", close, true);
     window.addEventListener("keydown", key, true);
@@ -113,6 +155,20 @@ function OpenPicker() {
   }, [lit]);
 
   if (!pos) return null;
+  const item = (l: OpenLadder, i: number, end?: ReactNode) => (
+    <button key={l.id} type="button" role="menuitem" className="gl-item" data-testid={end ? "ladder-pick-finished" : "ladder-pick"} data-ladder={l.id} data-lit={i === lit || undefined} onPointerEnter={() => setLit(i)} onClick={() => pick(l)}>
+      <b>{l.title}</b>
+      {end}
+      {l.picks && <span>{l.picks}</span>}
+      {l.line && <span>{l.line}</span>}
+    </button>
+  );
+  const ending = (l: FinishedLadder) => (
+    <span data-testid="ladder-ending">
+      <em data-tone={l.tone}>{l.result || "Finished"}</em>
+      {l.day && ` · last bet ${slateDateLabel(l.day)}`}
+    </span>
+  );
   return (
     <div className="gw-picker gl-picker" role="menu" aria-label="Which ladder?" data-testid="ladder-picker" data-state={typeof got === "string" ? got : "ready"} ref={box} style={{ ...pos, width: WIDTH }}>
       <div className="gs-kinds-title">Which ladder?</div>
@@ -133,24 +189,59 @@ function OpenPicker() {
           </button>
         </div>
       )}
-      {list?.length === 0 && (
+      {list && !open.length && !anyOver && (
         <div className="gl-note">
-          You have no open ladders.
+          You have no ladders yet.
           <a href={BETS_LADDERS_URL} target="_blank" rel="noopener">
             Start one in bettracker
           </a>
         </div>
       )}
-      {!!list?.length && (
+      {list && (open.length > 0 || anyOver) && (
         <>
           <div className="gw-list">
-            {list.map((l, i) => (
-              <button key={l.id} type="button" role="menuitem" className="gl-item" data-testid="ladder-pick" data-ladder={l.id} data-lit={i === lit || undefined} onPointerEnter={() => setLit(i)} onClick={() => pick(l)}>
-                <b>{l.title}</b>
-                {l.picks && <span>{l.picks}</span>}
-                {l.line && <span>{l.line}</span>}
-              </button>
-            ))}
+            {open.map((l, i) => item(l, i))}
+            {anyOver &&
+              (open.length ? (
+                <button type="button" role="menuitem" className="gl-item gl-over" data-testid="ladder-finished" aria-expanded={showOver} data-lit={lit === open.length || undefined} onPointerEnter={() => setLit(open.length)} onClick={fold}>
+                  {showOver ? "▾" : "▸"} Finished
+                </button>
+              ) : (
+                <div className="gl-over gl-over-title">Finished</div>
+              ))}
+            {showOver && (
+              <>
+                <input
+                  className="gw-search gl-search"
+                  data-testid="ladder-search"
+                  aria-label="Find a finished ladder"
+                  placeholder="Find one: type a pick or a name"
+                  autoFocus
+                  value={words}
+                  onChange={(e) => {
+                    setWords(e.target.value);
+                    setLit(firstOver);
+                  }}
+                  onKeyDown={(e) => e.stopPropagation()}
+                />
+                {finished.map((l, i) => item(l, firstOver + i, ending(l)))}
+                {over === "loading" && <div className="gw-empty">Looking…</div>}
+                {over === "failed" && (
+                  <div className="gl-note">
+                    bettracker did not answer.
+                    <button type="button" data-testid="ladder-search-retry" onClick={() => setAgain(again + 1)}>
+                      Try again
+                    </button>
+                  </div>
+                )}
+                {over && typeof over === "object" && !finished.length && <div className="gw-empty">No finished ladder has “{search}” in it.</div>}
+                {over && typeof over === "object" && over.more > 0 && (
+                  <div className="gw-empty" data-testid="ladder-more">
+                    {over.more === 1 ? "1 older ladder is" : `${over.more} older ladders are`} not shown here. Type {search ? "more words" : "a pick or a name"} to find {over.more === 1 ? "it" : "them"}.
+                  </div>
+                )}
+              </>
+            )}
           </div>
           <div className="gs-kinds-hint">Click a ladder to put it on the page.</div>
         </>

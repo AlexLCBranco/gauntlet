@@ -1,5 +1,5 @@
 // Pure but for localStorage; tested in ladder.test.ts. GT-79: a ladder as bettracker answers it (GET
-// /bets/api/ladders?id=, its BT-147), the list of open ones to pick from (/bets/api/ladders), and the last answer of
+// /bets/api/ladders?id=, its BT-147), the list to pick one from (/bets/api/ladders; finished ones too, its BT-202), and the last answer of
 // each ladder kept in this browser.
 import { keepAnswer, keptAnswer } from "./keptAnswers";
 
@@ -22,6 +22,24 @@ export interface OpenLadder {
   readonly line: string;
 }
 
+/** GT-123: a ladder that is over, in the same list. */
+export interface FinishedLadder extends OpenLadder {
+  /** How it ended: "Won", "Lost", "Cashed out". */
+  readonly result: string;
+  /** bettracker's colour for it: "win", "loss", "neutral". */
+  readonly tone: string;
+  /** The day of its last bet, YYYY-MM-DD. */
+  readonly day: string;
+}
+
+export interface LadderList {
+  readonly open: readonly OpenLadder[];
+  /** Newest first: bettracker gives the newest 50, a search finds the older ones. */
+  readonly finished: readonly FinishedLadder[];
+  /** How many more are over than `finished` holds. */
+  readonly more: number;
+}
+
 /** The list's address and `api` (bettracker's src/betkit): the list is read with no kit loaded. */
 export const LADDERS_URL = "/bets/api/ladders";
 export const LADDERS_API = 1;
@@ -36,11 +54,24 @@ export function usableLadder(v: unknown, id: string, api: number): LadderAnswer 
   return { ...(v as unknown as LadderAnswer), labelTones: isObj(v.labelTones) ? v.labelTones : {} };
 }
 
-/** The open ladders in bettracker's order, or null when the answer is not a list this code can read. */
-export function openLadders(v: unknown): OpenLadder[] | null {
+/** The list's address; with `words`, only the ladders with those words in their name or picks, however old. */
+export const laddersUrl = (words = ""): string => (words.trim() ? `${LADDERS_URL}?q=${encodeURIComponent(words.trim())}` : LADDERS_URL);
+
+/** The ladders in bettracker's order, or null when the answer is not a list this code can read. */
+export function ladderList(v: unknown): LadderList | null {
   if (!isObj(v) || v.api !== LADDERS_API || !Array.isArray(v.ladders)) return null;
   const text = (x: unknown) => (typeof x === "string" ? x : "");
-  return v.ladders.filter((l): l is Record<string, unknown> => isObj(l) && typeof l.id === "string" && l.id !== "").map((l) => ({ id: l.id as string, title: text(l.title) || "Ladder", picks: text(l.picks), line: text(l.line) }));
+  const usable = (list: unknown[]) => list.filter((l): l is Record<string, unknown> => isObj(l) && typeof l.id === "string" && l.id !== "");
+  const item = (l: Record<string, unknown>): OpenLadder => ({ id: l.id as string, title: text(l.title) || "Ladder", picks: text(l.picks), line: text(l.line) });
+  const over = (l: Record<string, unknown>): FinishedLadder => {
+    const pill = isObj(l.pill) ? l.pill : {};
+    return { ...item(l), result: text(pill.label), tone: text(pill.tone), day: text(l.day) };
+  };
+  return {
+    open: usable(v.ladders).map(item),
+    finished: Array.isArray(v.finished) ? usable(v.finished).map(over) : [],
+    more: typeof v.finishedMore === "number" && v.finishedMore > 0 ? v.finishedMore : 0,
+  };
 }
 
 const PREFIX = "gauntlet:bets-ladder:";

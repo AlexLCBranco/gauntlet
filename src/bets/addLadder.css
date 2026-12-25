@@ -22,6 +22,34 @@
   color: #a3a3ae;
   font-size: 12px;
 }
+/* GT-123: how a finished ladder ended, in bettracker's colours: green won, red lost. */
+.gl-item em {
+  color: #e3e3e8;
+  font-style: normal;
+}
+.gl-item em[data-tone="win"] {
+  color: #6fd08c;
+}
+.gl-item em[data-tone="loss"] {
+  color: #ff8f8f;
+}
+.gl-over {
+  margin-top: 4px;
+  color: #a3a3ae;
+}
+.gl-over-title {
+  padding: 4px 8px 6px;
+}
+/* stays in view while the finished ladders scroll under it */
+.gl-search {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+.gl-search ~ .gl-item {
+  scroll-margin-top: 40px;
+}
 .gl-note {
   display: flex;
   flex-direction: column;

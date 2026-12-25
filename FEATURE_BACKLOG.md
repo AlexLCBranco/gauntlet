@@ -25,16 +25,6 @@ Blocked: waits for calendarkit CK-170
 **Tests:** e2e with saved copies: hover the away team's name in the game bar, the strip shows 7 games with this one in the middle; same on a Slate card at 60% size.
 **Estimate:** build ~15–25 min · suite ~5 min
 
-### GT-123 — "Which ladder?": open ladders first, finished ones findable
-**In short:** The ladder list on the whiteboard shows the ladders still going first and lets you find one that is over.
-**Batch:** R
-Blocked: waits for bettracker BT-202
-**Why (owner, 2026-12-24):** "the alive ladders should be put first but i should have the option of finding a finished/dead ladder into the gauntlet somehow".
-**Read in the code (Claude chat):** the list is `src/bets/AddLadder.tsx`, fed by bettracker's ladder list, which today answers open ladders only.
-**What:** The list keeps the open ladders at the top as now. Under them a line "Finished" that opens the ladders that are over, newest first, each with its result (Won, Lost, Cashed out) and last day, and a search box (pick or name) for older ones. Clicking one puts its card on the page like an open one. With no open ladder the list opens on "Finished" instead of saying there is none.
-**Tests:** e2e with a saved copy of the list: open ones first; "Finished" opens; search finds a lost ladder; clicking it puts the card on the page.
-**Estimate:** build ~30 min · suite ~5 min
-
 ### GT-124 — Rotation widgets from Hoop Rotations: a player's bars, one game, a team's first changes
 **In short:** Three new live widgets put Hoop Rotations on the whiteboard: a player's rotation bars, one game's rotation chart and a team's usual first changes, in place of pasted screenshots.
 **Batch:** S

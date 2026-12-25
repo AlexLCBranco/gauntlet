@@ -1,9 +1,9 @@
 import { askStore } from "./askStore";
 import { checkBetKit, getBetKit, type BetKit } from "./betKit";
-import { forgetLadder, keepLadder, keptLadder, LADDERS_URL, openLadders, usableLadder, type LadderAnswer, type OpenLadder } from "./ladder";
+import { forgetLadder, keepLadder, keptLadder, ladderList, laddersUrl, usableLadder, type LadderAnswer, type LadderList } from "./ladder";
 
 // GT-79: the ladders the Ladder widgets on screen draw (askStore.ts: one request per ladder for the whole page, at most
-// every 30 seconds, never on a timer), and the list of open ones the Ladder button shows.
+// every 30 seconds, never on a timer), and the list the Ladder button shows.
 
 /** A kit that can draw a ladder (bettracker from v0.205.0). */
 export type LadderKit = BetKit & Required<Pick<BetKit, "LADDER_API" | "LadderCard" | "ladderUrl">>;
@@ -43,12 +43,12 @@ export function refreshLadder(kit: LadderKit, id: string): void {
   void checkBetKit();
 }
 
-/** The open ladders, asked now (the Ladder button's list, on a click only). */
-export async function listLadders(): Promise<readonly OpenLadder[] | "login" | "failed"> {
+/** The ladders, asked now (the Ladder button's list, on a click only); GT-123: with `words`, those with these words. */
+export async function listLadders(words = ""): Promise<LadderList | "login" | "failed"> {
   try {
-    const r = await fetch(LADDERS_URL, { cache: "no-cache", credentials: "same-origin" });
+    const r = await fetch(laddersUrl(words), { cache: "no-cache", credentials: "same-origin" });
     if (r.status === 401) return "login";
-    return (r.ok ? openLadders(await r.json()) : null) ?? "failed";
+    return (r.ok ? ladderList(await r.json()) : null) ?? "failed";
   } catch {
     return "failed";
   }

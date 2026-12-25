@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { forgetLadder, keepLadder, KEPT_LADDERS, keptLadder, openLadders, usableLadder, type LadderAnswer } from "./ladder";
+import { forgetLadder, keepLadder, KEPT_LADDERS, keptLadder, ladderList, laddersUrl, usableLadder, type LadderAnswer } from "./ladder";
 
 const answer = (id = "l1", over: Record<string, unknown> = {}) => ({ api: 1, ladder: { id, title: "To 20k", rows: [], bars: [], ...over }, labelTones: {}, stamp: "s1" }) as LadderAnswer;
 
@@ -31,12 +31,29 @@ describe("a ladder's answer (GT-79)", () => {
   });
   it("reads the list of open ladders in bettracker's order, leaving out what has no id", () => {
     const item = { id: "a", title: "To 20k", picks: "Jokic 10+ ast → Celtics ML", line: "next: R$ 40,00 @ 1.90", state: "open" };
-    expect(openLadders({ api: 1, ladders: [item, { title: "no id" }, null, { id: "b" }] })).toEqual([
+    expect(ladderList({ api: 1, ladders: [item, { title: "no id" }, null, { id: "b" }] })?.open).toEqual([
       { id: "a", title: "To 20k", picks: "Jokic 10+ ast → Celtics ML", line: "next: R$ 40,00 @ 1.90" },
       { id: "b", title: "Ladder", picks: "", line: "" },
     ]);
-    expect(openLadders({ api: 1, ladders: [] })).toEqual([]);
-    for (const bad of [null, [], { api: 2, ladders: [] }, { api: 1 }]) expect(openLadders(bad)).toBeNull();
+    expect(ladderList({ api: 1, ladders: [] })).toEqual({ open: [], finished: [], more: 0 });
+    for (const bad of [null, [], { api: 2, ladders: [] }, { api: 1 }]) expect(ladderList(bad)).toBeNull();
+  });
+  it("reads the finished ones apart, with how they ended and their last day (GT-123); an older bettracker gives none", () => {
+    const over = { id: "z", title: "Christmas run", picks: "Nets ML", line: "1 rung climbed", state: "lost", over: true, pill: { label: "Lost", tone: "loss" }, day: "2026-12-20" };
+    expect(ladderList({ api: 1, ladders: [], finished: [over, { title: "no id" }, { id: "y" }], finishedMore: 7 })).toEqual({
+      open: [],
+      finished: [
+        { id: "z", title: "Christmas run", picks: "Nets ML", line: "1 rung climbed", result: "Lost", tone: "loss", day: "2026-12-20" },
+        { id: "y", title: "Ladder", picks: "", line: "", result: "", tone: "", day: "" },
+      ],
+      more: 7,
+    });
+    expect(ladderList({ api: 1, ladders: [], finished: "x", finishedMore: "7" })).toEqual({ open: [], finished: [], more: 0 });
+  });
+  it("asks for the list, or for the ladders with some words", () => {
+    expect(laddersUrl()).toBe("/bets/api/ladders");
+    expect(laddersUrl("  ")).toBe("/bets/api/ladders");
+    expect(laddersUrl(" ad & co ")).toBe("/bets/api/ladders?q=ad%20%26%20co");
   });
   it(`keeps the last answer of ${KEPT_LADDERS} ladders; a deleted one is let go`, () => {
     const s = storage();

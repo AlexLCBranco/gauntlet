@@ -27,6 +27,14 @@ export function ladder(id: string, title: string, n = 2, stamp = `${id}-${title}
 }
 export type LadderIn = ReturnType<typeof ladder>;
 
+/** GT-123: a ladder that is over, as bettracker answers it from its BT-202 on: in the list it is one of `finished`. */
+export function finishedLadder(id: string, title: string, label: "Won" | "Lost" | "Cashed out", day: string): LadderIn {
+  const a = ladder(id, title, 2, `${id}-over`);
+  const pill = { label, tone: label === "Lost" ? "loss" : "win" };
+  return { ...a, ladder: { ...a.ladder, state: label === "Lost" ? "lost" : "won", line: "2 rungs climbed · R$ 10,00 in, R$ 36,10 out", over: true, pill, day } } as LadderIn;
+}
+const overIn = (l: LadderIn["ladder"]) => ("day" in l ? (l as LadderIn["ladder"] & { day: string }) : null);
+
 /** GT-104: a ladder as bettracker answers it from its BT-170 on: every rung's bet, a leg's game board and what started it have their addresses. */
 export function linkedLadder(id: string, title: string): LadderIn {
   const a = ladder(id, title, 2, `${id}-linked`);
@@ -52,10 +60,14 @@ export interface StandIn {
   planned: Record<string, PlannedIn | number>;
   /** Every day asked for its planned picks, in order. */
   askedPlanned: string[];
-  /** GT-79: the ladders by id: the answer, or a status (404: deleted). Every one but a status is in the list of open ones. */
+  /** GT-79: the ladders by id: the answer, or a status (404: deleted). Every one but a status is in the list: open, or finished (finishedLadder). */
   ladders: Record<string, LadderIn | number>;
   /** What the list answers instead (401, 500); 0: the list. */
   ladderList: number;
+  /** GT-123: how many finished ladders the list gives at most (bettracker: 50). */
+  finishedListed: number;
+  /** GT-123: every search asked, in order. */
+  searches: string[];
   /** Every ladder asked, in order. */
   askedLadders: string[];
   /** What bettracker answers for a day: its cards, or a status (401: not logged in; 500: broken); unset: no bets. */
@@ -73,7 +85,7 @@ export interface StandIn {
 }
 
 export async function standIn(page: Page, days: Record<string, Answer | number> = {}): Promise<StandIn> {
-  const s: StandIn = { planned: {}, askedPlanned: [], ladders: {}, ladderList: 0, askedLadders: [], days, asked: [], requests: [], down: false, hold: null, kit: { version: "9.9.9", file: "fixture-kit-A", mark: "A" } };
+  const s: StandIn = { planned: {}, askedPlanned: [], ladders: {}, ladderList: 0, finishedListed: 50, searches: [], askedLadders: [], days, asked: [], requests: [], down: false, hold: null, kit: { version: "9.9.9", file: "fixture-kit-A", mark: "A" } };
   const [js, css] = await Promise.all([readFile(path.join(FIXTURES, "kit.js"), "utf8"), readFile(path.join(FIXTURES, "kit.css"), "utf8")]);
   await page.context().route(/\/bets(\/|$|\?)/, async (route) => {
     const url = new URL(route.request().url());
@@ -103,8 +115,14 @@ export async function standIn(page: Page, days: Record<string, Answer | number> 
     if (url.pathname === "/bets/api/ladders") {
       const id = url.searchParams.get("id");
       if (id === null) {
+        const q = url.searchParams.get("q") ?? "";
+        if (q) s.searches.push(q);
         if (s.ladderList) return route.fulfill({ status: s.ladderList, json: { error: "No" } });
-        return route.fulfill({ json: { api: 1, ladders: Object.values(s.ladders).flatMap((l) => (typeof l === "number" ? [] : [l.ladder])), stamp: "list" } });
+        const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+        const all = Object.values(s.ladders).flatMap((l) => (typeof l === "number" ? [] : [l.ladder])).filter((l) => words.every((w) => `${l.title} ${l.picks}`.toLowerCase().includes(w)));
+        const over = all.flatMap((l) => overIn(l) ?? []).sort((a, b) => b.day.localeCompare(a.day));
+        const finished = over.slice(0, s.finishedListed);
+        return route.fulfill({ json: { api: 1, ladders: all.filter((l) => !overIn(l)), finished, finishedMore: over.length - finished.length, stamp: "list" } });
       }
       s.askedLadders.push(id);
       const l = s.ladders[id] ?? 404;
