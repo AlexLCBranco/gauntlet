@@ -3,6 +3,18 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-25 — Batch S: GT-124
+
+- Built: GT-124 (it unblocked itself: rotationkit RK-48 had shipped, v0.30.0). A "Rotations" button (key Q) in the toolbar puts a player's rotation bars, one game's chart, or a team's or player's first changes on the page in three clicks. Checked live with the real Hoop Rotations: one widget added and deleted, no errors.
+- Choices to know: a new one shows the last 10 games (last 5 and whole season are one click away). New games come in when you come back to the tab, at most every 10 minutes; ⟳ asks sooner, at most every 30 seconds. Hoop Rotations only answers the live site, so on a local copy the widget says it did not answer.
+- The toolbar is 40 px wider: in a window narrower than about 900 px the last button waits in the ⋮ menu.
+- Failing, known before: bets 40, edges 211, gamebets 216, savedboards 158, slate 995, slatehover 525, slatepin 64, slateseries 39, sportslate 236, perf 63 and 429.
+- New and unsteady: perf-save 275 (drags stay smooth while saving) failed 2 of 9 runs, each time on one stall of about 0.12 s (limit 0.1). The code before GT-124 passed 4 of 4. So GT-124 is not ruled out as the cause.
+- Went wrong: the first test of the player and game list crashed the whiteboard (fixed before anything went live); a test run lost its local servers halfway, cause not found, and was run again; one run rebuilt calendarkit's build folder while that repo had unfinished edits (no source file touched).
+- Ideas added: none. To judge by hand: only whether you like the look and size.
+- Batches still waiting: K (GT-110) and T (GT-95).
+- Tests: unit ✓, e2e and speed 734 of 746 ✓, full check 41 min, live ✓.
+
 ## 2026-12-25 — Batch R: GT-123
 
 - Built: GT-123 (bettracker BT-202 had shipped, v0.262.0). In "Which ladder?" the ladders still going come first. Under them "Finished" opens the ones that are over, newest first, with result and last day, and a search box finds older ones by pick or name. With no ladder going, the finished ones show at once.
