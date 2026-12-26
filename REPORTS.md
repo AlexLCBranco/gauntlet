@@ -3,6 +3,19 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-25 — Batch K: GT-110
+
+- Built: GT-110 (it unblocked itself: calendarkit CK-170 had shipped, v1.215.0). Pointing at a team's name or logo on an NBA card shows its seven games, this one in the middle. It works on the Slates, in a game board's top bar and on saved boards, as large as the widget and always whole inside the window. A click on a game opens hoopsjunkie.
+- Choices to know: in the game bar the strip opens under the whole bar, so both teams stay readable. While a game's score is hidden, the strip hides that game's score too; the other games keep theirs.
+- To judge by hand: the strip opens at once, also when the mouse only crosses a team's name on its way to something else, and can then be in the way. A short wait before it opens would fix that; not built, it is not in the spec.
+- Failing, known before: bets 40, edges 211, gamebets 216, savedboards 158, slatehover 525 (now because of that strip in the way), slatepin 64, slateseries 39, sportslate 236, textcolor 287, perf 63 and 429.
+- Failed once in the full check, then passed alone: slatemenu 152, footyglitch 72 and gamenotes 111 (5 of 5), perf 266 (3 of 3).
+- Fixed on the way: rotations 106 and 148 failed because the Knicks' game of 25 December had been played by then; their day is now fixed (7 of 7 after). Not a fault in the app.
+- Went wrong: one scripted edit stopped on Windows line endings before it wrote anything, and was done again.
+- calendarkit's fallback copy is now v1.220.0. A copy of its build was used for the tests.
+- Ideas added: none. Batches still waiting: L (GT-125 can be built; GT-126 waits for bettracker BT-228, GT-127 for rotationkit RK-49).
+- Tests: unit ✓, e2e and speed 737 of 754 ✓, full check 53 min, live ✓ (Knicks, 21 December: 7 games; one Slate added and deleted).
+
 ## 2026-12-25 — Batch T: GT-95
 
 - Built: GT-95. A game board's bar says which game of the season this is between the two teams and who leads, with a small square a game. Hovering shows calendarkit's pop-up; a click keeps it as a box on the board that can be dragged and stays on every page and after a reload, until its ✕.
