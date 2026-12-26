@@ -16,6 +16,146 @@ Dropped, never built, IDs not to be reused: GT-65 (2026-12-16, the "GAME Spurs @
 
 ## Ready
 
+### GT-128 — Resizing a text box near the page's edge
+**In short:** Dragging a text box's handles behaves the same in a page's corner as in its middle.
+**Batch:** A
+**Why (owner, 2026-12-26, in Claude chat):** "trying to adjust the size of text boxes like this is weird especially at the corner of pages" (a three-line yellow text at the page's right edge).
+**What:**
+1. Reproduce first with a wrapped text box touching the right and the bottom edge, at 100% zoom on a 1900 x 870 window: drag each handle. Not read in the code what goes wrong: likely the page's wall (shapes may not leave the page) fighting the resize, or the font-size-follows-resize rule (2026-11-13). Say in the report what it was.
+2. Wanted: a side handle changes only the wrap width; a corner handle scales the text; the box never jumps, shrinks by itself or changes font size from a side handle; at the wall it stops growing on that side and the other sides stay where they are.
+3. Same for a box at the left and top edges.
+**Tests:** e2e: resize by each handle in the four corners and in the middle: the opposite edge does not move, font size changes only from corners, the box stays on the page.
+**Estimate:** build ~45 min · suite ~5 min
+
+### GT-129 — Text box: change the look of some lines only
+**In short:** Selecting a few lines inside one text box and changing their colour or style changes only those lines.
+**Batch:** A
+**Why (owner, 2026-12-26, in Claude chat):** "i should be able to change some of these lines inside the same text box on the gauntlet" (a ten-line text, one line per game).
+**Read in the code (Claude chat, 2026-12-26):** BUILT.md GT-40: "While typing in a text box… pick a few words and a small bar shows over them".
+**What:**
+1. GT-40 (built) should do this: pick words while typing and a small bar gives bold, italic, colour and more. Check why it did not serve him: reproduce on a many-line text box in yellow: select three whole lines by dragging and by Shift+arrows.
+2. Fix whatever fails (the bar not showing on a multi-line selection, the colour not applying to whole lines, the style panel's colour changing the whole box instead of the selection).
+3. While a part of the text is selected, the style panel's colour and size apply to the selection, not the box (if they change the whole box today).
+4. If all of it already works, change nothing and say so in the report with the steps, so Claude chat can tell him how.
+**Tests:** e2e: three lines selected in a ten-line box turn another colour, the rest keep theirs; reload keeps it; one undo.
+**Estimate:** build ~40 min · suite ~5 min
+
+### GT-130 — Game board: named pages (Pregame, 1H live, Halftime, 3Q live, 4Q, 4Q live)
+**In short:** Adding a page on a game board offers the names you use, so you can find where each part of the game starts.
+**Batch:** B
+**Why (owner, 2026-12-26, in Claude chat):** he had made a page by hand named "halftime": "high key forgot to press the halftime page button is it possible to set it later or change it to regular pages how does it work is there a 4q page"; then "initially i just need the name to facilitate finding where everything starts so pregame - 1h live - halftime - 3q live - 4q - 4q live somethinbg among those lines as presets if i actually create a page".
+**Read in the code (Claude chat, 2026-12-26):** `src/games/HalftimeButton.tsx`: the button makes a new page with `meta.halftime`; a page named by hand is a plain page; no way to mark one later; no 4Q page.
+**What:**
+1. On a game board, "+ Add a page" opens a short list: Pregame, 1H live, Halftime, 3Q live, 4Q, 4Q live, and "Blank page". One click makes the page with that name and goes to it. A name already used on this board is shown as used and a click goes to that page.
+2. The same list is in a page's menu as "Rename to…", so a page made earlier can take one of the names.
+3. The "Halftime page" button is folded into the list (Claude chat's choice, he did not answer): the "Halftime" entry makes what the button makes today (the lines list, this game's bets, the links, GT-91). A page renamed to "Halftime" is only renamed; its menu gets "Add the halftime widgets" for the rest.
+4. Pages keep the order they were made in; nothing is sorted by name.
+5. Only on game boards. The main whiteboard's "+ Add a page" is unchanged.
+**Tests:** e2e: each name makes its page; a used name goes to its page; Halftime makes the widgets; rename an old page; the main whiteboard has no list.
+**Estimate:** build ~45 min · suite ~5 min
+
+### GT-131 — Game board bar: the season series as full squares, always there
+**In short:** The game bar shows every meeting of the two teams as the detailed squares, on screen all the time and clickable.
+**Batch:** B
+**Why (owner, 2026-12-26, in Claude chat):** "i wanted this always clickable and to look like the second one but always on screen the current button doesnt save me clicks its just this button on the 3rd image but on a different place bit looking way worse"; "img 5 is how it currentlyt is and its terrible its just img 7 but uglier it should look like img 6".
+**What:**
+1. In a game board's bar, replace the line "Game 2 of 4 · MIN leads 1–0" and its tiny squares (`src/games/series.ts`) with the squares of the Slate's series pop-up (calendarkit `src/slate/series.tsx`: home logo, "MIN @ OKC", winner, score, date; to come: muted with the date; this game outlined), with "MIN leads 1–0" beside them.
+2. Always shown, no hover. Each square is a link: a played game opens its Hoops Junkie page, as in the pop-up; a square of a game that has a board opens that board (a small Board mark on it).
+3. The bar stays 72 px high (GT-72): the squares must fit in it, in the room the note leaves. If four squares cannot fit at 1900 px with the note, the note box gives up width, not the squares.
+4. The "G2/4" chip on Slate cards is not touched.
+**Tests:** e2e on a game with one played and three to come: four squares in the bar without a hover, this game outlined, a click opens the link; the bar's height is unchanged.
+**Estimate:** build ~50 min · suite ~5 min
+
+### GT-132 — Game board: the rosters are on the first page by themselves
+**In short:** A new game board starts with both rosters on its first page, and they freeze at tip-off as they do today.
+**Batch:** B
+**Why (owner, 2026-12-26, in Claude chat):** "rosters should always be on the first page of the board like this and freeze them once tipoff starts for resear4ch purposes like with the ml in the slate" (the Rosters widget at the top left of an otherwise empty page).
+**Read in the code (Claude chat, 2026-12-26):** BUILT.md GT-81: "from the game's start on it stays as it was".
+**What:**
+1. When a game board is made, put the Rosters widget (GT-81) for its game at the top left of page 1, in the size of his picture (both teams side by side, short names).
+2. A game board that exists and has no Rosters widget on page 1 gets one the next time it is opened before the game starts, in a free spot; one he deleted is not put back (remember the delete per board).
+3. Freezing at the game's start is GT-81's and stays: check it holds for the widget placed this way, on saved boards too.
+4. GT-98 (Held: one-click row of widgets on an empty game board) is not built here; when it is, its row leaves Rosters out.
+**Tests:** e2e: a new game board has the widget on page 1; delete it, reopen, still gone; an old board without one gets it; after the start time the statuses no longer change.
+**Estimate:** build ~35 min · suite ~5 min
+
+### GT-133 — Slate on the whiteboard: hovering a team's name shows its week
+**In short:** Pointing at a team's name on a Slate card shows the same week of games that pointing at its logo shows.
+**Batch:** C
+**Why (owner, 2026-12-26, in Claude chat):** "hovering over the team logo on the slate gives me the popups but hovering over team names here doesnt give me the popups this is the slate inside the gauntlet if it isnt clear" (the names "Pacers" and "Jazz" beside their logos).
+**What:**
+1. GT-110 says name or logo; on his whiteboard only the logo works. Reproduce on the Slate widget at 100% and scaled, with full names and with short ones, and find why the name is not a hover target there (it may be covered, or only the logo carries the handler in the whiteboard's copy).
+2. Name and logo both open the pop-up, on Slate cards and in the game bar; the pop-up follows the widget's size (GT-39).
+3. If the cause is in calendarkit's Slate kit and cannot be fixed from here, leave this item with `Blocked:` naming the calendarkit item needed.
+**Tests:** e2e: hover the name on a Slate card and in the game bar: the seven-game row shows; same on a scaled widget.
+**Estimate:** build ~30 min · suite ~5 min
+
+### GT-134 — "Your bets" on a game: this game's leg stands out, a finished leg is dimmed
+**In short:** In a game's list of bets, the leg on that game is the bright one and a leg that already ended is dim with its result.
+**Batch:** C
+Blocked: waits for bettracker BT-244
+**Why (owner, 2026-12-26, in Claude chat):** "the grizzlies game and the shai 30 pts bet should be highlitghted differently cause the shai bet has already finished and the grizzlies bet is pending and is the bet of this specific game".
+**What:**
+1. A line for a rollover, combination or ladder rung shows its legs apart: the leg on this game first (GT-78) in the normal bright text; legs on other games after it, dim, each with a small result word when it ended ("won", "lost") or its start time when it has not.
+2. Example: "Grizzlies ML" bright, then dim "Shai 30 pts · won".
+3. Same list in the card's right-click menu and on saved boards.
+**Tests:** unit on `gameBets` with BT-244's answer: order and state of the legs. e2e: the two looks on a rollover line.
+**Estimate:** build ~30 min · suite ~5 min
+
+### GT-135 — "Your bets" on a game: planned picks show too
+**In short:** A game's list of bets and its count on the Slate card include the picks you planned for it.
+**Batch:** C
+Blocked: waits for bettracker BT-244
+**Why (owner, 2026-12-26, in Claude chat):** "planned bets should appear here if they exist" (the count chip on a Slate card, "1 ⌄").
+**What:**
+1. Planned picks on a game are listed under its placed bets, each with a small "Planned" tag and its odds if it has them; a click opens it on bettracker's Planned tab.
+2. The chip counts placed bets as today; planned ones add "+1" in a muted tone ("1 +1"), and a game with only planned picks shows the chip muted with "+1" (the look is Claude chat's choice).
+3. Game boards: the game bar's bets and the board's Bets widget list them the same way.
+**Tests:** unit: counts for placed only, planned only, both. e2e: the chip and the list.
+**Estimate:** build ~30 min · suite ~5 min
+
+### GT-136 — Ladder widget: no title line, and "Alive" with the money
+**In short:** The Ladder widget loses its "Ladder" title line, and its header says "Alive H$ 15.337,14".
+**Batch:** D
+Blocked: waits for bettracker BT-239
+**Why (owner, 2026-12-26, in Claude chat):** "no need for this first line saying just ladder on the widget its just taking up space and it shouldnt say lives on the header there it should say alive with the current amount"; "it should say lives next to result whenever a result just settled and alive whenever its not dead".
+**What:**
+1. Remove the line with "Ladder" and the ⟳ above the card; the refresh goes into the card's header as a small icon (or the right-click menu if there is no room).
+2. The header pill reads "Alive H$ 15.337,14" in blue for a ladder being played, "Dead" in red, "Cashed <amount>" as today.
+3. "Lives" is a result word only: a rung whose bet won while the ladder goes on, and, in a game's "Your bets" (GT-126), a ladder whose bet on that game won. A ladder still waiting on that game says "Alive" there.
+4. Read the two fields bettracker BT-239 sends.
+**Tests:** unit: words from a saved answer with an alive, a dead and a cashed ladder, and a rung just won. e2e: the widget without the title line; the pill.
+**Estimate:** build ~30 min · suite ~5 min
+
+### GT-137 — Ladder board: a board for one ladder
+**In short:** Every ladder can have its own board: a bar with the ladder on top and pages under it, open from the Ladder widget or from bettracker.
+**Batch:** D
+Blocked: waits for bettracker BT-245
+**Why (owner, 2026-12-26, in Claude chat):** "THERE SHOULD BE AN OPTION OF CREATING A LADDER BOARD ON THE GAUNTLET AND ALL THAT GOES WITH THAT LETS PLAN THIS OUT THERES AN INSANE AMOUNT OF BRANCHES HERE". Shape proposed in chat and not objected to; he added "every rung starts a new page too" (GT-138) and "ill come up with more shit once this feature is live".
+**What:**
+1. One board per ladder, built on the game boards' machinery (GT-60, GT-61): its own pages, its own backup, listed with the game boards.
+2. A fixed bar on top (72 px, like GT-72): the ladder's name, "Alive H$ …" (GT-136's words), the rung it is on, the goal if it has one, "Started from: …" as a link, and links to bettracker's Ladders page and to this ladder's bets.
+3. It opens from: a "Board" button on the Ladder widget, the widget's right-click menu, the ladder picker (GT-79), and bettracker's Board button (BT-245: define the address here, `?ladder=<id>` or as the game boards do).
+4. The ladder lives across days: its board is not tied to a day. It stays with the open boards until the ladder is dead or taken, then moves to Saved boards (GT-43 on) under its last day, and still opens from bettracker's button, read-only first like any saved board.
+5. No "Board" button inside the ladder's own board (GT-73's rule).
+6. Speed: reads bettracker once on open and on ⟳, like the widget; nothing polls.
+**Tests:** e2e with a saved ladder answer: open from the widget and from the address; the bar's words; a dead ladder's board is found in Saved boards; the main whiteboard is untouched.
+**Estimate:** build ~120 min · suite ~5 min
+
+### GT-138 — Ladder board: page 1 filled in, and a page per rung by itself
+**In short:** A ladder board's first page comes filled with the ladder, and every new rung makes its own page.
+**Batch:** D
+Blocked: waits for bettracker BT-245
+**Why (owner, 2026-12-26, in Claude chat):** the agreed shape of the ladder board; "every rung starts a new page too".
+**What:**
+1. After GT-137. Page 1, made with the board: the Ladder widget for this ladder (rungs so far), the planned picks for the next rung, the skipped bets with their reasons, and a link to the game board of each game on the rung being played (made on click if it does not exist).
+2. Each rung gets a page by itself, named for it ("Rung 4 · Blazers ML + Grizzlies ML", cut at the page list's width with the full name on hover), made when the board is opened or refreshed and bettracker has a rung with no page. Rungs that existed before the board get their pages at once, in order.
+3. A rung page starts with: that rung's bets with their Pre / Post notes (GT-89, GT-90, writable), and a link to each game's board. The rest is empty for writing. A dutch rung is one page with both splits.
+4. A rung deleted or changed in bettracker: the page stays (it may hold writing), its name follows the rung, and a deleted rung's page says "this rung was removed".
+5. Pages can be reordered and renamed by hand (GT-107); a page he deleted is not made again.
+**Tests:** e2e with saved answers: three rungs give page 1 plus three pages in order; a fourth rung after refresh adds one page; a dutch rung is one page; a deleted page stays deleted.
+**Estimate:** build ~120 min · suite ~5 min
+
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 ### GT-18 — Arrows attach to one card
