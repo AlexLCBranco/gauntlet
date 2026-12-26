@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-25
+- GT-125 — Stats card: "Change" opens the Stats window with this card's choices
+  A "Change" button on a stats card (and in its right-click menu) opens the Stats window filled in with everything you picked; "Change this card" redraws it in place, "Add as a new card" puts a second one beside it.
 - GT-110 — Hover a team's name: its week of games, on the Slate and in the game bar
   Hovering a team's name or logo on an NBA Slate card or in a game board's top bar shows its seven games in a row: three before, this one framed, three after, each with its date, opponent and score or start time. A click on a game opens it.
 - GT-95 — Game board: the season series in the game bar, and a box you can pin

@@ -3,6 +3,12 @@
 Finished work, moved out of HANDOFF.md word for word (newest first).
 HANDOFF.md keeps only what is still open.
 
+## From HANDOFF (2026-12-25)
+
+- GT-113 BUILT (2026-12-25; bettracker BT-184 v0.248.0): the Angle card's props `final` (the bar's score once over: barGame `score`) and `held` ({ is, told }; both optional). angle.ts: `wonOf`, `cameOf` (the lit cell), `untold` = placed bets not in `told`: one effect in AngleWidget.tsx sends them (PUT /bets/api/planned, one at a time), so a failed send, a changed answer and a bet placed later are the same case; tried again on tab back and ⟳ (betsData.ts `askedAgain`). An answer changed in bettracker does not come back to the card. An undo touches neither (keepBets.ts). A hidden score (game bar) shows no column and no lit cell. The question needs a team and a reason. e2e/angle.e2e.ts.
+- GT-112 BUILT (2026-12-25): the card's prop `when` (optional: missing = always counts; angle.ts `litOf`, only Out and Playing decide). src/angle/IfPlayer.tsx: WatchPlayer writes the status it sees (`statusOf`, rosters.ts: hand mark, else ESPN's) into `when.saw`, quietly; the card, its pictures and a saved board draw only that. From the game's start (`when.tip`, or a past day) it is not followed any more, as the Rosters. "If…" asks /api/roster only when it opens. For GT-113: a dimmed card is `data-lit="off"`. e2e/angle.e2e.ts.
+- GT-118 BUILT (2026-12-23): `npm run e2e:all` = the full check (scripts/e2e-all.mjs; the parts, their limits and the runner: e2e-parts.mjs; the servers, shared with local-e2e.mjs: local-site.mjs). A new e2e file joins a part by its first letter. The times are in CLAUDE.md, "Test runs". The known old failures below make it end "NOT passed": compare its failed list with them. When calendarkit has unfinished edits, serve a copy of its built dist on 4180 first (a listening port is reused).
+
 ## From HANDOFF (2026-12-24)
 
 - GT-121 BUILT (2026-12-24): StampsTray.tsx = the quick tray, in the pop layer (over the toolbar; no longer one of edges.ts CONTROLS). Its row is `quickRow` (shelf.ts), with the last uses as they were when it opened, so no tile moves under the mouse. By the button a click puts a stamp in the middle of the view (by Y: where the pointer was); each further Shift + click lands 24 px further. Delete, order, names: only in the library. e2e/stamps.e2e.ts.

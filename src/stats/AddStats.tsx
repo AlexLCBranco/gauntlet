@@ -10,6 +10,7 @@ import {
   TldrawUiDialogTitle,
   useEditor,
   type Editor,
+  type TLShapeId,
   type TLUiToolItem,
 } from "tldraw";
 
@@ -17,7 +18,8 @@ import { pageBox } from "../pages/keepFilled";
 import { insideDelta, SHEET } from "../pages/sheet";
 import { placed } from "../slate/AddSlate";
 import { cursorOnPage } from "../widgets/WidgetPicker";
-import { DEFAULT_STATS, MAX_GAMES, readStatsPaste, STAT_LABELS, STAT_NAMES, TEAMS, type OutPlayer, type StatsKind, type StatsQuestion } from "./espn";
+import { besideSpot, EMPTY_FIELDS, fieldsOf, gamesKey, madeFrom, orderStats } from "./changeStats";
+import { MAX_GAMES, readStatsPaste, STAT_LABELS, STAT_NAMES, TEAMS, type OutPlayer, type StatsKind, type StatsQuestion } from "./espn";
 import { getRoster, getTeamOf, searchPlayers } from "./getGames";
 import { STATS_TYPE, type StatsShape } from "./StatsShape";
 import "./stats.css";
@@ -25,6 +27,49 @@ import "./stats.css";
 /** GT-35: the toolbar's "Stats" button (key N): asks for the player, the other team and how many games. */
 export function statsToolItem(openDialog: () => void): TLUiToolItem {
   return { id: "stats", label: "tool.stats" as never, icon: <div />, onSelect: openDialog };
+}
+
+/** A question as the shape keeps it. */
+const propsOf = (q: StatsQuestion) => ({
+  kind: q.kind ?? ("player" as const),
+  team: q.team ?? "",
+  out: [...(q.out ?? [])],
+  espn: q.espn,
+  player: q.player,
+  opp: q.opp,
+  last: q.last,
+  stats: [...q.stats],
+  statmuse: q.statmuse ?? "",
+});
+
+/** What the card keeps when its question becomes `q`: its numbers too when it is about the same games (ESPN gave every
+    number of a game), else nothing, and it asks ESPN by itself (StatsWidget.tsx). */
+function changedProps(card: StatsShape, q: StatsQuestion) {
+  const { games, lines, season, asOf, statmuse } = card.props;
+  const kept = gamesKey(card.props) === gamesKey(q) ? { games, lines, season, asOf, statmuse } : { games: [], lines: [], season: "", asOf: "" };
+  return { ...propsOf(q), ...kept };
+}
+
+/** GT-125, "Change this card": the card asks `q` from now on, where it is and as large as it is. One undo step; none
+    when nothing was changed. */
+function changeCard(editor: Editor, card: StatsShape, q: StatsQuestion) {
+  if (gamesKey(card.props) === gamesKey(q) && card.props.stats.join() === q.stats.join()) return;
+  editor.markHistoryStoppingPoint("change stats");
+  editor.updateShape<StatsShape>({ id: card.id, type: STATS_TYPE, props: changedProps(card, q) });
+}
+
+/** GT-125, "Add as a new card": a card for `q` beside `card`, as large as it. One undo step. */
+function addBeside(editor: Editor, card: StatsShape, q: StatsQuestion) {
+  const { w, h } = editor.getShapeUtil<StatsShape>(STATS_TYPE).getDefaultProps();
+  const b = editor.getShapePageBounds(card);
+  const page = pageBox.get() ?? SHEET;
+  const at = besideSpot(b ?? { x: card.x, y: card.y, w: card.props.w, h: card.props.h }, { w, h }, [page]);
+  const d = insideDelta({ ...at, w, h }, page);
+  const id = createShapeId();
+  madeFrom.set(id, card.id);
+  editor.markHistoryStoppingPoint("add stats");
+  editor.createShape<StatsShape>({ id, type: STATS_TYPE, x: at.x + d.x, y: at.y + d.y, props: changedProps(card, q) });
+  return placed(editor, id);
 }
 
 /** One undo step: a Stats widget for `q`, its top-left corner at `corner` (else in the middle of the view), inside
@@ -41,7 +86,7 @@ export function insertStats(editor: Editor, q: StatsQuestion, corner?: { x: numb
     type: STATS_TYPE,
     x: at.x + d.x,
     y: at.y + d.y,
-    props: { kind: q.kind ?? "player", team: q.team ?? "", out: [...(q.out ?? [])], espn: q.espn, player: q.player, opp: q.opp, last: q.last, stats: [...q.stats], statmuse: q.statmuse ?? "" },
+    props: propsOf(q),
   });
   return placed(editor, id);
 }
@@ -68,25 +113,27 @@ const KINDS: readonly { readonly kind: StatsKind; readonly name: string }[] = [
   { kind: "players", name: "A team's players" },
 ];
 
-/** The picker the Stats button opens. */
-export function StatsDialog({ onClose }: { onClose: () => void }) {
+/** The picker the Stats button opens; with `change`, the one a card's "Change" opens, filled in from that card. */
+export function StatsDialog({ onClose, change }: { onClose: () => void; change?: TLShapeId }) {
   const editor = useEditor();
-  const [text, setText] = useState("");
+  const [card] = useState(() => (change ? editor.getShape<StatsShape>(change) : undefined));
+  const [first] = useState(() => (card ? fieldsOf(card.props) : EMPTY_FIELDS));
+  const [text, setText] = useState(first.player?.name ?? "");
   const [found, setFound] = useState<{ espn: string; name: string }[]>([]);
   const [searching, setSearching] = useState<"idle" | "busy" | "failed">("idle");
-  const [player, setPlayer] = useState<{ espn: string; name: string } | null>(null);
-  const [kind, setKind] = useState<StatsKind>("player");
-  const [team, setTeam] = useState("");
+  const [player, setPlayer] = useState<{ espn: string; name: string } | null>(first.player);
+  const [kind, setKind] = useState<StatsKind>(first.kind);
+  const [team, setTeam] = useState(first.team);
   /** The picked player's own team: its players are the ones who can be missing. */
   const [hisTeam, setHisTeam] = useState<string | null>(null);
   const [roster, setRoster] = useState<OutPlayer[]>([]);
   const [rosterFailed, setRosterFailed] = useState(false);
-  const [outId, setOutId] = useState("");
+  const [out, setOut] = useState<readonly OutPlayer[]>(first.out);
   /** "All games this season": ticked by itself for "without" and for a team's players, until he sets it. */
-  const [allSet, setAllSet] = useState<boolean | null>(null);
-  const [opp, setOpp] = useState("");
-  const [last, setLast] = useState("5");
-  const [stats, setStats] = useState<string[]>([...DEFAULT_STATS]);
+  const [allSet, setAllSet] = useState<boolean | null>(first.all);
+  const [opp, setOpp] = useState(first.opp);
+  const [last, setLast] = useState(first.last);
+  const [stats, setStats] = useState<string[]>([...first.stats]);
 
   useEffect(() => {
     const t = text.trim();
@@ -127,7 +174,6 @@ export function StatsDialog({ onClose }: { onClose: () => void }) {
   const rosterOf = kind === "player" ? hisTeam : team;
   useEffect(() => {
     setRoster([]);
-    setOutId("");
     setRosterFailed(false);
     if (!rosterOf) return;
     let on = true;
@@ -139,24 +185,37 @@ export function StatsDialog({ onClose }: { onClose: () => void }) {
   }, [rosterOf]);
 
   const others = kind === "player" ? roster.filter((p) => p.espn !== player?.espn) : roster;
-  const out = others.find((p) => p.espn === outId);
-  const all = allSet ?? (kind === "players" || !!out);
+  // a card's own missing player is there before ESPN gives the list, and when he has left the team since
+  const outId = out.map((p) => p.espn).join("+");
+  const outs = out.length && !others.some((p) => p.espn === outId) ? [{ espn: outId, name: out.map((p) => p.name).join(" and ") }, ...others] : others;
+  const pickOut = (id: string) => id !== outId && setOut(others.filter((p) => p.espn === id));
+  /** Another team's players can be missing now. */
+  const pickKind = (k: StatsKind) => {
+    if (((k === "player" ? hisTeam : team) || null) !== (rosterOf || null)) setOut([]);
+    setKind(k);
+  };
+  const all = allSet ?? (kind === "players" || out.length > 0);
   const n = Number(last);
   const games = all ? 0 : Number.isInteger(n) && n >= 1 && n <= MAX_GAMES ? n : null;
-  const shown = STAT_LABELS.filter((l) => stats.includes(l) && !(kind === "games" && l === "MIN"));
+  const shown = orderStats(stats, card?.props.stats).filter((l) => !(kind === "games" && l === "MIN"));
   const ready = (kind === "player" ? !!player : !!team) && games !== null && shown.length > 0;
-  const add = () => {
+  const done = (how: "add" | "change") => {
     if (!ready) return;
     onClose();
     const about = kind === "player" ? { espn: player!.espn, player: player!.name } : { espn: "", player: "", team };
-    insertStats(editor, { kind, ...about, out: out ? [out] : [], opp, last: games, stats: shown });
+    const q: StatsQuestion = { kind, ...about, out, opp, last: games, stats: shown };
+    // as it is now: it may have been moved or refreshed in another tab, or be gone
+    const now = card && editor.getShape<StatsShape>(card.id);
+    if (!now) insertStats(editor, q);
+    else if (how === "change") changeCard(editor, now, q);
+    else addBeside(editor, now, q);
   };
   const toggle = (l: string) => setStats((s) => (s.includes(l) ? s.filter((x) => x !== l) : [...s, l]));
 
   return (
     <>
       <TldrawUiDialogHeader>
-        <TldrawUiDialogTitle>Stats</TldrawUiDialogTitle>
+        <TldrawUiDialogTitle>{card ? "Change this stats card" : "Stats"}</TldrawUiDialogTitle>
         <TldrawUiDialogCloseButton />
       </TldrawUiDialogHeader>
       <TldrawUiDialogBody>
@@ -165,7 +224,7 @@ export function StatsDialog({ onClose }: { onClose: () => void }) {
             What do you want to see?
             <div className="gst-pick-stats">
               {KINDS.map((k) => (
-                <button key={k.kind} type="button" aria-pressed={kind === k.kind} data-testid={`stats-kind-${k.kind}`} onClick={() => setKind(k.kind)}>
+                <button key={k.kind} type="button" aria-pressed={kind === k.kind} data-testid={`stats-kind-${k.kind}`} onClick={() => pickKind(k.kind)}>
                   {k.name}
                 </button>
               ))}
@@ -174,7 +233,7 @@ export function StatsDialog({ onClose }: { onClose: () => void }) {
           {kind !== "player" && (
             <label>
               Which team?
-              <select data-testid="stats-team" value={team} onChange={(e) => setTeam(e.target.value)}>
+              <select data-testid="stats-team" value={team} onChange={(e) => (setTeam(e.target.value), setOut([]))}>
                 <option value="">Pick a team</option>
                 {TEAMS.map((t) => (
                   <option key={t.abbr} value={t.abbr}>
@@ -195,9 +254,10 @@ export function StatsDialog({ onClose }: { onClose: () => void }) {
               onChange={(e) => {
                 setText(e.target.value);
                 setPlayer(null);
+                setOut([]);
               }}
               onKeyDown={(e) => {
-                if (e.key === "Enter" && ready) add();
+                if (e.key === "Enter" && ready) done(card ? "change" : "add");
                 else if (e.key === "Enter" && found[0]) {
                   setPlayer(found[0]);
                   setText(found[0].name);
@@ -235,9 +295,9 @@ export function StatsDialog({ onClose }: { onClose: () => void }) {
           </>)}
           <label>
             Without which player? (only games he did not play)
-            <select data-testid="stats-out" value={out ? outId : ""} disabled={others.length === 0} onChange={(e) => setOutId(e.target.value)}>
+            <select data-testid="stats-out" value={outId} disabled={outs.length === 0} onChange={(e) => pickOut(e.target.value)}>
               <option value="">Nobody: count every game</option>
-              {others.map((p) => (
+              {outs.map((p) => (
                 <option key={p.espn} value={p.espn}>
                   {p.name}
                 </option>
@@ -280,9 +340,14 @@ export function StatsDialog({ onClose }: { onClose: () => void }) {
         <TldrawUiButton type="normal" onClick={onClose}>
           <TldrawUiButtonLabel>Cancel</TldrawUiButtonLabel>
         </TldrawUiButton>
-        <TldrawUiButton type="primary" data-testid="stats-add" disabled={!ready} onClick={add}>
-          <TldrawUiButtonLabel>Add</TldrawUiButtonLabel>
+        <TldrawUiButton type={card ? "normal" : "primary"} data-testid="stats-add" disabled={!ready} onClick={() => done("add")}>
+          <TldrawUiButtonLabel>{card ? "Add as a new card" : "Add"}</TldrawUiButtonLabel>
         </TldrawUiButton>
+        {card && (
+          <TldrawUiButton type="primary" data-testid="stats-change-card" disabled={!ready} onClick={() => done("change")}>
+            <TldrawUiButtonLabel>Change this card</TldrawUiButtonLabel>
+          </TldrawUiButton>
+        )}
       </TldrawUiDialogFooter>
     </>
   );

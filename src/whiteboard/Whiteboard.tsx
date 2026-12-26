@@ -45,6 +45,7 @@ import { linesToolItem } from "../lines/AddLines";
 import { PlaysPicker, playsToolItem } from "../plays/AddPlays";
 import { RostersPicker, rostersToolItem } from "../rosters/AddRosters";
 import { pasteStats, StatsDialog, statsToolItem } from "../stats/AddStats";
+import { onChangeStats } from "../stats/changeStats";
 import { slateToolItem } from "../slate/AddSlate";
 import { SlateKindPicker, toggleSlateKinds } from "../slate/SlateKinds";
 import { LassoTool } from "../lasso/LassoTool";
@@ -174,6 +175,8 @@ const overrides: TLUiOverrides = {
     if (CURRENT_GAME) tools.angle = angleToolItem(editor, CURRENT_GAME);
     // GT-35: the Stats button, next to Bets: a player's last games from ESPN as a small table (src/stats/).
     tools.stats = statsToolItem(() => helpers.addDialog({ component: StatsDialog }));
+    // GT-125: a stats card's "Change" opens the same window, filled in.
+    onChangeStats((change) => helpers.addDialog({ component: ({ onClose }) => <StatsDialog onClose={onClose} change={change} /> }));
     // GT-124: the Rotations button, next to Stats: Hoop Rotations' bars, game charts and first changes (src/rotations/).
     tools.rotations = rotationsToolItem();
     for (const [id, { kbd }] of Object.entries(KEYS)) if (tools[id]) tools[id] = { ...tools[id], kbd };

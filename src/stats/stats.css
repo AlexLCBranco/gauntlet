@@ -77,6 +77,12 @@
   line-height: 22px;
   cursor: pointer;
 }
+.gst-change {
+  width: auto;
+  padding: 0 8px;
+  border-color: #2a2f3a;
+  font-size: 13px;
+}
 .gst-refresh:hover {
   border-color: #2a2f3a;
   color: #e6e8ec;

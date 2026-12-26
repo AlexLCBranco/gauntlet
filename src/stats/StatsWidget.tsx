@@ -2,19 +2,21 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { useEditor, useValue, type Editor } from "tldraw";
 
 import { fitBoard } from "../boards/fit";
-import { arrivalRoom, arriveDeltaNow } from "../pages/arrive";
+import { arrivalAreaNow, arrivalRoom, arriveDeltaNow } from "../pages/arrive";
 import { pageBox } from "../pages/keepFilled";
-import { SHEET } from "../pages/sheet";
+import { insideDelta, SHEET } from "../pages/sheet";
 import { useLinkPress } from "../slate/linkPress";
 import { useInExport } from "../whiteboard/exportStyles";
 import { useRightClick, type MenuItem } from "../widgets/rightClick";
+import { besideSpot, changeStats, gamesKey, madeFrom } from "./changeStats";
 import { averageRow, boxScoreUrl, questionWords, STAT_NAMES, statmuseUrl, teamOf, type StatGame } from "./espn";
 import { getStats, MAX_SEASONS } from "./getGames";
 import { STATS_TYPE, type StatsShape } from "./StatsShape";
 import { playerUrl, seasonName, type PlayerLine } from "./teamStats";
 import "./stats.css";
 
-// GT-35: the Stats widget's table. ESPN is asked only when the widget is made (no numbers yet) and on ⟳; otherwise
+// GT-35: the Stats widget's table. ESPN is asked only when the widget has no numbers yet (just made, or changed to
+// other games: GT-125) and on ⟳; otherwise
 // the numbers kept in the shape are drawn, with the day they are from. When ESPN does not answer, the last numbers
 // stay and the widget says so.
 
@@ -24,6 +26,8 @@ export type StatsView = "loading" | "ready" | "empty" | "old" | "failed";
 /** Games are dated as the NBA dates them (US Eastern), so a late game is not a day off. */
 const gameDay = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "America/New_York" });
 const asOfDay = (iso: string) => new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" }).format(new Date(iso));
+
+const CHANGE_TIP = "Pick other numbers, games or players for this card";
 
 /** The table's columns before the numbers. */
 const LEAD = 4;
@@ -39,32 +43,46 @@ export function StatsWidget({ shape }: { shape: StatsShape }) {
   const [asking, setAsking] = useState(false);
   const [failed, setFailed] = useState(false);
   const links = useLinkPress("a.gst-link");
+  /** The games asked for: another one (changed, undone) drops what was said and asked about the last. */
+  const key = gamesKey(shape.props);
+  const keyNow = useRef(key);
+  useEffect(() => {
+    if (keyNow.current === key) return;
+    keyNow.current = key;
+    setAsking(false);
+    setFailed(false);
+  }, [key]);
 
   const ask = useCallback(() => {
     if (kind === "player" ? !espn : !team) return;
     setAsking(true);
     getStats({ kind, team, out, espn, player, opp, last }).then(
       (got) => {
-        setAsking(false);
-        setFailed(false);
-        if (!editor.getShape(shape.id)) return;
+        if (keyNow.current === key) {
+          setAsking(false);
+          setFailed(false);
+        }
+        const now = editor.getShape<StatsShape>(shape.id);
+        if (!now || gamesKey(now.props) !== key) return;
         editor.run(() => editor.updateShape<StatsShape>({ id: shape.id, type: STATS_TYPE, props: { ...got, asOf: new Date().toISOString() } }), { history: "ignore" });
       },
       (e) => {
         console.warn("[gauntlet] ESPN did not answer:", e);
+        if (keyNow.current !== key) return;
         setAsking(false);
         setFailed(true);
       },
     );
-  }, [editor, shape.id, kind, team, out, espn, player, opp, last]);
+  }, [editor, shape.id, key, kind, team, out, espn, player, opp, last]);
 
-  // Made just now (no numbers yet): ESPN is asked once.
-  const askedOnce = useRef(false);
+  // No numbers yet: ESPN is asked once for these games.
+  const askedFor = useRef<string | null>(null);
   useEffect(() => {
-    if (asOf || askedOnce.current || inExport || readonly) return;
-    askedOnce.current = true;
+    if (asOf) askedFor.current = null;
+    if (asOf || askedFor.current === key || inExport || readonly) return;
+    askedFor.current = key;
     ask();
-  }, [asOf, ask, inExport, readonly]);
+  }, [asOf, key, ask, inExport, readonly]);
 
   let view: StatsView;
   if (!asOf) view = failed ? "failed" : "loading";
@@ -97,10 +115,12 @@ export function StatsWidget({ shape }: { shape: StatsShape }) {
   const question = questionWords({ kind, player, team, opp, last, out });
   const statmuse = shape.props.statmuse || statmuseUrl(question);
   const avg = averageRow(games, stats);
-  // GT-85: the same two items on the table (the card's own menu) and on the title (over the whiteboard's)
+  const canChange = !readonly && !shape.isLocked;
+  // GT-85: the same items on the table (the card's own menu) and on the title (over the whiteboard's)
   const menu = () => {
     const items: MenuItem[] = [];
     if (!asking && !readonly) items.push({ id: "refresh", label: "Refresh", tip: "Get the numbers from ESPN again", run: ask });
+    if (canChange) items.push({ id: "change", label: "Change", tip: CHANGE_TIP, run: () => changeStats(shape.id) });
     items.push({ id: "statmuse", label: "Open on StatMuse", href: statmuse });
     return items;
   };
@@ -141,6 +161,11 @@ export function StatsWidget({ shape }: { shape: StatsShape }) {
             onClick={ask}
           >
             ⟳
+          </button>
+        )}
+        {!inExport && canChange && (
+          <button type="button" className="gst-refresh gst-change" data-testid="stats-change" title={CHANGE_TIP} onPointerDown={own} onPointerUp={own} onClick={() => changeStats(shape.id)}>
+            Change
           </button>
         )}
         <a className="gst-statmuse gst-link" href={statmuse} target="_blank" rel="noopener" draggable={false} title={`Open "${question}" on StatMuse`} data-testid="stats-statmuse">
@@ -274,6 +299,17 @@ function fit(editor: Editor, id: StatsShape["id"], el: HTMLElement) {
   const page = pageBox.get() ?? SHEET;
   const natural = { w: el.offsetWidth, h: el.offsetHeight };
   if (!(p.scale > 0)) {
+    // GT-125: made from another card: beside it, as large as it
+    const source = madeFrom.get(id);
+    const from = source && editor.getShape<StatsShape>(source);
+    const b = from && editor.getShapePageBounds(from);
+    if (b) {
+      const next = fitBoard(natural, from.props.scale || 1, page);
+      const at = besideSpot(b, next, [arrivalAreaNow(editor), page]);
+      const d = insideDelta({ ...at, w: next.w, h: next.h }, page);
+      editor.run(() => editor.updateShape<StatsShape>({ id, type: STATS_TYPE, x: at.x + d.x, y: at.y + d.y, props: next }), { history: "ignore" });
+      return;
+    }
     const next = fitBoard(natural, 0, page, arrivalRoom(editor));
     const at = { x: cur.x + (p.w - next.w) / 2, y: cur.y + (p.h - next.h) / 2 };
     const d = arriveDeltaNow(editor, { ...at, w: next.w, h: next.h });

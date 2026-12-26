@@ -16,19 +16,6 @@ Dropped, never built, IDs not to be reused: GT-65 (2026-12-16, the "GAME Spurs @
 
 ## Ready
 
-### GT-125 — Stats card: "Change" opens the Stats window with this card's choices
-**In short:** A stats card has a "Change" button that reopens the Stats window filled in with everything you picked, to change it or to add a second card from it.
-**Batch:** L
-**Why (owner, 2026-12-25, in Claude chat, on the Murray vs Warriors card and the Stats window):** "there should be a button inside the widget where i get to get everything that i selected from the widget on the second screen cause lets say i wanted the same widget but with steals now i would have to re type everything in the search".
-**What:**
-1. "Change" in the card's title line (beside refresh) and in its right-click menu opens the Stats window with this card's answers: what to see, player or team, without which player, against which team, how many games or all season, and the numbers picked.
-2. Two buttons there: "Change this card" (the card is redrawn in place, same spot and size, one undo step) and "Add as a new card" (this one stays, the new one lands beside it).
-3. Cancel changes nothing. A card saved before this item opens the window with what its question can still tell.
-
-**Not confirmed by the owner (Claude chat chose; say so in the report):** the second button, "Add as a new card".
-**Tests:** unit: a card's question fills every field of the window and comes back unchanged. e2e with saved ESPN copies: Change, add steals, "Change this card" shows STL in place; "Add as a new card" leaves two cards; undo.
-**Estimate:** build ~35 min · suite ~5 min
-
 ### GT-126 — "Your bets" on a game: a ladder being played says "Lives" in blue
 **In short:** In a game's "Your bets" list, a ladder that is still alive says "Lives" in blue instead of nothing.
 **Batch:** L

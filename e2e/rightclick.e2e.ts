@@ -275,7 +275,7 @@ test("the stat card: the rules of a right-click; Refresh asks ESPN again, Open o
   await rules(page, { thing: card.getByTestId("stats-game").first(), title: "Victor Wembanyama", head: card.getByTestId("stats-chip"), first: "Refresh", empty: { x: 60, y: 900 } });
   const before = asked;
   await rightClick(page, card.getByTestId("stats-average"));
-  await expect(items(page)).toHaveText(["Refresh", "Open on StatMuse ↗"]);
+  await expect(items(page)).toHaveText(["Refresh", "Change", "Open on StatMuse ↗"]);
   await page.getByTestId("thing-refresh").click();
   await expect.poll(() => asked).toBeGreaterThan(before);
   await expect(card).not.toHaveAttribute("data-asking", "true");
