@@ -27,10 +27,11 @@ export const VIEW_WORDS: Readonly<Record<RotationsView, { name: string; what: st
   first: { name: "First changes", what: "When players usually sit down first and come back" },
 };
 
-/** What the widget's last picture is kept under: one per thing shown. */
+/** What the widget's last picture is kept under: one per thing shown. The end: the kit's look (GT-127); a picture of the
+    look before cannot be drawn with today's styles, so it is not found any more. */
 export function pictureKey(c: Choice): string {
-  if (c.view === "game") return `game ${c.game} ${c.team}`;
-  return `${c.view} ${c.player || c.team} ${c.range}`;
+  if (c.view === "game") return `game ${c.game} ${c.team} look2`;
+  return `${c.view} ${c.player || c.team} ${c.range} look2`;
 }
 
 /** The widget's title line. */

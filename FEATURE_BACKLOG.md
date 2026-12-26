@@ -26,15 +26,6 @@ Blocked: waits for bettracker BT-228
 **Tests:** unit on `gameBets` with a saved answer holding a living, a dead and a cashed ladder; e2e: the blue "Lives" on the Slate's list.
 **Estimate:** build ~15–20 min · suite ~5 min
 
-### GT-127 — Rotation widgets look made for the whiteboard
-**In short:** A rotation widget on the whiteboard is readable at the size it lands, with its own compact look instead of a shrunken copy of the website.
-**Batch:** L
-Blocked: waits for rotationkit RK-49
-**Why (owner, 2026-12-25, in Claude chat, on a player's bars widget drawn small and unreadable on a page):** "doesnt work in a gauntlet setting it has to look differently than the website".
-**What:** Take rotationkit with RK-49. The three widgets (GT-124) land at a size where their text reads at 100% zoom on a 1900 x 870 page, keep that look when resized (the content scales with the widget, as the Slate does), and the kept picture (shown when Hoop Rotations does not answer) is of the new look. Pop-ups follow the widget's size (GT-39).
-**Tests:** e2e with saved copies: a new player widget's smallest text is at least 11 px tall on screen at 100% zoom @size; resized to half, everything is still inside the frame; the kept picture after a refresh.
-**Estimate:** build ~20–30 min · suite ~5 min
-
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 ### GT-18 — Arrows attach to one card

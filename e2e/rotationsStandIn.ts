@@ -4,7 +4,7 @@ import path from "node:path";
 import { expect, type Page } from "./test";
 
 /**
- * GT-124: Hoop Rotations for the Rotations widget's e2e: a saved copy of its kit (v0.30.1, as the site served it on
+ * GT-124: Hoop Rotations for the Rotations widget's e2e: a saved copy of its kit (v0.31.0, as the site served it on
  * 2026-12-25) and of the Knicks' last 12 games before that day. No test asks the real site.
  */
 const DIR = path.resolve("e2e/fixtures/rotakit");
@@ -32,7 +32,7 @@ export async function rotations(page: Page): Promise<Rotations> {
     const { pathname } = new URL(r.request().url());
     s.asked.push(pathname);
     if (s.down) return r.abort("connectionrefused");
-    if (pathname === "/rotakit/manifest.json") return r.fulfill({ headers, json: { api: 1, version: "0.30.1", js: "/rotakit/rotakit-saved.js", css: "/rotakit/rotakit-saved.css" } });
+    if (pathname === "/rotakit/manifest.json") return r.fulfill({ headers, json: { api: 1, version: "0.31.0", js: "/rotakit/rotakit-saved.js", css: "/rotakit/rotakit-saved.css" } });
     if (pathname === "/rotakit/rotakit-saved.js") return r.fulfill({ headers, contentType: "text/javascript", body: js });
     if (pathname === "/rotakit/rotakit-saved.css") return r.fulfill({ headers, contentType: "text/css", body: css });
     if (!pathname.startsWith("/data/")) return r.fulfill({ contentType: "text/html", body: "<title>Hoop Rotations</title>" });

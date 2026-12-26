@@ -3,6 +3,27 @@
 .grt > [hidden] {
   display: none;
 }
+/* GT-127: one title line: the kit's own, with our buttons at its right end */
+.grt .grt-over {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  z-index: 1;
+  flex-direction: row-reverse;
+  align-items: center;
+  height: 22px;
+  gap: 8px;
+}
+.grt[data-draw] .rotakit-in > :first-child {
+  padding-right: 100px;
+}
+.grt[data-state="old"] .rotakit-in > :first-child {
+  padding-right: 320px;
+}
+.grt .grt-over > * {
+  margin-block: 0;
+  white-space: nowrap;
+}
 .grt .grt-change {
   height: 22px;
   /* no higher than the title's line (as .gb-refresh) */

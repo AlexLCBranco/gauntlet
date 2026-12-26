@@ -11,6 +11,10 @@ describe("Rotations widget (GT-124)", () => {
     // a game has no range: changing it is the same picture
     expect(pictureKey({ ...base, view: "game", game: "1", range: "5" })).toBe(pictureKey({ ...base, view: "game", game: "1", range: "season" }));
   });
+  it("does not find a picture of the kit's look before (GT-127)", () => {
+    expect(pictureKey(base)).not.toBe("player 1628973 10");
+    expect(pictureKey({ ...base, view: "game", game: "1", team: "NYK" })).not.toBe("game 1 NYK");
+  });
   it("says in its title which games it counts", () => {
     expect(titleOf(base)).toBe("Rotation bars · last 10 games");
     expect(titleOf({ ...base, view: "first", range: "season" })).toBe("First changes · whole season");

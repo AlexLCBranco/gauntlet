@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-25
+- GT-127 — Rotation widgets look made for the whiteboard
+  A rotation widget is now a compact card with one title line and text you can read at the size it lands; one already on a page keeps its width and gets larger text by itself.
 - GT-125 — Stats card: "Change" opens the Stats window with this card's choices
   A "Change" button on a stats card (and in its right-click menu) opens the Stats window filled in with everything you picked; "Change this card" redraws it in place, "Add as a new card" puts a second one beside it.
 - GT-110 — Hover a team's name: its week of games, on the Slate and in the game bar

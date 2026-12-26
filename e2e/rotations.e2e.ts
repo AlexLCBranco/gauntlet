@@ -31,7 +31,7 @@ const pictures = (page: Page) =>
 /** The last picture of every widget is kept (it is, a moment after it was drawn, with the mouse away). */
 const picturesKept = (page: Page, n: number) => expect.poll(async () => Object.keys(await pictures(page)).length).toBe(n);
 const changeFromMenu = async (page: Page, label: string | RegExp) => {
-  const b = (await w(page).getByTestId("rotations-title").boundingBox())!;
+  const b = (await w(page).getByTestId("widget-title").boundingBox())!;
   await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2, { button: "right" });
   await page.getByRole("menuitem", { name: label }).click();
 };
@@ -56,8 +56,10 @@ test("a player's bars in three clicks; the range and the player change from its 
   expect(s.asked, "a page without the widget asks nothing").toEqual([]);
 
   await addPlayer(page);
-  await expect(w(page).getByTestId("player-title")).toContainText(BRUNSON);
-  await expect(w(page).getByTestId("rotations-title")).toHaveText("Rotation bars · last 10 games");
+  await expect(w(page).getByTestId("widget-who")).toContainText(BRUNSON);
+  // one title line, the kit's: ours is not drawn over it (GT-127)
+  await expect(w(page).getByTestId("widget-range")).toHaveText("Last 10 games");
+  await expect(w(page).getByTestId("rotations-title")).toHaveCount(0);
   await expect(rows(page)).toHaveCount(10);
   const shape = await sized(page);
   const box = (await w(page).boundingBox())!;
@@ -70,10 +72,10 @@ test("a player's bars in three clicks; the range and the player change from its 
   await changeFromMenu(page, "Show something else…");
   await page.getByTestId("rotations-search").fill("hart");
   await page.getByTestId("rotations-player").first().click();
-  await expect(w(page).getByTestId("player-title")).toContainText("Josh Hart");
+  await expect(w(page).getByTestId("widget-who")).toContainText("Josh Hart");
   await expect(rows(page), "the range stays").toHaveCount(5);
   await page.keyboard.press("Control+z");
-  await expect(w(page).getByTestId("player-title")).toContainText(BRUNSON);
+  await expect(w(page).getByTestId("widget-who")).toContainText(BRUNSON);
   expect(await shapes(page)).toHaveLength(1);
 
   const before = (await sized(page)).props;
@@ -81,8 +83,11 @@ test("a player's bars in three clicks; the range and the player change from its 
   const after = (await shapes(page))[0]!.props;
   expect(after.scale / before.scale).toBeGreaterThan(0.5);
   expect(after.scale / before.scale).toBeLessThan(0.7);
+  // the words of the bar under the mouse, in the kit's own pop-up, as large as the widget (GT-39)
   await w(page).locator('[data-testid="game-row"] [data-testid="pl-stint"]').first().hover();
-  await expect(w(page).getByTestId("readout")).toContainText("→");
+  const words = page.locator(".rotakit .tap-tip");
+  await expect(words).toContainText("In Q1 12:00 → out Q1");
+  expect(Math.abs((await words.evaluate((el) => el.getBoundingClientRect().width / (el as HTMLElement).offsetWidth)) - after.scale)).toBeLessThan(0.05);
 
   await page.evaluate(() => (window as any).editor.selectNone());
   const popup = context.waitForEvent("page");
@@ -170,22 +175,22 @@ test("the keys alone: a team's games by typing its name; a team's and a player's
 
   await openPicker(page, "first");
   await page.locator('[data-testid="rotations-team"][data-key="NYK"]').click();
-  await expect(w(page).getByTestId("first-change-title")).toContainText("Knicks", { timeout: 20_000 });
+  await expect(w(page).getByTestId("widget-title")).toContainText("Knicks", { timeout: 20_000 });
   await page.mouse.move(5, 500);
   await picturesKept(page, 2);
   await w(page).getByTestId("rotations-change").click();
   await page.getByTestId("rotations-search").fill("bruns");
   await page.getByTestId("rotations-player").first().click();
-  await expect(w(page).getByTestId("player-title")).toContainText(BRUNSON);
+  await expect(w(page).getByTestId("widget-who")).toContainText(BRUNSON);
   await page.mouse.move(5, 500);
   await picturesKept(page, 3);
   // each under its own name
   const kept = await pictures(page);
   const of = (start: string) => Object.entries(kept).find(([k]) => k.startsWith(start))![1];
   expect(of(`game ${GAME}`)).toContain("game-chart");
-  expect(of("first NYK")).toContain("first-change-title");
+  expect(of("first NYK")).toContain("first-change-table");
   expect(of("first NYK")).not.toContain("game-chart");
-  expect(Object.entries(kept).filter(([, html]) => html.includes("player-title"))).toHaveLength(1);
+  expect(Object.entries(kept).filter(([, html]) => html.includes("sit-boxes"))).toHaveLength(1);
 });
 
 test("a reload keeps it; out of reach the last picture shows, marked old, and it comes back by itself; with no picture it says so", async ({ page }) => {
@@ -284,4 +289,106 @@ test("a picture (PNG) of the page has what the widget shows", async ({ page }) =
   });
   expect(svg).toContain(BRUNSON);
   expect(svg).not.toContain("not drawn yet");
+});
+
+test.describe("GT-127: made for the whiteboard, on a 1900 x 870 page", () => {
+  test.use({ viewport: { width: 1900, height: 870 } });
+
+  /** The smallest text drawn in the widget (its height as CSS says, times how much it is scaled on screen), and how far
+      anything in it reaches past the widget's own box. */
+  const look = (page: Page) =>
+    w(page).evaluate((el) => {
+      const own = el.getBoundingClientRect();
+      const scale = own.width / (el as HTMLElement).offsetWidth;
+      let small = Infinity;
+      let past = 0;
+      for (const x of el.querySelectorAll<HTMLElement>("*")) {
+        const b = x.getBoundingClientRect();
+        if (!b.width || !b.height) continue;
+        past = Math.max(past, own.left - b.left, own.top - b.top, b.right - own.right, b.bottom - own.bottom);
+        if ([...x.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim())) small = Math.min(small, parseFloat(getComputedStyle(x).fontSize) * scale);
+      }
+      return { small, past };
+    });
+  /** No button of ours stands on the title's words. */
+  const titleClear = (page: Page) =>
+    w(page).evaluate((el) => {
+      const buttons = el.querySelector(".grt-over")!.getBoundingClientRect();
+      return [...el.querySelectorAll(".wb-title > *")].every((x) => {
+        const b = x.getBoundingClientRect();
+        return b.right <= buttons.left || b.top >= buttons.bottom;
+      });
+    });
+  const add: Record<string, (page: Page) => Promise<void>> = {
+    player: addPlayer,
+    game: async (page) => {
+      await openPicker(page, "game");
+      await page.locator('[data-testid="rotations-team"][data-key="NYK"]').hover();
+      await page.locator(`[data-testid="rotations-game"][data-key="${GAME}"]`).click();
+    },
+    first: async (page) => {
+      await openPicker(page, "first");
+      await page.locator('[data-testid="rotations-team"][data-key="NYK"]').click();
+    },
+  };
+  for (const [view, put] of Object.entries(add))
+    test(`${view}: its smallest text is at least 11 px at 100% where it lands; at half the size nothing is outside the frame @size`, async ({ page }, info) => {
+      await page.clock.setFixedTime(new Date("2026-12-25T15:00:00Z"));
+      await rotations(page);
+      await openBoard(page);
+      await put(page);
+      await expect(w(page)).toHaveAttribute("data-state", "ready", { timeout: 20_000 });
+      const { props } = await sized(page);
+      await page.mouse.move(5, 500);
+      expect(await page.evaluate(() => (window as any).editor.getZoomLevel())).toBe(1);
+      const now = await look(page);
+      await page.screenshot({ path: info.outputPath("landed.png") });
+      expect(now.small).toBeGreaterThanOrEqual(11);
+      expect(now.past).toBeLessThan(1.5);
+      expect(await titleClear(page)).toBe(true);
+
+      await resize(page, 0.5);
+      await page.mouse.move(5, 500);
+      const half = (await shapes(page))[0]!.props;
+      expect(half.scale / props.scale).toBeGreaterThan(0.4);
+      expect(half.scale / props.scale).toBeLessThan(0.6);
+      const box = (await w(page).boundingBox())!;
+      expect(Math.abs(box.width - half.w)).toBeLessThan(1);
+      expect(Math.abs(box.height - half.h)).toBeLessThan(1);
+      expect((await look(page)).past).toBeLessThan(1.5);
+      await page.screenshot({ path: info.outputPath("half.png") });
+    });
+
+  test("the last picture, out of reach after a refresh, is of the new look, its mark clear of the title", async ({ page }, info) => {
+    const s = await rotations(page);
+    await openBoard(page);
+    await addPlayer(page);
+    await sized(page);
+    await page.mouse.move(5, 500);
+    await picturesKept(page, 1);
+    s.down = true;
+    await reload(page);
+    await expect(w(page)).toHaveAttribute("data-state", "old", { timeout: 20_000 });
+    await expect(w(page).getByTestId("rotations-picture").locator(".wb-title")).toContainText(BRUNSON);
+    await page.screenshot({ path: info.outputPath("old.png") });
+    expect(await titleClear(page)).toBe(true);
+    expect((await look(page)).past).toBeLessThan(1.5);
+  });
+
+  test("a widget from before, scaled far down for the site's block, keeps its width: its text is larger; once", async ({ page }) => {
+    await rotations(page);
+    await openBoard(page);
+    await page.evaluate(() => void (window as any).editor.createShape({ id: "shape:before", type: "rotations", x: 300, y: 100, props: { view: "player", player: 1628973, name: "Jalen Brunson", range: "10", w: 560, h: 400, scale: 0.45 } }));
+    await expect(w(page)).toHaveAttribute("data-state", "ready", { timeout: 20_000 });
+    await expect.poll(async () => (await shapes(page))[0]!.props.scale).toBeGreaterThan(0.7);
+    expect(Math.abs((await shapes(page))[0]!.props.w - 560)).toBeLessThan(2);
+    await page.evaluate(() => void (window as any).editor.select("shape:before"));
+    await resize(page, 0.6);
+    const { scale } = (await shapes(page))[0]!.props;
+    expect(scale).toBeLessThan(0.55);
+    await reload(page);
+    await expect(w(page)).toHaveAttribute("data-state", "ready", { timeout: 20_000 });
+    await page.waitForTimeout(500);
+    expect((await shapes(page))[0]!.props.scale).toBeCloseTo(scale, 3);
+  });
 });

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type DragEvent, type MouseEvent, type PointerEvent as ReactPointerEvent } from "react";
-import { useDelaySvgExport, useEditor, useValue } from "tldraw";
+import { useDelaySvgExport, useEditor, useValue, type Editor } from "tldraw";
 
 import { DrawBoundary } from "../bets/DrawBoundary";
 import { fitWidget } from "../bets/fitWidget";
@@ -11,7 +11,7 @@ import { keepPicture, pictureOf, readPicture, usePicture } from "./pictures";
 import { getRotaKit, loadRotaKit, subscribeRotaKit, type RotaKit } from "./rotaKit";
 import { pictureKey, RANGE_WORDS, RANGES, shownOf, titleOf, type Choice, type KitState } from "./rotations";
 import { readIfOld, readNow, useWaiting } from "./rotationsData";
-import type { RotationsShape } from "./RotationsShape";
+import { ROTATIONS_TYPE, type RotationsShape } from "./RotationsShape";
 import "../bets/bets.css";
 import "./rotations.css";
 
@@ -21,6 +21,20 @@ import "./rotations.css";
 
 /** What the kit made is looked at this long after its last change (ms). */
 const SETTLED = 700;
+
+/** GT-127: the mark of a widget sized for the kit's own whiteboard look (rotationkit RK-49, v0.31.0). */
+const LOOK = { look: 2 };
+/** Keeps the box the size of what is drawn. One sized for the look before (the site's block, much larger, so scaled far
+    down) keeps its width instead of its scale, once: its text is then as large as that width allows. */
+function fitRotations(editor: Editor, id: RotationsShape["id"], el: HTMLElement) {
+  if (!el.querySelector(".rotakit-in")) return fitWidget(editor, id, el);
+  const cur = editor.getShape<RotationsShape>(id);
+  if (cur && cur.props.scale > 0 && cur.meta.look !== LOOK.look && el.offsetWidth > 0) {
+    const scale = Math.max(cur.props.scale, cur.props.w / el.offsetWidth);
+    editor.run(() => editor.updateShape<RotationsShape>({ id, type: ROTATIONS_TYPE, props: { scale }, meta: { ...cur.meta, ...LOOK } }), { history: "ignore" });
+  }
+  fitWidget(editor, id, el, { scale: 1, meta: LOOK });
+}
 
 export default function RotationsWidget({ shape }: { shape: RotationsShape }) {
   const editor = useEditor();
@@ -63,7 +77,7 @@ export default function RotationsWidget({ shape }: { shape: RotationsShape }) {
   useLayoutEffect(() => {
     const el = content.current;
     if (!drawn || !el || inExport || readonly) return;
-    const measure = () => fitWidget(editor, shape.id, el);
+    const measure = () => fitRotations(editor, shape.id, el);
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
@@ -102,8 +116,9 @@ export default function RotationsWidget({ shape }: { shape: RotationsShape }) {
       style={{ transform: `scale(${scale || 1})`, visibility: scale || !drawn ? "visible" : "hidden" }}
       {...useKitPress(() => editor.getCurrentToolId() === "select")}
     >
-      <div className="gb-head">
-        <b data-testid="rotations-title">{titleOf(shape.props)}</b>
+      {/* over the right end of the kit's own title line, which says who and which games (rotations.css) */}
+      <div className={shown.draw ? "gb-head grt-over" : "gb-head"}>
+        {!shown.draw && <b data-testid="rotations-title">{titleOf(shape.props)}</b>}
         {!inExport && !readonly && (
           <button type="button" className="gb-retry grt-change" data-testid="rotations-change" title="Show another player, team or game here" onPointerDown={own} onPointerUp={own} onClick={() => openChange(shape.id)}>
             Change
