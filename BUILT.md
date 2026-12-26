@@ -21,6 +21,8 @@ No version numbers here: gauntlet's package.json stays 0.1.0, so entries go unde
   When the game is over the card shows the final score and ticks "won" or "lost" by itself; one click on Yes or No lights the one box that came true and puts the answer on that card's bets in bettracker.
 - GT-112 — Angle cards tied to a player's status (scenarios)
   "If…" on an Angle card picks a player and "is out" or "plays". The status on the Rosters decides: the card that counts stays bright, the other one is dimmed, and each says why.
+### Internal
+- Two Rotations tests no longer depend on today's date
 
 ## 2026-12-24
 - GT-122 — New things start in yellow

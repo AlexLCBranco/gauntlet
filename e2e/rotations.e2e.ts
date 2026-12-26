@@ -104,6 +104,8 @@ test("a player's bars in three clicks; the range and the player change from its 
 });
 
 test("one game in three clicks (pointing at the team is enough); the chart's readout is as large as the widget, down to half", async ({ page }) => {
+  // the saved games end on 23 December: a later game that has been played by now would be in the list too
+  await page.clock.setFixedTime(new Date("2026-12-25T15:00:00Z"));
   await rotations(page);
   await openBoard(page);
   await openPicker(page, "game");
@@ -146,6 +148,8 @@ test("one game in three clicks (pointing at the team is enough); the chart's rea
 });
 
 test("the keys alone: a team's games by typing its name; a team's and a player's first changes", async ({ page }) => {
+  // the saved games end on 23 December: a later game that has been played by now would be in the list too
+  await page.clock.setFixedTime(new Date("2026-12-25T15:00:00Z"));
   await rotations(page);
   await openBoard(page);
   await page.keyboard.press("q");
