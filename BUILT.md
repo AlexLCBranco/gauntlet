@@ -6,6 +6,10 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
+## 2026-12-26
+- GT-126 — "Your bets" on a game: a ladder being played says "Lives" in blue
+  In a game's "Your bets" list a ladder still going says "Lives" in blue, a lost one "Dead" in red and a cashed one "Cashed" with its amount; other open bets still say nothing.
+
 ## 2026-12-25
 - GT-127 — Rotation widgets look made for the whiteboard
   A rotation widget is now a compact card with one title line and text you can read at the size it lands; one already on a page keeps its width and gets larger text by itself.

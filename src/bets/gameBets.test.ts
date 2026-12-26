@@ -74,6 +74,15 @@ describe("betsByGame", () => {
     expect(of({ pill: { label: "Lost", tone: "loss" }, settled: true, banked: false }).result).toBe("Lost");
     expect(of({ banked: false }).result).toBe("");
   });
+  // GT-126: bettracker's BT-228 answer (v0.281.0): a ladder's pill is "Lives", "Dead" or "Cashed <amount>"
+  it("a ladder lives, is dead or cashed; a rollover or a bet still open says nothing", () => {
+    const of = (more: object) => betsOn(betsByGame([card("rollover:l", "Celtics @ Warriors", { kind: "ladder", title: "Ladder ×2", banked: false, ...more })]), "BOS", "GSW")[0]!;
+    expect(of({ pill: { label: "Lives", tone: "alive" } })).toMatchObject({ text: "Ladder ×2", result: "Lives", tone: "alive", rollover: false });
+    expect(of({ pill: { label: "Dead", tone: "loss" }, settled: true })).toMatchObject({ result: "Dead", tone: "loss" });
+    expect(of({ pill: { label: "Cashed H$ 850,00", tone: "win" }, settled: true })).toMatchObject({ result: "Cashed H$ 850,00", tone: "win" });
+    expect(of({ kind: "rollover", pill: { label: "Open", tone: "pending" } })).toMatchObject({ result: "", tone: "pending" });
+    expect(of({ kind: "bet" })).toMatchObject({ result: "", tone: "pending" });
+  });
   it("says the label when a bet has no text", () => {
     expect(betsOn(betsByGame([card("b", "Celtics @ Warriors", { title: "", label: "buzzer beater" })]), "BOS", "GSW")[0]!.text).toBe("buzzer beater");
   });

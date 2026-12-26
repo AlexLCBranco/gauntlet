@@ -80,8 +80,8 @@ test("the bets also show on a board picked from the month, and on one reached by
   }
 });
 
-/** A ladder card as bettracker answers it. */
-const ladderCard = (key: string, title: string, game: string) => ({ key, kind: "rollover", title, game, odds: "3.61", stake: "R$ 100,00", money: "real", pill: { label: "Open", tone: "pending" }, settled: false, banked: false, lines: [] });
+/** A ladder card as bettracker answers it (from its BT-228 on: "Lives" while it is played). */
+const ladderCard = (key: string, title: string, game: string) => ({ key, kind: "ladder", title, game, odds: "3.61", stake: "R$ 100,00", money: "real", pill: { label: "Lives", tone: "alive" }, settled: false, banked: false, lines: [] });
 
 test("a ladder that went on to a later day is still on its earlier day's game, not among that day's bets", async ({ page }) => {
   const [a, b] = (await gamesOf(page, DAY)) as [RawGame, RawGame];
@@ -105,6 +105,8 @@ test("a ladder that went on to a later day is still on its earlier day's game, n
   await menuOf(page, a.gameId).hover();
   await expect(page.getByTestId("game-bet")).toHaveCount(1);
   await expect(page.getByTestId("game-bet")).toContainText("Went on");
+  // GT-126
+  await expect(page.getByTestId("game-bet").getByText("Lives", { exact: true })).toHaveCSS("color", "rgb(96, 165, 250)");
   // bettracker does not list it on that day, so the link names no day
   await expect(page.getByTestId("game-bet")).toHaveAttribute("href", "/bets?sel=rollover%3Awent-on");
 });

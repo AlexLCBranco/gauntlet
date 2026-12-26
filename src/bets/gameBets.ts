@@ -81,9 +81,9 @@ export interface GameBet {
   readonly rollover: boolean;
   readonly odds: string;
   readonly stake: string;
-  /** How it came out ("Won", "Banked win", "Lost", "Cashed out R$ 85,00"); "" while it is still open. */
+  /** How it came out ("Won", "Banked win", "Lost", "Cashed out R$ 85,00"); "" while it is still open, but "Lives" on a ladder being played (GT-126). */
   readonly result: string;
-  /** bettracker's colour for it: "win", "loss", "partial", "neutral", "pending". */
+  /** bettracker's colour for it: "win", "loss", "partial", "neutral", "pending", "alive" (a ladder being played). */
   readonly tone: string;
   /** GT-106: bettracker lists it under a later day now (a ladder that went on). */
   readonly moved?: boolean;
@@ -111,14 +111,16 @@ function lineOf(c: Record<string, unknown>, on: string): GameBet {
   // GT-78: won, its money waiting for the next bet (bettracker BT-145). bettracker counts such a rollover as still open.
   const banked = c.banked === true;
   const open = !banked && (typeof c.settled === "boolean" ? !c.settled : /^(pending|open)$/i.test(str(pill.label)));
+  // GT-126: a ladder being played says so ("Lives", bettracker BT-228); every other open bet says nothing
+  const lives = open && str(pill.tone) === "alive";
   return {
     key: str(c.key),
     text: textOf(c, on),
     rollover: c.kind === "rollover",
     odds: str(c.odds),
     stake: str(c.stake),
-    result: banked ? "Banked win" : open ? "" : str(obj(c.cashout).text) || str(pill.label),
-    tone: banked ? "win" : open ? "pending" : str(pill.tone),
+    result: banked ? "Banked win" : open && !lives ? "" : str(obj(c.cashout).text) || str(pill.label),
+    tone: banked ? "win" : open && !lives ? "pending" : str(pill.tone),
   };
 }
 

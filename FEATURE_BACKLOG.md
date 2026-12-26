@@ -16,16 +16,6 @@ Dropped, never built, IDs not to be reused: GT-65 (2026-12-16, the "GAME Spurs @
 
 ## Ready
 
-### GT-126 — "Your bets" on a game: a ladder being played says "Lives" in blue
-**In short:** In a game's "Your bets" list, a ladder that is still alive says "Lives" in blue instead of nothing.
-**Batch:** L
-Blocked: waits for bettracker BT-228
-**Why (owner, 2026-12-25, in Claude chat, on the list where "Ladder ×2 3.43 H$ 3.495,04" had no word after it):** "ladder should say 'lives' in blue".
-**Read in the code (Claude chat, 2026-12-25):** `src/bets/gameBets.ts` gives an open bet an empty result; BT-228 makes bettracker's answer say "Lives" (tone "alive") for a playing ladder, and "Dead" and "Cashed <amount>".
-**What:** Show the pill bettracker sends for a ladder: "Lives" in blue while played, "Dead" in red, "Cashed <amount>" as cash-outs are drawn. Other open bets stay as today. Same on a saved board and in the right-click list.
-**Tests:** unit on `gameBets` with a saved answer holding a living, a dead and a cashed ladder; e2e: the blue "Lives" on the Slate's list.
-**Estimate:** build ~15–20 min · suite ~5 min
-
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 ### GT-18 — Arrows attach to one card
