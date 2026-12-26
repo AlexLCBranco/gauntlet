@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useSyncExternalStore, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type SyntheticEvent } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type SyntheticEvent } from "react";
 import { react, type Editor } from "tldraw";
 
 import type { CalendarData, NightCold, TeamLinks } from "./calendarkit";
@@ -10,6 +10,7 @@ import { onNoteScrollbar } from "./noteScroll";
 import { InLayer, popLayer } from "./popLayer";
 import { MATCHUP_TIP, matchupAt, matchupUrl } from "./matchupAt";
 import { installPopupAim } from "./popupAim";
+import { SLATE_TIME_ZONE } from "./today";
 import { CLICK_SLOP } from "../widgets/holdPick";
 
 export { InLayer, popLayer };
@@ -66,9 +67,9 @@ type PinPress = { pin?: Element };
 /**
  * The widget's hover and links: spread `handlers` on the widget, give its
  * cards `teamLinks` (TeamLinkContext), render `node`. `date` is the night shown: a team link
- * opens that team's Calendar there.
+ * opens that team's Calendar there. `inBar`: the card in the bar on top of a game board.
  */
-export function useSlateHover(kit: Kit, editor: Editor, data: CalendarData | undefined, date: string, scores?: { hidden: boolean; shown: readonly string[] }, frozen = false) {
+export function useSlateHover(kit: Kit, editor: Editor, data: CalendarData | undefined, date: string, scores?: { hidden: boolean; shown: readonly string[] }, frozen = false, inBar = false) {
   // calendarkit's hooks, from the kit shown (a newer kit draws the widget
   // again from scratch: SlateWidget's key)
   // GT-13: the day strips' squares get their matchups ("vs NYK", the logo,
@@ -84,11 +85,23 @@ export function useSlateHover(kit: Kit, editor: Editor, data: CalendarData | und
   const tooltip = kit.useTooltip(stripGames);
   const streak = kit.useStreakPopup(data, { gameLink: kit.hoopsjunkieLink });
   const series = kit.useSeriesPopup(data, { gameLink: kit.hoopsjunkieLink });
+  // GT-110: a team's name or logo: its seven games around this one
+  const around = kit.useTeamAroundPopup(data, { gameLink: kit.hoopsjunkieLink, timeZone: SLATE_TIME_ZONE });
+  const aroundHost = useRef<HTMLDivElement>(null);
+  // the framed game's score stays hidden there while its card hides it (calendarkit.css)
+  useLayoutEffect(() => {
+    const g = aroundHost.current?.querySelector(".ck-around-game[data-current]");
+    g?.toggleAttribute("data-gs-hidden", hidden && !scores?.shown.includes(`nba:${g.getAttribute("data-game-id")}`));
+    // in the bar there is no room over the away team: under the whole bar, so the strip never covers the home team
+    const strip = inBar && g?.closest<HTMLElement>(".ck-around-pop");
+    const bar = strip && document.querySelector(".gs-game-bar");
+    if (strip && bar) strip.style.top = `${bar.getBoundingClientRect().bottom + 2}px`;
+  });
   // GT-24: the game button ("⋯", "❄" on a cold game) opens calendarkit's own little window of links, as on its Slate page
   // GT-71: with the owner's bets on that game above the links
   const bets = useGameBets(date, frozen);
   const links = kit.useGameLinksPopup(data, { cold: kit.liveColdStore(), extra: ({ gameId }) => <GameBetLines bets={bets} game={data?.games.find((g) => g.gameId === gameId)} date={date} /> });
-  const all = [tooltip, streak, series, links];
+  const all = [tooltip, streak, series, around, links];
   const allRef = useRef(all);
   allRef.current = all;
   // GT-63: the chip a click just unpinned: the pointer still on it opens no hover popup until it leaves the chip
@@ -103,6 +116,7 @@ export function useSlateHover(kit: Kit, editor: Editor, data: CalendarData | und
     tooltip.handlers.onMouseLeave();
     streak.handlers.onMouseLeave();
     series.handlers.onMouseLeave();
+    around.handlers.onMouseLeave();
     links.handlers.onMouseLeave();
   };
 
@@ -222,11 +236,12 @@ export function useSlateHover(kit: Kit, editor: Editor, data: CalendarData | und
   return {
     handlers,
     teamLinks,
-    node: (tooltip.node || streak.node || series.node || links.node) && (
+    node: (tooltip.node || streak.node || series.node || around.node || links.node) && (
       <InLayer>
         {tooltip.node}
         {streak.node}
         {series.node}
+        <div ref={aroundHost}>{around.node}</div>
         {links.node}
       </InLayer>
     ),

@@ -37,6 +37,7 @@ export {
   useGameLinksPopup,
   useSeriesPopup,
   useStreakPopup,
+  useTeamAroundPopup,
   useTooltip,
   withFinals,
   type CalendarData,

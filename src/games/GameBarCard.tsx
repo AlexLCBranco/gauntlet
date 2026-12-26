@@ -42,7 +42,7 @@ function Card({ kit, game, day, hideScore, box, editor }: Props & { kit: Kit }) 
   const odds = useNightOdds(kit, s, games, date);
   const cold = useNightCold(kit, date, games);
   const shown = useMemo<string[]>(() => [], []);
-  const hover = useSlateHover(kit, editor, data, date, { hidden: hideScore, shown });
+  const hover = useSlateHover(kit, editor, data, date, { hidden: hideScore, shown }, false, true);
   useNoteScroll(root);
 
   const { SlateCopy, TeamLinkContext } = kit;

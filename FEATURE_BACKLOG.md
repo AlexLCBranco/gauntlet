@@ -16,15 +16,6 @@ Dropped, never built, IDs not to be reused: GT-65 (2026-12-16, the "GAME Spurs @
 
 ## Ready
 
-### GT-110 — Hover a team's name: its week of games, on the Slate and in the game bar
-**In short:** Hovering a team's name on a Slate card or in a game board's top bar shows that team's seven games around this one.
-**Batch:** K
-Blocked: waits for calendarkit CK-170
-**Why (owner, 2026-12-22):** "hovering over something here should get me the schedule of the team in like a week setting of today being the middle game".
-**What:** Take calendarkit with CK-170. The pop-up must open from a team's name on the whiteboard's Slate, on a game board's top bar and on a saved board, follow the widget's size (GT-39) and not be cut by the page's edge.
-**Tests:** e2e with saved copies: hover the away team's name in the game bar, the strip shows 7 games with this one in the middle; same on a Slate card at 60% size.
-**Estimate:** build ~15–25 min · suite ~5 min
-
 ### GT-125 — Stats card: "Change" opens the Stats window with this card's choices
 **In short:** A stats card has a "Change" button that reopens the Stats window filled in with everything you picked, to change it or to add a second card from it.
 **Batch:** L

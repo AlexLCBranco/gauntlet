@@ -10,7 +10,7 @@
 
 /** What opens a pop-up on hover: calendarkit's chips and footykit's. */
 export const HOVER_CHIPS =
-  '[data-tip], [data-streak], [data-series-game], [data-game-links], [data-testid="series-chip"], [data-testid="comp-mark"], [data-testid="game-menu"]';
+  '[data-tip], [data-streak], [data-series-game], [data-game-links], [data-team-around], [data-testid="series-chip"], [data-testid="comp-mark"], [data-testid="game-menu"]';
 /** The pop-ups with something to click (not a plain tip, not a competition's table), in the whiteboard's two layers. */
 const AIMED = ":is(.ck-series-pop, .ck-tooltip-days), :scope > .fk-pop:not(.fk-cc-pop)";
 /** How long a chip crossed on the way waits, at most, while the pointer rests. */

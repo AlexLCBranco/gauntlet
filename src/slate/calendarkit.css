@@ -92,6 +92,10 @@
 .gs-slate[data-scores="hidden"] [data-gs-score="hidden"] :is(.ck-slate-row.ck-loss, .ck-slate-row.ck-loss .ck-slate-name, .fk-loss .fk-card-team .fk-team-name) {
   color: inherit;
 }
+/* GT-110: …and that game's score in the pop-up of a team's seven games (hover.tsx). */
+.gs-slate-pops .ck-around-game[data-gs-hidden] [data-score] {
+  visibility: hidden;
+}
 /* The "Show score" buttons, on top of the cards: each ends where its game's score ends, half-way down the two rows. */
 .gs-score-covers {
   position: absolute;

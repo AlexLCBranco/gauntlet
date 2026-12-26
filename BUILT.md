@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-25
+- GT-110 — Hover a team's name: its week of games, on the Slate and in the game bar
+  Hovering a team's name or logo on an NBA Slate card or in a game board's top bar shows its seven games in a row: three before, this one framed, three after, each with its date, opponent and score or start time. A click on a game opens it.
 - GT-95 — Game board: the season series in the game bar, and a box you can pin
   The bar says which game of the season this is between the two teams and who leads, with a small square a game; hovering shows every game, and a click keeps them in a box on the board, with who is out tonight and how many of the earlier games they played, until its ✕.
 - GT-124 — Rotation widgets from Hoop Rotations: a player's bars, one game, a team's first changes
