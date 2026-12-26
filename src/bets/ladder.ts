@@ -24,7 +24,7 @@ export interface OpenLadder {
 
 /** GT-123: a ladder that is over, in the same list. */
 export interface FinishedLadder extends OpenLadder {
-  /** How it ended: "Won", "Lost", "Cashed out". */
+  /** How it ended, in bettracker's words: "Won", "Dead", "Cashed H$ 850,00" (its BT-228). */
   readonly result: string;
   /** bettracker's colour for it: "win", "loss", "neutral". */
   readonly tone: string;

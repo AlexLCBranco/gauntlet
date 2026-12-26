@@ -282,7 +282,7 @@ test("GT-123: with the real bettracker: a throwaway ladder that is lost is found
     if (await picker(page).getByTestId("ladder-finished").count()) await picker(page).getByTestId("ladder-finished").click();
     await search(page).fill(id);
     await expect(over(page)).toHaveCount(1);
-    await expect(over(page).getByTestId("ladder-ending")).toHaveText("Lost · last bet Wed, Jan 5, 2000");
+    await expect(over(page).getByTestId("ladder-ending")).toHaveText("Dead · last bet Wed, Jan 5, 2000");
     await over(page).click();
     await expect(widgets(page).getByTestId("ladder-card")).toBeVisible({ timeout: 20_000 });
     await expect(widgets(page)).toContainText(/dead/i);
