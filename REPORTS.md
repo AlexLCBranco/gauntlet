@@ -3,6 +3,17 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-26 — Batch L: GT-126
+
+- Built: GT-126 (it unblocked itself: bettracker BT-228 shipped, v0.281.0). In a game's "Your bets", a ladder being played says "Lives" in blue, a lost one "Dead" in red, a cashed one "Cashed" with its amount in green or red. Other open bets still say nothing. The same on saved boards; the right-click list says the same words, with no colours.
+- Batch L is finished. Nothing is left under Ready.
+- Fixed on the way: the test ladder 273 expected "Lost" for a finished ladder; bettracker says "Dead" since BT-228, so "Which ladder?" shows "Dead" too. Test corrected, 9 of 9 after. Not a fault in the app.
+- Failing, known before: bets 40, edges 211 and 229, gamebets 248 (was 216, the same test moved down), savedboards 158, slate 995, slatehover 525, slatepin 64, slateseries 39, sportslate 236, perf 63 and 429.
+- Went wrong: the first run of the item's tests stopped before any test, because the copy of bettracker did not start in 5 minutes; built beforehand it did. The first live check stopped on a mistake in its own script; the second passed.
+- The tests used a private copy of bettracker v0.282.1, because its own session had unfinished edits.
+- Ideas added: none. Nothing to test by hand.
+- Tests: unit ✓, e2e and speed 751 of 764 (12 known, 1 corrected after), full check 46 min, live ✓ (one Slate with a made-up ladder, deleted; 87 requests in two tries).
+
 ## 2026-12-26 — Batch L: GT-125, GT-127
 
 - Built: GT-125. A stats card has "Change", beside ⟳ and in its right-click menu. It opens the Stats window filled in. "Change this card" redraws the card in place in one undo step. "Add as a new card" puts a second one beside it, as large.
