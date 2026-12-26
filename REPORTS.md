@@ -3,6 +3,19 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-26 — Batch L: GT-125, GT-127
+
+- Built: GT-125. A stats card has "Change", beside ⟳ and in its right-click menu. It opens the Stats window filled in. "Change this card" redraws the card in place in one undo step. "Add as a new card" puts a second one beside it, as large.
+- Built: GT-127 (it unblocked itself: rotationkit RK-49 shipped, v0.31.0). The three rotation widgets have one title line, with our buttons at its right end, and no text under 12 px where they land.
+- Not confirmed by the owner, Claude chat's choice: the button "Add as a new card".
+- Choices to know: a rotation widget already on a page keeps its width once, so its text gets larger and it can get taller. Last pictures of the old look are not used any more. Other numbers for the same games do not ask ESPN again.
+- Blocked: GT-126 waits for bettracker BT-228 (not built yet). It is all that is left of Batch L; no other batch waits.
+- Failing, known before: bets 40, edges 211, gamebets 216, savedboards 158, slate 995 (fallback copy v1.220.0, calendarkit is at v1.222.0), slatehover 525, slatepin 64, slateseries 39, sportslate 236, perf 63 and 429.
+- Failing, new: edges 229, 3 of 3 alone, and also on the code before this batch. Its Slate is today's real night; probably that, not chased.
+- Went wrong: test runs of single files rebuilt calendarkit's built copy between about 23:15 and 23:41, perhaps during a check of its own; its session was told. One of those runs stopped because calendarkit's server did not start in 3 minutes.
+- Ideas added: none. To judge by hand: only the look of the rotation widgets.
+- Tests: unit ✓, e2e and speed 751 of 763 ✓, full check 45 min (waited 14 min for calendarkit's check), live ✓ (one stats card changed, one rotation widget, both deleted; 57 requests).
+
 ## 2026-12-25 — Batch K: GT-110
 
 - Built: GT-110 (it unblocked itself: calendarkit CK-170 had shipped, v1.215.0). Pointing at a team's name or logo on an NBA card shows its seven games, this one in the middle. It works on the Slates, in a game board's top bar and on saved boards, as large as the widget and always whole inside the window. A click on a game opens hoopsjunkie.
