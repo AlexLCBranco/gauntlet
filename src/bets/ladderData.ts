@@ -33,6 +33,8 @@ const ladders = askStore<LadderAnswer, LadderKit>({
 export const useLadder = ladders.use;
 /** What a ladder has now, without asking (board files and saved boards keep it). */
 export const ladderNow = ladders.now;
+/** GT-138: a ladder's answer with a note in it that was just saved. */
+export const patchLadder = ladders.patch;
 /** Every ladder on screen asked again (with the Bets widgets: betsData.ts). */
 export const refreshLaddersShown = ladders.refreshShown;
 

@@ -99,7 +99,7 @@ function OneBet({ kit, answer, card, layout }: { kit: BetKit; answer: DayCards; 
 type Edit = { date: string; edit: boolean; over: boolean };
 
 /** The bet's (or the piece's) notes. GT-90: a click on one types in it. */
-function Notes({ notes, date, edit, over }: { notes: BetNotes } & Edit) {
+export function Notes({ notes, date, edit, over }: { notes: BetNotes } & Edit) {
   const [pre, post] = [useUnsaved(noteKey(notes.of, "pre")), useUnsaved(noteKey(notes.of, "post"))];
   const slots = ([["pre", notes.pre, pre, edit], ["post", notes.post, post, edit && over]] as const).filter(([, n, u, write]) => write || n.text.trim() || u);
   if (!slots.length) return null;

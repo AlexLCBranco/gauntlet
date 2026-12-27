@@ -25,6 +25,19 @@ export function standingUnder(top: Omit<Placed, "id" | "y" | "h">, bottom: numbe
   return out;
 }
 
+/** GT-138: a thing with meta `beside` stands right of this one, this far: while it does, it moves along when this one gets
+    wider or narrower (how wide a ladder is depends on its words). Never an undo step (as its size). */
+export const BESIDE_GAP = 24;
+export function followBeside(editor: Editor, id: TLShapeId, was: number, now: number) {
+  const left = editor.getShape(id);
+  if (!left || Math.abs(now - was) < 0.01) return;
+  for (const o of editor.getSortedChildIdsForParent(left.parentId)) {
+    const s = editor.getShape(o)!;
+    if (s.meta.beside !== id || Math.abs(s.x - left.x - was - BESIDE_GAP) > 1) continue;
+    editor.updateShape({ id: s.id, type: s.type, x: s.x + now - was } as TLShapePartial);
+  }
+}
+
 /** A widget of the column was `was` tall and is `now`: what stands under it follows. Never an undo step (as its size). */
 export function followColumn(editor: Editor, id: TLShapeId, was: number, now: number) {
   const top = editor.getShape(id);

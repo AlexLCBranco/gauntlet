@@ -136,6 +136,9 @@ export function outcome(status: number, body: unknown): { is: "saved" | "stale";
   return null;
 }
 
+/** GT-138: told of every note bettracker has now (saved, or changed there meanwhile): a ladder's answer has them too. */
+export const onNoteSaved = new Set<(of: NoteOwner, slot: Slot, note: Note) => void>();
+
 const sending = new Set<string>();
 async function send(key: string): Promise<void> {
   const u = read().get(key);
@@ -152,7 +155,10 @@ async function send(key: string): Promise<void> {
   sending.delete(key);
   const now = read().get(key);
   const note = got && "note" in got ? got.note : null;
-  if (note) patchDay(u.date, (cards) => withNote(cards, u.of, u.slot, note));
+  if (note) {
+    patchDay(u.date, (cards) => withNote(cards, u.of, u.slot, note));
+    onNoteSaved.forEach((f) => f(u.of, u.slot, note));
+  }
   // a stale note that says just what was sent: an earlier try did arrive
   const taken = got?.is === "saved" || (got?.is === "stale" && got.note.text.trim() === u.text.trim());
   if (taken && open.has(key)) open.set(key, note!);

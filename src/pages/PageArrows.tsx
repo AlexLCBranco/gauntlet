@@ -123,6 +123,20 @@ const headsCss = (pages: Parameters<typeof dayHeads>[0]) =>
     .map((p) => `.tlui-page-menu__item[data-pageid=${JSON.stringify(p.id)}] { --gk-day: "${shortDay(p.day)}"; --gk-day-room: 11px; }`)
     .join("\n");
 
+/** GT-138: a rung's page has a long name, cut at the page list's width: the whole of it shows on hover. The list is tldraw's own. */
+function useFullNames(editor: Editor) {
+  useEffect(() => {
+    if (!OWN_LADDER) return;
+    const over = (e: MouseEvent) => {
+      const row = (e.target as Element).closest?.<HTMLElement>(".tlui-page-menu__item[data-pageid]");
+      const name = row && editor.getPage(row.dataset.pageid as TLPageId)?.name;
+      if (name) row.querySelector<HTMLElement>(".tlui-page-menu__item__button")?.setAttribute("title", name);
+    };
+    document.addEventListener("mouseover", over);
+    return () => document.removeEventListener("mouseover", over);
+  }, [editor]);
+}
+
 /** Bottom-right: ‹ previous page, "2 / 4" (opens the page list: jump to,
     rename, reorder, delete, add a page; tldraw's own page menu, moved here
     from the top left), › next page (a new one on the last page).
@@ -130,6 +144,7 @@ const headsCss = (pages: Parameters<typeof dayHeads>[0]) =>
     edited (→ never makes a page); PageUp/PageDown as the arrows. */
 export function PageArrows() {
   const editor = useEditor();
+  useFullNames(editor);
   const ref = useRef<HTMLDivElement>(null);
   useBesideWatermark(ref);
   const { index, count } = useValue(

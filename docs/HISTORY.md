@@ -5,6 +5,7 @@ HANDOFF.md keeps only what is still open.
 
 ## From HANDOFF (2026-12-27)
 
+- GT-128 BUILT (2026-12-27): src/style/shapeUtils.ts TextUtil: tldraw's onBeforeUpdate re-centres a text whose font changed, on top of the place the resize gave it; at the page's wall (edgeWall.ts tries many sizes per move) that added up. onResize now measures the text itself (`measured`) and places it from the corner across; `resizedTo` tells onBeforeUpdate to leave it there. At the page's bottom a box cannot be made narrower when that would make it taller. e2e/textresize.e2e.ts.
 - GT-123 BUILT (2026-12-25; bettracker BT-202 v0.262.0): the list's answer now has `finished` (newest 50, with `pill` and `day`) and `finishedMore`; `?q=` searches in bettracker, asked 300 ms after the last letter (ladder.ts `ladderList`, `laddersUrl`; ladderData.ts `listLadders(words)`). AddLadder.tsx: ↑ ↓ go through `rows` (open ladders, the "Finished" line, finished ones). The search never filters the open ones. Stand-in: `finishedLadder`, `finishedListed`, `searches`. e2e/ladder.e2e.ts.
 - GT-103 BUILT (2026-12-25; calendarkit CK-165 v1.210.0): the kit's `gameLinks` changed its arguments without a new SLATEKIT_API number: now (game, now), was (away id, home id), so from v1.210.0 on the live right-click on a Slate game threw and opened nothing (GameRightClick.tsx). calendarkit pin f305a0f (v1.210.0). e2e/slatemenu.e2e.ts checks the live kit and the pinned one.
 

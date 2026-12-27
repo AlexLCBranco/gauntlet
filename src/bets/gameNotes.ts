@@ -41,7 +41,7 @@ const noteOf = (v: unknown): Note | null => {
   const n = obj(v);
   return typeof n.text === "string" && typeof n.stamp === "string" ? { text: n.text, stamp: n.stamp } : null;
 };
-function notesOf(v: unknown, about = ""): BetNotes[] {
+export function notesOf(v: unknown, about = ""): BetNotes[] {
   const n = obj(v);
   const of = obj(n.of);
   const [pre, post] = [noteOf(n.pre), noteOf(n.post)];

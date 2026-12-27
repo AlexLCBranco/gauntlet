@@ -12,6 +12,7 @@ import { watchBets } from "./betsData";
 import { DrawBoundary } from "./DrawBoundary";
 import { fitWidget } from "./fitWidget";
 import { usableLadder, type LadderAnswer } from "./ladder";
+import { rungsOnly } from "./ladderRungs";
 import { askForLadder, drawsLadders, refreshLadder, useLadder, type LadderKit } from "./ladderData";
 import type { LadderShape } from "./LadderShape";
 import { BETS_LOGIN_URL } from "./urls";
@@ -116,12 +117,14 @@ function Ladder({
     return () => ro.disconnect();
   }, [editor, shape.id, drawn, inExport]);
 
+  // GT-138: on page 1 of its own board, what is planned and skipped stands beside it
+  const short = shape.meta.rungsOnly === true;
   // The same answer (its stamp unchanged) and kit: the ladder is not drawn again.
   const card = useMemo(() => {
     if (!kit || !answer) return null;
     const { LadderCard } = kit;
-    return <LadderCard ladder={answer} />;
-  }, [kit, answer]);
+    return <LadderCard ladder={short ? rungsOnly(answer) : answer} />;
+  }, [kit, answer, short]);
   const own = (e: { stopPropagation: () => void }) => {
     e.stopPropagation();
     editor.markEventAsHandled(e as never);

@@ -8,6 +8,7 @@ import { BETS_LADDERS_URL, BETS_LOGIN_URL } from "../bets/urls";
 import { useKitThat } from "../bets/useKitThat";
 import { ladderTabTitle } from "./LadderBar";
 import { noteLadder } from "./ladderBoards";
+import { keepRungPages } from "./rungPages";
 
 /** GT-137: the bar's part that comes from bettracker: asked once when the board opens and on ⟳, with the board's Ladder
     widget (one request for both: ladderData.ts), never on a timer. */
@@ -23,6 +24,11 @@ export default function LadderBarInfo({ ladder, over, editor }: { ladder: string
     if (facts) noteLadder(ladder, facts);
     document.title = ladderTabTitle(ladder);
   }, [facts, ladder]);
+
+  // GT-138: a page for every rung, from bettracker's answer of now only (not the one kept from the last time)
+  useEffect(() => {
+    if (d.status === "ready" && d.answer) keepRungPages(editor, d.answer);
+  }, [editor, d.status, d.answer]);
 
   // A ladder that is over: its board opens to look at only, as a saved board; a click makes it one to write on.
   const [writes, setWrites] = useState(false);

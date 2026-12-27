@@ -28,20 +28,6 @@ Blocked: it could not be made to happen (2026-12-27). Every team's name opened t
 **Tests:** e2e: hover the name on a Slate card and in the game bar: the seven-game row shows; same on a scaled widget.
 **Estimate:** build ~30 min · suite ~5 min
 
-### GT-138 — Ladder board: page 1 filled in, and a page per rung by itself
-**In short:** A ladder board's first page comes filled with the ladder, and every new rung makes its own page.
-**Batch:** D
-**Unblocked (2026-12-27):** bettracker BT-245 shipped (v0.298.0)
-**Why (owner, 2026-12-26, in Claude chat):** the agreed shape of the ladder board; "every rung starts a new page too".
-**What:**
-1. After GT-137. Page 1, made with the board: the Ladder widget for this ladder (rungs so far), the planned picks for the next rung, the skipped bets with their reasons, and a link to the game board of each game on the rung being played (made on click if it does not exist).
-2. Each rung gets a page by itself, named for it ("Rung 4 · Blazers ML + Grizzlies ML", cut at the page list's width with the full name on hover), made when the board is opened or refreshed and bettracker has a rung with no page. Rungs that existed before the board get their pages at once, in order.
-3. A rung page starts with: that rung's bets with their Pre / Post notes (GT-89, GT-90, writable), and a link to each game's board. The rest is empty for writing. A dutch rung is one page with both splits.
-4. A rung deleted or changed in bettracker: the page stays (it may hold writing), its name follows the rung, and a deleted rung's page says "this rung was removed".
-5. Pages can be reordered and renamed by hand (GT-107); a page he deleted is not made again.
-**Tests:** e2e with saved answers: three rungs give page 1 plus three pages in order; a fourth rung after refresh adds one page; a dutch rung is one page; a deleted page stays deleted.
-**Estimate:** build ~120 min · suite ~5 min
-
 ### GT-139 — Page list: pages go by their day, not by "Page n"
 **In short:** The page list shows one group per day with the day as its heading, and "Page 1, 2, 3" only counts the pages inside that day.
 **Batch:** E

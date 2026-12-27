@@ -105,6 +105,8 @@ import { putFirstRosters } from "../games/firstRosters";
 import { CURRENT_GAME } from "../games/gameBoards";
 import { OWN_BOARD, OWN_LADDER } from "../games/ownBoard";
 import { LadderBar, ladderTabTitle } from "../games/LadderBar";
+import { readLadderBoards } from "../games/ladderBoards";
+import { putLadderPage } from "../games/rungPages";
 import { GameBar, gameTabTitle } from "../games/GameBar";
 import { dropOldGameCard } from "../games/oldCard";
 
@@ -332,6 +334,8 @@ function setUp(editor: Editor) {
   if (CURRENT_GAME) dropOldGameCard(editor, CURRENT_GAME);
   // GT-132: a new game board starts with its rosters (one from before gets them from the bar: GameBarCard.tsx)
   if (CURRENT_GAME) putFirstRosters(editor, CURRENT_GAME, false);
+  // GT-138: a new ladder board starts with the ladder and what comes next (its rungs' pages: LadderBarInfo.tsx)
+  if (OWN_LADDER) putLadderPage(editor, OWN_LADDER, readLadderBoards()[OWN_LADDER]?.name ?? "");
   // A day in the address ("/?date=2026-11-24") wins over it (GT-23).
   // GT-43: found by each page's day (a guess from when it was saved does not count). New pages remember the day
   // they were made; days set in Saved boards ("Fix days", GT-45) come in.

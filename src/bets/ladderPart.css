@@ -1,0 +1,110 @@
+/* GT-138: a part of a ladder on its own board (LadderPartWidget.tsx), in the look of bettracker's ladder card. */
+.glp {
+  box-sizing: border-box;
+  width: 440px;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid #3f3f46;
+  border-radius: 8px;
+  background: #18181b;
+  font-size: 14px;
+}
+.glp section {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.glp section + section {
+  padding-top: 8px;
+  border-top: 1px solid #2f2f36;
+}
+.glp h4,
+.glp p {
+  margin: 0;
+}
+.glp h4 {
+  font-size: 13px;
+  font-weight: 600;
+  color: #9aa3b2;
+}
+.glp p,
+.glp small {
+  color: #9aa3b2;
+  font-size: 12px;
+}
+.glp-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 10px;
+  overflow-wrap: anywhere;
+}
+.glp-line > :first-child {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+.glp-head {
+  font-size: 15px;
+}
+.glp-odds,
+.glp-stake {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.glp-stake {
+  color: #cdd3dd;
+}
+.glp-pill {
+  padding: 0 8px;
+  border-radius: 999px;
+  background: #2a2f3a;
+  color: #cdd3dd;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.glp-pill[data-tone="win"] {
+  background: #14391f;
+  color: #4ade80;
+}
+.glp-pill[data-tone="loss"] {
+  background: #471a1a;
+  color: #f87171;
+}
+.glp-split {
+  padding-left: 10px;
+  border-left: 2px solid #3f3f46;
+}
+.glp .gb-notes {
+  padding: 4px 0 0;
+}
+.glp-games {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+}
+.glp-games button {
+  pointer-events: auto;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 3px 10px;
+  border: 1px solid #3a4150;
+  border-radius: 6px;
+  background: #1f232c;
+  color: #8fc1ff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.glp-games button:hover:enabled {
+  border-color: #8fc1ff;
+}
+.glp-msg {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
