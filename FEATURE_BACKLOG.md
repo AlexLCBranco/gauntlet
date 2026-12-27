@@ -12,7 +12,7 @@ General rules for every item: one item at a time, stop and report after each (wh
 results in one line), update HANDOFF.md. Testing policy in CLAUDE.md: everything automatable is automated, no manual
 checklists, no browser windows left open. tldraw is pinned at 5.5.2: check its own source before relying on behaviour.
 
-Dropped, never built, IDs not to be reused: GT-65 (2026-12-16, the "GAME Spurs @ Cavs" label with ticks over it is a SelfChat message tag, not a whiteboard label; filed by mistake here, now selfchat SC-45).
+Dropped, never built, IDs not to be reused: GT-65 (2026-12-16, the "GAME Spurs @ Cavs" label with ticks over it is a SelfChat message tag, not a whiteboard label; filed by mistake here, now selfchat SC-45), GT-146 (2026-12-27, owner: his bets and whiteboard marks do not have to appear on Hoop Rotations too, so the site does not move to gauntlet-home.vercel.app/rotations).
 
 ## Ready
 
@@ -178,19 +178,6 @@ Blocked: waits for bettracker BT-278
 6. Nothing changes for NBA boards.
 **Tests:** unit: the key and address of a match; which widgets a football board offers. e2e: Board on a football card → a board with the match's bar; a second click opens the same board; it is in the list and in the backup.
 **Estimate:** build ~120 min · suite ~6 min
-
-### GT-146 — Hoop Rotations is served at /rotations, like the other apps
-**In short:** gauntlet-home.vercel.app/rotations opens Hoop Rotations, and the whiteboard's rotation widgets read their files from there.
-**Batch:** J
-Blocked: waits for rotationkit RK-64
-**Why (owner, 2026-12-27, in Claude chat, on Hoop Rotations' private site):** "go all out here this isnt a public version", then "all ur suggestions are fine" to a list with his bets and his whiteboard injury marks on a player's page. Both need the site at this address (rotationkit RK-65, RK-66, RK-67).
-**What:**
-1. `vercel.json`: the three rewrites for `/rotations`, `/rotations/` and `/rotations/:path+` to rotationkit.vercel.app's `/rotations/…`, as `/calendar`, `/football` and `/bets` have.
-2. `ROTATIONS_SITE` (`src/rotations/rotaKit.ts`) and every link the whiteboard writes to Hoop Rotations (the Rosters widget's player links in `src/rosters/links.ts`, the Slate card's "Rotations" link, the game bar) use gauntlet-home.vercel.app/rotations. One constant, and a test scans for the old address.
-3. The widgets (GT-124) keep working through the change: the manifest is read from the new address, and from the old one if the new one does not answer yet.
-4. Vercel budget: a page through a rewrite counts on both projects; say in the report what one Hoop Rotations page load costs.
-**Tests:** unit: the links. e2e: the widgets load from the new address (stubbed); no old address left in the built files.
-**Estimate:** build ~50 min · suite ~44 min
 
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
