@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-27
+- GT-134 — "Your bets" on a game: this game's leg stands out
+  In a game's list of bets the leg on that game comes first and bright; its legs on other games are dim, with "won" or "lost" when they ended, or the time their game starts. A ladder shows its name and that day's bet.
 - GT-132 — Game board: the rosters are on the first page by themselves
   A new game board opens with both teams' rosters at the top left of its first page; a board you already have gets them in a free spot the next time you open it before the game starts. They stop changing when the game starts, and if you delete them they stay deleted.
 - GT-131 — Game board bar: the season series as full squares, always there

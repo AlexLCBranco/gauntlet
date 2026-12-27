@@ -1,11 +1,11 @@
 import type { Editor, TLShapeId } from "tldraw";
 
-import { betUrl } from "../bets/gameBets";
+import { betUrl, wordsOf } from "../bets/gameBets";
 import { openGameBoard, type GameInfo } from "../games/BoardButtons";
 import { CURRENT_GAME, gameBoardIds } from "../games/gameBoards";
 import { useRightClick, type MenuItem } from "../widgets/rightClick";
 import type { CalendarData } from "./calendarkit";
-import { betsOfGame, useGameBets } from "./CardBets";
+import { betsOfGame, startIn, useGameBets } from "./CardBets";
 import type { Kit } from "./kit";
 import { MATCHUP_TIP, matchupUrl } from "./matchupAt";
 
@@ -33,7 +33,12 @@ export function GameRightClick({ editor, id, on, kit, data, info, date, frozen, 
       kit.gameLinks?.(g, Date.now()).forEach((l, i) => items.push({ id: `link-${i}`, label: l.label, href: l.url }));
       // GT-73: not on that game's own board
       if (g.gameId !== CURRENT_GAME) items.push({ id: "board", label: "Board", tip: gameBoardIds().has(g.gameId) ? "Open this game's board" : "Make a board for this game", apart: true, run: () => openGameBoard(editor, g.gameId, info) });
-      betsOfGame(bets, g).forEach((b, i) => items.push({ id: `bet-${i}`, label: [b.text, b.odds, b.stake, b.result].filter(Boolean).join(" · "), tip: "Open this bet in bettracker", href: betUrl(date, b), apart: i ? undefined : "Your bets" }));
+      betsOfGame(bets, g).forEach((b, i) => {
+        const words = wordsOf(b, startIn(data, date));
+        const name = b.legs && b.ladder ? [{ text: `${b.ladder}:`, dim: false }] : [];
+        const label = [...name, ...words, { text: ["", b.odds, b.stake, b.result].filter((x, n) => !n || x).join(" · ").trim(), dim: false }];
+        items.push({ id: `bet-${i}`, label: label.map((w) => w.text).join(" "), words: b.legs && label, tip: "Open this bet in bettracker", href: betUrl(date, b), apart: i ? undefined : "Your bets" });
+      });
       return { title: `${names.away} @ ${names.home}`, items };
     },
     widget,

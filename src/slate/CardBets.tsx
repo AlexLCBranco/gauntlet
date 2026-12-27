@@ -2,7 +2,7 @@ import { useEffect, useMemo, type RefObject } from "react";
 import { TEAM_BY_ID } from "calendarkit/src/data/teams";
 
 import { askForSlate, useDay, watchBets } from "../bets/betsData";
-import { betsByGame, betsOn, betUrl, type DayGameBets, type GameBet } from "../bets/gameBets";
+import { betsByGame, betsOn, betUrl, startWords, wordsOf, type DayGameBets, type GameBet } from "../bets/gameBets";
 import type { CalendarData } from "./calendarkit";
 import "./gameBets.css";
 
@@ -26,7 +26,9 @@ export function useGameBets(date: string, off: boolean): DayGameBets {
 
 const tricode = (t: { teamId?: number } | undefined) => (t?.teamId ? TEAM_BY_ID.get(t.teamId)?.tricode : undefined);
 type Game = CalendarData["games"][number];
-export const betsOfGame = (bets: DayGameBets, g: Game | undefined): readonly GameBet[] => (g ? betsOn(bets, tricode(g.awayTeam), tricode(g.homeTeam)) : []);
+export const betsOfGame = (bets: DayGameBets, g: Game | undefined): readonly GameBet[] => (g ? betsOn(bets, tricode(g.awayTeam), tricode(g.homeTeam), g.gameId) : []);
+/** GT-134: when another game starts, in words, for a leg on it. */
+export const startIn = (data: CalendarData | undefined, date: string) => (gameId: string) => startWords(data?.games.find((g) => g.gameId === gameId)?.startTimeUtc, date);
 
 /** Puts each game's number of bets on its menu button (an attribute: gameBets.css draws it), again when the kit draws its cards again. */
 export function CardBetCounts({ root, data, date, off }: { root: RefObject<HTMLElement | null>; data: CalendarData | undefined; date: string; off: boolean }) {
@@ -59,20 +61,35 @@ export function CardBetCounts({ root, data, date, off }: { root: RefObject<HTMLE
 }
 
 /** "Your bets" in a game's menu pop-up; nothing for a game with none. */
-export function GameBetLines({ bets, game, date }: { bets: DayGameBets; game: Game | undefined; date: string }) {
-  const list = betsOfGame(bets, game);
+export function GameBetLines({ bets, data, gameId, date }: { bets: DayGameBets; data: CalendarData | undefined; gameId: string; date: string }) {
+  const list = betsOfGame(bets, data?.games.find((g) => g.gameId === gameId)).map((b) => ({ b, words: wordsOf(b, startIn(data, date)) }));
   if (!list.length) return null;
   return (
     <div className="gs-game-bets" data-testid="game-bets">
       <div className="gs-game-bets-title">Your bets</div>
-      {list.map((b) => (
-        <a key={b.key} className="gs-game-bet" data-testid="game-bet" data-rollover={b.rollover || undefined} href={betUrl(date, b)} target="_blank" rel="noopener" title={`${b.text}\nOpen this bet in bettracker`}>
+      {list.map(({ b, words }) => (
+        <a key={b.key} className="gs-game-bet" data-testid="game-bet" data-rollover={b.rollover || undefined} href={betUrl(date, b)} target="_blank" rel="noopener" title={`${words.map((w) => w.text).join(" ")}\nOpen this bet in bettracker`}>
           {b.rollover && (
             <span className="gs-game-bet-tag" data-testid="game-bet-rollover">
               Rollover
             </span>
           )}
-          <span className="gs-game-bet-text">{b.text}</span>
+          {b.legs && b.ladder && (
+            <span className="gs-game-bet-tag" data-testid="game-bet-ladder">
+              {b.ladder}
+            </span>
+          )}
+          {b.legs ? (
+            <span className="gs-game-bet-text gs-game-bet-legs">
+              {words.map((w, i) => (
+                <span key={i} data-testid="game-bet-leg" data-dim={w.dim || undefined}>
+                  {w.text}
+                </span>
+              ))}
+            </span>
+          ) : (
+            <span className="gs-game-bet-text">{b.text}</span>
+          )}
           <span className="gs-game-bet-odds">{b.odds}</span>
           <span className="gs-game-bet-stake">{b.stake}</span>
           {b.result && (

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { betsByGame, betsOn, betUrl } from "./gameBets";
+import { betsByGame, betsOn, betUrl, startWords, wordsOf } from "./gameBets";
 
 // GT-71: which of a day's bets are on a game. The cards are as bettracker's /bets/api/cards gives them.
 
@@ -85,6 +85,45 @@ describe("betsByGame", () => {
   });
   it("says the label when a bet has no text", () => {
     expect(betsOn(betsByGame([card("b", "Celtics @ Warriors", { title: "", label: "buzzer beater" })]), "BOS", "GSW")[0]!.text).toBe("buzzer beater");
+  });
+});
+
+// GT-134: bettracker's BT-244 answer: every leg apart, with its own game, day and result
+describe("the legs of a bet on more than one game", () => {
+  const leg = (text: string, game: string, gameId: string, result = "pending", day = "2026-12-26") => ({ bet: text, text, game, gameIds: gameId ? [gameId] : [], day, result, odds: "" });
+  const shai = (result = "won") => leg("Shai 30 pts", "Thunder @ Nuggets", "okc", result, "2026-12-25");
+  const grizzlies = leg("Grizzlies ML", "Grizzlies @ Clippers", "mem");
+  const roll = (more: object = {}) => card("rollover:r", "Thunder @ Nuggets · Grizzlies @ Clippers", { kind: "rollover", title: "Shai 30 pts + Grizzlies ML", legs: [shai(), grizzlies], ...more });
+  const start = (id: string) => (id === "mem" ? "00:30" : "");
+  const words = (c: unknown, away: string, home: string, id = "") => wordsOf(betsOn(betsByGame([c]), away, home, id)[0]!, start).map((w) => (w.dim ? `(${w.text})` : w.text));
+
+  it("this game's leg first and bright, a leg that ended dim with its result", () => {
+    expect(words(roll(), "MEM", "LAC", "mem")).toEqual(["Grizzlies ML", "(+ Shai 30 pts · won)"]);
+    expect(words(roll({ legs: [shai("lost"), grizzlies] }), "MEM", "LAC", "mem")).toEqual(["Grizzlies ML", "(+ Shai 30 pts · lost)"]);
+    expect(words(roll({ legs: [shai("void"), grizzlies] }), "MEM", "LAC", "mem")).toEqual(["Grizzlies ML", "(+ Shai 30 pts · money back)"]);
+  });
+  it("a leg still to end says when its game starts; a bet that is over waits for nothing", () => {
+    expect(words(roll(), "OKC", "DEN", "okc")).toEqual(["Shai 30 pts", "(+ Grizzlies ML · 00:30)"]);
+    expect(words(roll({ settled: true, pill: { label: "Lost", tone: "loss" } }), "OKC", "DEN", "okc")).toEqual(["Shai 30 pts", "(+ Grizzlies ML)"]);
+  });
+  it("two games of the same teams are told apart by the NBA's id", () => {
+    const c = roll({ kind: "bet", title: "x", legs: [leg("Morant 20", "Grizzlies @ Clippers", "first", "won"), grizzlies] });
+    expect(words(c, "MEM", "LAC", "mem")).toEqual(["Grizzlies ML", "(+ Morant 20 · won)"]);
+    expect(words(c, "MEM", "LAC", "first")).toEqual(["Morant 20", "(+ Grizzlies ML · 00:30)"]);
+  });
+  it("a ladder: its name apart, and only the legs of the rung on this game", () => {
+    const c = roll({ kind: "ladder", title: "Ladder ×2", pill: { label: "Lives", tone: "alive" }, legs: [shai(), grizzlies, leg("Heat ML", "Heat @ Bulls", "mia")] });
+    expect(betsOn(betsByGame([c]), "MEM", "LAC", "mem")[0]).toMatchObject({ ladder: "Ladder ×2", result: "Lives" });
+    expect(words(c, "MEM", "LAC", "mem")).toEqual(["Grizzlies ML", "(+ Heat ML)"]);
+    expect(words(c, "OKC", "DEN", "okc")).toEqual(["Shai 30 pts"]);
+  });
+  it("all legs on this game, a dutch, an answer with no legs: the line as before", () => {
+    for (const c of [roll({ legs: [grizzlies, leg("Morant 20", "Grizzlies @ Clippers", "mem")] }), roll({ kind: "dutch" }), roll({ legs: undefined })]) expect(words(c, "MEM", "LAC", "mem")).toEqual(["Shai 30 pts + Grizzlies ML"]);
+  });
+  it("startWords: the time in São Paulo, with the day when it is another one (a night runs until 5:00)", () => {
+    expect(startWords("2026-12-27T03:30:00Z", "2026-12-26")).toBe("00:30");
+    expect(startWords("2026-12-27T01:00:00Z", "2026-12-25")).toBe("Sat 26 Dec, 22:00");
+    expect(startWords(null, "2026-12-25")).toBe("");
   });
 });
 

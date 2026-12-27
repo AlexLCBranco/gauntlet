@@ -100,7 +100,7 @@ export function useSlateHover(kit: Kit, editor: Editor, data: CalendarData | und
   // GT-24: the game button ("⋯", "❄" on a cold game) opens calendarkit's own little window of links, as on its Slate page
   // GT-71: with the owner's bets on that game above the links
   const bets = useGameBets(date, frozen);
-  const links = kit.useGameLinksPopup(data, { cold: kit.liveColdStore(), extra: ({ gameId }) => <GameBetLines bets={bets} game={data?.games.find((g) => g.gameId === gameId)} date={date} /> });
+  const links = kit.useGameLinksPopup(data, { cold: kit.liveColdStore(), extra: ({ gameId }) => <GameBetLines bets={bets} data={data} gameId={gameId} date={date} /> });
   const all = [tooltip, streak, series, around, links];
   const allRef = useRef(all);
   allRef.current = all;

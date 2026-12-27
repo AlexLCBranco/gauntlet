@@ -58,6 +58,9 @@
   color: #e6e8ec;
   font: inherit;
 }
+.gw-pop .gw-pop-dim {
+  color: #7d8696;
+}
 .gw-pop small {
   margin-left: auto;
   color: #9aa3b2;

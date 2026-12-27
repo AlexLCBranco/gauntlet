@@ -213,6 +213,44 @@ test("GT-78: a rollover in \"Your bets\" has its tag and a tint and starts with 
   }
 });
 
+test("GT-134: this game's leg is bright and first, a leg that ended is dim with its result, one to come with its start; the right-click list too", async ({ page }, info) => {
+  const { date, games } = await aNight(page);
+  const name = (g: RawGame) => `${g.awayTeam.teamTricode} @ ${g.homeTeam.teamTricode}`;
+  const [a, b] = games as [RawGame, RawGame];
+  const leg = (text: string, g: RawGame, result: string) => ({ bet: text, text, game: name(g), gameIds: [g.gameId], day: date, result, odds: "1.50" });
+  const card = (key: string, kind: string, title: string, legs: object[], more: object = {}) => ({ key, kind, title, game: `${name(a)} · ${name(b)}`, odds: "2.70", stake: "R$ 100,00", money: "real", pill: { label: "Open", tone: "pending" }, settled: false, net: 0, banked: false, label: "", lines: [], legs, ...more });
+  const cards = [
+    card("rollover:r", "rollover", "Shai 30 pts + Grizzlies ML", [leg("Shai 30 pts", a, "won"), leg("Grizzlies ML", b, "pending")]),
+    card("rollover:l", "ladder", "Ladder ×2", [leg("Shai 30 pts", a, "won"), leg("Grizzlies ML", b, "pending")], { pill: { label: "Lives", tone: "alive" } }),
+  ];
+  await standIn(page, { [date]: { ...answer(date, 0), cards, stamp: "legs" } as unknown as Answer });
+  await ready(page);
+  await openBoard(page);
+  await slates(page, date);
+  const time = new Intl.DateTimeFormat("en-GB", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(Date.parse(b.gameDateTimeUTC));
+  const [bright, dim] = ["rgb(230, 232, 236)", "rgb(125, 134, 150)"];
+  const on = { [b.gameId]: [["Grizzlies ML", bright], ["+ Shai 30 pts · won", dim]], [a.gameId]: [["Shai 30 pts", bright], [`+ Grizzlies ML · ${time}`, dim]] };
+  for (const w of [NBA, MIX])
+    for (const [id, legs] of Object.entries(on)) {
+      await page.mouse.move(960, 1000);
+      await expect(page.locator(POPUP)).toHaveCount(0);
+      await menuOf(page, w, id).hover();
+      const lines = page.locator(POPUP).getByTestId("game-bet");
+      await expect(lines).toHaveCount(2);
+      for (const i of [0, 1]) expect(await lines.nth(i).getByTestId("game-bet-leg").evaluateAll((els) => els.map((el) => [el.textContent, getComputedStyle(el).color]))).toEqual(legs);
+      await expect(lines.nth(1).getByTestId("game-bet-ladder")).toHaveText("Ladder ×2");
+      expect(await lines.locator(".gs-game-bet-legs > *").evaluateAll((els) => els.filter((el) => el.scrollWidth > el.clientWidth).map((el) => el.textContent)), "nothing is cut").toEqual([]);
+      await page.screenshot({ path: info.outputPath(`legs-${w === NBA ? "nba" : "mix"}-${id}.png`) });
+    }
+  await page.mouse.move(960, 1000);
+  await expect(page.locator(POPUP)).toHaveCount(0);
+  await menuOf(page, NBA, b.gameId).click({ button: "right" });
+  await expect(page.getByTestId("thing-bet-0")).toHaveText("Grizzlies ML + Shai 30 pts · won · 2.70 · R$ 100,00 ↗");
+  await expect(page.getByTestId("thing-bet-1")).toHaveText("Ladder ×2: Grizzlies ML + Shai 30 pts · won · 2.70 · R$ 100,00 · Lives ↗");
+  await expect(page.getByTestId("thing-bet-0").locator(".gw-pop-dim")).toHaveText("+ Shai 30 pts · won");
+  await expect(page.getByTestId("thing-bet-0").locator(".gw-pop-dim")).toHaveCSS("color", dim);
+});
+
 test("GT-126: a ladder in \"Your bets\" says \"Lives\" in blue while it is played, \"Dead\" in red, \"Cashed\" with its amount; another open bet says nothing; the right-click list too", async ({ page }) => {
   const { date, games } = await aNight(page);
   const a = games[0]!;

@@ -92,6 +92,20 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* GT-134: the legs of a bet on more than one game: this game's bright, the others dim; a leg is never broken over two lines */
+.gs-game-bet-legs {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 5px;
+}
+.gs-game-bet-legs > * {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gs-game-bet-legs > [data-dim] {
+  color: #7d8696;
+}
 .gs-game-bet-odds {
   font-weight: 600;
 }

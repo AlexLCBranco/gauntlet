@@ -28,18 +28,6 @@ Blocked: it could not be made to happen (2026-12-27). Every team's name opened t
 **Tests:** e2e: hover the name on a Slate card and in the game bar: the seven-game row shows; same on a scaled widget.
 **Estimate:** build ~30 min · suite ~5 min
 
-### GT-134 — "Your bets" on a game: this game's leg stands out, a finished leg is dimmed
-**In short:** In a game's list of bets, the leg on that game is the bright one and a leg that already ended is dim with its result.
-**Batch:** C
-Blocked: waits for bettracker BT-244
-**Why (owner, 2026-12-26, in Claude chat):** "the grizzlies game and the shai 30 pts bet should be highlitghted differently cause the shai bet has already finished and the grizzlies bet is pending and is the bet of this specific game".
-**What:**
-1. A line for a rollover, combination or ladder rung shows its legs apart: the leg on this game first (GT-78) in the normal bright text; legs on other games after it, dim, each with a small result word when it ended ("won", "lost") or its start time when it has not.
-2. Example: "Grizzlies ML" bright, then dim "Shai 30 pts · won".
-3. Same list in the card's right-click menu and on saved boards.
-**Tests:** unit on `gameBets` with BT-244's answer: order and state of the legs. e2e: the two looks on a rollover line.
-**Estimate:** build ~30 min · suite ~5 min
-
 ### GT-135 — "Your bets" on a game: planned picks show too
 **In short:** A game's list of bets and its count on the Slate card include the picks you planned for it.
 **Batch:** C

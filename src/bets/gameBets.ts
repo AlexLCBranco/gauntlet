@@ -5,6 +5,8 @@
 // teamIndex / teamOf, src/lib/tidy.ts splitGames / gameTeams): both sides are NBA teams, in either order, however they
 // are written ("Cavs", "CLE", "Cleveland Cavaliers"). Its names table is copied here: the betkit does not give it out.
 
+import { SLATE_TIME_ZONE, slateDayOf } from "../slate/today";
+
 const TEAMS: readonly (readonly [tricode: string, city: string, name: string, ...short: string[]])[] = [
   ["ATL", "Atlanta", "Hawks", "atl hawks"],
   ["BOS", "Boston", "Celtics", "celts", "cs"],
@@ -71,6 +73,25 @@ export function pairsOf(game: string): Set<string> {
   return out;
 }
 
+/** GT-134: one leg of a line, as the game it is shown on sees it. */
+export interface BetLeg {
+  readonly text: string;
+  /** On this game: the bright one. */
+  readonly here: boolean;
+  /** A leg on another game that ended: "won", "lost" …; "" = not ended, or bettracker does not know. */
+  readonly end: string;
+  /** The NBA's id of its game while it is still to end: its start time is said. "" otherwise. */
+  readonly waits: string;
+}
+/** A leg as bettracker says it (its BT-244), before a game is looked at. */
+interface Piece {
+  readonly text: string;
+  readonly day: string;
+  readonly ids: readonly string[];
+  readonly pairs: ReadonlySet<string>;
+  readonly result: string;
+}
+
 /** One line of the "Your bets" part: what the bet's card says, in short. */
 export interface GameBet {
   /** The card's key in bettracker ("bet:<id>", "dutch:<id>", "rollover:<id>"). */
@@ -87,6 +108,12 @@ export interface GameBet {
   readonly tone: string;
   /** GT-106: bettracker lists it under a later day now (a ladder that went on). */
   readonly moved?: boolean;
+  /** GT-134: its legs, this game's first, when it has some on other games (a ladder: always), in place of `text`. */
+  readonly legs?: readonly BetLeg[];
+  /** GT-134: a ladder's name ("Ladder ×2"), said before its legs. */
+  readonly ladder?: string;
+  /** GT-134: what `legs` is made of (betsOn). */
+  readonly pieces?: readonly Piece[];
 }
 
 export const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
@@ -106,6 +133,56 @@ function textOf(c: Record<string, unknown>, on: string): string {
   return [...here, ...pieces.filter((l) => !here.includes(l))].map((l) => str(l.text)).join(c.kind === "dutch" ? " / " : " + ");
 }
 
+const strings = (v: unknown): string[] => (Array.isArray(v) ? v.map(str).filter(Boolean) : []);
+const ENDS: Readonly<Record<string, string>> = { won: "won", lost: "lost", void: "money back", "cash-out": "cashed out", "half-won": "half won", "half-lost": "half lost" };
+
+/** GT-134: the legs of a rollover, a ladder or a combination; none for a dutch (its pieces are one or the other) or an
+    answer from before bettracker's BT-244. */
+function piecesOf(c: Record<string, unknown>): Piece[] {
+  if (c.kind === "dutch" || !Array.isArray(c.legs)) return [];
+  return c.legs.map(obj).filter((l) => str(l.text)).map((l) => ({ text: str(l.text), day: str(l.day), ids: strings(l.gameIds), pairs: pairsOf(str(l.game)), result: str(l.result) }));
+}
+
+/**
+ * GT-134: a line's legs on the game `on` (a `pair`; `gameId`: the NBA's id, which tells two games of the same teams
+ * apart): the ones on it first, then the others. A ladder: only the legs of the rung played that day.
+ */
+function withLegs(b: GameBet, on: string, gameId: string): GameBet {
+  if (!b.pieces?.length) return b;
+  const isHere = (p: Piece) => (gameId && p.ids.length ? p.ids.includes(gameId) : p.pairs.has(on));
+  const here = b.pieces.filter(isHere);
+  const days = new Set(here.map((p) => p.day));
+  const others = b.pieces.filter((p) => !isHere(p) && (!b.ladder || days.has(p.day)));
+  if (!here.length || (!others.length && !b.ladder)) return b;
+  // a bet that is over waits for nothing: a leg still "pending" is one nobody wrote a result for
+  const open = b.tone === "pending" || b.tone === "alive";
+  return {
+    ...b,
+    legs: [
+      ...here.map((p): BetLeg => ({ text: p.text, here: true, end: "", waits: "" })),
+      ...others.map((p): BetLeg => ({ text: p.text, here: false, end: ENDS[p.result] ?? "", waits: open && p.result === "pending" ? (p.ids[0] ?? "") : "" })),
+    ],
+  };
+}
+
+const clock = new Intl.DateTimeFormat("en-GB", { timeZone: SLATE_TIME_ZONE, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+const dayWords = new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" });
+/** GT-134: when a leg's game starts, said on the day `date`: "22:30", with its day when that is another one. */
+export function startWords(iso: string | null | undefined, date: string): string {
+  const ms = iso ? Date.parse(iso) : NaN;
+  if (Number.isNaN(ms)) return "";
+  const day = slateDayOf(ms);
+  return day === date ? clock.format(ms) : `${dayWords.format(Date.parse(`${day}T12:00:00Z`)).replace(",", "")}, ${clock.format(ms)}`;
+}
+
+/** A line in pieces to write one after the other, the dim ones being the legs on other games. `start`: a game's start in words. */
+export function wordsOf(b: GameBet, start: (gameId: string) => string): { readonly text: string; readonly dim: boolean }[] {
+  if (!b.legs) return [{ text: b.text, dim: false }];
+  const said = (l: BetLeg) => [l.text, l.end || (l.waits && start(l.waits))].filter(Boolean).join(" · ");
+  const here = b.legs.filter((l) => l.here).map((l) => l.text).join(" + ");
+  return [{ text: here, dim: false }, ...b.legs.filter((l) => !l.here).map((l) => ({ text: `+ ${said(l)}`, dim: true }))];
+}
+
 function lineOf(c: Record<string, unknown>, on: string): GameBet {
   const pill = obj(c.pill);
   // GT-78: won, its money waiting for the next bet (bettracker BT-145). bettracker counts such a rollover as still open.
@@ -113,7 +190,10 @@ function lineOf(c: Record<string, unknown>, on: string): GameBet {
   const open = !banked && (typeof c.settled === "boolean" ? !c.settled : /^(pending|open)$/i.test(str(pill.label)));
   // GT-126: a ladder being played says so ("Lives", bettracker BT-228); every other open bet says nothing
   const lives = open && str(pill.tone) === "alive";
+  const pieces = piecesOf(c);
   return {
+    ...(pieces.length ? { pieces } : {}),
+    ...(pieces.length && c.kind === "ladder" ? { ladder: str(c.title) || "Ladder" } : {}),
     key: str(c.key),
     text: textOf(c, on),
     rollover: c.kind === "rollover",
@@ -146,8 +226,11 @@ export function betsByGame(cards: readonly unknown[], movedOn: readonly unknown[
 }
 
 const NONE: readonly GameBet[] = [];
-/** The bets on the game of these two teams (tricodes). */
-export const betsOn = (bets: DayGameBets, away: string | undefined, home: string | undefined): readonly GameBet[] => (away && home && bets.get(pair(away, home))) || NONE;
+/** The bets on the game of these two teams (tricodes; GT-134: `gameId`, the NBA's id of it, when known). */
+export function betsOn(bets: DayGameBets, away: string | undefined, home: string | undefined, gameId = ""): readonly GameBet[] {
+  const on = away && home ? pair(away, home) : "";
+  return bets.get(on)?.map((b) => withLegs(b, on, gameId)) ?? NONE;
+}
 
 /** Where bettracker shows one bet: its Bets page on that day, the bet picked (its own calendar drawer's link). One it lists
     under another day now (GT-106) is not on that day's page: picked with no day, as a ladder's own link does. */

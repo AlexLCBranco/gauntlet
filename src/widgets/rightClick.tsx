@@ -15,6 +15,8 @@ import { Pop, useGoneWithPage } from "./Pop";
 export interface MenuItem {
   readonly id: string;
   readonly label: string;
+  /** The label in pieces, some of them dim (GT-134); without it: `label`. */
+  readonly words?: readonly { readonly text: string; readonly dim: boolean }[];
   /** What it does, in the tooltip. */
   readonly tip?: string;
   /** Opens in a new tab. */
@@ -125,7 +127,19 @@ export function ThingMenu() {
           {typeof i.apart === "string" && <p>{i.apart}</p>}
           {i.href ? (
             <a role="menuitem" href={i.href} target="_blank" rel="noopener" title={i.tip} data-testid={`thing-${i.id}`} onMouseDown={(e) => e.preventDefault()} onClick={close}>
-              {i.label} ↗
+              {i.words ? (
+                <span>
+                  {i.words.map((w, n) => (
+                    <Fragment key={n}>
+                      {n > 0 && " "}
+                      <span className={w.dim ? "gw-pop-dim" : undefined}>{w.text}</span>
+                    </Fragment>
+                  ))}{" "}
+                  ↗
+                </span>
+              ) : (
+                <>{i.label} ↗</>
+              )}
             </a>
           ) : (
             <button
