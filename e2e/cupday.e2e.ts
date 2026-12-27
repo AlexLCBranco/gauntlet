@@ -62,6 +62,11 @@ test.describe("GT-56 the NBA Cup table counts for the page's day", () => {
 
   test("a page with only the Cup table shows the table's day, after a reload too; the next page starts with it", async ({ page }) => {
     await open(page);
+    // the first page is of an older day, so the Cup page is the last (pages go by day, GT-139)
+    await page.evaluate(() => {
+      const e = (window as any).editor;
+      e.updatePage({ id: e.getPages()[0].id, meta: { day: "2026-11-01" } });
+    });
     await newPage(page, "Cup page");
     await copyPicture(page, "2026-11-25");
     await paste(page);

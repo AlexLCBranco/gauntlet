@@ -98,7 +98,7 @@ test("GT-73: the way back goes to the whiteboard's page of that day; with no suc
   await whiteboardSaved(page);
   expect(await back()).toBe("First");
   // left from another page of that day: back to that one
-  await page.evaluate(() => void (window as any).editor.setCurrentPage((window as any).editor.getPages()[2].id));
+  await page.evaluate(() => void (window as any).editor.setCurrentPage((window as any).editor.getPages().find((p: any) => p.name === "Third").id));
   await whiteboardSaved(page);
   expect(await back()).toBe("Third");
 });

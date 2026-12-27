@@ -43,8 +43,10 @@ export async function savedDays(page: Page, days: readonly { name: string; day: 
         text(`board ${name}${words ? ` ${words}` : ""}`, first.id);
         return;
       }
-      editor.createPage({ name, meta: { day } });
-      text(`board ${name}${words ? ` ${words}` : ""}`, editor.getPages().at(-1).id);
+      // the pages go by day (GT-139), so the new one is not always the last
+      const id = `page:saved-day-${i}`;
+      editor.createPage({ id, name, meta: { day } });
+      text(`board ${name}${words ? ` ${words}` : ""}`, id);
     });
     editor.selectNone();
   }, days);
