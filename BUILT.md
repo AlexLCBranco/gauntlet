@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-27
+- GT-136 — Ladder widget: no title line, and "Alive" with the money
+  The Ladder widget starts with the ladder itself (its refresh mark is in the corner of the card) and says "Alive" with the money in blue; on a game, a ladder says "Alive" while its bet there is still open and "Lives" in green once that bet won.
 - GT-135 — "Your bets" on a game: the picks you planned show too
   A pick you planned for a game adds a grey "+1" to the count on its card and in the game bar, and is listed under that game's bets with a "Planned" tag, also in the Bets widget on a game board; a click opens your planned picks in bettracker.
 - GT-134 — "Your bets" on a game: this game's leg stands out

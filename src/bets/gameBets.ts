@@ -102,12 +102,14 @@ export interface GameBet {
   readonly rollover: boolean;
   readonly odds: string;
   readonly stake: string;
-  /** How it came out ("Won", "Banked win", "Lost", "Cashed out R$ 85,00"); "" while it is still open, but "Lives" on a ladder being played (GT-126). */
+  /** How it came out ("Won", "Banked win", "Lost", "Cashed out R$ 85,00"); "" while it is still open, but a ladder being played says "Alive", or "Lives" once its bet on this game won (GT-136). */
   readonly result: string;
   /** bettracker's colour for it: "win", "loss", "partial", "neutral", "pending", "alive" (a ladder being played). */
   readonly tone: string;
   /** GT-106: bettracker lists it under a later day now (a ladder that went on). */
   readonly moved?: boolean;
+  /** Something of it is still to settle: a leg on another game may still wait for it. */
+  readonly open: boolean;
   /** GT-134: its legs, this game's first, when it has some on other games (a ladder: always), in place of `text`. */
   readonly legs?: readonly BetLeg[];
   /** GT-134: a ladder's name ("Ladder ×2"), said before its legs. */
@@ -154,13 +156,12 @@ function withLegs(b: GameBet, on: string, gameId: string): GameBet {
   const days = new Set(here.map((p) => p.day));
   const others = b.pieces.filter((p) => !isHere(p) && (!b.ladder || days.has(p.day)));
   if (!here.length || (!others.length && !b.ladder)) return b;
-  // a bet that is over waits for nothing: a leg still "pending" is one nobody wrote a result for
-  const open = b.tone === "pending" || b.tone === "alive";
   return {
     ...b,
     legs: [
       ...here.map((p): BetLeg => ({ text: p.text, here: true, end: "", waits: "" })),
-      ...others.map((p): BetLeg => ({ text: p.text, here: false, end: ENDS[p.result] ?? "", waits: open && p.result === "pending" ? (p.ids[0] ?? "") : "" })),
+      // a bet that is over waits for nothing: a leg still "pending" is one nobody wrote a result for
+      ...others.map((p): BetLeg => ({ text: p.text, here: false, end: ENDS[p.result] ?? "", waits: b.open && p.result === "pending" ? (p.ids[0] ?? "") : "" })),
     ],
   };
 }
@@ -183,13 +184,28 @@ export function wordsOf(b: GameBet, start: (gameId: string) => string): { readon
   return [{ text: here, dim: false }, ...b.legs.filter((l) => !l.here).map((l) => ({ text: `+ ${said(l)}`, dim: true }))];
 }
 
+/**
+ * GT-136: what a ladder still being played says on the game `on`: "Alive" while its bet there is to settle, "Lives" once
+ * that bet won (bettracker's BT-239 says it per game: `ladder.games`). Null: not a ladder, or one that is over. An answer
+ * kept from before BT-239 only says that it is being played: "Alive".
+ */
+function ladderSays(c: Record<string, unknown>, on: string): Pick<GameBet, "result" | "tone"> | null {
+  const pill = obj(c.pill);
+  const { state, games } = obj(c.ladder);
+  if (str(pill.tone) !== "alive" && state !== "alive") return null;
+  const here = Array.isArray(games) ? games.map(obj).find((g) => pairsOf(str(g.game)).has(on)) : undefined;
+  const result = str(here?.result);
+  if (!here || result === "pending") return { result: "Alive", tone: "alive" };
+  return { result: str(here.label), tone: { won: "win", "half-won": "win", lost: "loss", "half-lost": "partial" }[result] ?? "neutral" };
+}
+
 function lineOf(c: Record<string, unknown>, on: string): GameBet {
   const pill = obj(c.pill);
   // GT-78: won, its money waiting for the next bet (bettracker BT-145). bettracker counts such a rollover as still open.
   const banked = c.banked === true;
   const open = !banked && (typeof c.settled === "boolean" ? !c.settled : /^(pending|open)$/i.test(str(pill.label)));
-  // GT-126: a ladder being played says so ("Lives", bettracker BT-228); every other open bet says nothing
-  const lives = open && str(pill.tone) === "alive";
+  // GT-126: a ladder being played says how it stands on this game; every other open bet says nothing
+  const playing = open ? ladderSays(c, on) : null;
   const pieces = piecesOf(c);
   return {
     ...(pieces.length ? { pieces } : {}),
@@ -199,8 +215,11 @@ function lineOf(c: Record<string, unknown>, on: string): GameBet {
     rollover: c.kind === "rollover",
     odds: str(c.odds),
     stake: str(c.stake),
-    result: banked ? "Banked win" : open && !lives ? "" : str(obj(c.cashout).text) || str(pill.label),
-    tone: banked ? "win" : open && !lives ? "pending" : str(pill.tone),
+    open,
+    ...(playing ?? {
+      result: banked ? "Banked win" : open ? "" : str(obj(c.cashout).text) || str(pill.label),
+      tone: banked ? "win" : open ? "pending" : str(pill.tone),
+    }),
   };
 }
 

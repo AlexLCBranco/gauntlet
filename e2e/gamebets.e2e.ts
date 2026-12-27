@@ -221,7 +221,7 @@ test("GT-134: this game's leg is bright and first, a leg that ended is dim with 
   const card = (key: string, kind: string, title: string, legs: object[], more: object = {}) => ({ key, kind, title, game: `${name(a)} · ${name(b)}`, odds: "2.70", stake: "R$ 100,00", money: "real", pill: { label: "Open", tone: "pending" }, settled: false, net: 0, banked: false, label: "", lines: [], legs, ...more });
   const cards = [
     card("rollover:r", "rollover", "Shai 30 pts + Grizzlies ML", [leg("Shai 30 pts", a, "won"), leg("Grizzlies ML", b, "pending")]),
-    card("rollover:l", "ladder", "Ladder ×2", [leg("Shai 30 pts", a, "won"), leg("Grizzlies ML", b, "pending")], { pill: { label: "Lives", tone: "alive" } }),
+    card("rollover:l", "ladder", "Ladder ×2", [leg("Shai 30 pts", a, "won"), leg("Grizzlies ML", b, "pending")], { pill: { label: "Alive R$ 100,00", tone: "alive" }, ladder: { state: "alive", label: "Alive R$ 100,00", games: [{ game: name(a), result: "won", label: "Lives" }, { game: name(b), result: "pending", label: "Alive" }] } }),
   ];
   await standIn(page, { [date]: { ...answer(date, 0), cards, stamp: "legs" } as unknown as Answer });
   await ready(page);
@@ -246,7 +246,7 @@ test("GT-134: this game's leg is bright and first, a leg that ended is dim with 
   await expect(page.locator(POPUP)).toHaveCount(0);
   await menuOf(page, NBA, b.gameId).click({ button: "right" });
   await expect(page.getByTestId("thing-bet-0")).toHaveText("Grizzlies ML + Shai 30 pts · won · 2.70 · R$ 100,00 ↗");
-  await expect(page.getByTestId("thing-bet-1")).toHaveText("Ladder ×2: Grizzlies ML + Shai 30 pts · won · 2.70 · R$ 100,00 · Lives ↗");
+  await expect(page.getByTestId("thing-bet-1")).toHaveText("Ladder ×2: Grizzlies ML + Shai 30 pts · won · 2.70 · R$ 100,00 · Alive ↗");
   await expect(page.getByTestId("thing-bet-0").locator(".gw-pop-dim")).toHaveText("+ Shai 30 pts · won");
   await expect(page.getByTestId("thing-bet-0").locator(".gw-pop-dim")).toHaveCSS("color", dim);
 });
@@ -297,13 +297,14 @@ test("GT-135: the picks planned on a game: \"+1\" on its button, muted, and thei
   expect(s.askedPlanned).toEqual([]);
 });
 
-test("GT-126: a ladder in \"Your bets\" says \"Lives\" in blue while it is played, \"Dead\" in red, \"Cashed\" with its amount; another open bet says nothing; the right-click list too", async ({ page }) => {
+test("GT-126, GT-136: a ladder in \"Your bets\" says \"Alive\" in blue while its bet on this game is to settle, \"Lives\" in green once that bet won, \"Dead\" in red, \"Cashed\" with its amount; another open bet says nothing; the right-click list too", async ({ page }) => {
   const { date, games } = await aNight(page);
   const a = games[0]!;
   const game = `${a.awayTeam.teamTricode} @ ${a.homeTeam.teamTricode}`;
   const card = (key: string, pill: object, more: object = {}) => ({ key, kind: "ladder", title: "Ladder ×2", game, odds: "3.43", stake: "H$ 3.495,04", money: "hypothetical", pill, settled: true, net: 0, banked: false, label: "", lines: [], ...more });
   const cards = [
-    card("rollover:lives", { label: "Lives", tone: "alive" }, { settled: false }),
+    card("rollover:alive", { label: "Alive H$ 15.337,14", tone: "alive" }, { settled: false, ladder: { state: "alive", games: [{ game, result: "pending", label: "Alive" }] } }),
+    card("rollover:lives", { label: "Alive H$ 15.337,14", tone: "alive" }, { settled: false, ladder: { state: "alive", games: [{ game, result: "won", label: "Lives" }] } }),
     card("rollover:dead", { label: "Dead", tone: "loss" }),
     card("rollover:cashed", { label: "Cashed H$ 850,00", tone: "win" }),
     card("bet:open", { label: "Pending", tone: "pending" }, { kind: "bet", title: "Tatum 25+ pts", settled: false }),
@@ -313,18 +314,19 @@ test("GT-126: a ladder in \"Your bets\" says \"Lives\" in blue while it is playe
   await openBoard(page);
   await slates(page, date);
   for (const w of [NBA, MIX]) {
-    await expect(menuOf(page, w, a.gameId)).toHaveAttribute("data-gs-bets", "4");
+    await expect(menuOf(page, w, a.gameId)).toHaveAttribute("data-gs-bets", "5");
     await page.mouse.move(960, 1000);
     await menuOf(page, w, a.gameId).hover();
     const lines = page.locator(POPUP).getByTestId("game-bet");
-    await expect(lines).toHaveCount(4);
+    await expect(lines).toHaveCount(5);
     const ends = await lines.evaluateAll((els) => els.map((el) => [...el.querySelectorAll(".gs-game-bet-result")].map((r) => `${r.textContent} ${getComputedStyle(r).color}`).join()));
-    expect(ends).toEqual(["Lives rgb(96, 165, 250)", "Dead rgb(248, 113, 113)", "Cashed H$ 850,00 rgb(74, 222, 128)", ""]);
+    expect(ends).toEqual(["Alive rgb(96, 165, 250)", "Lives rgb(74, 222, 128)", "Dead rgb(248, 113, 113)", "Cashed H$ 850,00 rgb(74, 222, 128)", ""]);
     expect(await lines.locator(".gs-game-bet-text").evaluateAll((els) => els.filter((el) => el.scrollWidth > el.clientWidth).map((el) => el.textContent))).toEqual([]);
   }
   await page.mouse.move(960, 1000);
   await expect(page.locator(POPUP)).toHaveCount(0);
   await menuOf(page, NBA, a.gameId).click({ button: "right" });
+  await expect(page.getByText("Ladder ×2 · 3.43 · H$ 3.495,04 · Alive")).toBeVisible();
   await expect(page.getByText("Ladder ×2 · 3.43 · H$ 3.495,04 · Lives")).toBeVisible();
   await expect(page.getByText("Ladder ×2 · 3.43 · H$ 3.495,04 · Dead")).toBeVisible();
 });

@@ -28,23 +28,10 @@ Blocked: it could not be made to happen (2026-12-27). Every team's name opened t
 **Tests:** e2e: hover the name on a Slate card and in the game bar: the seven-game row shows; same on a scaled widget.
 **Estimate:** build ~30 min · suite ~5 min
 
-### GT-136 — Ladder widget: no title line, and "Alive" with the money
-**In short:** The Ladder widget loses its "Ladder" title line, and its header says "Alive H$ 15.337,14".
-**Batch:** D
-Blocked: waits for bettracker BT-239
-**Why (owner, 2026-12-26, in Claude chat):** "no need for this first line saying just ladder on the widget its just taking up space and it shouldnt say lives on the header there it should say alive with the current amount"; "it should say lives next to result whenever a result just settled and alive whenever its not dead".
-**What:**
-1. Remove the line with "Ladder" and the ⟳ above the card; the refresh goes into the card's header as a small icon (or the right-click menu if there is no room).
-2. The header pill reads "Alive H$ 15.337,14" in blue for a ladder being played, "Dead" in red, "Cashed <amount>" as today.
-3. "Lives" is a result word only: a rung whose bet won while the ladder goes on, and, in a game's "Your bets" (GT-126), a ladder whose bet on that game won. A ladder still waiting on that game says "Alive" there.
-4. Read the two fields bettracker BT-239 sends.
-**Tests:** unit: words from a saved answer with an alive, a dead and a cashed ladder, and a rung just won. e2e: the widget without the title line; the pill.
-**Estimate:** build ~30 min · suite ~5 min
-
 ### GT-137 — Ladder board: a board for one ladder
 **In short:** Every ladder can have its own board: a bar with the ladder on top and pages under it, open from the Ladder widget or from bettracker.
 **Batch:** D
-Blocked: waits for bettracker BT-245
+**Unblocked (2026-12-27):** bettracker BT-245 shipped (v0.298.0)
 **Why (owner, 2026-12-26, in Claude chat):** "THERE SHOULD BE AN OPTION OF CREATING A LADDER BOARD ON THE GAUNTLET AND ALL THAT GOES WITH THAT LETS PLAN THIS OUT THERES AN INSANE AMOUNT OF BRANCHES HERE". Shape proposed in chat and not objected to; he added "every rung starts a new page too" (GT-138) and "ill come up with more shit once this feature is live".
 **What:**
 1. One board per ladder, built on the game boards' machinery (GT-60, GT-61): its own pages, its own backup, listed with the game boards.
@@ -59,7 +46,7 @@ Blocked: waits for bettracker BT-245
 ### GT-138 — Ladder board: page 1 filled in, and a page per rung by itself
 **In short:** A ladder board's first page comes filled with the ladder, and every new rung makes its own page.
 **Batch:** D
-Blocked: waits for bettracker BT-245
+**Unblocked (2026-12-27):** bettracker BT-245 shipped (v0.298.0)
 **Why (owner, 2026-12-26, in Claude chat):** the agreed shape of the ladder board; "every rung starts a new page too".
 **What:**
 1. After GT-137. Page 1, made with the board: the Ladder widget for this ladder (rungs so far), the planned picks for the next rung, the skipped bets with their reasons, and a link to the game board of each game on the rung being played (made on click if it does not exist).

@@ -46,6 +46,12 @@ test("the Ladder button, next to Bets, lists the open ladders by name; a click p
   await expect(w).toContainText("R$ 30,00");
   await expect(w.getByTestId("ladder-next")).toHaveText("next: R$ 40,00 @ 1.90");
   expect(s.askedLadders).toEqual(["l1"]);
+  // GT-136: the card is at the very top, with no title line over it, and the refresh mark is inside it
+  await expect(w.getByTestId("ladder-pill")).toHaveText("Alive R$ 40,00");
+  await expect(w.locator(".gb-head")).toHaveCount(0);
+  const [top, card, mark] = [(await w.boundingBox())!, (await w.getByTestId("ladder-card").boundingBox())!, (await w.getByTestId("ladder-refresh").boundingBox())!];
+  expect(Math.abs(card.y - top.y)).toBeLessThan(1);
+  expect(mark.y > card.y && mark.x + mark.width < card.x + card.width).toBe(true);
 
   // its box is the size of what is drawn, and it is picked
   await expect.poll(async () => (await shapes(page))[0]!.props.scale).toBeGreaterThan(0);
@@ -309,6 +315,13 @@ test("with the real bettracker: a throwaway ladder is picked from the list, its 
     // two rungs, each with its bet on a line of its own (bettracker BT-205), and the planned pick
     await expect(w.getByTestId("ladder-row")).toHaveCount(5);
     await expect(w).toContainText(/2\.800,00/);
+    // GT-136: the pill in the header, left of the refresh mark; no title line
+    const pill = w.getByText(/^Alive H\$\s5\.320,00$/);
+    await expect(pill).toBeVisible();
+    const [pillAt, mark] = [(await pill.boundingBox())!, (await w.getByTestId("ladder-refresh").boundingBox())!];
+    expect(pillAt.x + pillAt.width).toBeLessThanOrEqual(mark.x);
+    expect(Math.abs(pillAt.y + pillAt.height / 2 - mark.y - mark.height / 2)).toBeLessThan(6);
+    await expect(w.locator(".gb-head")).toHaveCount(0);
     await expect(w).toContainText(/5\.320,00/);
     await expect(w.getByTestId("ladder-next")).toContainText(/10\.799,60/);
     await expect(w.getByTestId("ladder-name")).toHaveAttribute("href", `/bets?sel=${encodeURIComponent(`rollover:${id}`)}`);

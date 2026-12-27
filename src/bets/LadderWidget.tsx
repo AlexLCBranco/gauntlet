@@ -16,7 +16,7 @@ import { useKitThat } from "./useKitThat";
 import "./bets.css";
 
 // The Ladder widget's content (GT-79): loaded (lazily, by LadderShape.tsx) with the first one a page shows. The ladder
-// is drawn by the kit's `LadderCard` (bettracker BT-147), under a small line with the refresh mark. A ladder that is
+// is drawn by the kit's `LadderCard` (bettracker BT-147), with the refresh mark in its header (GT-136: no title line). A ladder that is
 // over is drawn as it ended. Read only. Never an empty box, as the Bets widget (BetsWidget.tsx).
 
 /** What the widget shows (its `data-state`). */
@@ -129,33 +129,32 @@ function Ladder({
       style={{ transform: `scale(${scale || 1})`, visibility: scale ? "visible" : "hidden" }}
       {...links}
     >
-      <div className="gb-head">
-        <b>Ladder</b>
-        {refresh && !inExport && (
-          <button
-            type="button"
-            className="gb-refresh"
-            data-testid="ladder-refresh"
-            data-waiting={waiting || undefined}
-            title={waiting ? "bettracker was asked a moment ago. It is asked again in a few seconds, by itself." : "Get the ladder from bettracker again"}
-            aria-label="Get the ladder from bettracker again"
-            onPointerDown={own}
-            onPointerUp={own}
-            onClick={refresh}
-          >
-            ⟳
-          </button>
-        )}
-        {view === "old" && (
-          <span className="gb-old" data-testid="ladder-old" title="bettracker did not answer. This is the ladder as it last gave it. It may have changed since.">
-            Old: bettracker did not answer
-          </span>
-        )}
-      </div>
+      {view === "old" && (
+        <span className="gb-old" data-testid="ladder-old" title="bettracker did not answer. This is the ladder as it last gave it. It may have changed since.">
+          Old: bettracker did not answer
+        </span>
+      )}
       {card && (
-        <DrawBoundary key={`${kit?.kitKey} ${answer?.stamp}`} what="This ladder" log={`The ladder widget could not draw the ladder ${ladder}`} retry={retry} waiting={waiting} own={own}>
-          {card}
-        </DrawBoundary>
+        <div className="gb-ladder-card">
+          <DrawBoundary key={`${kit?.kitKey} ${answer?.stamp}`} what="This ladder" log={`The ladder widget could not draw the ladder ${ladder}`} retry={retry} waiting={waiting} own={own}>
+            {card}
+          </DrawBoundary>
+          {refresh && !inExport && (
+            <button
+              type="button"
+              className="gb-refresh"
+              data-testid="ladder-refresh"
+              data-waiting={waiting || undefined}
+              title={waiting ? "bettracker was asked a moment ago. It is asked again in a few seconds, by itself." : "Get the ladder from bettracker again"}
+              aria-label="Get the ladder from bettracker again"
+              onPointerDown={own}
+              onPointerUp={own}
+              onClick={refresh}
+            >
+              ⟳
+            </button>
+          )}
+        </div>
       )}
       {!card && (
         <div className="gb-msg" data-testid="ladder-message">

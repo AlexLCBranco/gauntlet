@@ -23,7 +23,7 @@ export function answer(date: string, n: number, name = "Bet", stamp = `${date}-$
 /** A ladder as bettracker answers it (GT-79): `n` rungs named "${title} rung 1..n". */
 export function ladder(id: string, title: string, n = 2, stamp = `${id}-${title}-${n}`) {
   const rows = Array.from({ length: n }, (_, i) => ({ kind: "rung", number: String(i + 1), text: `${title} rung ${i + 1}`, odds: "1.90", stake: `R$ ${10 * (i + 1)},00`, note: "", actual: "", pill: { label: "Won", tone: "won" } }));
-  return { api: 1, ladder: { id, title, picks: rows.map((r) => r.text).join(" → "), state: "open", money: "real", line: "next: R$ 40,00 @ 1.90", url: `/bets/ladders?sel=rollover%3A${id}`, bars: [], rows }, labelTones: {}, stamp };
+  return { api: 1, ladder: { id, title, picks: rows.map((r) => r.text).join(" → "), state: "open", pill: { label: "Alive R$ 40,00", tone: "alive" }, money: "real", line: "next: R$ 40,00 @ 1.90", url: `/bets/ladders?sel=rollover%3A${id}`, bars: [], rows }, labelTones: {}, stamp };
 }
 export type LadderIn = ReturnType<typeof ladder>;
 

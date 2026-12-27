@@ -135,6 +135,23 @@
   pointer-events: auto;
   cursor: pointer;
 }
+/* GT-136: no title line: the refresh mark is in the card's header, right of its pill. The header keeps that room in a
+   picture too (it has no mark), so nothing stands elsewhere there. */
+.gb-ladder .gb-old {
+  align-self: flex-start;
+}
+.gb-ladder-card {
+  position: relative;
+}
+.gb-ladder-card .gb-refresh {
+  position: absolute;
+  top: 8px;
+  right: 6px;
+  margin: 0;
+}
+.gb-ladder .betkit [data-testid="ladder-card"] > :first-child {
+  padding-right: 34px;
+}
 /* GT-89: one game's bets only: each bet, its notes in full under it, "3/5" at the end of its row */
 .gb-game {
   display: flex;

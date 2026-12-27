@@ -160,7 +160,7 @@
 .gs-game-bet-result[data-tone="partial"] {
   color: #fbbf24;
 }
-/* GT-126: a ladder being played, "Lives" */
+/* GT-126: a ladder being played, its bet on this game to settle: "Alive" */
 .gs-game-bet-result[data-tone="alive"] {
   color: #60a5fa;
 }

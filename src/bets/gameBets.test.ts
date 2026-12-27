@@ -74,10 +74,20 @@ describe("betsByGame", () => {
     expect(of({ pill: { label: "Lost", tone: "loss" }, settled: true, banked: false }).result).toBe("Lost");
     expect(of({ banked: false }).result).toBe("");
   });
-  // GT-126: bettracker's BT-228 answer (v0.281.0): a ladder's pill is "Lives", "Dead" or "Cashed <amount>"
-  it("a ladder lives, is dead or cashed; a rollover or a bet still open says nothing", () => {
+  // GT-136: bettracker's BT-239 answer (v0.292.0): the ladder's own status, and how its bet on each game stands
+  it("a ladder is alive while it waits on this game, lives once that bet won, and is dead or cashed when over", () => {
+    const of = (home: string, more: object) => betsOn(betsByGame([card("rollover:l", "Celtics @ Warriors · Nuggets @ Bulls", { kind: "ladder", title: "Ladder ×2", banked: false, ...more })]), home === "GSW" ? "BOS" : "DEN", home)[0]!;
+    const games = [{ game: "Celtics @ Warriors", result: "won", label: "Lives" }, { game: "Nuggets @ Bulls", result: "pending", label: "Alive" }];
+    const alive = { pill: { label: "Alive H$ 15.337,14", tone: "alive" }, ladder: { state: "alive", label: "Alive H$ 15.337,14", amount: 15337.14, money: "hypothetical", games } };
+    expect(of("GSW", alive)).toMatchObject({ result: "Lives", tone: "win", open: true });
+    expect(of("CHI", alive)).toMatchObject({ result: "Alive", tone: "alive", open: true });
+    const over = (label: string, tone: string, state: string) => ({ settled: true, pill: { label, tone }, ladder: { state, label, games: [{ ...games[0]!, label: "Won" }, { game: "Nuggets @ Bulls", result: "lost", label: "Lost" }] } });
+    expect(of("CHI", over("Dead", "loss", "dead"))).toMatchObject({ result: "Dead", tone: "loss", open: false });
+    expect(of("GSW", over("Cashed H$ 850,00", "win", "cashed"))).toMatchObject({ result: "Cashed H$ 850,00", tone: "win" });
+  });
+  it("a kept answer from before BT-239: a ladder still going is alive; a rollover or a bet still open says nothing", () => {
     const of = (more: object) => betsOn(betsByGame([card("rollover:l", "Celtics @ Warriors", { kind: "ladder", title: "Ladder ×2", banked: false, ...more })]), "BOS", "GSW")[0]!;
-    expect(of({ pill: { label: "Lives", tone: "alive" } })).toMatchObject({ text: "Ladder ×2", result: "Lives", tone: "alive", rollover: false });
+    expect(of({ pill: { label: "Lives", tone: "alive" } })).toMatchObject({ text: "Ladder ×2", result: "Alive", tone: "alive", rollover: false });
     expect(of({ pill: { label: "Dead", tone: "loss" }, settled: true })).toMatchObject({ result: "Dead", tone: "loss" });
     expect(of({ pill: { label: "Cashed H$ 850,00", tone: "win" }, settled: true })).toMatchObject({ result: "Cashed H$ 850,00", tone: "win" });
     expect(of({ kind: "rollover", pill: { label: "Open", tone: "pending" } })).toMatchObject({ result: "", tone: "pending" });
@@ -113,7 +123,7 @@ describe("the legs of a bet on more than one game", () => {
   });
   it("a ladder: its name apart, and only the legs of the rung on this game", () => {
     const c = roll({ kind: "ladder", title: "Ladder ×2", pill: { label: "Lives", tone: "alive" }, legs: [shai(), grizzlies, leg("Heat ML", "Heat @ Bulls", "mia")] });
-    expect(betsOn(betsByGame([c]), "MEM", "LAC", "mem")[0]).toMatchObject({ ladder: "Ladder ×2", result: "Lives" });
+    expect(betsOn(betsByGame([c]), "MEM", "LAC", "mem")[0]).toMatchObject({ ladder: "Ladder ×2", result: "Alive" });
     expect(words(c, "MEM", "LAC", "mem")).toEqual(["Grizzlies ML", "(+ Heat ML)"]);
     expect(words(c, "OKC", "DEN", "okc")).toEqual(["Shai 30 pts"]);
   });
