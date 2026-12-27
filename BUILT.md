@@ -11,6 +11,8 @@ No version numbers here: gauntlet's package.json stays 0.1.0, so entries go unde
   While some lines of a text are picked, the colours and font sizes in the panel on the left change only those lines (the panel says "of the picked words"); before, they changed the whole box.
 - GT-128 — Resizing a text box near the page's edge
   Dragging a text box's corner or side keeps the side across from it exactly where it is, also when the box touches the page's edge; before, the box crept along the edge and its letters changed size back and forth.
+### Internal
+- Tests follow calendarkit's new game menu (each team's last 10 games) and its finished cards without "Final"
 
 ## 2026-12-26
 - GT-126 — "Your bets" on a game: a ladder being played says "Lives" in blue
