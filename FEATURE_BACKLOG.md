@@ -136,6 +136,49 @@ Blocked: waits for gauntlet GT-137, bettracker BT-263, selfchat SC-60
 **Tests:** unit: the bar with and without `chat`. e2e: the button opens the address in a new tab.
 **Estimate:** build ~30 min · suite ~3 min
 
+A batch from the owner (2026-12-27, Claude chat, notes with pictures of the live whiteboard). His words are in quotes.
+
+### GT-143 — Rosters widget arrives at the top left, wide, and as tall as its players
+**In short:** A new Rosters widget lands under the menu button at the left edge, at the width of the owner's picture, and its height fits the longer roster by itself.
+**Batch:** H
+**Why (owner, 2026-12-27, picture of Hornets / Heat Rosters at 100% zoom: left edge of the page, top right under the "☰" button, about 555 px wide and 735 px tall, 18 lines, the "Stats without…" button and "⋯ Full" all in view):** "size and placement of the roster widget has to start like this on the screen i know that the heights are gonna change so tell me if its possible for this widget to be like this but also adjusting to size on default".
+**What:**
+1. Today (`src/rosters/RostersShape.tsx`): a new widget is 340 × 440 wherever it is dropped.
+2. A new Rosters widget (toolbar, right-click, a game board's one-click widget) is placed with its left edge at the page's left margin and its top just under the "☰" button's row, 555 wide at 100% zoom. If something already sits there, it goes to the first free spot to the right, never on top of another widget.
+3. Height by itself: as tall as its content at that width (the longer of the two rosters, the "out" players under the line, "Stats without…" and the "⋯ Full" line), no empty band under it and nothing cut off.
+4. The height keeps following while he has not sized it by hand: a player hidden or brought back, a status changed to out, "Full" switched, the rosters' data arriving. Once he drags a corner, his size stays (as with every widget: the content scales), and "Fit to content" in the widget's right-click menu gives the automatic height back.
+5. Never taller than the page: a roster too long for the page at that width scales down to fit.
+6. Widgets already on boards keep their size and place.
+**Tests:** unit: the height for 17 and 13 lines with 1 and 4 players out; the free-spot rule. e2e: add Rosters on an empty page → at the top left, 555 wide, no scroll and no empty band; hide two players → shorter; resize by hand, hide one → size stays.
+**Estimate:** build ~70 min · suite ~5 min
+
+### GT-144 — "Your bets" on a Slate card shows a bet logged twice as two lines
+**In short:** A bet logged twice in bettracker is two lines in the card's menu and counts as 2 on the green button.
+**Batch:** H
+Blocked: waits for bettracker BT-278
+**Why (owner, 2026-12-27, picture of the Jazz @ Kings card menu: the button says "1" and "Your bets" has one line, "Acuff 30 pts or 10 ass 1.59 H$ 1.000,00"):** "HERE THE ACUFF BET SHOULD APPEAR TWICE TOO" ("too": as bettracker's own table does since its BT-252).
+**What:**
+1. Where: `src/bets/gameBets.ts` (`lineOf`, the day's bets by game), `src/slate/CardBets.tsx`, `src/slate/GameRightClick.tsx`, `src/bets/OneGameBets.tsx`.
+2. Each of the two entries bettracker gives (BT-278) is its own line, one under the other, each with a small "×2" mark, its own stake and its own result. Nothing merges two lines because their words are the same.
+3. The count on the card's button, in the game bar and in the right-click menu counts both.
+4. If BT-278's report says bettracker already gave two entries, find where the whiteboard drops one (a key used twice is the first place to look) and fix it here.
+**Tests:** unit: two entries with the same text and different keys → two lines, count 2. e2e: fixture day with a twice-logged bet.
+**Estimate:** build ~35 min · suite ~4 min
+
+### GT-145 — Game boards for football matches
+**In short:** A football match gets its own board with pages, made and opened the same way as an NBA game's.
+**Batch:** I
+**Why (owner, 2026-12-27, in Claude chat):** "i should be able to create boards for soccer games too just like with the nba ones". Idea I-11 (2026-12-14) promoted.
+**What:**
+1. Everything GT-60 / GT-61 do for an NBA game, for a football match of footykit's Slate: "Board" on the match's card in the football Slate, My Slate and the NBA + Football Slates (card menu and right-click), the board with its own pages, the list of game boards, the backup, Saved boards.
+2. The match's key is footykit's own match id, never the teams' names; the address is `?match=<id>` beside the NBA's `?game=<id>` (bettracker BT-279 links to it). Say the exact address in the report so BT-279 can be built.
+3. The game bar (GT-72) for a match: home x away (football's order), competition, kick-off in the owner's time, the score live and final as the Slate has it, and the links the football card already has (Sofascore, FotMob, footykit's day). No calendarkit links.
+4. Widgets that are NBA only (Rosters, Lines from the NBA, Play check, Without, the halftime page's NBA parts) are not offered on a football board; Bets of the game, Angle, notes, stamps, text and pictures work as on any board. "Your bets" in the bar reads bettracker's football bets for that match.
+5. The slate pop-up for picking a game board (GT-108) lists the day's football matches under the NBA games.
+6. Nothing changes for NBA boards.
+**Tests:** unit: the key and address of a match; which widgets a football board offers. e2e: Board on a football card → a board with the match's bar; a second click opens the same board; it is in the list and in the backup.
+**Estimate:** build ~120 min · suite ~6 min
+
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 ### GT-18 — Arrows attach to one card
