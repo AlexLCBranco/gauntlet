@@ -3,6 +3,19 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-27 — Batch C: GT-134, GT-135
+
+- Built: GT-134. In a game's "Your bets" the leg on that game comes first and bright. Legs on other games are dim, with "won" or "lost" when they ended, or the time their game starts ("Grizzlies ML + Shai 30 pts · won"). Same in the right-click menu and on saved boards.
+- Built: GT-135. A pick planned on a game adds a grey "+1" to the count on its card and in the game bar ("1 +1"; only planned: a grey "+1"). It is listed under the bets with a "Planned" tag, also in the Bets widget on a game board; a click opens bettracker's Planned tab.
+- Blocked: GT-133 (hovering a team's name). It could not be made to happen: every name opened the pop-up, on every kind of Slate, 60 to 150 %, before, during and after a game, in the game bar and on the live site. Question in the backlog: does it still happen, and is the pointer on the letters or on the empty space after them?
+- Both waited for bettracker BT-244; it shipped (v0.297.0), so they were built in this run.
+- Choices to know: a ladder shows its name as a tag ("Ladder ×2") and only the legs of that day, not of every rung. A dutch keeps its line as it was. A leg that was called off says "money back". A planned pick whose day is over says "Not placed".
+- Went wrong on the way: the first "2 +1" was too wide and part of it could not be pointed at in the game bar; a test caught it, corrected before the push.
+- Batch C: GT-133 is left. Waiting: Batches D, E, F, G.
+- Full check: NOT passed, 12 of 783 failed, all known before, none from this batch: bets 40, edges 211 and 229, savedboards 158, slate 995, slatehover 525, slatepin 64, slateseries 39, sportslate 236, stripscores 59, perf 63 and 429. The gamebets test that failed since 22 December is repaired.
+- Ideas added: none. Nothing to test by hand.
+- Tests: unit ✓, e2e and speed 771 of 783, full check 43 min, live ✓ (one throwaway Slate, made and deleted).
+
 ## 2026-12-27 — Batch B: GT-130, GT-131, GT-132
 
 - Built: GT-130. On a game board "+ Add a page" opens a list: Pregame, 1H live, Halftime, 3Q live, 4Q, 4Q live, Blank page. A name you have already says so and takes you to its page. A page's menu has the names under "Rename to…". "Halftime" makes what the "Halftime page" button made (that button is gone); a page only named Halftime gets "Add the halftime widgets" in its menu.
