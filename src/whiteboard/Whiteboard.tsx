@@ -102,15 +102,17 @@ import { rightClicks, ThingMenu } from "../widgets/rightClick";
 import "./whiteboard.css";
 import { dayLeft } from "../library/dayGone";
 import { putFirstRosters } from "../games/firstRosters";
-import { CURRENT_GAME, gameDocKey } from "../games/gameBoards";
+import { CURRENT_GAME } from "../games/gameBoards";
+import { OWN_BOARD, OWN_LADDER } from "../games/ownBoard";
+import { LadderBar, ladderTabTitle } from "../games/LadderBar";
 import { GameBar, gameTabTitle } from "../games/GameBar";
 import { dropOldGameCard } from "../games/oldCard";
 
 /** tldraw keeps the whiteboard here (IndexedDB, per origin), and syncs it
     between open tabs. */
 const MAIN_KEY = "gauntlet-whiteboard";
-/** GT-60: a game board (`/?game=<id>`) is a tldraw document of its own; the main whiteboard's is never opened there. */
-const PERSISTENCE_KEY = CURRENT_GAME ? gameDocKey(CURRENT_GAME) : MAIN_KEY;
+/** GT-60: a game board (`/?game=<id>`), and GT-137 a ladder's (`/?ladder=<id>`), is a tldraw document of its own; the main whiteboard's is never opened there. */
+const PERSISTENCE_KEY = OWN_BOARD ?? MAIN_KEY;
 // Pictures shown small are drawn from smaller copies (src/images/smaller.ts).
 const pictures = smallerPictures(PERSISTENCE_KEY);
 /** Set once the first-visit defaults (dark, wrap selection) are applied, so
@@ -323,9 +325,9 @@ function setUp(editor: Editor) {
   const stopDataUrls = keepPicturesOutOfRecords(editor);
   const stopPictures = pictures.attach(editor);
   // What was drawn just before a reload or tab close, not yet saved by tldraw.
-  const stopJournal = unsavedJournal(editor, CURRENT_GAME ? PERSISTENCE_KEY : "");
+  const stopJournal = unsavedJournal(editor, OWN_BOARD ?? "");
   // The page this tab was on before a reload.
-  const stopPage = rememberPage(editor, CURRENT_GAME ? PERSISTENCE_KEY : "");
+  const stopPage = rememberPage(editor, OWN_BOARD ?? "");
   // GT-72: the game is in the bar on top; the card older boards have on page 1 goes
   if (CURRENT_GAME) dropOldGameCard(editor, CURRENT_GAME);
   // GT-132: a new game board starts with its rosters (one from before gets them from the bar: GameBarCard.tsx)
@@ -333,15 +335,15 @@ function setUp(editor: Editor) {
   // A day in the address ("/?date=2026-11-24") wins over it (GT-23).
   // GT-43: found by each page's day (a guess from when it was saved does not count). New pages remember the day
   // they were made; days set in Saved boards ("Fix days", GT-45) come in.
-  // GT-60: a game board's pages have the game's day: none of the page days, no day in its address.
+  // GT-60: a game board's pages have the game's day, a ladder board's none: no page days, no day in the address.
   const noop = () => {};
-  const game = !!CURRENT_GAME;
-  const stopMade = game ? noop : keepMadeDays(editor);
+  const own = !!OWN_BOARD;
+  const stopMade = own ? noop : keepMadeDays(editor);
   // GT-107: a page moved in the Pages list is called by its place, and still leaves for Saved boards when it would have.
-  const stopPageOrder = keepPageOrder(editor, !game);
-  const stopWishes = game ? noop : keepDayWishes(editor);
-  const stopPictureDays = game ? noop : keepPictureDays(editor);
-  if (!game) openDayLink(
+  const stopPageOrder = keepPageOrder(editor, !own);
+  const stopWishes = own ? noop : keepDayWishes(editor);
+  const stopPictureDays = own ? noop : keepPictureDays(editor);
+  if (!own) openDayLink(
     editor,
     (id) => {
       const d = pageDayOf(editor, id);
@@ -351,7 +353,7 @@ function setUp(editor: Editor) {
     (iso) => dayLeft(new Set(editor.getPages().map((p) => p.id as string)), iso),
   );
   // The tab title names the page shown (GT-15).
-  const stopTitle = CURRENT_GAME ? (() => ((document.title = gameTabTitle(CURRENT_GAME)), noop))() : followPageTitle(editor);
+  const stopTitle = CURRENT_GAME ? (() => ((document.title = gameTabTitle(CURRENT_GAME)), noop))() : OWN_LADDER ? (() => ((document.title = ladderTabTitle(OWN_LADDER)), noop))() : followPageTitle(editor);
   // Size the page to the window (and what's on it); open it at 100%, top
   // left. A saved camera (from another window size) may sit outside it.
   showPageStart(editor);
@@ -420,15 +422,15 @@ function setUp(editor: Editor) {
   const stopAngleBets = keepAngleBets(editor);
   const stopApps = appsTogether();
   // Every page saves itself to the library in the save folder (GT-32; a lazy chunk: nothing of it slows the start).
-  // GT-60: not a game board's: the 7-page rule and the move to Saved boards never touch it.
+  // GT-60: not a game's or a ladder's board: the 7-page rule and the move to Saved boards never touch it.
   let stopLibrary: (() => void) | null = null;
-  let libraryGone = game;
-  if (!game) void import("../library/library").then(({ keepLibrary }) => {
+  let libraryGone = own;
+  if (!own) void import("../library/library").then(({ keepLibrary }) => {
     if (!libraryGone) stopLibrary = keepLibrary(editor, `TLDRAW_DOCUMENT_v2${PERSISTENCE_KEY}`);
   });
   // "Send to whiteboard" from Saved boards, in another tab or before this one opened (GT-50, src/library/sends.ts).
   let stopSends: (() => void) | null = null;
-  if (!game) void import("../library/sendsLive").then(({ keepSends }) => {
+  if (!own) void import("../library/sendsLive").then(({ keepSends }) => {
     if (!libraryGone) stopSends = keepSends(editor, `TLDRAW_DOCUMENT_v2${PERSISTENCE_KEY}`);
   });
   // Excalidraw pastes and .excalidraw files: our own import (src/import/excalidraw/).
@@ -497,7 +499,8 @@ export function Whiteboard() {
   return (
     <>
     {CURRENT_GAME && <GameBar game={CURRENT_GAME} editor={barEditor} />}
-    <div className={CURRENT_GAME ? "gauntlet-whiteboard gs-game-board" : "gauntlet-whiteboard"}>
+    {OWN_LADDER && <LadderBar ladder={OWN_LADDER} editor={barEditor} />}
+    <div className={OWN_BOARD ? "gauntlet-whiteboard gs-game-board" : "gauntlet-whiteboard"}>
       <Tldraw
         persistenceKey={PERSISTENCE_KEY}
         // Only `resolve`: tldraw lays what is given here over its own local
@@ -514,11 +517,11 @@ export function Whiteboard() {
         options={options}
         // GT-117: the page list's "+ Empty page" is for no day
         onUiEvent={(name, data) => {
-          if (name === "new-page" && data?.source === "page-menu" && mounted.current && !CURRENT_GAME) madeToday(mounted.current, mounted.current.getCurrentPageId());
+          if (name === "new-page" && data?.source === "page-menu" && mounted.current && !OWN_BOARD) madeToday(mounted.current, mounted.current.getCurrentPageId());
         }}
         onMount={(e) => {
           mounted.current = e;
-          if (CURRENT_GAME) setBarEditor(e);
+          if (OWN_BOARD) setBarEditor(e);
           return setUp(e);
         }}
       >

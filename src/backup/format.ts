@@ -278,10 +278,13 @@ export interface Summary {
   readonly whiteboardPages: number;
   /** GT-61: game boards (each a whiteboard of its own; their pages are not counted in `whiteboardPages`). */
   readonly gameBoards: number;
+  /** GT-137: ladder boards, counted the same way. */
+  readonly ladderBoards: number;
 }
 
-/** A game board's database (src/games/gameStore.ts gameDbName). */
+/** A game board's database, and a ladder board's (src/games/gameStore.ts). */
 const GAME_DB_PREFIX = "TLDRAW_DOCUMENT_v2gauntlet-game-";
+const LADDER_DB_PREFIX = "TLDRAW_DOCUMENT_v2gauntlet-ladder-";
 
 const countList = (raw: string | undefined, field: string): number => {
   try {
@@ -299,9 +302,14 @@ export function summarize(file: BackupFile): Summary {
   let pictures = 0;
   let whiteboardPages = 0;
   let gameBoards = 0;
+  let ladderBoards = 0;
   for (const db of file.indexedDB) {
     if (db.name.startsWith(GAME_DB_PREFIX)) {
       gameBoards++;
+      continue;
+    }
+    if (db.name.startsWith(LADDER_DB_PREFIX)) {
+      ladderBoards++;
       continue;
     }
     for (const store of db.stores) {
@@ -317,6 +325,7 @@ export function summarize(file: BackupFile): Summary {
     pictures,
     whiteboardPages,
     gameBoards,
+    ladderBoards,
   };
 }
 
@@ -329,6 +338,7 @@ export function describe(summary: Summary): string {
     plural(summary.maps, "LinkKit map"),
     plural(summary.whiteboardPages, "whiteboard page"),
     ...(summary.gameBoards ? [plural(summary.gameBoards, "game board")] : []),
+    ...(summary.ladderBoards ? [plural(summary.ladderBoards, "ladder board")] : []),
   ].join(", ");
 }
 

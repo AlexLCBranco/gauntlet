@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { atom, createShapeId, useEditor, useValue, type Editor, type TLUiToolItem } from "tldraw";
 
+import { openLadderBoard } from "../games/ladderBoards";
+import { OWN_LADDER } from "../games/ownBoard";
 import { pageBox } from "../pages/keepFilled";
 import { insideDelta, SHEET } from "../pages/sheet";
 import { placed } from "../slate/AddSlate";
@@ -15,7 +17,7 @@ import "./addLadder.css";
 // GT-79: the toolbar's "Ladder" button (key J), next to Bets: a list of the open ladders in bettracker, by name; a
 // click on one (or ↑ ↓ and Enter) puts it on the page. bettracker is asked for the list when it opens, only then.
 // GT-123: under them the line "Finished" opens the ladders that are over, with a search box (bettracker searches: it
-// gives only the newest 50 by itself). With no open ladder they show at once.
+// gives only the newest 50 by itself). With no open ladder they show at once. GT-137: "Board" beside each opens its board.
 
 const pickerOpen = atom("ladder picker open", false);
 
@@ -156,12 +158,29 @@ function OpenPicker() {
 
   if (!pos) return null;
   const item = (l: OpenLadder, i: number, end?: ReactNode) => (
-    <button key={l.id} type="button" role="menuitem" className="gl-item" data-testid={end ? "ladder-pick-finished" : "ladder-pick"} data-ladder={l.id} data-lit={i === lit || undefined} onPointerEnter={() => setLit(i)} onClick={() => pick(l)}>
+    <div key={l.id} className="gl-row">
+    <button type="button" role="menuitem" className="gl-item" data-testid={end ? "ladder-pick-finished" : "ladder-pick"} data-ladder={l.id} data-lit={i === lit || undefined} onPointerEnter={() => setLit(i)} onClick={() => pick(l)}>
       <b>{l.title}</b>
       {end}
       {l.picks && <span>{l.picks}</span>}
       {l.line && <span>{l.line}</span>}
     </button>
+    {l.id !== OWN_LADDER && (
+      <button
+        type="button"
+        className="gl-board"
+        data-testid="ladder-pick-board"
+        data-ladder={l.id}
+        title="Open this ladder's board"
+        onClick={() => {
+          pickerOpen.set(false);
+          openLadderBoard(l.id, { name: l.title, picks: l.picks });
+        }}
+      >
+        Board
+      </button>
+    )}
+    </div>
   );
   const ending = (l: FinishedLadder) => (
     <span data-testid="ladder-ending">
@@ -243,7 +262,7 @@ function OpenPicker() {
               </>
             )}
           </div>
-          <div className="gs-kinds-hint">Click a ladder to put it on the page.</div>
+          <div className="gs-kinds-hint">Click a ladder to put it on the page. “Board” opens its own board.</div>
         </>
       )}
     </div>

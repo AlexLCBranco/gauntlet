@@ -1,6 +1,7 @@
 import { askStore } from "./askStore";
 import { checkBetKit, getBetKit, type BetKit } from "./betKit";
-import { forgetLadder, keepLadder, keptLadder, ladderList, laddersUrl, usableLadder, type LadderAnswer, type LadderList } from "./ladder";
+import { noteLadder, noteLadderGone } from "../games/ladderBoards";
+import { forgetLadder, keepLadder, keptLadder, ladderFacts, ladderList, laddersUrl, usableLadder, type LadderAnswer, type LadderList } from "./ladder";
 
 // GT-79: the ladders the Ladder widgets on screen draw (askStore.ts: one request per ladder for the whole page, at most
 // every 30 seconds, never on a timer), and the list the Ladder button shows.
@@ -14,8 +15,14 @@ const ladders = askStore<LadderAnswer, LadderKit>({
   address: (kit, id) => kit.ladderUrl(id),
   usable: (v, id, kit) => usableLadder(v, id, kit.LADDER_API),
   kept: (id) => keptLadder(id),
-  keep: (_id, answer) => keepLadder(answer),
-  forget: (id) => forgetLadder(id),
+  keep: (id, answer) => {
+    keepLadder(answer);
+    noteLadder(id, ladderFacts(answer));
+  },
+  forget: (id) => {
+    forgetLadder(id);
+    noteLadderGone(id);
+  },
   readerNow: () => {
     const now = getBetKit();
     return now.status === "ready" && drawsLadders(now.kit) ? now.kit : null;
@@ -48,7 +55,11 @@ export async function listLadders(words = ""): Promise<LadderList | "login" | "f
   try {
     const r = await fetch(laddersUrl(words), { cache: "no-cache", credentials: "same-origin" });
     if (r.status === 401) return "login";
-    return (r.ok ? ladderList(await r.json()) : null) ?? "failed";
+    const list = r.ok ? ladderList(await r.json()) : null;
+    // GT-137: the ladders with a board: which are over now
+    for (const l of list?.open ?? []) noteLadder(l.id, { name: l.title, picks: l.picks, day: "", ending: "" });
+    for (const l of list?.finished ?? []) noteLadder(l.id, { name: l.title, picks: l.picks, day: l.day, ending: l.result || "Finished" });
+    return list ?? "failed";
   } catch {
     return "failed";
   }

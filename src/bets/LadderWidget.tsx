@@ -4,7 +4,10 @@ import { useEditor } from "tldraw";
 import { frozenMark } from "../archive/format";
 import { getBundle } from "../archive/store";
 import { useLinkPress } from "../slate/linkPress";
+import { openLadderBoard } from "../games/ladderBoards";
+import { OWN_LADDER } from "../games/ownBoard";
 import { useInExport } from "../whiteboard/exportStyles";
+import { useRightClick } from "../widgets/rightClick";
 import { watchBets } from "./betsData";
 import { DrawBoundary } from "./DrawBoundary";
 import { fitWidget } from "./fitWidget";
@@ -94,6 +97,13 @@ function Ladder({
   const { ladder, name, scale } = shape.props;
   const links = useLinkPress("a[href]");
   const drawn = view !== "loading";
+  // GT-137: the ladder's own board; there is nothing to open on that board itself (GT-73's rule)
+  const hasBoard = ladder !== "" && ladder !== OWN_LADDER && view !== "gone";
+  const openBoard = () => {
+    editor.selectNone();
+    openLadderBoard(ladder, { name: answer?.ladder.title || name });
+  };
+  useRightClick(shape.id, !inExport, { widget: () => (hasBoard ? [{ id: "ladder-board", label: "Board", tip: "Open this ladder's board", run: openBoard }] : []) });
 
   // Keep the box the size of what is drawn: the first time (scale 0) it is fitted to the window.
   useLayoutEffect(() => {
@@ -135,10 +145,15 @@ function Ladder({
         </span>
       )}
       {card && (
-        <div className="gb-ladder-card">
+        <div className="gb-ladder-card" data-board={hasBoard || undefined}>
           <DrawBoundary key={`${kit?.kitKey} ${answer?.stamp}`} what="This ladder" log={`The ladder widget could not draw the ladder ${ladder}`} retry={retry} waiting={waiting} own={own}>
             {card}
           </DrawBoundary>
+          {hasBoard && !inExport && (
+            <button type="button" className="gb-ladder-board" data-testid="ladder-board-button" title="Open this ladder's board" onPointerDown={own} onPointerUp={own} onClick={openBoard}>
+              Board
+            </button>
+          )}
           {refresh && !inExport && (
             <button
               type="button"

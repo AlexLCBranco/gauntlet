@@ -116,8 +116,8 @@ function LibraryPage() {
       {/* GT-61: game boards live in this browser, not in the save folder: listed even with no folder */}
       {shelf && (
         <section className="lib-games-section" aria-labelledby="lib-games-title">
-          <h2 id="lib-games-title">Game boards</h2>
-          <GameBoardList />
+          <h2 id="lib-games-title">Game and ladder boards</h2>
+          <GameBoardList saved />
         </section>
       )}
     </main>

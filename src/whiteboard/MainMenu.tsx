@@ -29,7 +29,7 @@ const archive = () => import("../archive/archive");
 
 import { tellBoardFile } from "../archive/BoardFileNotice";
 import { MOVE_PAGE_EVENT } from "../library/keep";
-import { CURRENT_GAME } from "../games/gameBoards";
+import { OWN_BOARD } from "../games/ownBoard";
 // GT-61: loaded when the menu item is picked (the whiteboard's start reads nothing of it).
 const GameBoardsDialog = lazy(() => import("../games/GameBoardsDialog"));
 
@@ -156,12 +156,12 @@ export function MainMenu() {
           icon="file"
           onSelect={() => pickExcalidrawFile(editor)}
         />
-        {/* GT-60: a game board's pages never move to Saved boards */}
-        {!CURRENT_GAME && <KeepPageItem />}
-        {!CURRENT_GAME && <MovePageItem />}
+        {/* GT-60, GT-137: a game's or a ladder's board: its pages never move to Saved boards */}
+        {!OWN_BOARD && <KeepPageItem />}
+        {!OWN_BOARD && <MovePageItem />}
         <TldrawUiMenuItem
           id="game-boards"
-          label={"Game boards" as never}
+          label={"Game and ladder boards" as never}
           icon="external-link"
           onSelect={() => {
             addDialog({

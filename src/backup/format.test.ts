@@ -85,17 +85,17 @@ group("readBackup", () => {
 group("summary", () => {
   it("counts boards, pictures, maps and whiteboard pages", () => {
     const summary = summarize(backup());
-    expect(summary).toEqual({ boards: 2, maps: 1, pictures: 1, whiteboardPages: 1, gameBoards: 0 });
+    expect(summary).toEqual({ boards: 2, maps: 1, pictures: 1, whiteboardPages: 1, gameBoards: 0, ladderBoards: 0 });
     expect(describe(summary)).toBe("2 BoardKit boards, 1 background picture, 1 LinkKit map, 1 whiteboard page");
   });
 
   it("is zero for an empty browser", () => {
-    expect(summarize(backup({ localStorage: {}, indexedDB: [] }))).toEqual({ boards: 0, maps: 0, pictures: 0, whiteboardPages: 0, gameBoards: 0 });
+    expect(summarize(backup({ localStorage: {}, indexedDB: [] }))).toEqual({ boards: 0, maps: 0, pictures: 0, whiteboardPages: 0, gameBoards: 0, ladderBoards: 0 });
   });
 
   it("GT-61: counts game boards on their own; their pages are not the whiteboard's", () => {
-    const game = (id: string) => ({
-      name: `TLDRAW_DOCUMENT_v2gauntlet-game-${id}`,
+    const game = (id: string, kind = "game") => ({
+      name: `TLDRAW_DOCUMENT_v2gauntlet-${kind}-${id}`,
       version: 4,
       stores: [{ name: "records", keyPath: null, autoIncrement: false, indexes: [], records: [{ key: "page:1", value: { typeName: "page" } }, { key: "page:2", value: { typeName: "page" } }], skipped: [] }],
     });
@@ -103,6 +103,10 @@ group("summary", () => {
     const summary = summarize({ ...file, indexedDB: [...file.indexedDB, game("0022600123"), game("0022600124")] });
     expect(summary).toMatchObject({ whiteboardPages: 1, gameBoards: 2 });
     expect(describe(summary)).toBe("2 BoardKit boards, 1 background picture, 1 LinkKit map, 1 whiteboard page, 2 game boards");
+    // GT-137: a ladder's board the same
+    const more = summarize({ ...file, indexedDB: [...file.indexedDB, game("0022600123"), game("0b7c", "ladder")] });
+    expect(more).toMatchObject({ whiteboardPages: 1, gameBoards: 1, ladderBoards: 1 });
+    expect(describe(more)).toMatch(/1 game board, 1 ladder board$/);
   });
 });
 

@@ -44,6 +44,35 @@ export function linkedLadder(id: string, title: string): LadderIn {
   return { ...a, ladder: { ...a.ladder, url: `/bets?sel=rollover%3A${id}`, from, rows: [rung[0]!, leg, rung[1]!] } } as LadderIn;
 }
 
+/** GT-137: a ladder as bettracker answers it from its BT-245 on, with what its board shows. `rungs`: how each came out, "2 bets" for a dutch. */
+export function boardLadder(id: string, title: string, results: readonly ("won" | "lost" | "pending")[], more: Record<string, unknown> = {}): LadderIn {
+  const n = results.length;
+  const a = ladder(id, title, n, `${id}-${title}-${results.join()}-${JSON.stringify(more)}`);
+  const dead = results.at(-1) === "lost";
+  const notes = (kind: string, of: string, pre = "") => ({ of: { kind, id: of }, pre: { text: pre, stamp: `s-${pre}` }, post: { text: "", stamp: "s-" } });
+  const day = (i: number) => `2026-12-${String(20 + i).padStart(2, "0")}`;
+  const pill = (r: string) => ({ label: r === "won" ? "Lives" : r === "lost" ? "Lost" : "Pending", tone: r === "won" ? "win" : r === "lost" ? "loss" : "pending" });
+  const rungs = results.map((r, i) => {
+    const text = `${title} rung ${i + 1}`;
+    return { number: i + 1, text, result: r, pill: pill(r), day: day(i), odds: "1.90", stake: `R$ ${10 * (i + 1)},00`, money: "real", bets: [{ id: `${id}-b${i + 1}`, text, day: day(i), odds: "1.90", stake: `R$ ${10 * (i + 1)},00`, result: r, pill: pill(r), notes: notes("bet", `${id}-b${i + 1}`) }], legs: [{ bet: `${id}-b${i + 1}`, text, game: "Knicks @ Cavaliers", gameIds: ["0022600430"], day: day(i), result: r, odds: "1.90" }] };
+  });
+  return {
+    ...a,
+    ladder: {
+      ...a.ladder,
+      pill: dead ? { label: "Dead", tone: "loss" } : { label: "Alive R$ 40,00", tone: "alive" },
+      status: { state: dead ? "dead" : "alive", label: dead ? "Dead" : "Alive R$ 40,00", games: [] },
+      bars: [{ bar: { kind: "money" }, text: "R$ 40,00 of R$ 200,00 · 20%" }],
+      from: { name: "AD or Trae dutch", how: "both won", url: "/bets?sel=dutch%3Aad" },
+      rungs,
+      planned: [],
+      skipped: [],
+      ...(dead ? { over: true, day: day(n - 1) } : {}),
+      ...more,
+    },
+  } as unknown as LadderIn;
+}
+
 /** GT-105: a day's planned picks as bettracker answers them: "Pick 1..n", one per state. */
 export function planned(date: string, states: ("waiting" | "placed" | "skipped" | "not-placed")[]) {
   const label = { waiting: "Planned", placed: "Placed", skipped: "Skipped", "not-placed": "Not placed" };

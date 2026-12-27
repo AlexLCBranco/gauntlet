@@ -260,6 +260,12 @@ function useBarRoom(moreButton: React.RefObject<HTMLButtonElement | null>): { ro
  */
 export function Toolbar() {
   const editor = useEditor();
+  // GT-137: a finished ladder's board, only looked at: nothing to draw with
+  return useValue("only looking", () => editor.getIsReadonly(), [editor]) ? null : <Tools />;
+}
+
+function Tools() {
+  const editor = useEditor();
   const tools = useTools();
   const layout = useValue(toolbarLayout);
   const [open, setOpen] = useState(false);

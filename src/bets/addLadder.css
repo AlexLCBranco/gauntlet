@@ -14,6 +14,30 @@
   overflow-wrap: anywhere;
   cursor: pointer;
 }
+/* GT-137: a ladder's line, and "Board" at its end */
+.gl-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.gl-row .gl-item {
+  flex: 1;
+  min-width: 0;
+}
+.gl-board {
+  flex: none;
+  padding: 2px 8px;
+  border: 1px solid #44444f;
+  border-radius: 5px;
+  background: transparent;
+  color: #a8a5ff;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.gl-board:hover {
+  border-color: #a8a5ff;
+}
 .gl-item[data-lit] {
   background: #2e2d39;
   box-shadow: inset 0 0 0 1px #a8a5ff;
@@ -47,7 +71,7 @@
   width: 100%;
   box-sizing: border-box;
 }
-.gl-search ~ .gl-item {
+.gl-search ~ .gl-row .gl-item {
   scroll-margin-top: 40px;
 }
 .gl-note {

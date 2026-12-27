@@ -522,7 +522,7 @@ function GamesSide({ onClose }: { onClose: () => void }) {
           ✕
         </button>
       </div>
-      <GameBoardList />
+      <GameBoardList saved />
     </aside>
   );
 }

@@ -7,6 +7,7 @@ import { DayButton } from "./DayButton";
 import { dayHeads, realDayOf, shortDay, shortDayNoYear } from "./pageDay";
 import { daysOfPages } from "./pageDayLive";
 import { CURRENT_GAME } from "../games/gameBoards";
+import { OWN_BOARD, OWN_LADDER } from "../games/ownBoard";
 import { AddPageList, RenameToMenu } from "../games/AddPageList";
 import { nextPage, previousPage } from "./sheet";
 import "./pages.css";
@@ -35,6 +36,8 @@ export function goNext(editor: Editor, create = true) {
 
 /** A new empty page after the last one, and on to it. */
 export function addPage(editor: Editor) {
+  // GT-137: a finished ladder's board, only looked at
+  if (editor.getIsReadonly()) return;
   const id = PageRecordType.createId();
   editor.markHistoryStoppingPoint("new page");
   editor.createPage({ id, name: freshName(editor) });
@@ -138,9 +141,10 @@ export function PageArrows() {
     [editor],
   );
 
+  const looking = useValue("only looking", () => editor.getIsReadonly(), [editor]);
   // GT-117: the day a new page would be for (null: this page has none), and the days the page list writes over its rows
-  const day = useValue("day for a new page", () => (CURRENT_GAME ? null : realDayOf(daysOfPages(editor), editor.getCurrentPageId())), [editor]);
-  const heads = useValue("days in the page list", () => (CURRENT_GAME ? "" : headsCss(daysOfPages(editor))), [editor]);
+  const day = useValue("day for a new page", () => (OWN_BOARD ? null : realDayOf(daysOfPages(editor), editor.getCurrentPageId())), [editor]);
+  const heads = useValue("days in the page list", () => (OWN_BOARD ? "" : headsCss(daysOfPages(editor))), [editor]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -171,8 +175,8 @@ export function PageArrows() {
       {/* The one save status (src/backup/SaveStatus.tsx): here, so it covers
           nothing more of the page's edge. */}
       <SaveStatus />
-      {/* GT-43: the page's day; a click changes it. A game board's day is its game's, in the strip on top (GT-60). */}
-      {!CURRENT_GAME && <DayButton />}
+      {/* GT-43: the page's day; a click changes it. A game board's day is its game's, in the strip on top (GT-60); a ladder board has none (GT-137). */}
+      {!OWN_BOARD && <DayButton />}
       <button
         type="button"
         aria-label="Previous page"
@@ -192,6 +196,7 @@ export function PageArrows() {
       <button
         type="button"
         aria-label="Next page"
+        disabled={looking && index + 1 >= count}
         title={index + 1 < count ? "Next page (→ or PageDown)" : "Next page: makes a new one (PageDown)"}
         onPointerDown={keepFocus}
         onClick={click(() => goNext(editor))}
@@ -211,6 +216,11 @@ export function PageArrows() {
           <AddPageList go={(id) => go(editor, id)} addBlank={() => addPage(editor)} keepFocus={keepFocus} />
           <RenameToMenu go={(id) => go(editor, id)} />
         </>
+      )}
+      {OWN_LADDER && !looking && (
+        <button type="button" className="gauntlet-pages__add" data-testid="add-page" title="Make a new page on this ladder's board" onPointerDown={keepFocus} onClick={click(() => addPage(editor))}>
+          + Add a page
+        </button>
       )}
     </div>
   );

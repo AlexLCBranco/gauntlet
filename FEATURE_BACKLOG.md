@@ -28,21 +28,6 @@ Blocked: it could not be made to happen (2026-12-27). Every team's name opened t
 **Tests:** e2e: hover the name on a Slate card and in the game bar: the seven-game row shows; same on a scaled widget.
 **Estimate:** build ~30 min · suite ~5 min
 
-### GT-137 — Ladder board: a board for one ladder
-**In short:** Every ladder can have its own board: a bar with the ladder on top and pages under it, open from the Ladder widget or from bettracker.
-**Batch:** D
-**Unblocked (2026-12-27):** bettracker BT-245 shipped (v0.298.0)
-**Why (owner, 2026-12-26, in Claude chat):** "THERE SHOULD BE AN OPTION OF CREATING A LADDER BOARD ON THE GAUNTLET AND ALL THAT GOES WITH THAT LETS PLAN THIS OUT THERES AN INSANE AMOUNT OF BRANCHES HERE". Shape proposed in chat and not objected to; he added "every rung starts a new page too" (GT-138) and "ill come up with more shit once this feature is live".
-**What:**
-1. One board per ladder, built on the game boards' machinery (GT-60, GT-61): its own pages, its own backup, listed with the game boards.
-2. A fixed bar on top (72 px, like GT-72): the ladder's name, "Alive H$ …" (GT-136's words), the rung it is on, the goal if it has one, "Started from: …" as a link, and links to bettracker's Ladders page and to this ladder's bets.
-3. It opens from: a "Board" button on the Ladder widget, the widget's right-click menu, the ladder picker (GT-79), and bettracker's Board button (BT-245: define the address here, `?ladder=<id>` or as the game boards do).
-4. The ladder lives across days: its board is not tied to a day. It stays with the open boards until the ladder is dead or taken, then moves to Saved boards (GT-43 on) under its last day, and still opens from bettracker's button, read-only first like any saved board.
-5. No "Board" button inside the ladder's own board (GT-73's rule).
-6. Speed: reads bettracker once on open and on ⟳, like the widget; nothing polls.
-**Tests:** e2e with a saved ladder answer: open from the widget and from the address; the bar's words; a dead ladder's board is found in Saved boards; the main whiteboard is untouched.
-**Estimate:** build ~120 min · suite ~5 min
-
 ### GT-138 — Ladder board: page 1 filled in, and a page per rung by itself
 **In short:** A ladder board's first page comes filled with the ladder, and every new rung makes its own page.
 **Batch:** D

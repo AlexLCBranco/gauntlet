@@ -575,6 +575,89 @@
   border-color: #e6e8ec;
 }
 
+/* GT-137: a ladder's bar: how it stands, its goal and what started it, in three lines; then its links at the end */
+.gs-ladder-bar .gs-game-title {
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gs-ladder-facts {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  padding: 0 14px;
+  border-left: 1px solid #2a2f3a;
+  color: #9aa3b2;
+  white-space: nowrap;
+}
+.gs-ladder-facts p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.gs-ladder-facts span {
+  color: #e6e8ec;
+}
+.gs-ladder-facts .gs-ladder-trouble {
+  color: #f0c95a;
+}
+.gs-ladder-facts button,
+.gs-ladder-looking button {
+  padding: 1px 7px;
+  border: 1px solid #3a4150;
+  border-radius: 4px;
+  background: #1f232c;
+  color: #e6e8ec;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.gs-ladder-facts button:hover:enabled,
+.gs-ladder-looking button:hover {
+  border-color: #e6e8ec;
+}
+.gs-ladder-facts button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.gs-ladder-pill {
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: #2a2f3a;
+  color: #e6e8ec;
+  font-weight: 600;
+}
+.gs-ladder-pill[data-tone="alive"] {
+  background: #17305c;
+  color: #60a5fa;
+}
+.gs-ladder-pill[data-tone="win"] {
+  background: #14391f;
+  color: #4ade80;
+}
+.gs-ladder-pill[data-tone="loss"] {
+  background: #471a1a;
+  color: #f87171;
+}
+.gs-ladder-looking {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  color: #f0c890;
+  white-space: nowrap;
+}
+.gs-list-title {
+  margin: 12px 4px 2px;
+  color: #9aa3b2;
+  font-size: 13px;
+  font-weight: 600;
+}
+
 /* GT-61: the list of game boards (main menu dialog, Saved boards). */
 .gs-list {
   font: 14px/1.4 system-ui, sans-serif;

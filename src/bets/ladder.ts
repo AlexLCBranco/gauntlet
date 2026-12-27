@@ -12,6 +12,53 @@ export interface LadderAnswer {
   readonly stamp: string;
 }
 
+/** How a ladder ended, in bettracker's words ("Dead", "Cashed H$ 850,00"); "" while it is played. */
+export type Ending = string;
+
+/** GT-137: what the bar on top of a ladder's board says. */
+export interface LadderFacts {
+  readonly name: string;
+  readonly picks: string;
+  readonly pill: { readonly label: string; readonly tone: string };
+  /** "On rung 4". */
+  readonly rung: string;
+  /** "H$ 5.320,00 of H$ 20.000,00 · 26%", one per goal. */
+  readonly goals: readonly string[];
+  /** The bet that started it. */
+  readonly from?: { readonly name: string; readonly how: string; readonly url: string };
+  /** The ladder in bettracker. */
+  readonly url: string;
+  /** The day of its last bet; "" = none yet. */
+  readonly day: string;
+  readonly ending: Ending;
+}
+
+/** A page of bettracker on this site. */
+const betsPath = (v: unknown): string => (typeof v === "string" && /^\/bets(?=[/?]|$)/.test(v) ? v : "");
+
+export function ladderFacts(a: LadderAnswer): LadderFacts {
+  const l = a.ladder as unknown as Record<string, unknown>;
+  const text = (v: unknown) => (typeof v === "string" ? v : "");
+  const list = (v: unknown) => (Array.isArray(v) ? v.filter(isObj) : []);
+  const [pill, status, from] = [l.pill, l.status, l.from].map((v) => (isObj(v) ? v : {})) as [Record<string, unknown>, Record<string, unknown>, Record<string, unknown>];
+  const rungs = list(l.rungs);
+  const last = rungs.at(-1);
+  const over = ["dead", "cashed", "over"].includes(text(status.state));
+  const n = rungs.length;
+  const label = text(pill.label);
+  return {
+    name: text(l.title) || "Ladder",
+    picks: text(l.picks),
+    pill: { label, tone: text(pill.tone) },
+    rung: !last ? "No bet yet" : over ? `Ended on rung ${n}` : last.result === "pending" ? `On rung ${n}` : `Rung ${n} won, rung ${n + 1} is next`,
+    goals: list(l.bars).map((b) => text(b.text)).filter(Boolean),
+    ...(betsPath(from.url) ? { from: { name: text(from.name), how: text(from.how), url: betsPath(from.url) } } : {}),
+    url: betsPath(l.url),
+    day: text(last?.day),
+    ending: over ? label || "Finished" : "",
+  };
+}
+
 /** An open ladder in the list to pick from. */
 export interface OpenLadder {
   readonly id: string;

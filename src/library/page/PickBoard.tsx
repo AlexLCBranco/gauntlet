@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 
 import { gameAddress, gameLabel, type ListedGame } from "../../games/gameBoards";
-import { useGameBoards } from "../../games/GameBoardList";
+import { LadderLink, useGameBoards, useLadderBoards } from "../../games/GameBoardList";
+import { listedOn } from "../../games/ladderBoards";
 import { dayAndMonth, shortDay } from "../flip";
 import { listedDay, type ListedBoard } from "../list";
 import { WEEK, monthDays, monthList, monthName } from "../month";
@@ -26,7 +27,8 @@ export function PickBoard({ boards, month, setMonth, open, seen }: { boards: rea
     document.title = "Saved boards — Gauntlet";
   }, []);
   const today = todayIso();
-  const months = useMemo(() => monthList(boards.map((b) => listedDay(b)), today), [boards, today]);
+  const over = useLadderBoards().over;
+  const months = useMemo(() => monthList([...boards.map((b) => listedDay(b)), ...over.map(listedOn)], today), [boards, over, today]);
   const at = months.indexOf(month);
   const older = months[at + 1];
   const newer = months[at - 1];
@@ -39,6 +41,8 @@ export function PickBoard({ boards, month, setMonth, open, seen }: { boards: rea
   const byDay = useMemo(() => group(boards, (b) => listedDay(b)), [boards]);
   const games = useGameBoards();
   const gamesByDay = useMemo(() => group(games, (g) => g.day ?? ""), [games]);
+  // GT-137: a finished ladder's board is under the day of its last bet, also on a day with no board of its own
+  const laddersByDay = useMemo(() => group(over, listedOn), [over]);
 
   /** The day whose whole list of game boards is open. */
   const [allGames, setAllGames] = useState<string | null>(null);
@@ -57,8 +61,8 @@ export function PickBoard({ boards, month, setMonth, open, seen }: { boards: rea
 
   const days = monthDays(month);
   const weeks = Array.from({ length: Math.ceil(days.length / 7) }, (_, i) => days.slice(i * 7, i * 7 + 7));
-  const rows = weeks.map((w) => (w.some((d) => byDay.has(d)) ? "minmax(0, var(--lib-tile-h))" : "34px")).join(" ");
-  const empty = !days.some((d) => byDay.has(d));
+  const rows = weeks.map((w) => (w.some((d) => byDay.has(d)) ? "minmax(0, var(--lib-tile-h))" : w.some((d) => laddersByDay.has(d)) ? "52px" : "34px")).join(" ");
+  const empty = !days.some((d) => byDay.has(d) || laddersByDay.has(d));
 
   return (
     <main className="lib-all" data-testid="pick-board" data-month={month}>
@@ -126,10 +130,19 @@ export function PickBoard({ boards, month, setMonth, open, seen }: { boards: rea
               {d === today && <small>Today</small>}
             </span>
           );
+          const ended = laddersByDay.get(d) ?? [];
+          const ladderLinks = ended.length > 0 && (
+            <div className="lib-tile-games lib-tile-ladders" data-testid="day-ladder-boards" data-day={d}>
+              {ended.map((l) => (
+                <LadderLink key={l.id} ladder={l} />
+              ))}
+            </div>
+          );
           if (!here)
             return (
-              <div key={d} className="lib-tile lib-tile--empty" data-testid="pick-tile" data-day={d} data-today={d === today || undefined}>
+              <div key={d} className={ladderLinks ? "lib-tile lib-tile--ladders" : "lib-tile lib-tile--empty"} data-testid="pick-tile" data-day={d} data-today={d === today || undefined}>
                 {number}
+                {ladderLinks}
               </div>
             );
           const night = gamesByDay.get(d) ?? [];
@@ -167,6 +180,7 @@ export function PickBoard({ boards, month, setMonth, open, seen }: { boards: rea
                   )}
                 </div>
               )}
+              {ladderLinks}
               {allGames === d && (
                 <div className="lib-tile-all" data-testid="pick-all-games">
                   {night.map((g) => (

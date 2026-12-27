@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-27
+- GT-137 — Ladder board: a board for one ladder
+  Every ladder can have its own board: "Board" on the Ladder widget, in its right-click menu, in the list of ladders and in bettracker opens it, with a bar on top that says how the ladder stands. Once the ladder is over its board is in Saved boards, under the day of its last bet, and opens to look at first.
 - GT-136 — Ladder widget: no title line, and "Alive" with the money
   The Ladder widget starts with the ladder itself (its refresh mark is in the corner of the card) and says "Alive" with the money in blue; on a game, a ladder says "Alive" while its bet there is still open and "Lives" in green once that bet won.
 - GT-135 — "Your bets" on a game: the picks you planned show too
