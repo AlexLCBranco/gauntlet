@@ -204,10 +204,10 @@ as covered by GT-139.
 **What:**
 1. Today (seen in the code): his statuses are kept per player and day in the browser (`src/rosters/marks.ts`, key `gauntlet:player-marks`), outside the whiteboard's undo. The only way back is one player at a time: the player's menu → "Back to the list's". There is no way to undo all of them.
 2. Ctrl+Z right after a status change (or a "Why…" note) in a Rosters or Injuries widget puts that one change back, and Ctrl+Y redoes it, in step with the whiteboard's own undo order. A toast after each change: "Marked Mathurin Out · Undo".
-3. In the widget's "⋯" menu: "Undo my changes (3)", shown only while a player of these two teams has a status of his on that day. It clears all of them for both teams on that day in one step, and that step is undoable too. The count is the number of players with a yellow dot.
-4. It clears statuses and their notes only. Hidden players (`src/rosters/hidden.ts`) are not touched: they have their own "show" control.
+3. In the widget's "⋯" menu: "Undo my changes (5)", shown only while something in this widget was set by hand. It puts back EVERYTHING he did by hand in it, in one step (owner, 2026-12-26: "undo all should undo everything i did manually"): every status and "Why…" note of both teams on that day, every player he hid (they show again), and anything else the widget lets him set by hand (the "Stats without…" ticks, a changed order or size of its lists, if it has them: look for every hand-set value the widget keeps and include it). The count is the number of things it will put back. The step is undoable (Ctrl+Z brings all of it back).
+4. Hidden players are kept per team for every board (`src/rosters/hidden.ts`; his rule of 2026-12-21: hidden stays hidden on the team's next boards). So the menu line says what it reaches before he clicks: its hover lists "3 statuses · 2 hidden players (they come back on every board of these teams)". The widget itself is not moved, resized or deleted by it.
 5. The Injuries widget of the same day follows by itself (same store, GT-86).
-**Tests:** unit: clear both teams' marks for a day, other teams and days untouched; undo puts them back. e2e: mark a player Out, Ctrl+Z → back to the list's status; mark three, "Undo my changes (3)" → no yellow dots.
+**Tests:** unit: clear both teams' marks for a day, other teams and days untouched; undo puts them back. e2e: mark a player Out, Ctrl+Z → back to the list's status; mark three and hide two, "Undo my changes (5)" → no yellow dots and the two are back; Ctrl+Z → all five are as he set them.
 **Estimate:** build ~60 min · suite ~4 min
 
 ### GT-142 — Ladder board: a link to the ladder's SelfChat talk
