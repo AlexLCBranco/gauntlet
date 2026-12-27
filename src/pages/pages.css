@@ -121,3 +121,42 @@
 }
 .gauntlet-pages__day-pick label { display: flex; flex-direction: column; gap: 6px; }
 .gauntlet-pages__day-pick input { color-scheme: dark; padding: 4px 6px; border: 1px solid #44444c; border-radius: 6px; background: #1b1b20; color: #e3e3e8; font: inherit; }
+
+/* GT-130: the names "+ Add a page" offers on a game board, above the button; and "Rename to…" in a page's menu. */
+.gauntlet-pages__names-box { position: relative; }
+.gauntlet-pages__names-box > button { height: 30px; border: 0; border-radius: 8px; background: transparent; color: inherit; padding: 0 10px; font: inherit; white-space: nowrap; cursor: pointer; }
+.gauntlet-pages__names-box > button:hover { background: #33333b; }
+.gauntlet-pages__names {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  border-radius: 10px;
+  background: #232329;
+  box-shadow: 0 2px 12px rgb(0 0 0 / 0.45);
+  white-space: nowrap;
+}
+.gauntlet-pages__names button {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.gauntlet-pages__names button:hover:not(:disabled) { background: #33333b; }
+.gauntlet-pages__names button:disabled { opacity: 0.4; cursor: default; }
+.gauntlet-pages__names small { color: #a0a0aa; font-size: 12px; }
+.gauntlet-pages__names button[data-used] small { color: #8fc1ff; }
+.gauntlet-rename { border-top: 1px solid var(--tl-color-divider); }
+.gauntlet-rename p { margin: 0; padding: 8px 12px 2px; color: var(--tl-color-text-3); font-size: 12px; }
+.gauntlet-rename button:disabled { opacity: 0.5; }

@@ -439,6 +439,7 @@ test("GT-107: page 2 dragged above page 1 is page 1; kept by a reload, undone in
   const draw = (w: number) => page.evaluate((w) => void (window as any).editor.createShape({ type: "geo", x: 300, y: 300, props: { w, h: 60 } }), w);
   await draw(101);
   await page.getByTestId("add-page").click();
+  await page.getByTestId("add-page-list").getByRole("menuitem", { name: "Blank page" }).click();
   await draw(102);
   expect(await order(page)).toEqual(["Page 1: 101", "Page 2: 102"]);
 

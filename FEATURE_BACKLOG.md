@@ -16,20 +16,6 @@ Dropped, never built, IDs not to be reused: GT-65 (2026-12-16, the "GAME Spurs @
 
 ## Ready
 
-### GT-130 — Game board: named pages (Pregame, 1H live, Halftime, 3Q live, 4Q, 4Q live)
-**In short:** Adding a page on a game board offers the names you use, so you can find where each part of the game starts.
-**Batch:** B
-**Why (owner, 2026-12-26, in Claude chat):** he had made a page by hand named "halftime": "high key forgot to press the halftime page button is it possible to set it later or change it to regular pages how does it work is there a 4q page"; then "initially i just need the name to facilitate finding where everything starts so pregame - 1h live - halftime - 3q live - 4q - 4q live somethinbg among those lines as presets if i actually create a page".
-**Read in the code (Claude chat, 2026-12-26):** `src/games/HalftimeButton.tsx`: the button makes a new page with `meta.halftime`; a page named by hand is a plain page; no way to mark one later; no 4Q page.
-**What:**
-1. On a game board, "+ Add a page" opens a short list: Pregame, 1H live, Halftime, 3Q live, 4Q, 4Q live, and "Blank page". One click makes the page with that name and goes to it. A name already used on this board is shown as used and a click goes to that page.
-2. The same list is in a page's menu as "Rename to…", so a page made earlier can take one of the names.
-3. The "Halftime page" button is folded into the list (Claude chat's choice, he did not answer): the "Halftime" entry makes what the button makes today (the lines list, this game's bets, the links, GT-91). A page renamed to "Halftime" is only renamed; its menu gets "Add the halftime widgets" for the rest.
-4. Pages keep the order they were made in; nothing is sorted by name.
-5. Only on game boards. The main whiteboard's "+ Add a page" is unchanged.
-**Tests:** e2e: each name makes its page; a used name goes to its page; Halftime makes the widgets; rename an old page; the main whiteboard has no list.
-**Estimate:** build ~45 min · suite ~5 min
-
 ### GT-131 — Game board bar: the season series as full squares, always there
 **In short:** The game bar shows every meeting of the two teams as the detailed squares, on screen all the time and clickable.
 **Batch:** B

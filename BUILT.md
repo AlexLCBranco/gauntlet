@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-27
+- GT-130 — Game board: named pages (Pregame, 1H live, Halftime, 3Q live, 4Q, 4Q live)
+  On a game board "+ Add a page" opens a short list of names (Pregame, 1H live, Halftime, 3Q live, 4Q, 4Q live, or a blank page); a name you have already takes you to its page, and a page's menu can give it one of the names. Halftime makes what the "Halftime page" button made; that button is gone.
 - GT-129 — Text box: change the look of some lines only
   While some lines of a text are picked, the colours and font sizes in the panel on the left change only those lines (the panel says "of the picked words"); before, they changed the whole box.
 - GT-128 — Resizing a text box near the page's edge

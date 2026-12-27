@@ -6,13 +6,18 @@ import { DAY, feed, GAME, GAME_DB, openGameBoard } from "./rostersStandIn";
 import { expect, test, type Locator, type Page } from "./test";
 
 /**
- * GT-91: "Halftime page" on a game's board (Knicks @ Cavaliers, 21 Dec 2026): one page with the halftime lines, this
+ * GT-91: the "Halftime" page (GT-130: in the list "+ Add a page" opens) on a game's board (Knicks @ Cavaliers, 21 Dec 2026): one page with the halftime lines, this
  * game's bets and two links, made once. bettracker, Hoop Rotations and ESPN are stand-ins; the links are caught.
  */
 test.use({ viewport: { width: 1600, height: 1000 }, timezoneId: "America/Sao_Paulo" });
 
 const LINKS = ["https://hoopsjunkie.io/games/2026-12-21/nyk-vs-cle", `https://www.nba.com/game/nyk-vs-cle-${GAME}/box-score`];
-const button = (page: Page) => page.getByTestId("halftime-page");
+const button = (page: Page) => page.getByTestId("add-page");
+const entry = (page: Page) => page.getByTestId("add-page-list").locator('[data-name="Halftime"]');
+async function halftime(page: Page) {
+  await button(page).click();
+  await entry(page).click();
+}
 const linesBox = (page: Page) => page.getByTestId("lines-widget");
 const bets = (page: Page) => page.getByTestId("bets-widget");
 const link = (page: Page, i: number) => page.locator(`.tl-shape a[href="${LINKS[i]}"]`);
@@ -33,7 +38,10 @@ async function open(page: Page) {
   const s = await standIn(page, { [DAY]: day() });
   // halftime: 22:40 in São Paulo
   await openGameBoard(page, new Date("2026-12-22T01:40:00Z"));
-  await expect(button(page)).toBeEnabled({ timeout: 30_000 });
+  await button(page).click();
+  await expect(entry(page)).toBeEnabled({ timeout: 30_000 });
+  await page.keyboard.press("Escape");
+  await expect(entry(page)).toHaveCount(0);
   return s;
 }
 
@@ -57,9 +65,7 @@ async function stacked(page: Page) {
 
 test("GT-91: the button makes the page with the lines, the bets and the links, the cursor in the first line; a second press goes to it", async ({ page }) => {
   await open(page);
-  const [add, half] = [await box(page.getByTestId("add-page")), await box(button(page))];
-  expect([Math.abs(half.y - add.y) < 1, half.x >= add.x + add.width, half.x - add.x - add.width < 10]).toEqual([true, true, true]);
-  await button(page).click();
+  await halftime(page);
   await expect(page.getByTestId("lines-type-text")).toBeFocused({ timeout: 20_000 });
   expect(await pages(page)).toEqual(["Page 1", "Halftime"]);
   await expect(page.getByTestId("page-position")).toContainText("2 / 2");
@@ -101,7 +107,7 @@ test("GT-91: the button makes the page with the lines, the bets and the links, t
   // from another page the button goes to it: never a second one, nor the typing again
   await page.keyboard.press("Escape");
   await page.evaluate(() => void (window as any).editor.setCurrentPage((window as any).editor.getPages()[0].id));
-  await button(page).click();
+  await halftime(page);
   await expect(page.getByTestId("page-position")).toContainText("2 / 2");
   expect(await pages(page)).toEqual(["Page 1", "Halftime"]);
   await expect(page.getByTestId("lines-type-text")).toHaveCount(0);
@@ -109,13 +115,13 @@ test("GT-91: the button makes the page with the lines, the bets and the links, t
   await page.reload();
   await expect(page.getByTestId("lines-text")).toHaveCount(3, { timeout: 20_000 });
   await expect(page.getByTestId("lines-type-text")).toHaveCount(0);
-  await button(page).click();
+  await halftime(page);
   expect(await pages(page)).toEqual(["Page 1", "Halftime"]);
 });
 
 test("GT-91: a thing moved out of the column stays where it was put; one undo takes the page back; the page is in the backup", async ({ page }) => {
   await open(page);
-  await button(page).click();
+  await halftime(page);
   await expect(page.getByTestId("lines-type-text")).toBeFocused({ timeout: 20_000 });
   await expect(bets(page).getByTestId("bet-pre")).toHaveCount(2, { timeout: 20_000 });
   await stacked(page);
@@ -123,7 +129,7 @@ test("GT-91: a thing moved out of the column stays where it was put; one undo ta
   await page.evaluate(() => void (window as any).editor.undo());
   await expect.poll(() => pages(page)).toEqual(["Page 1"]);
 
-  await button(page).click();
+  await halftime(page);
   await expect(page.getByTestId("lines-type-text")).toBeFocused({ timeout: 20_000 });
   await expect(bets(page).getByTestId("bet-pre")).toHaveCount(2, { timeout: 20_000 });
   await stacked(page);

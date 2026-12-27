@@ -7,7 +7,7 @@ import { DayButton } from "./DayButton";
 import { dayHeads, realDayOf, shortDay, shortDayNoYear } from "./pageDay";
 import { daysOfPages } from "./pageDayLive";
 import { CURRENT_GAME } from "../games/gameBoards";
-import { HalftimeButton } from "../games/HalftimeButton";
+import { AddPageList, RenameToMenu } from "../games/AddPageList";
 import { nextPage, previousPage } from "./sheet";
 import "./pages.css";
 
@@ -205,14 +205,13 @@ export function PageArrows() {
         </button>
       )}
       {heads && <style>{heads}</style>}
-      {/* GT-73: on a game's board, a button that says it (the whiteboard's own days have their pages) */}
+      {/* GT-73: on a game's board, a button that says it (the whiteboard's own days have their pages). GT-130: it offers names. */}
       {CURRENT_GAME && (
-        <button type="button" className="gauntlet-pages__add" data-testid="add-page" title="Make a new empty page for this game" onPointerDown={keepFocus} onClick={click(() => addPage(editor))}>
-          + Add a page
-        </button>
+        <>
+          <AddPageList go={(id) => go(editor, id)} addBlank={() => addPage(editor)} keepFocus={keepFocus} />
+          <RenameToMenu go={(id) => go(editor, id)} />
+        </>
       )}
-      {/* GT-91 */}
-      {CURRENT_GAME && <HalftimeButton go={(id) => go(editor, id)} keepFocus={keepFocus} />}
     </div>
   );
 }

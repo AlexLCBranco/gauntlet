@@ -159,11 +159,13 @@ test("GT-73: ☰ and the toolbar share their top and height; Add a page makes on
   const add = page.getByTestId("add-page");
   await expect(add).toHaveText("+ Add a page");
   await add.click();
+  await page.getByTestId("add-page-list").getByRole("menuitem", { name: "Blank page" }).click();
   await expect(page.getByTestId("page-position")).toContainText("2 / 2");
   await page.getByRole("button", { name: "Previous page" }).click();
   await expect(page.getByTestId("page-position")).toContainText("1 / 2");
   // from the first page too: the new one goes last
   await add.click();
+  await page.getByTestId("add-page-list").getByRole("menuitem", { name: "Blank page" }).click();
   await expect(page.getByTestId("page-position")).toContainText("3 / 3");
   // the whiteboard itself has no such button
   await page.goto("/");
