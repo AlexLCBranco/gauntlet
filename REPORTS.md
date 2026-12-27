@@ -3,6 +3,18 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-27 — Batch F: GT-141
+
+- Built: GT-141. Ctrl+Z puts back a status or a "Why…" you set by mistake in a Rosters or Injuries widget, and Ctrl+Y does it again, in order with everything else on the page. A note at the top says "Marked Brunson Playing" with an "Undo". A "Why…" is one step, however many letters you typed.
+- "Undo my changes (5)" is in the "⋯" menu of the Rosters widget, only while something in it was set by hand. It puts back every status, every "Why…" and every hidden player of both teams, in one step. Pointing at it says what it reaches. Ctrl+Z brings it all back.
+- Choices to know: a "Why…" counts as one thing of its own in the number. Small / Full is not put back, because that would change the size of the widget. The "Stats without…" ticks are not kept by the widget, so there is nothing to put back.
+- Question for the owner: hiding or showing ONE player is still not a Ctrl+Z step (the spec only asks it for statuses and "Why…"), so Ctrl+Z after a wrong "Hide" undoes the thing before it. Should "Hide" and "Show" be undone with Ctrl+Z too?
+- One older test changed: in the Angle test, Ctrl+Z after a click on a status now takes back that status first, as asked.
+- Full check (51 min): NOT passed, 16 of 801 failed. Known before (12): bets 40, edges 211 and 229, savedboards 158, slate 995, slatehover 525, slatepin 64, slateseries 39, sportslate 236, stripscores 59, perf 63 and 429. New (4), all pass when run alone: flip 68, and three over their speed limits (sportslatehover 132, perf 266 and 594).
+- Went wrong on the way: those 4 were run again for 2 minutes while the full check of rotationkit was running, which should have been waited for. If a speed test failed there around that time, that may be why.
+- Batch F is finished. Waiting: H (GT-143; GT-144 waits for bettracker BT-278), I (GT-145), G (GT-142 waits for bettracker BT-263 and selfchat SC-60), C (GT-133 waits for your answer).
+- Ideas added: none. Nothing to test by hand.
+
 ## 2026-12-27 — Batch E: GT-139, GT-140
 
 - Built: GT-139. The page list has one group per day, the oldest day on top. A day with one page is one line. A day with more has "Page 1", "Page 2", "Page 3" under it. A page whose Slate or Bets shows another day goes to that day by itself, and Ctrl+Z brings it back. "Move up", "Move down" and dragging only work inside a day (the first page of a day has no "Move up", the last no "Move down"). A name you typed stays with its page. Your whiteboard is put in this order the first time it opens.
