@@ -372,11 +372,6 @@
   width: 14px;
   height: 14px;
 }
-@media (max-width: 1800px) {
-  .gs-bar-series .ck-series-sq {
-    width: 84px;
-  }
-}
 /* a game that has a board: the Slate's small Board mark, top right */
 .gs-bar-series .ck-series-sq:has(> a[href^="/?game="])::after {
   content: "";
@@ -407,6 +402,23 @@
 }
 .gs-bar-series > button:hover {
   background: #1f232c;
+}
+/* a smaller window: closer together, so the links at the bar's end stay on screen (1600 px) */
+@media (max-width: 1800px) {
+  .gs-bar-series.ck-root {
+    gap: 2px;
+    padding: 0 4px;
+  }
+  .gs-bar-series .ck-series-row {
+    gap: 3px;
+  }
+  .gs-bar-series .ck-series-sq {
+    width: 78px;
+  }
+  .gs-bar-series .ck-series-match {
+    gap: 2px;
+    font-size: 10px;
+  }
 }
 
 /* GT-95: the season series' box on the board (GameSeries.tsx): over the drawings, under the menus. */

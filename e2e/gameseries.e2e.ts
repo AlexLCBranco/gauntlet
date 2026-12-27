@@ -48,6 +48,8 @@ test("GT-131: the bar shows the squares of every game, whole, at 72 px, without 
   for (const p of parts) expect(p[2]! >= 0 && p[3]! <= 72 && p[1]! <= 1900).toBe(true);
   for (const width of [1600, 1900]) {
     await page.setViewportSize({ width, height: 950 });
+    // the last link of the bar is on screen
+    expect(await page.getByTestId("game-bar-selfchat").evaluate((el) => el.getBoundingClientRect().right)).toBeLessThanOrEqual(width);
     expect(
       await squares(page).evaluateAll((els) =>
         els.every((el) => {
