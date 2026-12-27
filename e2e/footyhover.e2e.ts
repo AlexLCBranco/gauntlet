@@ -195,7 +195,7 @@ for (const sports of KINDS) {
     expect(u.pathname).toBe("/football/");
     expect(u.searchParams.get("view")).toBe("cal");
     expect(u.searchParams.get("team")).toBeTruthy();
-    expect(u.searchParams.get("on")).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(u.searchParams.get("day")).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     await team.close();
 
     const [g] = await Promise.all([context.waitForEvent("page", NEW_TAB), target(page, ".fk-ext").click()]);
