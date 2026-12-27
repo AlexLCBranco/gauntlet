@@ -47,7 +47,7 @@ Hard limit: 100 lines (PROJECT.md section 7). Finished work goes to docs/HISTORY
 
 ## Broken / known wrong
 
-- sync.e2e.ts:160 needs an NBA game today: it fails (after 5 min) on a day without one, like 24 December (2026-12-24). Not chased.
+- slatehover.e2e.ts:355 fails 1 run in 3, also on older code (2026-12-27; the first Shift+→ moves nothing). Not chased. sync.e2e.ts:160 needs an NBA game today: it fails (after 5 min) on a day without one, like 24 December (2026-12-24). Not chased.
 - Linkkit's tree layout lets long card names overlap (not changed). Since 2026-12-08 (full run for GT-25) four Boardkit tests fail: boards.e2e.ts:289, boardwidget.e2e.ts:79, parity.e2e.ts:131 and :357; the local Boardkit checkout is at v0.0.118 (pin: v0.0.111) and its board changed (list buttons, number text); not chased, GT-25 touches only src/slate/sport.
 - stripscores.e2e.ts:59 fails since 2026-12-27, also on 6b39a68 (before Batch A): it takes the newest finished night, and on 25 December its open pop-up lies over the "Show score" button it presses. A test tied to the day; not chased.
 - edges.e2e.ts:229 fails since 2026-12-26 (the C box takes nothing; also on 3d71f00, before Batch L; probably that day's Slate, not chased). edges.e2e.ts:209 fails since 2026-12-08, also on c633fe5 (before Batch C): its Slate is today's real night, a one-game night that day, and the press at (390, 50) no longer drags it. A test tied to the day's schedule; not chased (outside Batch C). mapediting.e2e.ts:98 fails most runs since 2026-12-19, also alone and on the code before GT-75 (3 of 4: "Left x" 360 px off, or 19); not chased.

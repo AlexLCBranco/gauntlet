@@ -3,6 +3,20 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-27 — Batch B: GT-130, GT-131, GT-132
+
+- Built: GT-130. On a game board "+ Add a page" opens a list: Pregame, 1H live, Halftime, 3Q live, 4Q, 4Q live, Blank page. A name you have already says so and takes you to its page. A page's menu has the names under "Rename to…". "Halftime" makes what the "Halftime page" button made (that button is gone); a page only named Halftime gets "Add the halftime widgets" in its menu.
+- Built: GT-131. The game bar shows every game of the two teams as a full square, all the time, each a link. A game with a board opens its board, in the same tab, and has a small blue mark. Who leads stands beside the squares. The bar is still 72 px high; at 1900 px the note box gave up the room.
+- Built: GT-132. A new game board has both rosters at the top left of page 1. A board from before gets them in a free spot the next time it is opened before the game starts. They freeze at the start, and once deleted they stay away.
+- Choices to know: a click on who leads ("NYK leads 2–1") keeps the box with all the games on the board, as a click on the old line did. "Game 2 of 4" is not said any more: the outlined square shows it. "halftime" typed by hand counts as the name Halftime. Each name has a few plain words beside it ("While the first half is played"). Rosters put there by themselves are not taken off by Ctrl+Z. In a window under 1800 px the squares are a little smaller.
+- Batch B is finished. Waiting: Batches C, D, E, F, G.
+- Full check: NOT passed, 17 of 780 failed, none from this batch. Three were new and passed when run alone: angle 428, betswidget 85, slate 540 (not chased).
+- slatehover 355 is flaky: 1 of 3 runs fails, the same on the code before this batch.
+- Failing, known before: bets 40, edges 211 and 229, gamebets 248, savedboards 158, slate 995 (fallback copy v1.220.0, calendarkit is at v1.227.0), slatehover 525, slatepin 64, slateseries 39, sportslate 236, stripscores 59, perf 63 and 429.
+- Went wrong on the way: at 1600 px the new squares pushed "Past boards" partly off the screen; an older test caught it, corrected before the push.
+- Ideas added: none. Nothing to test by hand.
+- Tests: unit ✓, e2e and speed 763 of 780 (3 more pass after), full check 42 min, live ✓ (one throwaway board, in a browser that was closed after; 88 requests).
+
 ## 2026-12-27 — Batch A: GT-128, GT-129
 
 - Built: GT-128. What was wrong: a corner drag changes the font size, and the drawing library (tldraw) then centred the box again on top of where the drag had put it. At the page's edge that added up on every mouse move: the box crept along the edge and its letters changed size back and forth. Now the side or corner across from the handle stays exactly where it is, in the middle and in all four corners. A side handle never changes the font size.
