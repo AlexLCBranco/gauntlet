@@ -3,6 +3,17 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-27 — Batch E: GT-139, GT-140
+
+- Built: GT-139. The page list has one group per day, the oldest day on top. A day with one page is one line. A day with more has "Page 1", "Page 2", "Page 3" under it. A page whose Slate or Bets shows another day goes to that day by itself, and Ctrl+Z brings it back. "Move up", "Move down" and dragging only work inside a day (the first page of a day has no "Move up", the last no "Move down"). A name you typed stays with its page. Your whiteboard is put in this order the first time it opens.
+- Closed as covered by GT-139: GT-140. The cause was NOT found: with your list (Pages 8 to 16, without 14 and 15) in a test, the old version named them right after "Move up", also with a second tab open and after a reload. A possible cause, not proven: one of the two names was typed by hand with a space or small letter ("Page 12 "), which the old rule took for a name of yours. Now the numbers are counted each time the list is drawn, so they cannot stay behind. "Page 16" under the 27th was there because new pages went to the end of the list; that is gone too.
+- Choices to know: "Move to page" in the right-click menu uses the same names ("Sat 26 Dec 2026 · page 2"). Game boards and ladder boards have no days, so their lists are as before. "›" makes a new page only on the last page of the newest day; for one more page of an older day use "+ Page for ...".
+- Question for the owner: the browser tab's title, the messages ("Page 12 moved to Saved boards", "Moved to Page 12") and Saved boards still use the old number. Should they say the day too?
+- Went wrong on the way: the full check found 22 failures not known before. 8 were tests that took the newest page for the last one (corrected). 11 came from the first version looking at the days on every mouse move (the app now looks only when a page or a day changes; all pass). 3 were only just over a limit or had passed when run alone.
+- Full check (47 min, before those corrections): NOT passed, 35 of 799 failed. After the corrections it was not run whole again: the new failures and 30 files about pages, saving and boards were run again. Left are the failures known before: bets 40, edges 211 and 229, savedboards 158, slate 995, slatehover 525, slatepin 64, slateseries 39, sportslate 236, stripscores 59, perf 63 and 429.
+- Batch E is finished. Waiting: F (GT-141), H (GT-143; GT-144 waits for bettracker BT-278), I (GT-145), G (GT-142 waits for bettracker BT-263 and selfchat SC-60), C (GT-133 waits for your answer).
+- Ideas added: none. Nothing to test by hand.
+
 ## 2026-12-27 — Batch D: GT-136, GT-137, GT-138
 
 - Built: GT-136. The Ladder widget has no title line any more. It says "Alive" with the money in blue. On a game, a ladder says "Alive" while its bet there is open and "Lives" in green once that bet won.
