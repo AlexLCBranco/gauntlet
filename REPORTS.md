@@ -3,6 +3,19 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-27 — Batch D: GT-136, GT-137, GT-138
+
+- Built: GT-136. The Ladder widget has no title line any more. It says "Alive" with the money in blue. On a game, a ladder says "Alive" while its bet there is open and "Lives" in green once that bet won.
+- Built: GT-137. A ladder can have its own board. "Board" on the Ladder widget, in its right-click menu and in the list of ladders opens it. A bar on top says how the ladder stands. Once the ladder is over, its board is in Saved boards under the day of its last bet, and opens to look at first ("Write on it" gives the pen back).
+- Built: GT-138. Page 1 of that board has the ladder, the games being played, the picks planned next and the bets skipped with why. Every rung gets its own page: its bets, their notes to write in (saved in bettracker), and a button to each game's board. A page you delete is not made again.
+- The three waited for bettracker BT-239 and BT-245; both shipped (v0.292.0, v0.298.0), so they were built in this run.
+- Choices to know: in a window under about 1430 px "what comes next" stands under the ladder, not beside it. A finished ladder's board says "There is no next rung." A page name typed by hand stays when the rung changes.
+- Went wrong on the way: "what comes next" lay over the ladder's right edge; the new test caught it, corrected before the push. The first push was refused (new backlog commits on GitHub); merged, then pushed.
+- Batch D is finished. Waiting: E (GT-139, GT-140), F (GT-141), H (GT-143; GT-144 waits for bettracker BT-278), I (GT-145), G (GT-142 waits for bettracker BT-263 and selfchat SC-60), C (GT-133 waits for your answer).
+- Full check: NOT passed, 16 of 795 failed, none from this batch. Known before (12): bets 40, edges 211 and 229, savedboards 158, slate 995, slatehover 525, slatepin 64, slateseries 39, sportslate 236, stripscores 59, perf 63 and 429. New (4), all pass when run alone: footyhover 186 (twice) was out of date since footykit FK-148 of today (links say "day=" now), corrected; sportslatehover 132 (55 ms, limit 50) and perf 266 (26 ms, limit 25) were just over their speed limits.
+- Ideas added: none. Nothing to test by hand.
+- Tests: unit 556 ✓, e2e and speed 779 of 795, full check 47 min, live ✓ (one throwaway box, made and deleted; 59 requests).
+
 ## 2026-12-27 — Batch C: GT-134, GT-135
 
 - Built: GT-134. In a game's "Your bets" the leg on that game comes first and bright. Legs on other games are dim, with "won" or "lost" when they ended, or the time their game starts ("Grizzlies ML + Shai 30 pts · won"). Same in the right-click menu and on saved boards.
