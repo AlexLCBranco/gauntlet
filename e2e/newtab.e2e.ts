@@ -34,7 +34,7 @@ for (const kind of ["nba", "nba+football"] as const)
     );
     await page.evaluate(() => void (window as any).editor.selectNone());
     const card = page.locator(".ck-slate-card[data-game-id]", { hasText: "Bucks" });
-    await expect(card).toContainText("Final", { timeout: 30_000 });
+    await expect(card).toContainText("119", { timeout: 30_000 }); // its score: a finished card has no "Final" since CK-189
     await page.waitForTimeout(500);
     for (const [what, sel, url] of [
       ["the @", '[data-side="home"] .ck-slate-at', /view=matchup/],

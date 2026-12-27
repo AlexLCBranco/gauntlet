@@ -80,6 +80,9 @@ const shapeAt = (page: Page, id: string) => page.evaluate((id) => { const s = (w
 
 const NBA_COM = /^https:\/\/www\.nba\.com\/game\/[a-z]{3}-vs-[a-z]{3}-(\d{10})$/;
 
+/** The menu's links to the game itself. The live calendarkit also has each team's "last 10" (CK-190, v1.227.0; not in the pinned copy). */
+const GAME_LINKS = 'a.ck-game-link:not(:has-text("last 10"))';
+
 /** The button on a card opens the window with the links to that game (`over`: Hoop Rotations too); the last one, NBA.com, opens in a new tab. */
 async function buttonWorks(page: Page, context: BrowserContext, card: Locator, id: string, over = false) {
   const button = card.getByTestId("game-menu");
@@ -88,7 +91,7 @@ async function buttonWorks(page: Page, context: BrowserContext, card: Locator, i
   await hover(page, button);
   const pop = page.locator(POPUP);
   await expect(pop).toBeVisible();
-  const links = pop.locator("a.ck-game-link");
+  const links = pop.locator(GAME_LINKS);
   await expect(links).toHaveText(over ? ["Hoop Rotations ↗", "NBA.com ↗"] : ["NBA.com ↗"]);
   if (over) await expect(links.first()).toHaveAttribute("href", `https://rotationkit.vercel.app/?game=${id}`);
   // the window is whole inside the browser window; the Slate is drawn at 0.4, so the window at half size, the
@@ -219,7 +222,7 @@ test('GT-24 "⋯": a very cold game\'s button is "❄" on both Slates, and its w
     const line = page.locator(POPUP).getByTestId("cold-line");
     await expect(line).toBeVisible();
     await expect(line).toContainText("Feels like −20 °C at tip-off in");
-    await expect(page.locator(`${POPUP} a.ck-game-link`)).toHaveText(["NBA.com ↗"]);
+    await expect(page.locator(`${POPUP} ${GAME_LINKS}`)).toHaveText(["NBA.com ↗"]);
     await page.mouse.move(EMPTY.x, EMPTY.y, { steps: 2 });
     await expect(page.locator(POPUP)).toHaveCount(0);
   }
