@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-27
+- GT-131 — Game board bar: the season series as full squares, always there
+  The bar on a game board shows every game of the two teams as a full square (logo, teams, winner, score, day), all the time; a click opens that game's page, or its board when it has one (a small blue mark says so). Who leads stands beside them, and a click on it keeps the box with all the games on the board, as before.
 - GT-130 — Game board: named pages (Pregame, 1H live, Halftime, 3Q live, 4Q, 4Q live)
   On a game board "+ Add a page" opens a short list of names (Pregame, 1H live, Halftime, 3Q live, 4Q, 4Q live, or a blank page); a name you have already takes you to its page, and a page's menu can give it one of the names. Halftime makes what the "Halftime page" button made; that button is gone.
 - GT-129 — Text box: change the look of some lines only

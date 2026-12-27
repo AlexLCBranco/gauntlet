@@ -10,30 +10,26 @@ import { barSeries, playedWords, rotationsGame } from "./series";
 const data = calendarDataFromRaw(saved);
 const game = (id: string) => data.games.find((g) => g.gameId === id)!;
 const say = (id: string, hide = false) => barSeries(data, game(id), hide)!;
-const squares = (id: string, hide = false) => say(id, hide).squares.map((q) => `${q.winner || "-"}${q.here ? "*" : ""}`);
 
 describe("GT-95: the series in the bar", () => {
-  it("2–0 with two to come: which game, who leads, the winners' letters, tonight's marked", () => {
-    expect(say("0022600014").words).toBe("Game 3 of 4 · GSW leads 2–0");
-    expect(squares("0022600014")).toEqual(["GSW", "GSW", "-*", "-"]);
+  it("2–0 with two to come: who leads", () => {
+    expect(say("0022600014").status).toBe("GSW leads 2–0");
     expect(say("0022600014").before).toEqual(["0022600127", "0022601223"]);
   });
-  it("the first game says so", () => {
-    expect(say("0022600127").words).toBe("First game between them this season.");
-    expect(squares("0022600127")).toEqual(["GSW*", "GSW", "-", "-"]);
+  it("the first game has none before it", () => {
     expect(say("0022600127").before).toEqual([]);
   });
   it("a game the bar knows is over counts before the schedule says so", () => {
     const g = game("0022600014");
     const over = { ...g, status: "final" as const, awayTeam: { ...g.awayTeam, score: 120 }, homeTeam: { ...g.homeTeam, score: 100 } };
-    expect(barSeries(data, over, false)).toMatchObject({ words: "Game 3 of 4 · GSW leads 2–1", squares: [{}, {}, { winner: "DEN" }, {}] });
+    expect(barSeries(data, over, false)).toMatchObject({ status: "GSW leads 2–1" });
   });
   it("a game that is over opens on Hoop Rotations; one to come has no page there", () => {
     expect([rotationsGame(game("0022600127")), rotationsGame(game("0022600014"))]).toEqual(["https://rotationkit.vercel.app/?game=0022600127", undefined]);
   });
-  it("a hidden score is in neither the words nor the squares", () => {
-    expect([say("0022600411").words, squares("0022600411")]).toEqual(["Game 4 of 4 · Series split 2–2", ["NYK", "CLE", "NYK", "CLE*"]]);
-    expect([say("0022600411", true).words, squares("0022600411", true)]).toEqual(["Game 4 of 4 · NYK leads 2–1", ["NYK", "CLE", "NYK", "-*"]]);
+  it("a hidden score is not told by who leads", () => {
+    expect(say("0022600411").status).toBe("Series split 2–2");
+    expect(say("0022600411", true).status).toBe("NYK leads 2–1");
   });
 });
 

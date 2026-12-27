@@ -4,8 +4,8 @@ import { BEFORE, DAY, feed, GAME, GAME_DB, openGameBoard } from "./rostersStandI
 import { expect, test, type Page } from "./test";
 
 /**
- * GT-95: the season series on a game board: always in the bar (which game, who leads, a square a game), calendarkit's own
- * pop-up on hover, and a click puts it on the board as a box that stays until its ✕. The game is the real Knicks @
+ * The season series on a game board. GT-131: always in the bar, as the squares of calendarkit's own pop-up, each a link,
+ * with who leads beside them. GT-95: a click on who leads puts the pop-up on the board as a box that stays until its ✕. The game is the real Knicks @
  * Cavaliers of 21 December 2026, the fourth of four, with Hoop Rotations' saved files (Brunson is out).
  */
 
@@ -13,6 +13,8 @@ test.use({ timezoneId: "America/Sao_Paulo", viewport: { width: 1920, height: 950
 test.setTimeout(120_000);
 
 const strip = (page: Page) => page.getByTestId("game-series");
+const words = (page: Page) => page.getByTestId("game-series-words");
+const squares = (page: Page) => strip(page).getByTestId("series-square");
 const seriesBox = (page: Page) => page.getByTestId("series-box");
 const popup = (page: Page) => page.getByTestId("slate-popups").getByTestId("series-popup");
 const near = (a: { x: number; y: number }, b: { x: number; y: number }) => expect(Math.hypot(a.x - b.x, a.y - b.y), `${a.x},${a.y} is at ${b.x},${b.y}`).toBeLessThan(2);
@@ -28,47 +30,105 @@ async function open(page: Page) {
   return f;
 }
 
-test("GT-95: the bar says the series and shows a square a game, whole, at 72 px; the hover is calendarkit's pop-up", async ({ page }, info) => {
+test("GT-131: the bar shows the squares of every game, whole, at 72 px, without a hover; at 1900 px the note gives the room", async ({ page }, info) => {
+  await page.setViewportSize({ width: 1900, height: 950 });
   await open(page);
-  await expect(page.getByTestId("game-series-words")).toHaveText("Game 4 of 4 · Series split 2–2");
-  await expect(page.getByTestId("game-series-square")).toHaveText(["NYK", "CLE", "NYK", "CLE"]);
-  await expect(page.getByTestId("game-series-square").nth(3)).toHaveAttribute("data-here");
+  await expect(words(page)).toHaveText("Series split 2–2");
+  await expect(squares(page)).toHaveCount(4);
+  await expect(squares(page).locator(".ck-series-score")).toHaveText(["109–97", "115–107", "121–102", "107–100"]);
+  await expect(squares(page).getByTestId("series-match").first()).toHaveText("NYK @ CLE");
+  await expect(squares(page).nth(3)).toHaveClass(/ck-series-current/);
   await expect(page.locator(".gs-game-bar [data-gs-bets]")).toBeVisible();
   const bar = page.getByTestId("game-strip");
   expect((await box(bar)).height).toBe(72);
-  // nothing cut: the bar does not scroll, and its parts stand side by side
+  // nothing cut: the bar does not scroll, its parts stand side by side, and each square holds its lines
   expect(await bar.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
   const parts = await page.evaluate(() => [".gs-bar-where", ".ck-slate-info", ".ck-gnote", ".ck-gnote-head", ".ck-marks", ".ck-slate-underdog", ".gs-bar-series", ".gs-bar-links"].map((s) => document.querySelector(`.gs-game-bar ${s}`)!.getBoundingClientRect()).map((r) => [r.left, r.right, r.top, r.bottom]));
   for (let i = 1; i < parts.length; i++) expect(parts[i]![0], `part ${i}`).toBeGreaterThanOrEqual(parts[i - 1]![1]! - 1);
-  for (const p of parts) expect(p[2]! >= 0 && p[3]! <= 72 && p[1]! <= 1920).toBe(true);
-  await strip(page).hover();
-  await expect(popup(page)).toBeVisible();
-  await expect(popup(page).getByTestId("series-square")).toHaveCount(4);
-  await info.attach("bar", { body: await page.screenshot({ path: info.outputPath("hover.png") }), contentType: "image/png" });
-  await page.mouse.move(900, 700, { steps: 4 });
+  for (const p of parts) expect(p[2]! >= 0 && p[3]! <= 72 && p[1]! <= 1900).toBe(true);
+  for (const width of [1600, 1900]) {
+    await page.setViewportSize({ width, height: 950 });
+    expect(
+      await squares(page).evaluateAll((els) =>
+        els.every((el) => {
+          const o = el.getBoundingClientRect();
+          return o.top >= 0 && o.bottom <= 72 && [...el.querySelectorAll("span")].every((x) => ((i) => i.left >= o.left && i.right <= o.right && i.top >= o.top && i.bottom <= o.bottom)(x.getBoundingClientRect()));
+        }),
+      ),
+    ).toBe(true);
+  }
+  // room to write: the note is still there
+  expect(parts[2]![1]! - parts[2]![0]!).toBeGreaterThanOrEqual(70);
+  await page.screenshot({ path: info.outputPath("bar.png"), clip: { x: 0, y: 0, width: 1900, height: 120 } });
+  await squares(page).first().hover();
+  await page.waitForTimeout(600);
   await expect(popup(page)).toHaveCount(0);
 
   // a hidden score is not told by the series
   await page.getByTestId("game-bar-scores").click();
-  await expect(page.getByTestId("game-series-words")).toHaveText("Game 4 of 4 · NYK leads 2–1");
-  await expect(page.getByTestId("game-series-square").nth(3)).toHaveText("");
-  await strip(page).click();
+  await expect(words(page)).toHaveText("NYK leads 2–1");
+  await expect(squares(page).nth(3).locator(".ck-series-score")).toBeHidden();
+  await expect(squares(page).nth(2).locator(".ck-series-score")).toBeVisible();
+  await words(page).click();
   await expect(seriesBox(page).locator(".ck-series-current .ck-series-score")).toBeHidden();
   await expect(seriesBox(page).getByTestId("series-status")).toBeHidden();
   await page.getByTestId("game-bar-scores").click();
   await expect(seriesBox(page).locator(".ck-series-current .ck-series-score")).toBeVisible();
 });
 
+test("GT-131: one played and three to come; a square opens its game, or that game's board when it has one", async ({ page }) => {
+  const FIRST = "0022600191";
+  const raw = await (await page.request.get("/calendar/data/schedule.json")).json();
+  const series = raw.leagueSchedule.gameDates.flatMap((d: any) => d.games).filter((g: any) => [g.awayTeam.teamTricode, g.homeTeam.teamTricode].sort().join() === "CLE,NYK");
+  for (const g of series) {
+    if (g.gameId === FIRST) continue;
+    Object.assign(g, { gameStatus: 1, gameStatusText: "7:00 pm ET" });
+    g.awayTeam.score = g.homeTeam.score = 0;
+  }
+  await page.context().route(/^https:\/\/(?!localhost)/, (r) => r.fulfill({ contentType: "text/html", body: "<title>out</title>" }));
+  await page.context().route("**/calendar/data/schedule.json**", (r) => r.fulfill({ json: raw }));
+  await open(page);
+  await expect(squares(page)).toHaveCount(4);
+  await expect(words(page)).toHaveText("NYK leads 1–0");
+  await expect(strip(page).locator(".ck-series-played")).toHaveCount(1);
+  await expect(strip(page).locator(".ck-series-next")).toHaveCount(3);
+  await expect(squares(page).nth(3)).toHaveClass(/ck-series-current/);
+  expect((await box(page.getByTestId("game-strip"))).height).toBe(72);
+  for (const [i, url] of [[0, "https://hoopsjunkie.io/games/2026-11-07/nyk-vs-cle"], [2, "https://hoopsjunkie.io/games/2026-11-25/cle-vs-nyk"]] as const) {
+    const [tab] = await Promise.all([page.context().waitForEvent("page"), squares(page).nth(i).getByTestId("series-link").click()]);
+    await tab.waitForLoadState("commit");
+    expect(tab.url()).toBe(url);
+    await tab.close();
+  }
+
+  // the first game gets a board (in another tab): a small mark on its square, and a click opens it here
+  const mark = (i: number) => squares(page).nth(i).evaluate((el) => getComputedStyle(el, "::after").content);
+  expect(await mark(0)).toBe("none");
+  await page.evaluate(([id]) => {
+    const key = "gauntlet:game-boards";
+    localStorage.setItem(key, JSON.stringify({ ...JSON.parse(localStorage.getItem(key)!), [id!]: { away: "Knicks", home: "Cavaliers", day: "2026-11-07", made: 2 } }));
+    window.dispatchEvent(new StorageEvent("storage", { key }));
+  }, [FIRST]);
+  await expect.poll(() => mark(0)).toBe('""');
+  expect([await mark(1), await mark(3)]).toEqual(["none", "none"]);
+  await squares(page).first().getByTestId("series-link").hover();
+  await expect(squares(page).first().getByTestId("series-link")).toHaveAttribute("title", "Open this game's board");
+  await squares(page).first().getByTestId("series-link").click();
+  await page.waitForURL(`**/?game=${FIRST}`);
+  await expect(squares(page).first()).toHaveClass(/ck-series-current/, { timeout: 30_000 });
+  expect([await mark(0), await mark(3)]).toEqual(["none", '""']);
+});
+
 test("GT-95: a click puts the box on the board: dragged, on every page, after a reload, until its ✕; it is no shape", async ({ page }, info) => {
   await open(page);
-  await strip(page).click();
+  await words(page).click();
   const b = seriesBox(page);
   await expect(b).toBeVisible();
   await expect(popup(page)).toHaveCount(0);
   await expect(b.getByTestId("series-square")).toHaveCount(4);
   await expect(b.getByTestId("series-box-played").filter({ hasText: "Brunson" })).toHaveText("Brunson played all 3", { timeout: 20_000 });
   // one a board: a second click makes no other, and the hover says nothing twice
-  await strip(page).click();
+  await words(page).click();
   await expect(b).toHaveCount(1);
   await expect(popup(page)).toHaveCount(0);
 
@@ -130,7 +190,7 @@ test("GT-95: a click puts the box on the board: dragged, on every page, after a 
 
 test("GT-95: who is out: the owner's marks count, no roster says nothing, and from the start on it stays as it was", async ({ page }) => {
   const f = await open(page);
-  await strip(page).click();
+  await words(page).click();
   const played = seriesBox(page).getByTestId("series-box-played");
   await expect(played.filter({ hasText: "Brunson" })).toHaveCount(1, { timeout: 20_000 });
   const mark = (status: string) =>

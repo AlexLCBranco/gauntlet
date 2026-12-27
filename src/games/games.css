@@ -308,42 +308,105 @@
 .gs-bar-card .ck-slate-header .ck-slate-underdog {
   margin: 0;
 }
-/* GT-95: the season series: its words, and one small square a game */
-.gs-bar-series {
+/* GT-131: the season series: the squares of calendarkit's series pop-up, each a link, and who leads beside them */
+.gs-bar-series.ck-root {
   flex: none;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 5px;
-  padding: 0 12px;
-  border: 0;
+  align-items: center;
+  gap: 8px;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  padding: 0 10px;
   border-right: 1px solid #2a2f3a;
   background: none;
   color: #e6e8ec;
-  font: 13px/1.2 system-ui, sans-serif;
+  font-size: 12px;
+  line-height: normal;
   white-space: nowrap;
-  cursor: pointer;
 }
-.gs-bar-series:hover {
-  background: #1f232c;
+/* only the squares of the pop-up: who leads is said once, beside them */
+.gs-bar-series > :is(.ck-series-head, .ck-series-rematch-line, .ck-series-po),
+.gs-bar-series .ck-note-plus {
+  display: none;
 }
-.gs-series-squares {
-  display: flex;
-  gap: 4px;
+.gs-bar-series .ck-series-row {
+  gap: 5px;
 }
-.gs-series-squares i {
+.gs-bar-series .ck-series-sq {
   box-sizing: border-box;
-  width: 32px;
-  height: 22px;
-  border-radius: 4px;
-  background: #3a3f4a;
-  color: #fff;
-  font: 700 11px/22px system-ui, sans-serif;
+  width: 104px;
+  height: 62px;
+}
+/* three lines: where, the winner and the score, the day (four when a score does not fit beside the winner: they fit too) */
+.gs-bar-series .ck-series-pick {
+  box-sizing: border-box;
+  flex-flow: row wrap;
+  align-content: center;
+  gap: 0 5px;
+  line-height: 1.2;
+  height: 100%;
+  min-height: 0;
+  padding: 0 2px;
+}
+.gs-game-bar .gs-bar-series a.ck-series-pick {
+  color: inherit;
+}
+.gs-bar-series .ck-series-match {
+  --ck-logo: 14px;
+  flex-direction: row;
+  justify-content: center;
+  gap: 3px;
+  width: 100%;
+  font-size: 11px;
+}
+.gs-bar-series .ck-series-score {
+  font-size: 12px;
+}
+.gs-bar-series .ck-series-date {
+  width: 100%;
+  font-size: 11px;
   text-align: center;
 }
-.gs-series-squares i[data-here] {
-  outline: 2px solid #4c9ffe;
+.gs-bar-series .ck-series-match :is(.ck-sq-logo, .ck-sq-logo img) {
+  width: 14px;
+  height: 14px;
+}
+@media (max-width: 1800px) {
+  .gs-bar-series .ck-series-sq {
+    width: 84px;
+  }
+}
+/* a game that has a board: the Slate's small Board mark, top right */
+.gs-bar-series .ck-series-sq:has(> a[href^="/?game="])::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: #4c9ffe;
+  pointer-events: none;
+}
+.gs-bar-series[data-hide] .ck-series-current :is(.ck-series-win, .ck-series-score) {
+  visibility: hidden;
+}
+/* "NYK leads" over "2–1" */
+.gs-bar-series > button {
+  width: min-content;
+  min-width: 62px;
+  padding: 4px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font: 600 13px/1.25 system-ui, sans-serif;
+  white-space: normal;
+  cursor: pointer;
+}
+.gs-bar-series > button:hover {
+  background: #1f232c;
 }
 
 /* GT-95: the season series' box on the board (GameSeries.tsx): over the drawings, under the menus. */

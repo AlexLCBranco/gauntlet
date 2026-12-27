@@ -16,18 +16,6 @@ Dropped, never built, IDs not to be reused: GT-65 (2026-12-16, the "GAME Spurs @
 
 ## Ready
 
-### GT-131 — Game board bar: the season series as full squares, always there
-**In short:** The game bar shows every meeting of the two teams as the detailed squares, on screen all the time and clickable.
-**Batch:** B
-**Why (owner, 2026-12-26, in Claude chat):** "i wanted this always clickable and to look like the second one but always on screen the current button doesnt save me clicks its just this button on the 3rd image but on a different place bit looking way worse"; "img 5 is how it currentlyt is and its terrible its just img 7 but uglier it should look like img 6".
-**What:**
-1. In a game board's bar, replace the line "Game 2 of 4 · MIN leads 1–0" and its tiny squares (`src/games/series.ts`) with the squares of the Slate's series pop-up (calendarkit `src/slate/series.tsx`: home logo, "MIN @ OKC", winner, score, date; to come: muted with the date; this game outlined), with "MIN leads 1–0" beside them.
-2. Always shown, no hover. Each square is a link: a played game opens its Hoops Junkie page, as in the pop-up; a square of a game that has a board opens that board (a small Board mark on it).
-3. The bar stays 72 px high (GT-72): the squares must fit in it, in the room the note leaves. If four squares cannot fit at 1900 px with the note, the note box gives up width, not the squares.
-4. The "G2/4" chip on Slate cards is not touched.
-**Tests:** e2e on a game with one played and three to come: four squares in the bar without a hover, this game outlined, a click opens the link; the bar's height is unchanged.
-**Estimate:** build ~50 min · suite ~5 min
-
 ### GT-132 — Game board: the rosters are on the first page by themselves
 **In short:** A new game board starts with both rosters on its first page, and they freeze at tip-off as they do today.
 **Batch:** B

@@ -110,7 +110,7 @@ function Card({ kit, game, day, hideScore, box, editor }: Props & { kit: Kit }) 
       <CardBetCounts root={root} data={data} date={date} off={false} />
       {hover.node}
     </div>
-    {data && g && <GameSeries kit={kit} editor={editor} data={data} g={now ?? g} tip={tip} hideScore={hideScore} box={box} hover={hover.handlers} />}
+    {data && g && <GameSeries kit={kit} editor={editor} data={data} g={now ?? g} tip={tip} hideScore={hideScore} box={box} />}
     {g && (
       <nav className="gs-bar-links" aria-label="CalendarKit pages, past boards and SelfChat">
         {([["away", g.awayTeam.teamId], ["home", g.homeTeam.teamId]] as const).map(

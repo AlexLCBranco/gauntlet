@@ -8,17 +8,9 @@ import type { Roster } from "../rosters/rosters";
 
 type Game = CalendarData["games"][number];
 
-export interface SeriesSquare {
-  readonly id: string;
-  /** The winner's short name ("NYK"); "" = not over yet, or its score is hidden. */
-  readonly winner: string;
-  /** This board's own game. */
-  readonly here: boolean;
-}
 export interface BarSeries {
-  /** "Game 3 of 4 · GSW leads 2–0". */
-  readonly words: string;
-  readonly squares: readonly SeriesSquare[];
+  /** "GSW leads 2–0". */
+  readonly status: string;
   /** The games before this one that are over (ids). */
   readonly before: readonly string[];
 }
@@ -32,18 +24,13 @@ export const isRotationsGame = (url: string) => url.startsWith(ROTATIONS_GAME);
 export function barSeries(data: CalendarData, g: Game, hideScore: boolean): BarSeries | null {
   const s = leagueSeries(data).get(g.gameId);
   if (!s) return null;
-  // a hidden score is a game not played yet: neither its square nor "who leads" gives it away
+  // a hidden score is a game not played yet: "who leads" does not give it away
   const own: Game = hideScore ? { ...g, status: "scheduled" } : g;
   const games = s.series.games.map((x) => (x.gameId === g.gameId ? own : x));
   const tri = (id: number) => [g.awayTeam, g.homeTeam].find((t) => t.teamId === id)?.teamTricode ?? "?";
-  const winner = (x: Game) => {
-    const r = finalScore(x, x.awayTeam.teamId);
-    return r ? tri((r.win ? x.awayTeam : x.homeTeam).teamId) : "";
-  };
   return {
-    words: s.n === 1 ? "First game between them this season." : `Game ${s.n} of ${games.length} · ${seriesStatus({ ...s.series, games }, tri)}`,
-    squares: games.map((x) => ({ id: x.gameId, winner: winner(x), here: x.gameId === g.gameId })),
-    before: games.slice(0, s.n - 1).filter(winner).map((x) => x.gameId),
+    status: seriesStatus({ ...s.series, games }, tri),
+    before: games.slice(0, s.n - 1).filter((x) => finalScore(x, x.awayTeam.teamId)).map((x) => x.gameId),
   };
 }
 
