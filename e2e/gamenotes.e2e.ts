@@ -30,6 +30,40 @@ async function add(page: Page) {
 /** Nothing in it is cut or scrolls. */
 const cut = (page: Page) => w(page).evaluate((el) => [...el.querySelectorAll(".gb-game, .gb-game :is(.gb-notes, .gb-note, .gb-one)")].filter((x) => x.scrollHeight > x.clientHeight + 1 || /auto|scroll/.test(getComputedStyle(x).overflowY)).map((x) => x.className));
 
+test("GT-135: on a game board the picks planned on the game are in the bar's count and list, and under the Bets widget's bets; with no bet on it they stand alone", async ({ page }, info) => {
+  const pick = (id: string, game: string, odds = "") => ({ id, planned: true, text: `${id} pick`, game, gameIds: [], odds, state: "waiting" });
+  const planned = [pick("Mitchell", GAME_NAME, "1.80"), pick("Jokic", "Nuggets @ Bulls")];
+  const s = await standIn(page, { [DAY]: { ...day(), planned } as Answer });
+  await openGameBoard(page);
+  await add(page);
+  expect(await titles(page)).toEqual(["Cavs ML", "Hart over 9.5 reb"]);
+  const lines = w(page).getByTestId("bets-planned-pick");
+  await expect(lines).toHaveText(["PlannedMitchell pick1.80"]);
+  await expect(lines).toHaveAttribute("href", "/bets?tab=planned");
+  const [last, line] = [(await w(page).locator(BET).last().boundingBox())!, (await lines.boundingBox())!];
+  expect(line.y).toBeGreaterThan(last.y + last.height);
+  // the widget's box holds it all
+  const [el, h] = await Promise.all([w(page).evaluate((e) => (e as HTMLElement).offsetHeight), page.evaluate(() => (window as any).editor.getCurrentPageShapes()[0].props)]);
+  expect(Math.abs(h.h - el * h.scale)).toBeLessThan(1);
+  const menu = page.locator(`[data-testid="game-bar-card"] [data-game-links="${GAME}"]`);
+  await expect(menu).toHaveAttribute("data-gs-bets", "2");
+  await expect(menu).toHaveAttribute("data-gs-planned", "+1");
+  await page.screenshot({ path: info.outputPath("board.png") });
+  await menu.hover();
+  await expect(page.getByTestId("game-planned")).toHaveText(["PlannedMitchell pick1.80"]);
+  await page.mouse.move(900, 900);
+
+  // no bet on the game: the picks, and no "No bets on this game."
+  s.days[DAY] = { ...answer(DAY, 0), planned, stamp: "planned only" } as unknown as Answer;
+  await page.clock.fastForward(31_000);
+  await w(page).getByTestId("bets-refresh").click();
+  await expect(w(page).locator(BET)).toHaveCount(0);
+  await expect(lines).toHaveCount(1);
+  await expect(w(page).getByTestId("bets-message")).toHaveCount(0);
+  await expect(menu).not.toHaveAttribute("data-gs-bets", /./);
+  await expect(menu).toHaveAttribute("data-gs-planned", "+1");
+});
+
 test("GT-89: on a game board only the game's bets, the long Pre note whole, 3/5 at the row's end, Post after it; the choice off shows the day", async ({ page }) => {
   // still to be played, as on that afternoon: the real schedule has it as over since (then a Post note is offered at once)
   await page.route("**/calendar/data/schedule.json*", async (r) => {

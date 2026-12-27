@@ -232,6 +232,26 @@ export function betsOn(bets: DayGameBets, away: string | undefined, home: string
   return bets.get(on)?.map((b) => withLegs(b, on, gameId)) ?? NONE;
 }
 
+/** GT-135: a pick planned for the day, not a bet yet. */
+export interface PlannedPick {
+  readonly id: string;
+  readonly text: string;
+  /** "" = none written. */
+  readonly odds: string;
+  /** Its day is over and it was never placed. */
+  readonly over: boolean;
+}
+
+/** GT-135: the picks planned on a game, in bettracker's order. `planned`: the day's answer's; `game`: its two teams, however written ("NYK @ CLE"). */
+export function plannedOn(planned: unknown, game: string): readonly PlannedPick[] {
+  const [on] = pairsOf(game);
+  if (!on || !Array.isArray(planned)) return [];
+  return planned
+    .map(obj)
+    .filter((p) => str(p.id) && str(p.text) && pairsOf(str(p.game)).has(on))
+    .map((p) => ({ id: str(p.id), text: str(p.text), odds: str(p.odds), over: p.state === "not-placed" }));
+}
+
 /** Where bettracker shows one bet: its Bets page on that day, the bet picked (its own calendar drawer's link). One it lists
     under another day now (GT-106) is not on that day's page: picked with no day, as a ladder's own link does. */
 export const betUrl = (date: string, b: Pick<GameBet, "key" | "moved">) => `/bets?${b.moved ? "" : `day=${encodeURIComponent(date)}&`}sel=${encodeURIComponent(b.key)}`;

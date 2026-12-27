@@ -28,18 +28,6 @@ Blocked: it could not be made to happen (2026-12-27). Every team's name opened t
 **Tests:** e2e: hover the name on a Slate card and in the game bar: the seven-game row shows; same on a scaled widget.
 **Estimate:** build ~30 min · suite ~5 min
 
-### GT-135 — "Your bets" on a game: planned picks show too
-**In short:** A game's list of bets and its count on the Slate card include the picks you planned for it.
-**Batch:** C
-Blocked: waits for bettracker BT-244
-**Why (owner, 2026-12-26, in Claude chat):** "planned bets should appear here if they exist" (the count chip on a Slate card, "1 ⌄").
-**What:**
-1. Planned picks on a game are listed under its placed bets, each with a small "Planned" tag and its odds if it has them; a click opens it on bettracker's Planned tab.
-2. The chip counts placed bets as today; planned ones add "+1" in a muted tone ("1 +1"), and a game with only planned picks shows the chip muted with "+1" (the look is Claude chat's choice).
-3. Game boards: the game bar's bets and the board's Bets widget list them the same way.
-**Tests:** unit: counts for placed only, planned only, both. e2e: the chip and the list.
-**Estimate:** build ~30 min · suite ~5 min
-
 ### GT-136 — Ladder widget: no title line, and "Alive" with the money
 **In short:** The Ladder widget loses its "Ladder" title line, and its header says "Alive H$ 15.337,14".
 **Batch:** D

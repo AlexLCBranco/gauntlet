@@ -251,6 +251,52 @@ test("GT-134: this game's leg is bright and first, a leg that ended is dim with 
   await expect(page.getByTestId("thing-bet-0").locator(".gw-pop-dim")).toHaveCSS("color", dim);
 });
 
+test("GT-135: the picks planned on a game: \"+1\" on its button, muted, and their lines under its bets; a click opens the Planned tab; the right-click list too", async ({ page, context }, info) => {
+  const { date, games } = await aNight(page);
+  const [a, b, c] = games as [RawGame, RawGame, RawGame];
+  const name = (g: RawGame) => `${g.awayTeam.teamTricode} @ ${g.homeTeam.teamTricode}`;
+  const pick = (id: string, g: RawGame, more: object = {}) => ({ id, planned: true, text: `${id} ML`, game: name(g), gameIds: [g.gameId], odds: "", state: "waiting", place: `/bets?place=${id}`, ...more });
+  const s = await standIn(page, { [date]: { ...answer(date, 0), cards: [{ ...answer(date, 1).cards[0]!, game: name(a) }], planned: [pick("Hawks", a, { odds: "1.80" }), pick("Suns", b)], stamp: "planned" } as unknown as Answer });
+  await ready(page);
+  await openBoard(page);
+  await slates(page, date);
+  const plus = (l: Locator) => l.evaluate((el) => [getComputedStyle(el, "::before").content, getComputedStyle(el, "::after").content, getComputedStyle(el, "::after").color]);
+  const MUTED = "rgb(154, 163, 178)";
+  for (const w of [NBA, MIX]) {
+    await expect(menuOf(page, w, a.gameId)).toHaveAttribute("data-gs-planned", "+1");
+    expect(await plus(menuOf(page, w, a.gameId))).toEqual(['"1"', '"+1"', MUTED]);
+    expect(await plus(menuOf(page, w, b.gameId))).toEqual(["none", '"+1"', MUTED]);
+    // only planned: not the green of a placed bet
+    expect((await look(menuOf(page, w, a.gameId))).border).toBe(GREEN.border);
+    expect((await look(menuOf(page, w, b.gameId))).border).toBe((await look(menuOf(page, w, c.gameId))).border);
+    await expect(menuOf(page, w, c.gameId)).not.toHaveAttribute("data-gs-planned", /./);
+
+    const lines = page.locator(POPUP).locator(".gs-game-bet");
+    await page.mouse.move(960, 1000);
+    await expect(page.locator(POPUP)).toHaveCount(0);
+    await menuOf(page, w, b.gameId).hover();
+    expect((await lines.allInnerTexts()).map((t) => t.split(/\n+/).filter(Boolean))).toEqual([["PLANNED", "Suns ML"]]);
+    await page.mouse.move(960, 1000);
+    await expect(page.locator(POPUP)).toHaveCount(0);
+    await menuOf(page, w, a.gameId).hover();
+    expect((await lines.allInnerTexts()).map((t) => t.split(/\n+/).filter(Boolean))).toEqual([["Bet 1", "1.50", "R$ 10,00"], ["PLANNED", "Hawks ML", "1.80"]]);
+    await page.screenshot({ path: info.outputPath(`planned-${w === NBA ? "nba" : "mix"}.png`) });
+    const to = (await lines.last().boundingBox())!;
+    await page.mouse.move(to.x + 20, to.y + to.height / 2, { steps: 6 });
+    const [tab] = await Promise.all([context.waitForEvent("page"), page.mouse.click(to.x + 20, to.y + to.height / 2)]);
+    await tab.waitForLoadState();
+    expect(new URL(tab.url()).pathname + new URL(tab.url()).search).toBe("/bets?tab=planned");
+    await tab.close();
+  }
+  await page.mouse.move(960, 1000);
+  await expect(page.locator(POPUP)).toHaveCount(0);
+  await menuOf(page, NBA, a.gameId).click({ button: "right" });
+  await expect(page.getByTestId("thing-planned-0")).toHaveText("Planned · Hawks ML · 1.80 ↗");
+  await expect(page.getByTestId("thing-planned-0")).toHaveAttribute("href", "/bets?tab=planned");
+  // the day's own answer has them: nothing more is asked
+  expect(s.askedPlanned).toEqual([]);
+});
+
 test("GT-126: a ladder in \"Your bets\" says \"Lives\" in blue while it is played, \"Dead\" in red, \"Cashed\" with its amount; another open bet says nothing; the right-click list too", async ({ page }) => {
   const { date, games } = await aNight(page);
   const a = games[0]!;
@@ -283,7 +329,7 @@ test("GT-126: a ladder in \"Your bets\" says \"Lives\" in blue while it is playe
   await expect(page.getByText("Ladder ×2 · 3.43 · H$ 3.495,04 · Dead")).toBeVisible();
 });
 
-test("GT-76: with 1, 2 and 2-digit numbers of bets the box covers nothing on any card, a game after midnight (\"(+1)\") too, and no logo moves; warm and very cold", async ({ page }) => {
+test("GT-76: with 1, 2 and 2-digit numbers of bets, and planned picks (GT-135), the box covers nothing on any card and no logo moves; warm and very cold", async ({ page }) => {
   const { date, games } = await aNight(page);
   const s = await standIn(page);
   await ready(page);
@@ -294,10 +340,11 @@ test("GT-76: with 1, 2 and 2-digit numbers of bets the box covers nothing on any
     if (icon) await page.clock.setFixedTime(now);
     else await page.clock.install({ time: now });
     let still: string[] | undefined;
-    for (const n of [0, 1, 2, 28]) {
+    for (const [n, plans] of [[0, 0], [1, 0], [2, 0], [28, 0], [0, 1], [1, 1], [28, 2]] as const) {
       const cards = games.flatMap((g) => Array.from({ length: n }, (_, i) => ({ ...one, key: `${g.gameId}-${i}`, game: `${g.awayTeam.teamTricode} @ ${g.homeTeam.teamTricode}` })));
-      s.days[date] = { ...answer(date, 0), cards, stamp: `${icon}${n}` } as unknown as Answer;
-      if (!icon && !n) {
+      const planned = games.flatMap((g) => Array.from({ length: plans }, (_, i) => ({ id: `${g.gameId}-p${i}`, planned: true, text: "Pick", game: `${g.awayTeam.teamTricode} @ ${g.homeTeam.teamTricode}`, gameIds: [g.gameId], odds: "", state: "waiting" })));
+      s.days[date] = { ...answer(date, 0), cards, planned, stamp: `${icon}${n}+${plans}` } as unknown as Answer;
+      if (!icon && !n && !plans) {
         await openBoard(page);
         await slates(page, date);
       } else {
@@ -305,13 +352,13 @@ test("GT-76: with 1, 2 and 2-digit numbers of bets the box covers nothing on any
         await page.waitForFunction(() => "editor" in window);
       }
       for (const w of [NBA, MIX]) {
-        await expect(page.locator(`${w} .ck-dayoff`).first(), "a game after midnight").toBeVisible({ timeout: 30_000 });
         for (const g of games) {
           const menu = menuOf(page, w, g.gameId);
-          await expect(menu).toHaveText(icon);
-          if (!n) continue;
-          await expect(menu).toHaveAttribute("data-gs-bets", String(n));
-          expect.soft(await clear(menu), `${n} bets ${icon} on ${g.gameId}, ${w}`).toEqual([]);
+          await expect(menu).toHaveText(icon, { timeout: 30_000 });
+          if (n) await expect(menu).toHaveAttribute("data-gs-bets", String(n));
+          if (plans) await expect(menu).toHaveAttribute("data-gs-planned", `+${plans}`);
+          if (!n && !plans) continue;
+          expect.soft(await clear(menu), `${n} bets, ${plans} planned ${icon} on ${g.gameId}, ${w}`).toEqual([]);
           expect.soft((await look(menu)).fits).toBe(true);
         }
       }

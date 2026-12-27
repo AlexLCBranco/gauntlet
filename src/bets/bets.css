@@ -142,6 +142,44 @@
   gap: 12px;
   padding-right: 34px;
 }
+/* GT-135: the picks planned on that game, one line each */
+.gb-planned-picks {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  font-size: 13px;
+}
+.gb-planned-picks a {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  max-width: 560px;
+  padding: 1px 8px;
+  border-radius: 4px;
+  color: #b4bcc9;
+  text-decoration: none;
+  pointer-events: auto;
+}
+.gb-planned-picks a:hover {
+  background: #1d212c;
+  color: #e6e8ec;
+}
+.gb-planned-picks i {
+  color: #9aa3b2;
+  font-style: normal;
+}
+.gb-planned-tag {
+  flex: none;
+  padding: 0 4px;
+  border: 1px solid #4a5160;
+  border-radius: 4px;
+  color: #9aa3b2;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 14px;
+  text-transform: uppercase;
+}
 .gb-one-bet {
   position: relative;
   width: max-content;

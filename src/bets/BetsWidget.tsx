@@ -15,7 +15,8 @@ import { dayMonthOf, dayResult, dayTitleOf, isBetsDay, MONEY_SIGN, signedMoney, 
 import { BETS_TYPE, type BetsLayout, type BetsShape } from "./BetsShape";
 import { DrawBoundary } from "./DrawBoundary";
 import { fitWidget, NEW_BETS } from "./fitWidget";
-import { OneGameBets } from "./OneGameBets";
+import { plannedOn } from "./gameBets";
+import { OneGameBets, OneGamePlanned } from "./OneGameBets";
 import { cardsOnGame } from "./gameNotes";
 import { BETS_LOGIN_URL, BETS_URL } from "./urls";
 import "./bets.css";
@@ -145,6 +146,8 @@ function Bets({
   const over = date < slateDayOf() || (!!bar?.over && boardGame()?.game === only);
   // GT-89: only one game's bets
   const onGame = useMemo(() => (only && answer ? cardsOnGame(answer.cards, only) : null), [only, answer]);
+  // GT-135: and the picks planned on it
+  const picks = useMemo(() => (only && answer ? plannedOn(answer.planned, only) : []), [only, answer]);
   // The same answer (its stamp unchanged) and kit: the cards are not drawn again.
   const cards = useMemo(() => {
     if (!kit || !answer?.cards.length) return null;
@@ -228,12 +231,13 @@ function Bets({
           {cards}
         </DrawBoundary>
       )}
+      {picks.length > 0 && view !== "loading" && <OneGamePlanned picks={picks} />}
       {view === "loading" && (
         <div className="gb-msg" data-testid="bets-message">
           Getting the bets…
         </div>
       )}
-      {(view === "empty" || ((view === "old" || (onGame && view === "ready")) && !cards)) && (
+      {(view === "empty" || ((view === "old" || (onGame && view === "ready")) && !cards)) && !picks.length && (
         <div className="gb-msg" data-testid="bets-message">
           {only ? "No bets on this game." : `No bets on ${dayMonthOf(date)}`}
         </div>

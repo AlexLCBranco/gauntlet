@@ -15,6 +15,35 @@
   font-size: 12px;
   font-weight: 600;
 }
+/* GT-135: the picks planned on it, "+1", muted, after the number of bets and before the arrow. With no bets the box keeps its own look. */
+.gs-slate .ck-game-menu[data-gs-planned] {
+  /* tighter: "28 +2" and the arrow fit between the time and the logo */
+  gap: 1px;
+  padding: 0 2px;
+}
+.gs-slate .ck-game-menu[data-gs-planned]::before {
+  order: -2;
+  margin-right: 3px;
+}
+.gs-slate .ck-game-menu[data-gs-planned]::after {
+  content: attr(data-gs-planned);
+  order: -1;
+  color: #9aa3b2;
+  font-size: 11px;
+  font-weight: 600;
+}
+/* 10 bets or more, planned ones and a "❄": the longest there is */
+.gs-slate .ck-game-menu[data-gs-planned][data-gs-bets-wide] {
+  gap: 0;
+  padding: 0;
+}
+.gs-slate .ck-game-menu[data-gs-planned][data-gs-bets-wide]::before {
+  margin-right: 1px;
+  font-size: 11px;
+}
+.gs-slate .ck-game-menu[data-gs-planned][data-gs-bets-wide]::after {
+  font-size: 10px;
+}
 /* a game after midnight: its "(+1)" ends close to the box, so the box is tighter there; with 10 bets or more the "(+1)"
    is a little smaller too, so the box never lies over it */
 .gs-slate .ck-slate-card:has(.ck-dayoff) .ck-game-menu[data-gs-bets] {
@@ -85,6 +114,15 @@
   font-weight: 700;
   line-height: 16px;
   text-transform: uppercase;
+}
+/* GT-135: a planned pick is no bet yet: a grey tag, dimmer words */
+.gs-game-planned {
+  color: #b4bcc9;
+}
+.gs-game-planned .gs-game-bet-tag {
+  border-color: #4a5160;
+  background: none;
+  color: #9aa3b2;
 }
 .gs-game-bet-text {
   flex: 1;

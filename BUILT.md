@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-27
+- GT-135 — "Your bets" on a game: the picks you planned show too
+  A pick you planned for a game adds a grey "+1" to the count on its card and in the game bar, and is listed under that game's bets with a "Planned" tag, also in the Bets widget on a game board; a click opens your planned picks in bettracker.
 - GT-134 — "Your bets" on a game: this game's leg stands out
   In a game's list of bets the leg on that game comes first and bright; its legs on other games are dim, with "won" or "lost" when they ended, or the time their game starts. A ladder shows its name and that day's bet.
 - GT-132 — Game board: the rosters are on the first page by themselves

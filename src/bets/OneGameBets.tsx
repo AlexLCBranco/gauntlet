@@ -7,6 +7,8 @@ import type { BetKit } from "./betKit";
 import { askedAgain } from "./betsData";
 import type { DayCards } from "./betsDay";
 import type { BetsLayout } from "./BetsShape";
+import type { PlannedPick } from "./gameBets";
+import { BETS_PLANNED_URL, PLANNED_TIP } from "./urls";
 import type { BetNotes, GameCard, Note, NoteOwner, Slot } from "./gameNotes";
 import { dropTyped, noteKey, noteTyped, openNote, sendWaiting, typeNote, useUnsaved, type Unsaved } from "./noteSave";
 
@@ -31,6 +33,22 @@ export function OneGameBets({ kit, answer, cards, layout, date, edit, over }: { 
             <Notes key={`${n.of.kind}:${n.of.id}`} notes={n} date={date} edit={edit} over={over} />
           ))}
         </div>
+      ))}
+    </div>
+  );
+}
+
+/** GT-135: the picks planned on the game, under its bets: the same lines as in "Your bets" (../slate/CardBets.tsx). */
+export function OneGamePlanned({ picks }: { picks: readonly PlannedPick[] }) {
+  return (
+    <div className="gb-planned-picks" data-testid="bets-planned-picks">
+      {picks.map((p) => (
+        <a key={p.id} href={BETS_PLANNED_URL} target="_blank" rel="noopener" draggable={false} title={PLANNED_TIP} data-testid="bets-planned-pick">
+          <span className="gb-planned-tag">Planned</span>
+          <span>{p.text}</span>
+          {p.odds && <b>{p.odds}</b>}
+          {p.over && <i>Not placed</i>}
+        </a>
       ))}
     </div>
   );

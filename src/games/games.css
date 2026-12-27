@@ -251,6 +251,14 @@
   flex: none;
   align-self: center;
 }
+/* GT-135: room for "2 +1" on the menu button beside the series mark, and nothing over it */
+.gs-bar-card .ck-slate-card:has([data-gs-planned]) .ck-slate-strip {
+  margin-right: 10px;
+}
+.gs-bar-card .ck-game-menu {
+  position: relative;
+  z-index: 1;
+}
 .gs-bar-card .ck-gnote {
   order: 1;
   flex: 1 0 70px;

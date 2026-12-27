@@ -13,6 +13,8 @@ export interface DayCards {
   /** GT-106: ladders and rollovers that had a bet on this day and are a later day's cards now (bettracker v0.228.0 on):
       for the games of a Slate only, never drawn or added up by a Bets widget. */
   readonly movedOn?: readonly unknown[];
+  /** GT-135: the picks planned for this day (bettracker v0.297.0 on; no card, in no total): listed on their games (plannedOn, gameBets.ts). */
+  readonly planned?: readonly unknown[];
   readonly labelTones: Readonly<Record<string, unknown>>;
   /** Changes only when something in the answer changed: the same stamp means nothing to redraw. */
   readonly stamp: string;

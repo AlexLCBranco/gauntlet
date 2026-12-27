@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { betsByGame, betsOn, betUrl, startWords, wordsOf } from "./gameBets";
+import { betsByGame, betsOn, betUrl, plannedOn, startWords, wordsOf } from "./gameBets";
 
 // GT-71: which of a day's bets are on a game. The cards are as bettracker's /bets/api/cards gives them.
 
@@ -125,6 +125,21 @@ describe("the legs of a bet on more than one game", () => {
     expect(startWords("2026-12-27T01:00:00Z", "2026-12-25")).toBe("Sat 26 Dec, 22:00");
     expect(startWords(null, "2026-12-25")).toBe("");
   });
+});
+
+// GT-135: bettracker's BT-244 answer: the picks planned for the day
+it("plannedOn: a game with placed bets only, planned picks only, and both", () => {
+  const pick = (id: string, game: string, more: object = {}) => ({ id, planned: true, text: `${id} pick`, game, gameIds: [], odds: "", state: "waiting", ...more });
+  const bets = betsByGame([card("bet:1", "Celtics @ Warriors"), card("bet:2", "Nuggets @ Bulls")]);
+  const planned = [pick("a", "Celtics @ Warriors", { odds: "1.80" }), pick("b", "Cavs @ Sixers"), pick("c", "GSW vs BOS", { state: "not-placed" }), pick("none", ""), null, { game: "Cavs @ Sixers" }];
+  const count = (away: string, home: string) => [betsOn(bets, away, home).length, plannedOn(planned, `${away} @ ${home}`).length];
+  expect(count("DEN", "CHI")).toEqual([1, 0]);
+  expect(count("CLE", "PHI")).toEqual([0, 1]);
+  expect(count("BOS", "GSW")).toEqual([1, 2]);
+  expect(plannedOn(planned, "BOS @ GSW")).toEqual([{ id: "a", text: "a pick", odds: "1.80", over: false }, { id: "c", text: "c pick", odds: "", over: true }]);
+  // an answer from before
+  expect(plannedOn(undefined, "BOS @ GSW")).toEqual([]);
+  expect(plannedOn(planned, "undefined @ undefined")).toEqual([]);
 });
 
 it("betUrl: bettracker's Bets page on the day, with the bet picked", () => {
