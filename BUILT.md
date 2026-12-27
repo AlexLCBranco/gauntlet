@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-27
+- GT-140 — Bug: after "Move up" the names in the page list do not follow
+  After "Move up" the pages of a day always read "Page 1, 2, 3" from top to bottom (covered by GT-139).
 - GT-139 — Page list: pages go by their day, not by "Page n"
   The page list has one group per day, the oldest day on top, and "Page 1, 2, 3" only counts the pages of that day; a page whose Slate or Bets shows another day goes to that day by itself.
 - GT-138 — Ladder board: page 1 filled in, and a page per rung by itself

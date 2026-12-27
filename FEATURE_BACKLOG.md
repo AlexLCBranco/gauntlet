@@ -28,19 +28,6 @@ Blocked: it could not be made to happen (2026-12-27). Every team's name opened t
 **Tests:** e2e: hover the name on a Slate card and in the game bar: the seven-game row shows; same on a scaled widget.
 **Estimate:** build ~30 min · suite ~5 min
 
-### GT-140 — Bug: after "Move up" the names in the page list do not follow
-**In short:** After "Move up" the page names in the list read in the right order again (or the bug goes away with GT-139's new names).
-**Batch:** E
-
-Seen 26 Dec 2026: two pages of Sat 26 Dec, "Page 11" then "Page 12". Owner used ⋯ → Move up
-on Page 12. The list then read "Page 12", "Page 11". By GT-107's rule (namesAfterMove) the
-names stay in place, so it should read 11, 12. Also seen in the same list: a third page of
-Sat 26 Dec ("Page 16") sat below Sun 27 Dec instead of with its day.
-Find why the rename did not run on the live whiteboard (the e2e test passes with names
-equal to positions; here the names were 8 to 16 with 14 and 15 deleted). If GT-139 is built
-in the same batch and removes this naming, record the cause in REPORTS.md and close this
-as covered by GT-139.
-
 ### GT-141 — Rosters widget: undo a wrong click, and "Undo my changes" for the whole widget
 **In short:** A status clicked by mistake in the Rosters widget comes back with Ctrl+Z, and one button puts both teams back to what the injury list says.
 **Batch:** F
