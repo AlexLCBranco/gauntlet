@@ -87,9 +87,10 @@ export function WithoutMenu({ team, lines, close }: { team: string; lines: reado
   );
 }
 
-/** GT-83: the widget's own menu ("⋯"). `left`: how many players under 10 minutes a game still show. */
-export function WidgetMenu({ left, hideUnder, close }: { left: number; hideUnder: () => void; close: () => void }) {
-  return left ? (
+/** GT-83: the widget's own menu ("⋯"). `left`: how many players under 10 minutes a game still show; `mine`: GT-141, how
+    many things in the widget were set by hand, and which. */
+export function WidgetMenu({ left, hideUnder, mine, undoMine, close }: { left: number; hideUnder: () => void; mine: { total: number; text: string }; undoMine: () => void; close: () => void }) {
+  const under = left ? (
     <button
       type="button"
       role="menuitem"
@@ -105,5 +106,24 @@ export function WidgetMenu({ left, hideUnder, close }: { left: number; hideUnder
     </button>
   ) : (
     <p data-testid="rosters-hide-none">Everyone under {UNDER_MIN} minutes a game is hidden.</p>
+  );
+  return (
+    <>
+      {under}
+      {mine.total > 0 && (
+        <button
+          type="button"
+          role="menuitem"
+          data-testid="rosters-undo-mine"
+          title={mine.text}
+          onClick={() => {
+            undoMine();
+            close();
+          }}
+        >
+          Undo my changes ({mine.total})
+        </button>
+      )}
+    </>
   );
 }

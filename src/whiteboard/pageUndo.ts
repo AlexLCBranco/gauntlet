@@ -3,6 +3,7 @@ import { atom, type Editor, type RecordsDiff, type TLRecord } from "tldraw";
 import { onBoardHistory, redoBoard, undoBoard } from "../boards/boardkit";
 import { onMapHistory, redoMap, undoMap } from "../maps/linkkit";
 import { mapEditedBy } from "../maps/mapEditedBy";
+import { keepOwnSteps, type OwnStep } from "./ownSteps";
 
 /** One undoable step on the page: the drawing's (tldraw's history), a
     board's (Boardkit's history of that board) or a map's (Linkkit's
@@ -11,6 +12,8 @@ type Step =
   | { readonly kind: "drawing" }
   | { readonly kind: "board"; readonly boardId: string }
   | { readonly kind: "map"; readonly mapId: string }
+  /** GT-141: something kept outside the whiteboard (a player's status). */
+  | { readonly kind: "own"; readonly own: OwnStep }
   /** Several steps made by one action (a card dragged from one board to
       another changes two boards): undone and redone together. */
   | { readonly kind: "group"; readonly steps: readonly Step[] };
@@ -100,6 +103,7 @@ function act(editor: Editor, step: Step, kind: "undo" | "redo"): boolean {
       else editor.redo();
       return true;
     }
+    if (step.kind === "own") return kind === "undo" ? step.own.undo() : step.own.redo();
     if (step.kind === "map") {
       if (!stored(`linkkit:map:${step.mapId}`)) return false;
       // Another map being edited stops being edited first: Linkkit opens
@@ -223,6 +227,23 @@ export function keepPageHistory(editor: Editor): () => void {
     pageHistory.set(kind === "undo" ? { done: rest, undone: [...undone, moved] } : { done: [...done, moved], undone: rest });
   });
 
+  // Steps kept outside the whiteboard (ownSteps.ts), the same way.
+  const stopOwn = keepOwnSteps({
+    add: (own) => {
+      if (acting) return;
+      push({ kind: "own", own });
+      editor.markHistoryStoppingPoint("own step");
+      lastUndos = history.stacks.get().undos;
+    },
+    undo: (own) => {
+      const { done, undone } = pageHistory.get();
+      const step = done.find((s) => s.kind === "own" && s.own === own);
+      if (!step) return;
+      const did = act(editor, step, "undo");
+      pageHistory.set({ done: done.filter((s) => s !== step), undone: did ? [...undone, step] : undone });
+    },
+  });
+
   // The keys, before tldraw and Boardkit see them. A text field keeps its
   // own undo (a card title being typed, a text shape).
   const onKey = (e: KeyboardEvent) => {
@@ -242,6 +263,7 @@ export function keepPageHistory(editor: Editor): () => void {
     stopIntercepting();
     stopBoards();
     stopMaps();
+    stopOwn();
     window.removeEventListener("keydown", onKey, true);
   };
 }

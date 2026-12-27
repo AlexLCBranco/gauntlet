@@ -365,7 +365,9 @@ test("GT-112: two cards on one player: the Rosters' status decides which is lit;
   await line(page, "Mobley").getByTestId("rosters-status").click();
   await expect.poll(() => now(page)).toEqual(["on", "off", "on"]);
 
-  // one undo takes the condition back as it was; removing it lights the card
+  // one undo takes that mark back (GT-141), the next the condition as it was; removing it lights the card
+  await page.keyboard.press("Control+z");
+  await expect.poll(() => now(page)).toEqual(["on", "on", "on"]);
   await page.keyboard.press("Control+z");
   await expect(chip(1)).toHaveText("if Hart plays");
   await expect.poll(() => now(page)).toEqual(["on", "off", "on"]);

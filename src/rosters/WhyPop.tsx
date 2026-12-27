@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Editor } from "tldraw";
 
 import { Pop } from "../widgets/Pop";
-import { setNote } from "./marks";
+import { noteTyping, setNote } from "./marks";
 import { QUICK_WHY, withPick } from "./rosters";
 
 /**
@@ -17,6 +17,8 @@ export function WhyPop({ editor, button, at, day, full, note = "", close, testid
     el.focus({ preventScroll: true });
     el.setSelectionRange(el.value.length, el.value.length);
   }, []);
+  // GT-141: however it closes, what was typed is one undo step
+  useLayoutEffect(() => noteTyping(day, full), [day, full]);
   const change = (v: string) => {
     setText(v);
     setNote(day, full, v);

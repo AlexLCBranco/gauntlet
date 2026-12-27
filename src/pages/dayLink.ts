@@ -122,6 +122,8 @@ export interface PageNote {
 }
 /** A miss told before the note was on screen: it picks it up when it arrives. */
 let waiting: PageNote | null = null;
+/** The note told last. */
+let last: PageNote | null = null;
 export const takeWaitingNote = (): PageNote | null => {
   const text = waiting;
   waiting = null;
@@ -130,8 +132,14 @@ export const takeWaitingNote = (): PageNote | null => {
 /** A short note at the top of the whiteboard, gone by itself (DayLinkNote.tsx); GT-32's "put back" says its outcome with it too. */
 export const tellPageNote = (text: string, action?: NoteAction): void => tell(text, action);
 const tell = (text: string, action?: NoteAction) => {
-  waiting = { text, action };
+  last = waiting = { text, action };
   window.dispatchEvent(new CustomEvent(DAY_LINK_EVENT, { detail: text }));
+};
+/** Takes the note with this button away, if it is still the last one told (GT-141: what it undoes is undone already). */
+export const closePageNote = (action: NoteAction): void => {
+  if (last?.action !== action) return;
+  last = waiting = null;
+  window.dispatchEvent(new CustomEvent(DAY_LINK_EVENT));
 };
 
 /**

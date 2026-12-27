@@ -158,7 +158,7 @@ function Injuries({
         const b = row!.querySelector(".gin-name")!.getBoundingClientRect();
         setWhy({ player: l.id, x: b.left, y: b.bottom + 4 });
       };
-      if (canMark) items.push(...markItems(date, triOf(l.team), { full: l.full, status: rosterStatus(l), mine: l.mine }, openWhy));
+      if (canMark) items.push(...markItems(date, triOf(l.team), { full: l.full, name: l.name, status: rosterStatus(l), mine: l.mine }, openWhy));
       return { title: l.full, items };
     },
     widget: () => {

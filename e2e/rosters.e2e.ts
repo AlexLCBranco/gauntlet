@@ -469,3 +469,131 @@ test("GT-83: a hidden player who is out stays hidden; a roster that has stopped 
   await line(page, "Towns").getByTestId("rosters-name").click();
   await expect(page.getByTestId("rosters-hide")).toHaveCount(0);
 });
+
+test("GT-141: Ctrl+Z puts a wrong status back, in order with the drawing; Ctrl+Y does it again; the note's Undo; a reason is one step; the Injuries too", async ({ page }) => {
+  await feed(page);
+  await addOnGameBoard(page);
+  await page.evaluate((date) => {
+    const e = (window as any).editor;
+    const r = e.getCurrentPageShapes().find((s: any) => s.type === "rosters");
+    e.createShape({ id: "shape:inj", type: "injuries", x: r.x + r.props.w + 60, y: r.y, props: { date, scale: 1 } });
+    e.selectNone();
+    e.zoomToFit();
+  }, DAY);
+  const hurt = (name: string) => page.getByTestId("injuries-widget").getByTestId("injuries-line").filter({ hasText: name });
+  await expect(hurt("E. Mobley")).toBeVisible({ timeout: 20_000 });
+  const note = page.getByTestId("day-link-note");
+  const [hart, brunson] = [line(page, "Hart"), line(page, "Brunson")];
+
+  // Brunson is Out on the list: a wrong click says he plays
+  await brunson.getByTestId("rosters-status").click();
+  await expect(brunson).toHaveAttribute("data-status", "playing");
+  await expect(note).toContainText("Marked Brunson Playing");
+  await page.keyboard.press("Control+z");
+  await expect(brunson).toHaveAttribute("data-status", "out");
+  await expect(brunson.getByTestId("rosters-dot")).toHaveCount(0);
+  await expect(note).toHaveCount(0);
+  await page.keyboard.press("Control+y");
+  await expect(brunson).toHaveAttribute("data-status", "playing");
+  await page.keyboard.press("Control+z");
+
+  // a mark, a drawing, a mark: undone last to first, and done again first to last
+  const drawn = () => page.evaluate(() => !!(window as any).editor.getShape("shape:drawn"));
+  await hart.getByTestId("rosters-status").click();
+  await page.evaluate(() => {
+    const e = (window as any).editor;
+    e.markHistoryStoppingPoint("drawn");
+    e.createShape({ id: "shape:drawn", type: "geo", x: -400, y: 0 });
+  });
+  await hart.getByTestId("rosters-status").click();
+  await expect(hart).toHaveAttribute("data-status", "out");
+  await page.keyboard.press("Control+z");
+  await expect(hart).toHaveAttribute("data-status", "questionable");
+  expect(await drawn()).toBe(true);
+  await page.keyboard.press("Control+z");
+  expect(await drawn()).toBe(false);
+  await expect(hart).toHaveAttribute("data-status", "questionable");
+  await page.keyboard.press("Control+z");
+  await expect(hart).toHaveAttribute("data-status", "playing");
+  for (let i = 0; i < 3; i++) await page.keyboard.press("Control+y");
+  await expect(hart).toHaveAttribute("data-status", "out");
+  expect(await drawn()).toBe(true);
+
+  // the reason, typed letter by letter, is one step
+  await hart.getByTestId("rosters-name").click();
+  await page.getByTestId("rosters-why").click();
+  await page.keyboard.type("knee");
+  await page.keyboard.press("Enter");
+  await expect(note).toContainText("Wrote why you marked Josh Hart");
+  await expect(hurt("J. Hart").getByTestId("injuries-note")).toHaveText("knee");
+  await page.keyboard.press("Control+z");
+  await expect(hurt("J. Hart").getByTestId("injuries-note")).toHaveCount(0);
+  await expect(hart).toHaveAttribute("data-status", "out");
+  await page.keyboard.press("Control+y");
+  await expect(hurt("J. Hart").getByTestId("injuries-note")).toHaveText("knee");
+
+  // the dot takes the reason with it; the note's Undo gives both back
+  await hart.getByTestId("rosters-dot").click();
+  await expect(note).toContainText("Hart is back to what ESPN says");
+  await page.getByTestId("day-link-note-action").click();
+  await expect(note).toHaveCount(0);
+  await expect(hart).toHaveAttribute("data-status", "out");
+  await expect(hurt("J. Hart").getByTestId("injuries-note")).toHaveText("knee");
+
+  // on the Injuries
+  await hurt("E. Mobley").getByTestId("injuries-status").click();
+  await expect(note).toContainText("Marked E. Mobley Out");
+  await page.keyboard.press("Control+z");
+  await expect(hurt("E. Mobley")).toHaveAttribute("data-status", "questionable");
+  expect(Object.keys((await marks(page))[DAY])).toEqual(["josh hart"]);
+});
+
+test("GT-141: Undo my changes (5): three marks and two hidden players go in one step; Ctrl+Z brings all five back", async ({ page }) => {
+  await feed(page);
+  await addOnGameBoard(page);
+  const mine = page.getByTestId("rosters-undo-mine");
+  const menuOpen = () => w(page).getByTestId("rosters-more").click();
+  await menuOpen();
+  await expect(page.getByTestId("rosters-hide-under")).toBeVisible();
+  await expect(mine).toHaveCount(0);
+  await page.keyboard.press("Escape");
+
+  // another day's mark and another team's hidden player are not this widget's
+  await page.evaluate(() => {
+    localStorage.setItem("gauntlet:player-marks", JSON.stringify({ "2026-12-20": { "josh hart": { status: "out", full: "Josh Hart", team: "NYK" } } }));
+    localStorage.setItem("gauntlet:rosters:hidden", JSON.stringify({ BOS: [1] }));
+    for (const key of ["gauntlet:player-marks", "gauntlet:rosters:hidden"]) window.dispatchEvent(new StorageEvent("storage", { key }));
+  });
+  for (const name of ["Hart", "Brunson", "Mitchell"]) await line(page, name).getByTestId("rosters-status").click();
+  await hide(page, "Towns");
+  await hide(page, "Mobley");
+  await expect(w(page).getByTestId("rosters-dot")).toHaveCount(3);
+  const saved = () => page.evaluate(() => [localStorage.getItem("gauntlet:player-marks"), localStorage.getItem("gauntlet:rosters:hidden")].map((v) => JSON.parse(v!)));
+  const set = await saved();
+  const [before] = await shapes(page);
+
+  await menuOpen();
+  await expect(mine).toHaveText("Undo my changes (5)");
+  await expect(mine).toHaveAttribute("title", "3 statuses · 2 hidden players (they come back on every board of these teams)");
+  await mine.click();
+  await expect(w(page).getByTestId("rosters-dot")).toHaveCount(0);
+  await expect(line(page, "Towns")).toHaveCount(1);
+  await expect(line(page, "Mobley")).toHaveCount(1);
+  await expect(line(page, "Brunson")).toHaveAttribute("data-status", "out");
+  await expect(page.getByTestId("day-link-note")).toHaveCount(0);
+  expect(await saved()).toEqual([{ ...set[0], [DAY]: {} }, { BOS: [1], NYK: [], CLE: [] }]);
+  const [after] = await shapes(page);
+  expect([after.x, after.y, after.props.scale]).toEqual([before.x, before.y, before.props.scale]);
+  await menuOpen();
+  await expect(mine).toHaveCount(0);
+  await page.keyboard.press("Escape");
+
+  await page.keyboard.press("Control+z");
+  await expect(w(page).getByTestId("rosters-dot")).toHaveCount(3);
+  await expect(line(page, "Towns")).toHaveCount(0);
+  await expect(line(page, "Mobley")).toHaveCount(0);
+  expect(await saved()).toEqual(set);
+  await page.keyboard.press("Control+y");
+  await expect(w(page).getByTestId("rosters-dot")).toHaveCount(0);
+  await expect(line(page, "Towns")).toHaveCount(1);
+});

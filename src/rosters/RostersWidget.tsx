@@ -17,9 +17,11 @@ import { useButtonPress } from "./press";
 import { askRoster, useRoster } from "./rosterData";
 import { setHidden, useHidden } from "./hidden";
 import { missing, playerLinks } from "./links";
+import { marksOf, sayMine } from "./mine";
 import { PlayerMenu, WidgetMenu, WithoutMenu } from "./RosterMenus";
-import { asOf, nextMark, nickname, rosterKey, seasonOf, STATUS_WORD, teamColor, teamLines, UNDER_MIN, underMin, type Line } from "./rosters";
+import { asOf, nextMark, nickname, rosterKey, seasonOf, STATUS_WORD, teamColor, teamLines, UNDER_MIN, underMin, type DayMarks, type Line } from "./rosters";
 import { ROSTERS_TYPE, type RostersShape } from "./RostersShape";
+import { undoMine } from "./undoMine";
 import { usePassed } from "./usePassed";
 import { WhyPop } from "./WhyPop";
 import "./rosters.css";
@@ -112,7 +114,7 @@ function LiveRosters({ shape, started }: { shape: RostersShape; started: boolean
   let trouble = "";
   if (lines && down) trouble = "Hoop Rotations did not answer. This is the last roster it gave.";
   else if (lines && hurt.status === "failed") trouble = hurt.answer ? "ESPN did not answer. Who is out is from its last list." : "ESPN did not answer, so nobody is marked Out yet.";
-  return <Rosters shape={shape} teams={[away, home]} away={lines?.away} home={lines?.home} hidden={hidden} message={message} trouble={trouble} retry={failed || trouble ? retry : undefined} waiting={waiting} markDay={day} />;
+  return <Rosters shape={shape} teams={[away, home]} away={lines?.away} home={lines?.home} hidden={hidden} message={message} trouble={trouble} retry={failed || trouble ? retry : undefined} waiting={waiting} markDay={day} marks={marks} />;
 }
 
 function Rosters({
@@ -127,6 +129,7 @@ function Rosters({
   retry,
   waiting,
   markDay,
+  marks = {},
   readonly,
 }: {
   shape: RostersShape;
@@ -145,6 +148,8 @@ function Rosters({
   waiting?: boolean;
   /** The day a click on a status marks; none: neither the statuses nor who is hidden can be changed. */
   markDay?: string;
+  /** The owner's marks of that day. */
+  marks?: DayMarks;
   readonly?: boolean;
 }) {
   const editor = useEditor();
@@ -177,6 +182,11 @@ function Rosters({
   };
   const underLeft = sides.reduce((n, s) => n + underMin(s.lines).length, 0);
   const hideUnder = () => sides.forEach((s) => setHidden(s.team, underMin(s.lines).map((l) => l.id), true));
+
+  // GT-141: all that was set by hand here (Small / Full is only how it is shown)
+  const mine = marksOf(marks, teams, [...(away ?? []), ...(home ?? [])]);
+  const mineSaid = sayMine(mine, sides.reduce((n, s) => n + s.off.length, 0));
+  const undoAll = () => markDay && undoMine(markDay, mine, sides.map((s) => ({ team: s.team, ids: s.off.map((l) => l.id) })));
 
   // GT-84: a player's own right-click menu, and the widget's
   useRightClick(shape.id, !inExport, {
@@ -284,7 +294,7 @@ function Rosters({
       </div>
       {menu?.kind === "widget" && !inExport && (
         <Pop editor={editor} button={menu.button} close={close} label="More" testid="rosters-menu-widget">
-          <WidgetMenu left={underLeft} hideUnder={hideUnder} close={close} />
+          <WidgetMenu left={underLeft} hideUnder={hideUnder} mine={mineSaid} undoMine={undoAll} close={close} />
         </Pop>
       )}
       {menu?.kind === "why" && markDay && menuLine?.mine && !inExport && <WhyPop key={menuLine.id} editor={editor} button={menu.button} day={markDay} full={menuLine.full} note={menuLine.note} close={close} testid="rosters-menu-why" />}
