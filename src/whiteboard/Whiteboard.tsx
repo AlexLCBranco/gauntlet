@@ -64,7 +64,7 @@ import { brushPastEdges, controlsYield, EdgeSelectionForeground, trackBoxKey } f
 import { edgeWall } from "../pages/edgeWall";
 import { PAGE_CAMERA, keepFilled, showPageStart, zoomTo100 } from "../pages/keepFilled";
 import { keepInsideSheet } from "../pages/keepInside";
-import { keepPageOrder } from "../pages/movePages";
+import { keepPageNames, keepPagesByDay } from "../pages/movePages";
 import { PageArrows } from "../pages/PageArrows";
 import { DayLinkNote } from "../pages/DayLinkNote";
 import { openDayLink } from "../pages/dayLink";
@@ -343,8 +343,8 @@ function setUp(editor: Editor) {
   const noop = () => {};
   const own = !!OWN_BOARD;
   const stopMade = own ? noop : keepMadeDays(editor);
-  // GT-107: a page moved in the Pages list is called by its place, and still leaves for Saved boards when it would have.
-  const stopPageOrder = keepPageOrder(editor, !own);
+  // GT-139: the pages stay in order by day; on a board of its own, with no days, a page moved in the list is called by its place (GT-107).
+  const stopPageOrder = own ? keepPageNames(editor) : keepPagesByDay(editor);
   const stopWishes = own ? noop : keepDayWishes(editor);
   const stopPictureDays = own ? noop : keepPictureDays(editor);
   if (!own) openDayLink(

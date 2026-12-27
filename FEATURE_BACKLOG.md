@@ -28,34 +28,6 @@ Blocked: it could not be made to happen (2026-12-27). Every team's name opened t
 **Tests:** e2e: hover the name on a Slate card and in the game bar: the seven-game row shows; same on a scaled widget.
 **Estimate:** build ~30 min · suite ~5 min
 
-### GT-139 — Page list: pages go by their day, not by "Page n"
-**In short:** The page list shows one group per day with the day as its heading, and "Page 1, 2, 3" only counts the pages inside that day.
-**Batch:** E
-
-Owner's words: "the page numbers are stupid it should be by day and if theres extra
-pages inside each day."
-
-What it does:
-1. The page list (opened from "5 / 7", src/pages/PageArrows.tsx) shows one group per day,
-   oldest day at the top. The group's heading is the day ("Sat 26 Dec 2026").
-2. A day with one page is one row. A day with more pages shows them under the heading as
-   "Page 1", "Page 2", "Page 3": the number is the page's place inside its day, nothing else.
-3. No whiteboard-wide "Page 8 … Page 16" numbers anywhere in the list.
-4. All pages of one day always sit together. A page whose day changes (its Slate or Bets
-   widget is set to another day) moves to that day's group by itself.
-5. "Move up" / "Move down" and dragging only change a page's place inside its own day.
-   The hint text becomes "Drag a page to change its place in its day".
-6. A name the owner typed stays with its page and is shown in place of "Page n".
-7. Which pages leave for Saved boards is unchanged (still by meta `came`, library.ts byArrival).
-8. The day of a page comes from daysOfPages (src/pages/pageDayLive.ts), as today.
-
-Replaces the naming rule of GT-107 (src/pages/pageOrder.ts namesAfterMove, movePages.ts).
-
-Tests (automatic): a day with 3 pages reads Page 1/2/3 under one heading; moving page 2 up
-makes it Page 1; a page of the same day made later lands in that day's group, not at the
-end of the list; a typed name survives a move; the pages that leave for Saved boards are
-the same before and after.
-
 ### GT-140 — Bug: after "Move up" the names in the page list do not follow
 **In short:** After "Move up" the page names in the list read in the right order again (or the bug goes away with GT-139's new names).
 **Batch:** E

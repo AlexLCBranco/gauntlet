@@ -1,4 +1,5 @@
 // Pure, no DOM, no tldraw; tested in pageOrder.test.ts. GT-107: a page dragged to another place in the Pages list.
+// The names: only on a game's or a ladder's board since GT-139 (the whiteboard's own list: dayOrder.ts).
 
 /** A page as the list has it: `came` = meta `came`, its number in the order the pages came to the whiteboard (none until a page is moved). */
 export interface ListedPage {

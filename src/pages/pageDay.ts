@@ -121,11 +121,6 @@ export function realDayOf(pages: readonly DayedPage[], id: string): string | nul
   return pages.some((p) => p.day === day && (p.from === "hand" || p.from === "widget" || p.from === "name")) ? day! : null;
 }
 
-/** GT-117: the pages the list writes a day over: the first of every run of pages of one day. */
-export function dayHeads(pages: readonly DayedPage[]): DayedPage[] {
-  return pages.filter((p, i) => p.day !== pages[i - 1]?.day);
-}
-
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 

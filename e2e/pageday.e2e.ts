@@ -179,7 +179,7 @@ test.describe("GT-117 a second page for a day", () => {
   test.use({ viewport: { width: 1600, height: 1000 } });
   const day = (page: Page) => page.getByTestId("page-day");
   const add = (page: Page) => page.getByTestId("add-day-page");
-  const names = (page: Page) => page.evaluate(() => (window as any).editor.getPages().map((p: any) => p.name) as string[]);
+  const ids = (page: Page) => page.evaluate(() => (window as any).editor.getPages().map((p: any) => p.id) as string[]);
   const slate = (page: Page, date: string) =>
     page.evaluate((date) => void (window as any).editor.createShape({ type: "calendarkit-slate", x: 100, y: 100, props: { date } }), date);
 
@@ -199,14 +199,13 @@ test.describe("GT-117 a second page for a day", () => {
     await expect(day(page)).toHaveText("Day: Wed 23 Dec 2026 · page 2 of 2");
     await expect(page.getByTestId("page-position")).toContainText("2 / 3");
     const second = await page.evaluate(() => (window as any).editor.getCurrentPageId() as string);
-    expect(await page.evaluate(() => (window as any).editor.getPages().map((p: any) => p.id))).toEqual([first, second, next]);
-    expect(await names(page)).toEqual(["Page 1", "Page 2", "Page 3"]);
+    expect(await ids(page)).toEqual([first, second, next]);
 
     // one undo takes the page back, redo brings it again
     await page.evaluate(() => void (window as any).editor.undo());
-    await expect.poll(() => names(page)).toEqual(["Page 1", "Page 2"]);
+    await expect.poll(() => ids(page)).toEqual([first, next]);
     await page.evaluate(() => void (window as any).editor.redo());
-    await expect.poll(() => names(page)).toEqual(["Page 1", "Page 2", "Page 3"]);
+    await expect.poll(() => ids(page)).toEqual([first, second, next]);
     await page.evaluate((id) => void (window as any).editor.setCurrentPage(id), second);
 
     // Slates of other days, for reference
@@ -216,10 +215,10 @@ test.describe("GT-117 a second page for a day", () => {
     await expect(day(page)).toHaveText("Day: Wed 23 Dec 2026 · page 2 of 2");
     await expect(add(page)).toHaveText("+ Page for Wed 23 Dec");
 
-    // the page list: the day over its first page, nothing over its second
+    // the page list: the day over its first page, nothing over its second; a day with one page is one line (GT-139)
     await page.getByTestId("page-position").click();
     const heads = await page.getByTestId("page-menu.item").evaluateAll((els) => els.map((el) => getComputedStyle(el.querySelector(".tlui-page-menu__item__button")!, "::before").content));
-    expect(heads).toEqual(['"Wed 23 Dec 2026"', "none", '"Thu 24 Dec 2026"']);
+    expect(heads).toEqual(['"Wed 23 Dec 2026"', "none", "none"]);
     await page.screenshot({ path: test.info().outputPath("list.png") });
     await page.keyboard.press("Escape");
 
@@ -247,7 +246,7 @@ test.describe("GT-117 a second page for a day", () => {
     await expect(day(page)).toHaveAttribute("data-from", "made");
     await expect(add(page)).toHaveCount(0);
     await page.evaluate(() => void (window as any).editor.undo());
-    await expect.poll(() => names(page)).toHaveLength(1);
+    await expect.poll(() => ids(page)).toHaveLength(1);
   });
 
   test("in a narrow window the page controls stay clear of the zoom buttons", async ({ page }) => {

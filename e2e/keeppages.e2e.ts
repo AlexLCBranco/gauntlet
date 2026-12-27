@@ -222,7 +222,7 @@ test.describe("GT-51 the whiteboard keeps 7 pages", () => {
     await expect.poll(async () => (await pageIds()).at(-1)).toBe(ids[0]);
     await move(6, "Move up", 6);
     await expect.poll(async () => (await pageIds())[0]).toBe(ids[7]);
-    expect(await pageNames(page)).toEqual(["Page 1", "Page 2", "Page 3", "Page 4", "Page 5", "Page 6", "Page 7", "Page 8"]);
+    expect(await pageIds()).toEqual([ids[7], ...ids.slice(1, 7), ids[0]]);
     await page.keyboard.press("Escape");
     // one more page: the newest, so two leave
     await page.evaluate(() => void (window as any).editor.createPage({ name: "Page 9" }));

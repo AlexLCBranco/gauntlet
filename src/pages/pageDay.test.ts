@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { findPageForDay, parseDay } from "./dayLink";
-import { dayHeads, localDay, mostDays, pickDay, placeInDay, realDayOf, shortDay, shortDayNoYear, startDay, widgetDays, type DayedPage } from "./pageDay";
+import { localDay, mostDays, pickDay, placeInDay, realDayOf, shortDay, shortDayNoYear, startDay, widgetDays, type DayedPage } from "./pageDay";
 
 const base = { widgets: [] as string[], name: "Page 5", saved: "2026-12-11", today: "2026-12-11" };
 
@@ -101,9 +101,6 @@ describe("a day's second page (GT-117)", () => {
     expect(realDayOf([...pages, p("e", "2026-12-23", "made")], "e")).toBe("2026-12-23");
     expect(realDayOf([p("n", "2026-12-23", "name")], "n")).toBe("2026-12-23");
     expect(realDayOf([p("s", "2026-12-23", "saved")], "s")).toBeNull();
-  });
-  it("the list writes a day over the first of its pages", () => {
-    expect(dayHeads(pages).map((x) => x.id)).toEqual(["a", "b", "d"]);
   });
   it("the button's words", () => {
     expect(shortDayNoYear("2026-12-23")).toBe("Wed 23 Dec");

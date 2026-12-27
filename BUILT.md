@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-27
+- GT-139 — Page list: pages go by their day, not by "Page n"
+  The page list has one group per day, the oldest day on top, and "Page 1, 2, 3" only counts the pages of that day; a page whose Slate or Bets shows another day goes to that day by itself.
 - GT-138 — Ladder board: page 1 filled in, and a page per rung by itself
   A ladder's board starts with the ladder, the games being played, the picks planned next and the bets skipped with why; every rung gets a page of its own with its bets, their notes to write in, and a button to each game's board.
 - GT-137 — Ladder board: a board for one ladder

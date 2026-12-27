@@ -1,10 +1,11 @@
 import { useEffect, useRef, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
 import { SaveStatus } from "../backup/SaveStatus";
-import { DefaultPageMenu, getIndexBetween, PageRecordType, useEditor, useValue, type Editor, type TLPageId } from "tldraw";
+import { DefaultPageMenu, PageRecordType, useEditor, useValue, type Editor, type TLPageId } from "tldraw";
 
 import { showPageStart } from "./keepFilled";
 import { DayButton } from "./DayButton";
-import { dayHeads, realDayOf, shortDay, shortDayNoYear } from "./pageDay";
+import { isOwnName, listRows, type ListRow } from "./dayOrder";
+import { realDayOf, shortDayNoYear } from "./pageDay";
 import { daysOfPages } from "./pageDayLive";
 import { CURRENT_GAME } from "../games/gameBoards";
 import { OWN_BOARD, OWN_LADDER } from "../games/ownBoard";
@@ -46,17 +47,13 @@ export function addPage(editor: Editor) {
 
 /**
  * GT-117: one more page for `day`, right after that day's last page, and on to it. Its day is set as "Change day" sets
- * it, so what is put on the page never changes it. Made last and then moved, all one undo step: the whiteboard's own
- * names ("Page 3") stay in their places and the pages keep the order they came in (movePages.ts).
+ * it, so what is put on the page never changes it. Made last; its place in its day comes by itself (movePages.ts), in
+ * the same undo step.
  */
 export function addPageForDay(editor: Editor, day: string) {
   const id = PageRecordType.createId();
-  const pages = editor.getPages();
-  const last = daysOfPages(editor).findLastIndex((p) => p.day === day);
   editor.markHistoryStoppingPoint("new page for a day");
   editor.createPage({ id, name: freshName(editor), meta: { day } });
-  const [before, after] = [pages[last], pages[last + 1]];
-  if (before && after) editor.updatePage({ id, index: getIndexBetween(before.index, after.index) });
   go(editor, id);
 }
 
@@ -117,11 +114,59 @@ function useBesideWatermark(ref: RefObject<HTMLDivElement | null>) {
   }, [ref]);
 }
 
-/** GT-117: the page list is tldraw's own, so its days are written by CSS: over the first of each day's pages. */
-const headsCss = (pages: Parameters<typeof dayHeads>[0]) =>
-  dayHeads(pages)
-    .map((p) => `.tlui-page-menu__item[data-pageid=${JSON.stringify(p.id)}] { --gk-day: "${shortDay(p.day)}"; --gk-day-room: 11px; }`)
-    .join("\n");
+/** The page list's rows as they are now (GT-139). */
+function rowsNow(editor: Editor): ListRow[] {
+  return listRows(daysOfPages(editor).map((p) => ({ ...p, name: editor.getPage(p.id as TLPageId)?.name ?? "" })));
+}
+
+/**
+ * GT-117, GT-139: the page list is tldraw's own, so what it says is written by CSS: the day over the first of its pages,
+ * and "Page 2" (the place in the day) in place of the name in the data. The same names in "Move to page" of the
+ * right-click menu. `open`: the row whose own menu is open; it has no "Move up" on a day's first page and no
+ * "Move down" on its last.
+ */
+function listCss(rows: readonly ListRow[], open: number | null): string {
+  const called = (at: string, label: string) => `${at} .tlui-button__label { font-size: 0; --gk-page: "${label}"; }`;
+  const css = rows.flatMap(({ id, head, label, full, of }) => {
+    const row = `.tlui-page-menu__item[data-pageid=${JSON.stringify(id)}]`;
+    return [
+      of > 1 && `${row} { --gk-in-day: 12px; }`,
+      head && `${row} { --gk-day: "${head}"; --gk-day-room: 11px; }`,
+      label && called(`${row} .tlui-page-menu__item__button`, label),
+      full && called(`[data-testid=${JSON.stringify(`context-menu.${id}`)}]`, full),
+    ].filter((line) => typeof line === "string");
+  });
+  const own = open === null ? undefined : rows[open];
+  if (own?.n === 1) css.push('[data-testid="page-menu.move-up"] { display: none; }');
+  if (own && own.n === own.of) css.push('[data-testid="page-menu.move-down"] { display: none; }');
+  css.push(`.tlui-page-menu__wrapper { --gk-drag-hint: ${rows.some((r) => r.of > 1) ? '"Drag a page to change its place in its day"' : "none"}; }`);
+  return css.join("\n");
+}
+
+/** GT-139: the box to rename a page starts with what the list calls it ("Page 2"), not with the name in the data. */
+function useListNameInBox(editor: Editor) {
+  useEffect(() => {
+    if (OWN_BOARD) return;
+    const on = (e: FocusEvent) => {
+      const box = e.target;
+      if (!(box instanceof HTMLInputElement) || !box.classList.contains("tlui-page-menu__item__input")) return;
+      const id = box.closest<HTMLElement>("[data-pageid]")?.dataset.pageid;
+      const name = editor.getPage(id as TLPageId)?.name;
+      const row = rowsNow(editor).find((r) => r.id === id);
+      if (!row || name === undefined || !isOwnName(name)) return;
+      // tldraw draws the box once more when it gets the focus
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          if (box.value !== name) return; // typed in already
+          box.value = `Page ${row.n}`;
+          box.select();
+        }),
+      );
+    };
+    document.addEventListener("focusin", on);
+    return () => document.removeEventListener("focusin", on);
+  }, [editor]);
+}
 
 /** GT-138: a rung's page has a long name, cut at the page list's width: the whole of it shows on hover. The list is tldraw's own. */
 function useFullNames(editor: Editor) {
@@ -145,6 +190,7 @@ function useFullNames(editor: Editor) {
 export function PageArrows() {
   const editor = useEditor();
   useFullNames(editor);
+  useListNameInBox(editor);
   const ref = useRef<HTMLDivElement>(null);
   useBesideWatermark(ref);
   const { index, count } = useValue(
@@ -157,9 +203,17 @@ export function PageArrows() {
   );
 
   const looking = useValue("only looking", () => editor.getIsReadonly(), [editor]);
-  // GT-117: the day a new page would be for (null: this page has none), and the days the page list writes over its rows
+  // GT-117: the day a new page would be for (null: this page has none), and what the page list writes on its rows
   const day = useValue("day for a new page", () => (OWN_BOARD ? null : realDayOf(daysOfPages(editor), editor.getCurrentPageId())), [editor]);
-  const heads = useValue("days in the page list", () => (OWN_BOARD ? "" : headsCss(daysOfPages(editor))), [editor]);
+  const rows = useValue(
+    "rows of the page list",
+    () => {
+      if (OWN_BOARD) return "";
+      const open = editor.menus.getOpenMenus().map((m) => /^page item submenu (\d+)/.exec(m)?.[1]).find((n) => n !== undefined);
+      return listCss(rowsNow(editor), open === undefined ? null : Number(open));
+    },
+    [editor],
+  );
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -224,7 +278,7 @@ export function PageArrows() {
           + Page for {shortDayNoYear(day)}
         </button>
       )}
-      {heads && <style>{heads}</style>}
+      {rows && <style>{rows}</style>}
       {/* GT-73: on a game's board, a button that says it (the whiteboard's own days have their pages). GT-130: it offers names. */}
       {CURRENT_GAME && (
         <>
