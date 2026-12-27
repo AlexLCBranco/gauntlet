@@ -16,17 +16,6 @@ Dropped, never built, IDs not to be reused: GT-65 (2026-12-16, the "GAME Spurs @
 
 ## Ready
 
-### GT-128 — Resizing a text box near the page's edge
-**In short:** Dragging a text box's handles behaves the same in a page's corner as in its middle.
-**Batch:** A
-**Why (owner, 2026-12-26, in Claude chat):** "trying to adjust the size of text boxes like this is weird especially at the corner of pages" (a three-line yellow text at the page's right edge).
-**What:**
-1. Reproduce first with a wrapped text box touching the right and the bottom edge, at 100% zoom on a 1900 x 870 window: drag each handle. Not read in the code what goes wrong: likely the page's wall (shapes may not leave the page) fighting the resize, or the font-size-follows-resize rule (2026-11-13). Say in the report what it was.
-2. Wanted: a side handle changes only the wrap width; a corner handle scales the text; the box never jumps, shrinks by itself or changes font size from a side handle; at the wall it stops growing on that side and the other sides stay where they are.
-3. Same for a box at the left and top edges.
-**Tests:** e2e: resize by each handle in the four corners and in the middle: the opposite edge does not move, font size changes only from corners, the box stays on the page.
-**Estimate:** build ~45 min · suite ~5 min
-
 ### GT-129 — Text box: change the look of some lines only
 **In short:** Selecting a few lines inside one text box and changing their colour or style changes only those lines.
 **Batch:** A

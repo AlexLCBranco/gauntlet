@@ -6,6 +6,10 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
+## 2026-12-27
+- GT-128 — Resizing a text box near the page's edge
+  Dragging a text box's corner or side keeps the side across from it exactly where it is, also when the box touches the page's edge; before, the box crept along the edge and its letters changed size back and forth.
+
 ## 2026-12-26
 - GT-126 — "Your bets" on a game: a ladder being played says "Lives" in blue
   In a game's "Your bets" list a ladder still going says "Lives" in blue, a lost one "Dead" in red and a cashed one "Cashed" with its amount; other open bets still say nothing.

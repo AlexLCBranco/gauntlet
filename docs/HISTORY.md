@@ -3,6 +3,10 @@
 Finished work, moved out of HANDOFF.md word for word (newest first).
 HANDOFF.md keeps only what is still open.
 
+## From HANDOFF (2026-12-27)
+
+- GT-103 BUILT (2026-12-25; calendarkit CK-165 v1.210.0): the kit's `gameLinks` changed its arguments without a new SLATEKIT_API number: now (game, now), was (away id, home id), so from v1.210.0 on the live right-click on a Slate game threw and opened nothing (GameRightClick.tsx). calendarkit pin f305a0f (v1.210.0). e2e/slatemenu.e2e.ts checks the live kit and the pinned one.
+
 ## From HANDOFF (2026-12-25)
 
 - GT-113 BUILT (2026-12-25; bettracker BT-184 v0.248.0): the Angle card's props `final` (the bar's score once over: barGame `score`) and `held` ({ is, told }; both optional). angle.ts: `wonOf`, `cameOf` (the lit cell), `untold` = placed bets not in `told`: one effect in AngleWidget.tsx sends them (PUT /bets/api/planned, one at a time), so a failed send, a changed answer and a bet placed later are the same case; tried again on tab back and ⟳ (betsData.ts `askedAgain`). An answer changed in bettracker does not come back to the card. An undo touches neither (keepBets.ts). A hidden score (game bar) shows no column and no lit cell. The question needs a team and a reason. e2e/angle.e2e.ts.

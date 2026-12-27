@@ -5,7 +5,10 @@ import {
   LineShapeUtil,
   NoteShapeUtil,
   TextShapeUtil,
+  Vec,
   getColorValue,
+  getDisplayValues,
+  renderHtmlFromRichTextForMeasurement,
   type TLDefaultFillStyle,
   type TLGeoShape,
   type TLResizeInfo,
@@ -124,6 +127,9 @@ class GeoUtil extends withCase(GeoWithMeta) {
   }
 }
 
+/** tldraw's narrowest text box. */
+const MIN_TEXT_W = 16;
+
 const TextWithMeta = TextShapeUtil.configure({
   getCustomDisplayValues(_editor, shape, _theme, mode) {
     const out: { fontSize?: number; color?: string; lineHeight?: number } = {};
@@ -146,28 +152,76 @@ class TextUtil extends withCase(TextWithMeta) {
     if (!caseOf(shape.meta) || !shape.props.autoSize) return own;
     return { ...own, width: shape.props.w };
   }
+  /** GT-128: where the last resize put each text, until that change is stored. */
+  private resizedTo = new Map<string, { x: number; y: number; fontPx: unknown }>();
+
   override onBeforeUpdate(prev: TLTextShape, next: TLTextShape) {
+    const to = this.resizedTo.get(next.id);
+    this.resizedTo.delete(next.id);
+    // tldraw re-centres a text whose font size changed. onResize has placed
+    // this one already: moving it again made the box creep away from the
+    // corner that must stay, and jump at the page's edge.
+    if (to && to.x === next.x && to.y === next.y && to.fontPx === next.meta.fontPx && prev.props.richText === next.props.richText)
+      return { ...next, props: { ...next.props } }; // new props: tldraw measures it again
     return remeasureOnFontStep(prev, next, (p, n) => super.onBeforeUpdate(p, n));
   }
+
+  /** The box a text really gets (tldraw's getTextSize, which it doesn't
+      export): whole pixels, so never exactly the size dragged to. */
+  private measured(shape: TLTextShape) {
+    const { richText, autoSize, w } = shownInCase(shape).props;
+    const dv = getDisplayValues(this, shape);
+    const fixed = autoSize ? null : Math.max(MIN_TEXT_W, Math.floor(w));
+    const size = this.editor.textMeasure.measureHtml(renderHtmlFromRichTextForMeasurement(this.editor, richText), {
+      lineHeight: dv.lineHeight,
+      fontWeight: dv.fontWeight,
+      fontStyle: dv.fontStyle,
+      fontFamily: dv.fontFamily,
+      fontSize: dv.fontSize,
+      padding: "0px",
+      maxWidth: fixed,
+    });
+    return { w: fixed ?? Math.max(MIN_TEXT_W, size.w + 1), h: Math.max(dv.fontSize, size.h) };
+  }
+
   /** GT-2: a corner drag scales the text like a picture, and the new size
       is its real font size (meta fontPx, so the style panel shows it), not
       tldraw's props.scale, which stays 1. A side handle still changes only
       the width (the text re-wraps), as in tldraw. One drag is one undo
-      step (tldraw's resize). */
+      step (tldraw's resize). GT-128: the side or corner across from the
+      handle stays exactly where it is. */
   override onResize(shape: TLTextShape, info: TLResizeInfo<TLTextShape>) {
     const out = super.onResize(shape, info);
-    const side = info.mode !== "scale_shape" && (info.handle === "left" || info.handle === "right");
-    const scaled = (out.props as { scale?: number } | undefined)?.scale;
-    if (side || scaled === undefined) return out;
-    // tldraw's scale for this drag, from where it started (resizeScaled).
-    const factor = scaled / (shape.props.scale || 1);
-    const from = info.initialShape;
-    const fontPx = scaledFontPx(textFontPx(from.meta, from.props.size, from.props.scale), factor);
-    return {
-      ...out,
-      props: { scale: 1, ...(from.props.autoSize ? {} : { w: from.props.w * (from.props.scale || 1) * factor }) },
-      meta: { ...shape.meta, fontPx },
+    const { handle, initialBounds, initialShape: from, scaleX, scaleY } = info;
+    // How much of the difference between the size asked for and the size
+    // the text gets goes on the left / top: all of it when the right /
+    // bottom stays, half when it grows from its middle (Alt).
+    const middle = this.editor.inputs.getAltKey();
+    const part = (start: boolean, end: boolean, flipped: boolean) => (middle || (!start && !end) ? 0.5 : start !== flipped ? 1 : 0);
+    const place = (asked: { w: number; h: number }, got: { w: number; h: number }) => {
+      const d = new Vec(
+        (asked.w - got.w) * part(handle.endsWith("left"), handle.endsWith("right"), scaleX < 0),
+        (asked.h - got.h) * part(handle.startsWith("top"), handle.startsWith("bottom"), scaleY < 0),
+      ).rot(shape.rotation);
+      return { x: out.x + d.x, y: out.y + d.y };
     };
+    const fromScale = from.props.scale || 1;
+    if (info.mode !== "scale_shape" && (handle === "left" || handle === "right")) {
+      const asked = (out.props as { w: number }).w;
+      const w = Math.max(MIN_TEXT_W, Math.floor(asked));
+      return { ...out, ...place({ w: asked * fromScale, h: 0 }, { w: w * fromScale, h: 0 }), props: { w, autoSize: false } };
+    }
+    // tldraw's scale for this drag, from where it started (resizeScaled).
+    const factor = (out.props as { scale: number }).scale / (shape.props.scale || 1);
+    const px = textFontPx(from.meta, from.props.size, from.props.scale);
+    const fontPx = scaledFontPx(px, factor);
+    const next = { ...shape, meta: { ...shape.meta, fontPx }, props: { ...shape.props, scale: 1 } };
+    // As wide as the (rounded) font needs to keep every line's words.
+    if (!from.props.autoSize) next.props.w = Math.ceil(Math.max(MIN_TEXT_W, Math.floor(from.props.w)) * fromScale * (fontPx / px) - 1e-6);
+    const got = this.measured(next);
+    const at = place({ w: initialBounds.width * factor, h: initialBounds.height * factor }, got);
+    this.resizedTo.set(shape.id, { ...at, fontPx });
+    return { ...out, ...at, props: { scale: 1, w: got.w }, meta: next.meta };
   }
 }
 
