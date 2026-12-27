@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { boardInfoOf } from "./boardInfo";
-import { addGameBoard, GAME_BOARDS_KEY, gameAddress, gameBoardList, gameBoardsOfDay, gameDocKey, gameLabel, gameListLine, gameOfAddress, isGameId, setGameScores, longDay, readGameBoards, removeGameBoard, shortDay, backAddress, stepGame } from "./gameBoards";
+import { addGameBoard, GAME_BOARDS_KEY, gameAddress, gameBoardList, gameBoardsOfDay, gameDocKey, gameLabel, gameListLine, gameOfAddress, isGameId, setGameScores, longDay, readGameBoards, removeGameBoard, setRostersPut, shortDay, backAddress, stepGame } from "./gameBoards";
 
 /** A browser's localStorage, as a plain map. */
 const storage = (start: Record<string, string> = {}) => {
@@ -43,7 +43,9 @@ describe("GT-60: a board for every NBA game", () => {
     expect(readGameBoards(s)).toEqual({});
     addGameBoard("g1", { away: "Knicks", home: "Rockets", day: "2026-12-14" }, s, 1000);
     addGameBoard("g1", { away: "X", home: "Y", day: "2027-01-01" }, s, 2000);
-    expect(readGameBoards(s)).toEqual({ g1: { away: "Knicks", home: "Rockets", day: "2026-12-14", made: 1000 } });
+    expect(readGameBoards(s)).toEqual({ g1: { away: "Knicks", home: "Rockets", day: "2026-12-14", made: 1000, rosters: "new" } });
+    setRostersPut("g1", s);
+    expect(readGameBoards(s).g1!.rosters).toBe("put");
     setGameScores("g1", true, s);
     expect(readGameBoards(s).g1!.hideScore).toBe(true);
     setGameScores("g1", false, s);

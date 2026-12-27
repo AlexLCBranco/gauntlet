@@ -43,10 +43,11 @@ export async function feed(page: Page): Promise<Feed> {
   return f;
 }
 
+/** The board as it is once it had its first rosters and they were deleted (GT-132): an empty page. */
 export async function openGameBoard(page: Page, at = BEFORE) {
   await page.clock.install({ time: at });
   await page.goto("/library/");
-  await page.evaluate(([id, day]) => localStorage.setItem("gauntlet:game-boards", JSON.stringify({ [id!]: { away: "Knicks", home: "Cavaliers", day, made: 1 } })), [GAME, DAY]);
+  await page.evaluate(([id, day]) => localStorage.setItem("gauntlet:game-boards", JSON.stringify({ [id!]: { away: "Knicks", home: "Cavaliers", day, made: 1, rosters: "put" } })), [GAME, DAY]);
   await page.goto(`/?game=${GAME}`);
   await page.waitForFunction(() => "editor" in window);
   await expect(page.getByTestId("sheet")).toBeVisible();

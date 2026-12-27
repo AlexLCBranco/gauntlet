@@ -14,6 +14,7 @@ import { slateDayOf, SLATE_TIME_ZONE } from "../slate/today";
 import { barGame, barNote } from "./barGame";
 import { boardInfoOf } from "./boardInfo";
 import { useFactSheet } from "./factSheetLive";
+import { putFirstRosters } from "./firstRosters";
 import { setGameScores, type SeriesBox } from "./gameBoards";
 import { selfChatUrl } from "./gameLinks";
 import { GameSeries } from "./GameSeries";
@@ -60,6 +61,11 @@ function Card({ kit, game, day, hideScore, box, editor }: Props & { kit: Kit }) 
   useEffect(() => {
     if (data) barGame.set({ day: date, over, away: awayTri, home: homeTri, tip, odds: { away: awayOdds, home: homeOdds }, score: over ? { away: awayScore, home: homeScore } : null });
   }, [data, date, over, awayTri, homeTri, tip, awayOdds, homeOdds, awayScore, homeScore]);
+  // GT-132: a board from before gets its rosters too, while the game is still to come
+  const toCome = !!g && !over && (tip ? Date.now() < tip : date >= slateDayOf());
+  useEffect(() => {
+    if (toCome) putFirstRosters(editor, game, true);
+  }, [editor, game, toCome]);
   useEffect(() => {
     barNote.now = () => {
       const n = s.notes.get(game);

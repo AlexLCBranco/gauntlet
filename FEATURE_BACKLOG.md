@@ -16,19 +16,6 @@ Dropped, never built, IDs not to be reused: GT-65 (2026-12-16, the "GAME Spurs @
 
 ## Ready
 
-### GT-132 — Game board: the rosters are on the first page by themselves
-**In short:** A new game board starts with both rosters on its first page, and they freeze at tip-off as they do today.
-**Batch:** B
-**Why (owner, 2026-12-26, in Claude chat):** "rosters should always be on the first page of the board like this and freeze them once tipoff starts for resear4ch purposes like with the ml in the slate" (the Rosters widget at the top left of an otherwise empty page).
-**Read in the code (Claude chat, 2026-12-26):** BUILT.md GT-81: "from the game's start on it stays as it was".
-**What:**
-1. When a game board is made, put the Rosters widget (GT-81) for its game at the top left of page 1, in the size of his picture (both teams side by side, short names).
-2. A game board that exists and has no Rosters widget on page 1 gets one the next time it is opened before the game starts, in a free spot; one he deleted is not put back (remember the delete per board).
-3. Freezing at the game's start is GT-81's and stays: check it holds for the widget placed this way, on saved boards too.
-4. GT-98 (Held: one-click row of widgets on an empty game board) is not built here; when it is, its row leaves Rosters out.
-**Tests:** e2e: a new game board has the widget on page 1; delete it, reopen, still gone; an old board without one gets it; after the start time the statuses no longer change.
-**Estimate:** build ~35 min · suite ~5 min
-
 ### GT-133 — Slate on the whiteboard: hovering a team's name shows its week
 **In short:** Pointing at a team's name on a Slate card shows the same week of games that pointing at its logo shows.
 **Batch:** C

@@ -101,6 +101,7 @@ import { holdWidgetPicks } from "../widgets/holdPick";
 import { rightClicks, ThingMenu } from "../widgets/rightClick";
 import "./whiteboard.css";
 import { dayLeft } from "../library/dayGone";
+import { putFirstRosters } from "../games/firstRosters";
 import { CURRENT_GAME, gameDocKey } from "../games/gameBoards";
 import { GameBar, gameTabTitle } from "../games/GameBar";
 import { dropOldGameCard } from "../games/oldCard";
@@ -327,6 +328,8 @@ function setUp(editor: Editor) {
   const stopPage = rememberPage(editor, CURRENT_GAME ? PERSISTENCE_KEY : "");
   // GT-72: the game is in the bar on top; the card older boards have on page 1 goes
   if (CURRENT_GAME) dropOldGameCard(editor, CURRENT_GAME);
+  // GT-132: a new game board starts with its rosters (one from before gets them from the bar: GameBarCard.tsx)
+  if (CURRENT_GAME) putFirstRosters(editor, CURRENT_GAME, false);
   // A day in the address ("/?date=2026-11-24") wins over it (GT-23).
   // GT-43: found by each page's day (a guess from when it was saved does not count). New pages remember the day
   // they were made; days set in Saved boards ("Fix days", GT-45) come in.

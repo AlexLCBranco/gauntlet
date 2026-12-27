@@ -103,8 +103,8 @@ test("GT-60: the Board button makes a game's own board: its address and bar; dra
   // GT-61: game boards are in every backup, so the strip no longer says otherwise
   await expect(page.getByTestId("game-strip-backup")).toHaveCount(0);
   await expect(page).toHaveTitle(`Gauntlet · ${label}`);
-  // GT-72: the game is in the bar; the page is empty
-  expect(await shapesOf(page)).toEqual([]);
+  // GT-72: the game is in the bar; GT-132: its rosters are on the page, nothing else
+  expect((await shapesOf(page)).map((s) => s.type)).toEqual(["rosters"]);
   await expect(page.locator(`[data-testid="game-bar-card"] .ck-slate-card[data-game-id="${g1!.gameId}"]`)).toBeVisible({ timeout: 30_000 });
   // the page's day is in the strip, not beside the page arrows; no "Move to Saved boards"
   await expect(page.locator(".gauntlet-pages__day-box")).toHaveCount(0);
@@ -125,7 +125,7 @@ test("GT-60: the Board button makes a game's own board: its address and bar; dra
   await page.waitForFunction(() => "editor" in window);
   await expect(page.getByTestId("game-strip-title")).toHaveText(teams(g1!));
   expect(await pages(page)).toEqual(["Page 1", "Page 2", "Page 3"]);
-  expect((await shapesOf(page)).map((s) => s.type)).toEqual(["geo"]);
+  expect((await shapesOf(page)).map((s) => s.type).sort()).toEqual(["geo", "rosters"]);
 
   // ---- back: the main whiteboard as it was ----
   await Promise.all([page.waitForURL((u) => u.pathname === "/" && !u.search), page.getByTestId("game-strip-back").click()]);
@@ -146,7 +146,7 @@ test("GT-60: the Board button makes a game's own board: its address and bar; dra
   await openBoard(page, g2!.gameId);
   await expect(page.getByTestId("game-strip-title")).toHaveText(teams(g2!));
   expect(await pages(page)).toEqual(["Page 1"]);
-  expect(await shapesOf(page)).toEqual([]);
+  expect((await shapesOf(page)).map((s) => s.type)).toEqual(["rosters"]);
   // the browser's back button goes back to the main whiteboard
   await page.goBack();
   await page.waitForFunction(() => "editor" in window);

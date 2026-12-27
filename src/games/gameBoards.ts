@@ -21,6 +21,9 @@ export type GameBoard = {
   hideScore?: boolean;
   /** GT-95: the season series' box is on the board. */
   series?: SeriesBox;
+  /** GT-132: the rosters on page 1: "new" = to be put there at the first opening, "put" = done once (they may be gone
+      since). A board from before has neither. */
+  rosters?: "new" | "put";
 };
 
 /** GT-95: a player who is out, as the series' box names him. */
@@ -103,7 +106,7 @@ export function readGameBoards(store: Store | null = local()): Record<string, Ga
     for (const [id, g] of Object.entries(all as Record<string, Partial<GameBoard>>)) {
       if (!isGameId(id) || !g || typeof g !== "object") continue;
       const series = seriesBoxOf(g.series);
-      out[id] = { away: String(g.away ?? ""), home: String(g.home ?? ""), day: String(g.day ?? ""), made: Number(g.made) || 0, ...(g.hideScore ? { hideScore: true } : {}), ...(series && { series }) };
+      out[id] = { away: String(g.away ?? ""), home: String(g.home ?? ""), day: String(g.day ?? ""), made: Number(g.made) || 0, ...(g.hideScore ? { hideScore: true } : {}), ...(series && { series }), ...(g.rosters === "new" || g.rosters === "put" ? { rosters: g.rosters } : {}) };
     }
     return out;
   } catch {
@@ -125,9 +128,15 @@ export function addGameBoard(id: string, g: Omit<GameBoard, "made">, store: Stor
   const all = readGameBoards(store);
   const had = all[id];
   if (had) return had;
-  const made: GameBoard = { ...g, made: now };
+  const made: GameBoard = { ...g, made: now, rosters: "new" };
   write({ ...all, [id]: made }, store);
   return made;
+}
+
+/** GT-132: the rosters were put on the board's first page (or were there): never again by themselves. */
+export function setRostersPut(id: string, store: Store | null = local()) {
+  const all = readGameBoards(store);
+  if (all[id]) write({ ...all, [id]: { ...all[id]!, rosters: "put" } }, store);
 }
 
 /** Hides or shows the game's score in its board's bar (GT-72). */

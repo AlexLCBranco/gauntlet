@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-27
+- GT-132 — Game board: the rosters are on the first page by themselves
+  A new game board opens with both teams' rosters at the top left of its first page; a board you already have gets them in a free spot the next time you open it before the game starts. They stop changing when the game starts, and if you delete them they stay deleted.
 - GT-131 — Game board bar: the season series as full squares, always there
   The bar on a game board shows every game of the two teams as a full square (logo, teams, winner, score, day), all the time; a click opens that game's page, or its board when it has one (a small blue mark says so). Who leads stands beside them, and a click on it keeps the box with all the games on the board, as before.
 - GT-130 — Game board: named pages (Pregame, 1H live, Halftime, 3Q live, 4Q, 4Q live)
