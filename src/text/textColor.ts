@@ -1,6 +1,8 @@
 import { Mark, mergeAttributes } from "@tiptap/core";
 import { DefaultColorStyle, tipTapDefaultExtensions, type TLTextOptions } from "tldraw";
 
+import { TextSize } from "./textSize";
+
 // GT-40: a colour for only the words picked in a text (text boxes, shape and
 // arrow labels, sticky notes). tldraw 5.5.2's text editor (TipTap) already
 // styles a selection with bold, italic, highlight, code, link and bullet
@@ -49,8 +51,8 @@ export const TextColor = Mark.create({
   },
 });
 
-/** tldraw's own text extensions plus the colour. */
-export const textExtensions = [...tipTapDefaultExtensions, TextColor];
+/** tldraw's own text extensions plus the colour and the size. */
+export const textExtensions = [...tipTapDefaultExtensions, TextColor, TextSize];
 
 /** For `<Tldraw options={{ text }}>`: one object, so the editor's text setup never changes identity. */
 export const textOptions: TLTextOptions = { tipTapConfig: { extensions: textExtensions } };

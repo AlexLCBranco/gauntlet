@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-27
+- GT-129 — Text box: change the look of some lines only
+  While some lines of a text are picked, the colours and font sizes in the panel on the left change only those lines (the panel says "of the picked words"); before, they changed the whole box.
 - GT-128 — Resizing a text box near the page's edge
   Dragging a text box's corner or side keeps the side across from it exactly where it is, also when the box touches the page's edge; before, the box crept along the edge and its letters changed size back and forth.
 

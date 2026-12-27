@@ -16,19 +16,6 @@ Dropped, never built, IDs not to be reused: GT-65 (2026-12-16, the "GAME Spurs @
 
 ## Ready
 
-### GT-129 — Text box: change the look of some lines only
-**In short:** Selecting a few lines inside one text box and changing their colour or style changes only those lines.
-**Batch:** A
-**Why (owner, 2026-12-26, in Claude chat):** "i should be able to change some of these lines inside the same text box on the gauntlet" (a ten-line text, one line per game).
-**Read in the code (Claude chat, 2026-12-26):** BUILT.md GT-40: "While typing in a text box… pick a few words and a small bar shows over them".
-**What:**
-1. GT-40 (built) should do this: pick words while typing and a small bar gives bold, italic, colour and more. Check why it did not serve him: reproduce on a many-line text box in yellow: select three whole lines by dragging and by Shift+arrows.
-2. Fix whatever fails (the bar not showing on a multi-line selection, the colour not applying to whole lines, the style panel's colour changing the whole box instead of the selection).
-3. While a part of the text is selected, the style panel's colour and size apply to the selection, not the box (if they change the whole box today).
-4. If all of it already works, change nothing and say so in the report with the steps, so Claude chat can tell him how.
-**Tests:** e2e: three lines selected in a ten-line box turn another colour, the rest keep theirs; reload keeps it; one undo.
-**Estimate:** build ~40 min · suite ~5 min
-
 ### GT-130 — Game board: named pages (Pregame, 1H live, Halftime, 3Q live, 4Q, 4Q live)
 **In short:** Adding a page on a game board offers the names you use, so you can find where each part of the game starts.
 **Batch:** B

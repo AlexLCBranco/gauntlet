@@ -5,6 +5,7 @@ HANDOFF.md keeps only what is still open.
 
 ## From HANDOFF (2026-12-27)
 
+- GT-123 BUILT (2026-12-25; bettracker BT-202 v0.262.0): the list's answer now has `finished` (newest 50, with `pill` and `day`) and `finishedMore`; `?q=` searches in bettracker, asked 300 ms after the last letter (ladder.ts `ladderList`, `laddersUrl`; ladderData.ts `listLadders(words)`). AddLadder.tsx: ↑ ↓ go through `rows` (open ladders, the "Finished" line, finished ones). The search never filters the open ones. Stand-in: `finishedLadder`, `finishedListed`, `searches`. e2e/ladder.e2e.ts.
 - GT-103 BUILT (2026-12-25; calendarkit CK-165 v1.210.0): the kit's `gameLinks` changed its arguments without a new SLATEKIT_API number: now (game, now), was (away id, home id), so from v1.210.0 on the live right-click on a Slate game threw and opened nothing (GameRightClick.tsx). calendarkit pin f305a0f (v1.210.0). e2e/slatemenu.e2e.ts checks the live kit and the pinned one.
 
 ## From HANDOFF (2026-12-25)

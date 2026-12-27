@@ -23,7 +23,8 @@ import { caseOf } from "./textCase";
 import { setPlace, usePanelPlace } from "./panelPlace";
 import { metaHex, normalizeHex, type ColorKey } from "./colors";
 import { TEXT_TYPES } from "./shapeUtils";
-import { FONT_STEPS, fontStepOf, shared, shownFontStep, textFontPx, type FontStep, type StyleMeta } from "./styleMeta";
+import { usePickedPart } from "../text/pickedPart";
+import { FONT_STEPS, fontStepOf, shared, shownFontStep, stepOfPx, textFontPx, type FontStep, type StyleMeta } from "./styleMeta";
 import "./style-panel.css";
 
 /** tldraw doesn't export the label colour style by name; it's the geo
@@ -238,6 +239,8 @@ export function StylePanel() {
   const styles = useRelevantStyles();
   const ref = useRef<HTMLDivElement>(null);
   const place = usePanelPlace();
+  // GT-129: some words picked while typing: the text's colour and size rows are theirs.
+  const part = usePickedPart();
   const view = useValue(
     "style panel",
     () => {
@@ -328,8 +331,11 @@ export function StylePanel() {
     editor.setStyleForNextShapes(style, c);
   };
 
+  const partInStroke = part && onlyText; // a text box's colour is its "stroke"
+  const partInText = part && !onlyText;
+  const fontPx = part ? part.px : view.fontPx;
   // A picked size replaces an imported exact one (fontPx, strokePx: null).
-  const pickFont = (step: FontStep) => setMeta(editor, { fontStep: step, fontPx: null }, TEXT_TYPES);
+  const pickFont = (step: FontStep) => part ? part.setPx(FONT_STEPS.find((s) => s.id === step)!.px) : setMeta(editor, { fontStep: step, fontPx: null }, TEXT_TYPES);
 
   // Changing a stroke width must not change the text size (tldraw ties
   // both to "size"): shapes without a picked font size keep the one they
@@ -410,8 +416,8 @@ export function StylePanel() {
         </button>
       </div>
       {stroke !== undefined && (
-        <ColorSection title="Stroke">
-          <ColorRow name="stroke" current={view.strokeColor} onPick={(c) => setColor(editor, "strokeHex", c, tldrawStyle(DefaultColorStyle as StyleProp<string>, c))} />
+        <ColorSection title={partInStroke ? PICKED_COLOUR : "Stroke"}>
+          <ColorRow name="stroke" current={partInStroke ? part.color(view.strokeColor) : view.strokeColor} onPick={(c) => partInStroke ? part.setColor(c) : setColor(editor, "strokeHex", c, tldrawStyle(DefaultColorStyle as StyleProp<string>, c))} />
         </ColorSection>
       )}
       {types.has("geo") && (
@@ -429,8 +435,8 @@ export function StylePanel() {
         </Section>
       )}
       {labelColor !== undefined && hasText && (
-        <ColorSection title="Text colour">
-          <ColorRow name="text" current={view.textColor} onPick={(c) => setColor(editor, "textHex", c, tldrawStyle(LabelColorStyle, c))} />
+        <ColorSection title={partInText ? PICKED_COLOUR : "Text colour"}>
+          <ColorRow name="text" current={partInText ? part.color(view.textColor) : view.textColor} onPick={(c) => partInText ? part.setColor(c) : setColor(editor, "textHex", c, tldrawStyle(LabelColorStyle, c))} />
         </ColorSection>
       )}
       {hasStroke && size !== undefined && (
@@ -452,9 +458,9 @@ export function StylePanel() {
         </Section>
       )}
       {hasText && (
-        <Section title={typeof view.fontPx === "number" ? `Font size · ${view.fontPx} px` : "Font size"}>
+        <Section title={`${part ? "Size of the picked words" : "Font size"}${typeof fontPx === "number" ? ` · ${fontPx} px` : ""}`}>
           {FONT_STEPS.map((f) => (
-            <Choice key={f.id} label={`Font size ${f.label} (${f.px} px)`} value={f.id} current={view.fontStep ?? undefined} onPick={pickFont} testId={`font-${f.id}`}>
+            <Choice key={f.id} label={`Font size ${f.label} (${f.px} px)`} value={f.id} current={(part ? (part.px === "mixed" ? part.px : stepOfPx(part.px)) : view.fontStep) ?? undefined} onPick={pickFont} testId={`font-${f.id}`}>
               <span className="gk-text-choice">{f.label}</span>
             </Choice>
           ))}
@@ -587,6 +593,9 @@ export function StylePanel() {
     </div>
   );
 }
+
+/** GT-129: a colour row's title while only some words are picked. */
+const PICKED_COLOUR = "Colour of the picked words";
 
 /** The case switcher's three buttons. */
 const CASES = [
