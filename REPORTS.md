@@ -3,6 +3,19 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-27 — Batch A: GT-128, GT-129
+
+- Built: GT-128. What was wrong: a corner drag changes the font size, and the drawing library (tldraw) then centred the box again on top of where the drag had put it. At the page's edge that added up on every mouse move: the box crept along the edge and its letters changed size back and forth. Now the side or corner across from the handle stays exactly where it is, in the middle and in all four corners. A side handle never changes the font size.
+- To know: at the page's bottom edge a box cannot be made narrower when that would make it taller. There is no room below, and the other sides stay where they are, as the spec asks.
+- Built: GT-129. The small bar over picked words already coloured whole lines, picked by dragging or with Shift + arrows. What failed was the panel on the left: its colour and font size changed the whole box. Now they change only the picked lines, and the panel says "Colour of the picked words" and "Size of the picked words".
+- Choices to know: with every word picked (a double click does that) the panel still changes the whole box. Case, font and alignment are still the whole box's. Larger lines grow and shrink with the box when a corner is dragged.
+- Batch A is finished. Waiting: Batches B, C, D, E, F, G.
+- Full check: NOT passed, 24 of 772 failed, none from this batch. 9 were tests out of date since calendarkit's changes of tonight (two "last 10" links in a game's menu, no "Final" on a finished card): corrected, they pass. slatehover 355 passed when run again.
+- Still failing, known before: bets 40, edges 211 and 229, gamebets 248, mapediting 98, savedboards 158, slate 995 (fallback copy v1.220.0, calendarkit is at v1.227.0), slatehover 525, slatepin 64, slateseries 39, sportslate 236, perf 63 and 429.
+- Still failing, new: stripscores 59, also on the code before this batch (on 25 December's games its pop-up covers the button it presses). Not chased.
+- Ideas added: none. Nothing to test by hand.
+- Tests: unit ✓, e2e and speed 748 of 772 (10 more pass after), full check 44 min, live ✓ (one text, deleted; 40 requests).
+
 ## 2026-12-26 — Batch L: GT-126
 
 - Built: GT-126 (it unblocked itself: bettracker BT-228 shipped, v0.281.0). In a game's "Your bets", a ladder being played says "Lives" in blue, a lost one "Dead" in red, a cashed one "Cashed" with its amount in green or red. Other open bets still say nothing. The same on saved boards; the right-click list says the same words, with no colours.
