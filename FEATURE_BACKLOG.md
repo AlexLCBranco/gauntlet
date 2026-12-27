@@ -156,6 +156,72 @@ Blocked: waits for bettracker BT-245
 **Tests:** e2e with saved answers: three rungs give page 1 plus three pages in order; a fourth rung after refresh adds one page; a dutch rung is one page; a deleted page stays deleted.
 **Estimate:** build ~120 min · suite ~5 min
 
+### GT-139 — Page list: pages go by their day, not by "Page n"
+**In short:** The page list shows one group per day with the day as its heading, and "Page 1, 2, 3" only counts the pages inside that day.
+**Batch:** E
+
+Owner's words: "the page numbers are stupid it should be by day and if theres extra
+pages inside each day."
+
+What it does:
+1. The page list (opened from "5 / 7", src/pages/PageArrows.tsx) shows one group per day,
+   oldest day at the top. The group's heading is the day ("Sat 26 Dec 2026").
+2. A day with one page is one row. A day with more pages shows them under the heading as
+   "Page 1", "Page 2", "Page 3": the number is the page's place inside its day, nothing else.
+3. No whiteboard-wide "Page 8 … Page 16" numbers anywhere in the list.
+4. All pages of one day always sit together. A page whose day changes (its Slate or Bets
+   widget is set to another day) moves to that day's group by itself.
+5. "Move up" / "Move down" and dragging only change a page's place inside its own day.
+   The hint text becomes "Drag a page to change its place in its day".
+6. A name the owner typed stays with its page and is shown in place of "Page n".
+7. Which pages leave for Saved boards is unchanged (still by meta `came`, library.ts byArrival).
+8. The day of a page comes from daysOfPages (src/pages/pageDayLive.ts), as today.
+
+Replaces the naming rule of GT-107 (src/pages/pageOrder.ts namesAfterMove, movePages.ts).
+
+Tests (automatic): a day with 3 pages reads Page 1/2/3 under one heading; moving page 2 up
+makes it Page 1; a page of the same day made later lands in that day's group, not at the
+end of the list; a typed name survives a move; the pages that leave for Saved boards are
+the same before and after.
+
+### GT-140 — Bug: after "Move up" the names in the page list do not follow
+**In short:** After "Move up" the page names in the list read in the right order again (or the bug goes away with GT-139's new names).
+**Batch:** E
+
+Seen 26 Dec 2026: two pages of Sat 26 Dec, "Page 11" then "Page 12". Owner used ⋯ → Move up
+on Page 12. The list then read "Page 12", "Page 11". By GT-107's rule (namesAfterMove) the
+names stay in place, so it should read 11, 12. Also seen in the same list: a third page of
+Sat 26 Dec ("Page 16") sat below Sun 27 Dec instead of with its day.
+Find why the rename did not run on the live whiteboard (the e2e test passes with names
+equal to positions; here the names were 8 to 16 with 14 and 15 deleted). If GT-139 is built
+in the same batch and removes this naming, record the cause in REPORTS.md and close this
+as covered by GT-139.
+
+### GT-141 — Rosters widget: undo a wrong click, and "Undo my changes" for the whole widget
+**In short:** A status clicked by mistake in the Rosters widget comes back with Ctrl+Z, and one button puts both teams back to what the injury list says.
+**Batch:** F
+**Why (owner, 2026-12-26, in Claude chat, with a picture of a Rosters widget):** "what happens if i click something here by mistake and would like to undo all my changes to this widget".
+**What:**
+1. Today (seen in the code): his statuses are kept per player and day in the browser (`src/rosters/marks.ts`, key `gauntlet:player-marks`), outside the whiteboard's undo. The only way back is one player at a time: the player's menu → "Back to the list's". There is no way to undo all of them.
+2. Ctrl+Z right after a status change (or a "Why…" note) in a Rosters or Injuries widget puts that one change back, and Ctrl+Y redoes it, in step with the whiteboard's own undo order. A toast after each change: "Marked Mathurin Out · Undo".
+3. In the widget's "⋯" menu: "Undo my changes (3)", shown only while a player of these two teams has a status of his on that day. It clears all of them for both teams on that day in one step, and that step is undoable too. The count is the number of players with a yellow dot.
+4. It clears statuses and their notes only. Hidden players (`src/rosters/hidden.ts`) are not touched: they have their own "show" control.
+5. The Injuries widget of the same day follows by itself (same store, GT-86).
+**Tests:** unit: clear both teams' marks for a day, other teams and days untouched; undo puts them back. e2e: mark a player Out, Ctrl+Z → back to the list's status; mark three, "Undo my changes (3)" → no yellow dots.
+**Estimate:** build ~60 min · suite ~4 min
+
+### GT-142 — Ladder board: a link to the ladder's SelfChat talk
+**In short:** The bar of a ladder's board has a "Chat" button that opens that ladder's messages in SelfChat, next to the link back to the ladder in bettracker.
+**Batch:** G
+Blocked: waits for gauntlet GT-137, bettracker BT-263, selfchat SC-60
+**Why (owner, 2026-12-26, in Claude chat):** "also figure out a way of linking ladders and the ladder boards and the ladder selchat thing".
+**What (the way chosen in chat, not confirmed by the owner):**
+1. The ladder board's bar (GT-137) shows two links read from bettracker's `GET /api/ladders?id=`: the ladder in bettracker (as GT-137 has it) and `chat`, the ladder's SelfChat address (BT-263). No address is built here.
+2. The Ladder widget (GT-104 / GT-136) gets the same small "Chat" link beside its "Board" link.
+3. No `chat` in the answer (an older bettracker): no button, nothing else changes.
+**Tests:** unit: the bar with and without `chat`. e2e: the button opens the address in a new tab.
+**Estimate:** build ~30 min · suite ~3 min
+
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 ### GT-18 — Arrows attach to one card
