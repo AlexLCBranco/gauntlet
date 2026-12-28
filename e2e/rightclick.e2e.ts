@@ -67,7 +67,7 @@ test("Rosters: a player's menu: his links, Playing / Questionable / Out, back to
 test("Rosters: the widget's menu: Small / Full, Hide under 10 min, Show hidden, then copy and paste, which work", async ({ page }) => {
   await feed(page);
   await addOnGameBoard(page);
-  const head = w(page).locator(".gro-team > b").first();
+  const head = w(page).locator(".gro-team > b").last(); // the style panel comes over the first
   await rightClick(page, head);
   await expect(boardItem(page, "show-hidden")).toHaveCount(0);
   await boardItem(page, "size").click();
@@ -95,6 +95,9 @@ test("a right-drag from a player moves the page and opens no menu; a text over a
   await page.keyboard.press("Escape");
   const zoomed = await page.evaluate(() => {
     const e = (window as any).editor;
+    // clear of the page's edge (GT-143), so it is still in sight when zoomed in
+    const r = e.getCurrentPageShapes().find((x: any) => x.type === "rosters");
+    e.updateShape({ id: r.id, type: r.type, x: 600, y: 120 });
     e.zoomIn(undefined, { immediate: true });
     return e.getZoomLevel();
   });

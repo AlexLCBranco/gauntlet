@@ -1,5 +1,6 @@
 import { openBoard } from "./betsStandIn";
 import { box, whiteboardSaved } from "./helpers";
+import { boardMenu, rightClick } from "./rightClick";
 import { addOnGameBoard, BEFORE, DAY, feed, GAME, GAME_DB, line, names, openGameBoard, shapes, w } from "./rostersStandIn";
 import { expect, test, type Page } from "./test";
 
@@ -583,7 +584,7 @@ test("GT-141: Undo my changes (5): three marks and two hidden players go in one 
   await expect(page.getByTestId("day-link-note")).toHaveCount(0);
   expect(await saved()).toEqual([{ ...set[0], [DAY]: {} }, { BOS: [1], NYK: [], CLE: [] }]);
   const [after] = await shapes(page);
-  expect([after.x, after.y, after.props.scale]).toEqual([before.x, before.y, before.props.scale]);
+  expect([after.x, after.y, Math.round(after.props.w)]).toEqual([before.x, before.y, Math.round(before.props.w)]);
   await menuOpen();
   await expect(mine).toHaveCount(0);
   await page.keyboard.press("Escape");
@@ -596,4 +597,138 @@ test("GT-141: Undo my changes (5): three marks and two hidden players go in one 
   await page.keyboard.press("Control+y");
   await expect(w(page).getByTestId("rosters-dot")).toHaveCount(0);
   await expect(line(page, "Towns")).toHaveCount(1);
+});
+
+/** Where the widget stands and how big it is, on the page (100% zoom), and the bottom edge of what is drawn in it. */
+const placeOf = (page: Page, nth = 0) =>
+  page.evaluate((n) => {
+    const e = (window as any).editor;
+    const b = e.getShapePageBounds(e.getCurrentPageShapes().filter((s: any) => s.type === "rosters")[n].id);
+    return { x: b.x, y: b.y, w: b.w, h: b.h };
+  }, nth);
+/** Its last line ("⋯", "Full") is right at its bottom, and the longer list right over it: no empty band, nothing cut off. */
+async function snug(page: Page) {
+  await expect
+    .poll(async () => {
+      const [all, foot, teams] = [await box(w(page)), await box(w(page).locator(".gro-foot")), await box(w(page).locator(".gro-teams"))];
+      const { h } = await placeOf(page);
+      return Math.abs(all.height - h) < 2 && all.y + all.height - foot.y - foot.height < 14 && foot.y - teams.y - teams.height < 6;
+    })
+    .toBe(true);
+}
+const hideByName = async (page: Page, name: string) => {
+  await line(page, name).getByTestId("rosters-name").click();
+  await page.getByTestId("rosters-hide").click();
+  await expect(line(page, name)).toHaveCount(0);
+};
+
+test("GT-143: a new one stands under the menu button, 555 wide and as tall as its players; it follows them until it is sized by hand", async ({ page }, info) => {
+  await feed(page);
+  await addOnGameBoard(page);
+  const menuButton = await box(page.locator(".tlui-menu-zone"));
+  // not picked, so the style panel is not over it
+  await expect(page.getByTestId("style-panel")).toHaveCount(0);
+  await snug(page);
+  const first = await placeOf(page);
+  const drawn = await box(w(page));
+  expect(Math.abs(drawn.x - menuButton.x)).toBeLessThan(1);
+  expect(drawn.y - menuButton.y - menuButton.height).toBeGreaterThanOrEqual(0);
+  expect(drawn.y - menuButton.y - menuButton.height).toBeLessThan(10);
+  expect(first.w).toBeCloseTo(555, 0);
+  expect(first.y + first.h).toBeLessThan(1000);
+  await noScroll(page);
+  await page.screenshot({ path: info.outputPath("new.png") });
+
+  // two of the longer list hidden: shorter, at the same place and as wide
+  for (const name of ["Mitchell", "Mobley"]) await hideByName(page, name);
+  await expect.poll(async () => (await placeOf(page)).h).toBeLessThan(first.h - 20);
+  await snug(page);
+  const shorter = await placeOf(page);
+  expect([shorter.x, shorter.y]).toEqual([first.x, first.y]);
+  expect(shorter.w).toBeCloseTo(555, 0);
+  // Full: as wide, and as tall as its lines are now
+  await w(page).getByTestId("rosters-size").click();
+  await expect(w(page)).toHaveAttribute("data-size", "full");
+  await snug(page);
+  expect((await placeOf(page)).w).toBeCloseTo(555, 0);
+  await page.screenshot({ path: info.outputPath("full.png") });
+  await w(page).getByTestId("rosters-size").click();
+  await expect.poll(async () => Math.abs((await placeOf(page)).h - shorter.h)).toBeLessThan(1);
+
+  // sized by its corner: the size stays, whoever is hidden, and also after a reload
+  const at = await box(w(page));
+  await page.mouse.move(at.x + at.width, at.y + at.height);
+  await page.mouse.down();
+  await page.mouse.move(at.x + at.width - 100, at.y + at.height - 120, { steps: 5 });
+  await page.mouse.up();
+  await page.keyboard.press("Escape"); // the style panel away
+  const mine = await placeOf(page);
+  expect(mine.w).toBeLessThan(500);
+  await hideByName(page, "Harden");
+  for (const name of ["Hart", "Dadiet"]) await hideByName(page, name);
+  await expect.poll(() => placeOf(page)).toEqual(mine);
+  await expect.poll(async () => Math.abs((await box(w(page))).height - mine.h)).toBeLessThan(1.5);
+  await whiteboardSaved(page, GAME_DB);
+  await page.reload();
+  await expect(line(page, "Towns")).toBeVisible({ timeout: 20_000 });
+  expect(await placeOf(page)).toEqual(mine);
+
+  // "Fit to content": as tall as its lines again, as wide as he made it; Ctrl+Z takes that back
+  const head = w(page).locator(".gro-team > b").last(); // the style panel comes over the first
+  const fit = boardMenu(page).getByTestId("context-menu.widget-fit");
+  await rightClick(page, head);
+  await expect(fit).toHaveText("Fit to content");
+  await fit.click();
+  await expect.poll(async () => (await placeOf(page)).h).toBeLessThan(mine.h - 5);
+  await snug(page);
+  expect((await placeOf(page)).w).toBeCloseTo(mine.w, 0);
+  await rightClick(page, head);
+  await expect(boardMenu(page).getByTestId("context-menu.widget-size")).toBeVisible();
+  await expect(fit).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Control+z");
+  await expect.poll(async () => (await placeOf(page)).h).toBeCloseTo(mine.h, 0);
+});
+
+test("GT-143: a second one stands beside the first, a third under a full page in sight; one from before keeps its size and place", async ({ page }) => {
+  await feed(page);
+  await addOnGameBoard(page);
+  await snug(page);
+  const first = await placeOf(page);
+  await page.keyboard.press("Escape");
+  await page.getByTestId("tools.rosters").click();
+  await expect(w(page).nth(1).getByTestId("rosters-line")).toHaveCount(36);
+  const second = await placeOf(page, 1);
+  expect(second.x).toBeCloseTo(first.x + first.w + 16, 0);
+  expect(second.y).toBe(first.y);
+
+  // the page is full: under all of it, and shown
+  await page.evaluate(() => {
+    const e = (window as any).editor;
+    e.createShape({ type: "geo", x: 1150, y: 60, props: { w: 430, h: 900 } });
+    e.selectNone();
+  });
+  await page.getByTestId("tools.rosters").click();
+  await expect(w(page).nth(2).getByTestId("rosters-line")).toHaveCount(36);
+  const [b, sees, full] = await page.evaluate(() => {
+    const e = (window as any).editor;
+    const all = e.getCurrentPageShapes();
+    const at = (s: any) => e.getShapePageBounds(s.id);
+    return [at(all.filter((s: any) => s.type === "rosters")[2]), e.getViewportPageBounds(), at(all.find((s: any) => s.type === "geo"))].map((x: any) => ({ y: x.y, end: x.maxY }));
+  });
+  expect(b!.y).toBeGreaterThanOrEqual(full!.end);
+  expect(b!.y).toBeGreaterThanOrEqual(sees!.y);
+  expect(b!.end).toBeLessThanOrEqual(sees!.end + 1);
+
+  // made before this: no word in it of who sets its size
+  await page.evaluate(([game, day]) => {
+    const e = (window as any).editor;
+    e.deleteShapes(e.getCurrentPageShapes().map((s: any) => s.id));
+    e.createShape({ type: "rosters", x: 700, y: 200, props: { game, day, w: 340, h: 440, scale: 1 } });
+  }, [GAME, DAY]);
+  await expect(w(page).getByTestId("rosters-line")).toHaveCount(36);
+  await expect.poll(async () => (await placeOf(page)).h).toBeGreaterThan(441);
+  const old = await placeOf(page);
+  expect([old.x, old.y, (await shapes(page))[0].props.scale]).toEqual([700, 200, 1]);
+  expect(old.w).toBeLessThan(400);
 });

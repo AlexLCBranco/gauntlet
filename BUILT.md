@@ -6,6 +6,10 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
+## 2026-12-28
+- GT-143 — Rosters widget arrives at the top left, wide, and as tall as its players
+  A new Rosters widget stands under the menu button at the left, 555 wide, and is as tall as its players by itself; once you size it by hand the size stays, and "Fit to content" in its right-click menu makes it follow its players again.
+
 ## 2026-12-27
 - GT-141 — Rosters widget: undo a wrong click, and "Undo my changes" for the whole widget
   Ctrl+Z puts back a status or a "Why…" you set by mistake (also from the "Undo" in the note at the top), and "Undo my changes (5)" in the Rosters widget's "⋯" menu puts back everything you set by hand in it, hidden players too.

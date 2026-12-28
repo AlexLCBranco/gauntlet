@@ -1,9 +1,11 @@
 /* GT-81: the Rosters widget (RostersWidget.tsx), in the Injuries widget's dark look. Scaled as a whole, like a picture;
-   as tall as its lines, never a scroll bar. Colour is only for the statuses, the owner's dot and the teams' lines. */
+   as tall as its lines (or as the owner made it: its last line stays at the bottom), never a scroll bar. Colour is only for the statuses, the owner's dot and the teams' lines. */
 .gro {
   position: absolute;
   top: 0;
   left: 0;
+  display: flex;
+  flex-direction: column;
   width: max-content;
   min-width: 340px;
   box-sizing: border-box;
@@ -129,7 +131,8 @@
   display: flex;
   align-items: baseline;
   gap: 8px;
-  margin-top: 3px;
+  margin-top: auto;
+  padding-top: 3px;
   color: #9aa3b2;
   font-size: 11px;
 }

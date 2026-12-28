@@ -42,20 +42,6 @@ Blocked: waits for gauntlet GT-137, bettracker BT-263, selfchat SC-60
 
 A batch from the owner (2026-12-27, Claude chat, notes with pictures of the live whiteboard). His words are in quotes.
 
-### GT-143 — Rosters widget arrives at the top left, wide, and as tall as its players
-**In short:** A new Rosters widget lands under the menu button at the left edge, at the width of the owner's picture, and its height fits the longer roster by itself.
-**Batch:** H
-**Why (owner, 2026-12-27, picture of Hornets / Heat Rosters at 100% zoom: left edge of the page, top right under the "☰" button, about 555 px wide and 735 px tall, 18 lines, the "Stats without…" button and "⋯ Full" all in view):** "size and placement of the roster widget has to start like this on the screen i know that the heights are gonna change so tell me if its possible for this widget to be like this but also adjusting to size on default".
-**What:**
-1. Today (`src/rosters/RostersShape.tsx`): a new widget is 340 × 440 wherever it is dropped.
-2. A new Rosters widget (toolbar, right-click, a game board's one-click widget) is placed with its left edge at the page's left margin and its top just under the "☰" button's row, 555 wide at 100% zoom. If something already sits there, it goes to the first free spot to the right, never on top of another widget.
-3. Height by itself: as tall as its content at that width (the longer of the two rosters, the "out" players under the line, "Stats without…" and the "⋯ Full" line), no empty band under it and nothing cut off.
-4. The height keeps following while he has not sized it by hand: a player hidden or brought back, a status changed to out, "Full" switched, the rosters' data arriving. Once he drags a corner, his size stays (as with every widget: the content scales), and "Fit to content" in the widget's right-click menu gives the automatic height back.
-5. Never taller than the page: a roster too long for the page at that width scales down to fit.
-6. Widgets already on boards keep their size and place.
-**Tests:** unit: the height for 17 and 13 lines with 1 and 4 players out; the free-spot rule. e2e: add Rosters on an empty page → at the top left, 555 wide, no scroll and no empty band; hide two players → shorter; resize by hand, hide one → size stays.
-**Estimate:** build ~70 min · suite ~5 min
-
 ### GT-144 — "Your bets" on a Slate card shows a bet logged twice as two lines
 **In short:** A bet logged twice in bettracker is two lines in the card's menu and counts as 2 on the green button.
 **Batch:** H

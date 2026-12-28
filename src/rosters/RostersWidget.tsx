@@ -1,7 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useEditor, useValue } from "tldraw";
 
-import { fitWidget } from "../bets/fitWidget";
 import { shortDay } from "../games/gameBoards";
 import { STATUS } from "../injuries/injuries";
 import { refreshInjuries, useInjuries } from "../injuries/injuriesData";
@@ -11,6 +10,7 @@ import { slateDayOf } from "../slate/today";
 import { useInExport } from "../whiteboard/exportStyles";
 import { Pop } from "../widgets/Pop";
 import { useRightClick, type MenuItem } from "../widgets/rightClick";
+import { fitRosters, fitToContent } from "./arrive";
 import { MARK_TIP, markItems, whyTip } from "./markItems";
 import { setMark, useDayMarks } from "./marks";
 import { useButtonPress } from "./press";
@@ -161,16 +161,21 @@ function Rosters({
   const close = () => setMenu(null);
   const drawn = !!away || (!!message && !message.endsWith("…"));
 
-  // Keep the box the size of what is drawn: the first time (scale 0) it is fitted to the window.
+  // Keep the size right for what is drawn (arrive.ts).
   useLayoutEffect(() => {
     const el = content.current;
     if (!drawn || !el || inExport || readonly) return;
-    const measure = () => fitWidget(editor, shape.id, el);
+    const measure = () => fitRosters(editor, shape.id, el, !message);
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [editor, shape.id, drawn, inExport, readonly]);
+  }, [editor, shape.id, drawn, message, inExport, readonly]);
+  // Sized by hand it is given room (below), and does not say itself that its content changed.
+  const byHand = shape.meta.auto === false;
+  useLayoutEffect(() => {
+    if (content.current && drawn && !inExport && !readonly && shape.meta.auto !== undefined) fitRosters(editor, shape.id, content.current, !message);
+  });
 
   /** The teams whose hidden players are looked at now. */
   const [open, setOpen] = useState<readonly string[]>([]);
@@ -206,6 +211,7 @@ function Rosters({
     widget: () => {
       if (message) return [];
       const items: MenuItem[] = [{ id: "size", label: full ? "Small" : "Full", run: resize }];
+      if (!readonly && !shape.meta.auto) items.push({ id: "fit", label: "Fit to content", tip: "As tall as its players again, at this width", run: () => fitToContent(editor, shape) });
       if (markDay && underLeft) items.push({ id: "hide-under", label: `Hide under ${UNDER_MIN} min`, run: hideUnder });
       const folded = sides.filter((s) => s.off.length && !open.includes(s.side));
       if (folded.length) items.push({ id: "show-hidden", label: "Show hidden", run: () => setOpen([...open, ...folded.map((s) => s.side)]) });
@@ -241,7 +247,7 @@ function Rosters({
       data-game={shape.props.game}
       data-state={message ? "message" : note ? "kept" : "live"}
       data-size={full ? "full" : "small"}
-      style={{ transform: `scale(${scale || 1})`, visibility: scale || !drawn ? "visible" : "hidden" }}
+      style={{ transform: `scale(${scale || 1})`, visibility: scale || !drawn ? "visible" : "hidden", ...(byHand && scale ? { minWidth: shape.props.w / scale, minHeight: shape.props.h / scale } : {}) }}
       {...handlers}
     >
       {message ? (

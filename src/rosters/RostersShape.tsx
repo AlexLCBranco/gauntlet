@@ -50,7 +50,8 @@ const line = T.object({
 
 /**
  * GT-81: both teams of one game, most minutes first, with who is out: Hoop Rotations' rosters, ESPN's injury list and
- * the owner's own marks. It sits on the page as a Bets widget does; its box is as tall as its lines.
+ * the owner's own marks. It sits on the page as a Bets widget does; its box is as tall as its lines, until
+ * he sizes it (GT-143: arrive.ts).
  */
 export class RostersShapeUtil extends BaseBoxShapeUtil<RostersShape> {
   static override type = ROSTERS_TYPE;
@@ -79,7 +80,8 @@ export class RostersShapeUtil extends BaseBoxShapeUtil<RostersShape> {
   override onResize(shape: RostersShape, info: TLResizeInfo<RostersShape>) {
     const next = resizeBox(shape, info);
     const from = info.initialShape.props;
-    return { ...next, props: { ...next.props, scale: (from.scale || 1) * (next.props.w / from.w) } };
+    // GT-143: from now on the size is the owner's (arrive.ts)
+    return { ...next, props: { ...next.props, scale: (from.scale || 1) * (next.props.w / from.w) }, meta: { ...shape.meta, auto: false, arriving: false } };
   }
   override component(shape: RostersShape) {
     const RostersWidget = rostersWidget.get();

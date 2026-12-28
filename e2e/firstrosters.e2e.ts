@@ -61,9 +61,12 @@ test("GT-132: a new game board has both rosters at the top left of page 1; no un
   await make(page);
   await expect(line(page, "Brunson")).toBeVisible({ timeout: 20_000 });
   const [s] = await shapes(page);
-  expect([s.x, s.y, s.props.game, s.props.full, s.props.scale]).toEqual([228, 60, GAME, false, 1]);
-  expect((await box(w(page))).width).toBeLessThanOrEqual(400);
-  expect((await box(w(page))).height).toBeLessThanOrEqual(560);
+  expect([s.x, s.props.game, s.props.full, Math.round(s.props.w)]).toEqual([8, GAME, false, 555]); // GT-143
+  const menuButton = await box(page.locator(".tlui-menu-zone"));
+  const at = await box(w(page));
+  expect(at.y - menuButton.y - menuButton.height).toBeGreaterThanOrEqual(0);
+  expect(at.y - menuButton.y - menuButton.height).toBeLessThan(12);
+  expect(at.y + at.height).toBeLessThan(1000);
   await page.screenshot({ path: info.outputPath("new.png") });
   await page.evaluate(() => void (window as any).editor.undo());
   expect(await shapes(page)).toHaveLength(1);

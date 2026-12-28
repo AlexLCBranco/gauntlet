@@ -51,7 +51,7 @@ export function fitWidget(editor: Editor, id: Fitted["id"], el: HTMLElement, sta
     const next = fitBoard(natural, 0, page, { w: Math.min(room.w, natural.w * most), h: Math.min(room.h, natural.h * most) });
     const marked = start && { meta: { ...cur.meta, ...start.meta } };
     // GT-91: in a halftime page's column its top left corner stays where it was put
-    // (GT-132: and the rosters a game board starts with)
+    // (GT-138: and what a ladder board starts with)
     if (columnPlace(cur) !== null || cur.meta.corner === true) return resized({ props: next, ...marked }, next.w, next.h);
     const at = { x: cur.x + (p.w - next.w) / 2, y: cur.y + (p.h - next.h) / 2 };
     const d = arriveDeltaNow(editor, { ...at, w: next.w, h: next.h });

@@ -1,11 +1,10 @@
 import { lazy, Suspense } from "react";
-import { atom, createShapeId, useValue, type Editor, type TLUiToolItem } from "tldraw";
+import { atom, useValue, type Editor, type TLUiToolItem } from "tldraw";
 
 import { CURRENT_GAME, readGameBoards } from "../games/gameBoards";
-import { pageBox } from "../pages/keepFilled";
-import { insideDelta, SHEET } from "../pages/sheet";
 import { placed } from "../slate/AddSlate";
-import { ROSTERS_TYPE, type RostersShape } from "./RostersShape";
+import { newRosters, showRosters } from "./arrive";
+import type { RostersShape } from "./RostersShape";
 
 // GT-81: the toolbar's "Rosters" button (key O), next to Injuries. On a game's own board a click puts that game's
 // rosters on the page; on the main whiteboard it asks which game of the page's day (../widgets/GamePicker.tsx).
@@ -24,16 +23,15 @@ export function rostersToolItem(editor: Editor): TLUiToolItem {
   };
 }
 
-/** One undo step: a game's Rosters widget in the middle of the view, inside the page, selected. It sizes itself once drawn. */
+/** One undo step: a game's Rosters widget at the page's top left, or the first free place (GT-143: arrive.ts). Not picked: the
+    style panel stands right there and would cover it. */
 export function insertRosters(editor: Editor, game: Pick<RostersShape["props"], "game" | "day"> & Partial<RostersShape["props"]>) {
-  const { w, h } = editor.getShapeUtil<RostersShape>(ROSTERS_TYPE).getDefaultProps();
-  const view = editor.getViewportPageBounds();
-  const at = { x: view.midX - w / 2, y: view.midY - h / 2, w, h };
-  const d = insideDelta(at, pageBox.get() ?? SHEET);
-  const id = createShapeId();
   editor.markHistoryStoppingPoint("add rosters");
-  editor.createShape<RostersShape>({ id, type: ROSTERS_TYPE, x: at.x + d.x, y: at.y + d.y, props: game });
-  return placed(editor, id);
+  const id = newRosters(editor, editor.getCurrentPageId(), game);
+  showRosters(editor, id);
+  placed(editor, id);
+  editor.selectNone();
+  return id;
 }
 
 /** The list reads the schedule with calendarkit's code: loaded when first opened. */
