@@ -3,6 +3,15 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-28 — Batch G: GT-142
+
+- Built: GT-142. The bar of a ladder's board has "Chat ↗" under its two links to bettracker, and the Ladder widget has a small "Chat" beside "Board". Both open that ladder's messages in SelfChat, in a new tab.
+- It waited for gauntlet GT-137, bettracker BT-263 (v0.314.0) and selfchat SC-60 (v3.32.0). All three have shipped, so it was built in this run.
+- Choices to know: on the ladder's own board the widget has no "Chat", as it has no "Board" there: the bar has both. A ladder read from an older bettracker has no "Chat" until it is asked again. "Chat" takes a little room in the card's top line, so a very long ladder name breaks into lines sooner.
+- Full check (44 min, waited 3 min for rotationkit's check): NOT passed, 13 of 810 failed. Known before (11): bets 40, edges 211, savedboards 158, slate 995, slatehover 525, slatepin 64, slateseries 39, sportslate 236, stripscores 59, perf 63 and 429. Others (2): popupclicks 191 (size 1.6; also failed in Batch H; passes when run alone) and mapediting 98 (now and then; 5 of 12 runs fail on the code from before this batch too). Unit 587 ✓.
+- To know: mapediting 98 may be a real bug: while you edit a map, a double-click far outside it to add a box sometimes moves the other boxes about 20 px on the screen. Not looked into.
+- Batch G is finished. Waiting: C (GT-133), J (GT-147, GT-148), K (GT-149), L (GT-150). Ideas added: none. Nothing to test by hand.
+
 ## 2026-12-28 — Batch I: GT-145
 
 - Built: GT-145. Point at a football match on a Slate (Football, My Slate, NBA + Football) and click "Board", or right-click it: the match gets its own board with pages. It is in the list of game boards, in Saved boards and in the backup, like an NBA game's.
