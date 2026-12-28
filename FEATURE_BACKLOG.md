@@ -83,6 +83,56 @@ Blocked: waits for bettracker BT-278
 **Tests:** unit: the key and address of a match; which widgets a football board offers. e2e: Board on a football card → a board with the match's bar; a second click opens the same board; it is in the list and in the backup.
 **Estimate:** build ~120 min · suite ~6 min
 
+A batch from the owner (2026-12-28, Claude chat, 24 numbered notes with pictures of his live apps; the gauntlet ones are below). His words are in quotes. Pictures are not in the repo.
+
+### GT-147 — Stats window: type any part of a name to find a team or a player
+**In short:** In the Stats window the team and player lists become boxes you can type in, and "blaz" or "port" both find the Trail Blazers.
+**Batch:** J
+**Why (owner, 2026-12-28, picture of the Stats window with the "Which team?" list open):** "this search box is weird it only works with the first letter".
+**What:**
+1. Where: `src/stats/AddStats.tsx`. Today they are the browser's own lists, which only jump by first letter. Every list of that window ("Which team?", "Which player?", "Without which player?", "Against which team?") becomes one box: click it and the whole list shows; type and it keeps the names that have those letters anywhere (city, nickname, short name "POR"; a player's first or last name; accents ignored).
+2. Arrows and Enter pick, Esc closes, clicking away keeps what was there. "Any team" stays the first choice where it is one.
+3. If the app already has such a box (the rosters' or the game picker's), use it; do not draw a second kind.
+**Tests:** e2e: type "blaz" → Portland Trail Blazers only; "port" → the same; "williams" → Robert Williams III among the players.
+**Estimate:** build ~35 min · suite ~4 min
+
+### GT-148 — Stats window: "Which numbers?" follows what you picked
+**In short:** For "A team's games" the number buttons are a team's numbers, not a player's.
+**Batch:** J
+**Why (owner, 2026-12-28, picture of "Change this stats card" on "A team's games", Portland without Robert Williams III, with the buttons PTS, REB, AST, STL, BLK, TO, FG, FG%, 3PT, 3P%, FT, FT%, PF):** "team options for the \"which numbers\" section have to be dynamic".
+**What:**
+1. Where: `src/stats/AddStats.tsx`, `src/stats/teamStats.ts`. The buttons under "Which numbers?" depend on the first choice. "One player's games" and "A team's players": a player's numbers, as today.
+2. "A team's games": what a team has in a game, from what the box score read by `teamStats.ts` / `espn.ts` really gives: the result and score (W 112-104), points for, points against, the margin, and the team's totals (rebounds, assists, turnovers, shots, 3s, free throws, with their %). Offer only numbers that source has; none it lacks.
+3. Switching the first choice keeps the ticks that exist on both sides and drops the others; a card made before this keeps what it shows.
+**Chosen in Claude chat, not yet confirmed by the owner:** the list of team numbers of step 2.
+**Tests:** unit: the list per choice; ticks kept or dropped on a switch. e2e: pick "A team's games" → "Result" and "Points against" are offered.
+**Estimate:** build ~45 min · suite ~4 min
+
+### GT-149 — Rosters widget never changes size by itself
+**In short:** A player becoming Questionable or Out no longer makes the Rosters widget wider or taller, so what you placed around it stays put.
+**Batch:** K
+**Why (owner, 2026-12-28, picture of the Rosters widget, Trail Blazers and Pistons, "Smith · Questionable · 11"):** "the size changes of this widget are fucking with my boards cause im placing stuff around this widget and then he gets bigger cause someones questionable and there goes my spacing how do we fix that".
+**What:**
+1. Where: `src/rosters/RostersWidget.tsx`, `RostersShape.tsx`, `rosters.css`. Each team's column has fixed parts: the name, a place for a status chip that is always kept free (as wide as the widest chip, "Questionable"), the minutes. A chip showing up fills its place; nothing gets wider.
+2. The widget's size on the page changes only when he changes it (Small / Full, or resizing it). A refresh of the data never changes its width or its height.
+3. Height: a player moving between the playing list and the list of those out keeps the number of lines. If a refresh brings one line more or fewer (a player added to a team), the widget keeps its top left corner and its width, and only then its height follows; say so in the report if this case can be avoided too.
+4. A name too long for its place goes to its short form before anything is cut.
+5. Goes with GT-143 (how it arrives): build after it if GT-143 is still waiting.
+**Tests:** e2e: with stubbed data, a player turning Questionable, then Out, leaves the widget's four edges where they were to the pixel.
+**Estimate:** build ~45 min · suite ~4 min
+
+### GT-150 — Main menu: "Library" first, the rest tidied
+**In short:** "Saved boards" is renamed "Library" and sits first in the menu, highlighted; the rarely used file items move into one "Files" line.
+**Batch:** L
+**Why (owner, 2026-12-28, picture of the ☰ menu: Add existing board…, Add existing map…, Clear page, Save board to file, Open board file…, Import Excalidraw file…, Keep this page in the whiteboard, Move to Saved boards, Game and ladder boards, Saved boards, Backups, Edit, View, Export, Preferences, Language, Keyboard shortcuts):** "this menu needs some work on the gauntlet theres a lot of trash here main thing should be change the saved boards buttoin to library and make it highlighted and shit".
+**What:**
+1. Where: `src/whiteboard/MainMenu.tsx`. "Saved boards" becomes "Library" everywhere it is written (the menu, its page `src/library/page`, "Move to Saved boards" → "Move to Library", "Let this page move to Saved boards" → "…to Library", every message). No address changes.
+2. Order: **Library** first, alone in its group, drawn as the menu's main line (bold, the accent colour, its icon). Then "Game and ladder boards". Then this page: "Keep this page in the whiteboard", "Move to Library", "Clear page". Then "Add existing board…", "Add existing map…". Then one line "Files ›" holding "Save board to file", "Open board file…", "Import Excalidraw file…", "Backups", "Export". Then Edit, View, Preferences (Language inside it), Keyboard shortcuts.
+3. Nothing is removed from the app: every item is still one or two clicks away.
+**Chosen in Claude chat, not yet confirmed by the owner:** the order and the "Files ›" line (he said only: Library, highlighted, and that there is "a lot of trash").
+**Tests:** e2e: the menu's first item is "Library" and opens the library; no "Saved boards" text is left anywhere; every moved item still does its job.
+**Estimate:** build ~40 min · suite ~4 min
+
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 ### GT-18 — Arrows attach to one card
