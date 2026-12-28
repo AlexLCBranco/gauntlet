@@ -3,6 +3,14 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-28 — Batch C: GT-133
+
+- Built: GT-133, the way you answered it. Pointing at a team's name, or at the space between the name and the record, opens nothing any more. Only the team's logo shows its seven games. It holds on the NBA Slate, the NBA + Football Slate, the game bar and saved boards. A click on the name still opens the team's calendar.
+- To know: calendarkit's own Slate page (/calendar) still opens the seven games from the name too. Only the whiteboard was changed.
+- To know: a logo your pointer crosses on the way to something else can still open its games, and they can lie over what you were going to. The test slatehover 525 fails on this.
+- Full check (43 min, no waiting): NOT passed, 11 of 813 failed, all known from before: bets 40, edges 211, savedboards 158, slate 995, slatehover 525, slatepin 64, slateseries 39, sportslate 236, stripscores 59, perf 63 and 429. Unit 587 ✓. The 3 new tests fail on the old code and pass now.
+- Batch C is finished. Waiting: J (GT-147, GT-148), K (GT-149), L (GT-150). Ideas added: none. Nothing to test by hand.
+
 ## 2026-12-28 — Batch G: GT-142
 
 - Built: GT-142. The bar of a ladder's board has "Chat ↗" under its two links to bettracker, and the Ladder widget has a small "Chat" beside "Board". Both open that ladder's messages in SelfChat, in a new tab.
