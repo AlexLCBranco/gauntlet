@@ -61,6 +61,9 @@ export const OWN_NOTE = '[data-testid="note-text"][contenteditable="true"], text
 /** GT-63 (calendarkit CK-88): what a click pins the popup of: the record and fatigue tips, a streak, a season series, the game's "⋯". */
 export const PINS = "[data-tip], [data-streak], [data-series-game], [data-game-links]";
 
+/** GT-133: a team's name. calendarkit opens the team's seven games from its logo and its name; here only the logo does. */
+const onTeamName = (e: SyntheticEvent) => !!(e.target as Element).closest?.(".ck-slate-name");
+
 /** The press a click would pin a popup with. */
 type PinPress = { pin?: Element };
 
@@ -85,8 +88,16 @@ export function useSlateHover(kit: Kit, editor: Editor, data: CalendarData | und
   const tooltip = kit.useTooltip(stripGames);
   const streak = kit.useStreakPopup(data, { gameLink: kit.hoopsjunkieLink });
   const series = kit.useSeriesPopup(data, { gameLink: kit.hoopsjunkieLink });
-  // GT-110: a team's name or logo: its seven games around this one
-  const around = kit.useTeamAroundPopup(data, { gameLink: kit.hoopsjunkieLink, timeZone: SLATE_TIME_ZONE });
+  // GT-110, GT-133: a team's logo: its seven games around this one. On its name the pointer has left the logo.
+  const teamAround = kit.useTeamAroundPopup(data, { gameLink: kit.hoopsjunkieLink, timeZone: SLATE_TIME_ZONE });
+  const around = {
+    ...teamAround,
+    handlers: {
+      ...teamAround.handlers,
+      onMouseOver: (e: SyntheticEvent) => (onTeamName(e) ? teamAround.handlers.onMouseLeave() : teamAround.handlers.onMouseOver(e)),
+      onFocus: (e: SyntheticEvent) => (onTeamName(e) ? undefined : teamAround.handlers.onFocus(e)),
+    },
+  };
   const aroundHost = useRef<HTMLDivElement>(null);
   // the framed game's score stays hidden there while its card hides it (calendarkit.css)
   useLayoutEffect(() => {

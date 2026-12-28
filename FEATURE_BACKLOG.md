@@ -16,18 +16,6 @@ Dropped, never built, IDs not to be reused: GT-65 (2026-12-16, the "GAME Spurs @
 
 ## Ready
 
-### GT-133 — Slate on the whiteboard: hovering a team's name shows its week
-**In short:** Pointing at a team's name on a Slate card shows the same week of games that pointing at its logo shows.
-**Batch:** C
-**Answered (2026-12-28):** it could not be made to happen (2026-12-27). Every team's name opened the pop-up, as its logo does: Pacers @ Jazz of 26 December too, on the NBA Slate and the NBA + Football one, at 60, 100 and 150 %, picked or not, with and without notes, with scores hidden, during and after a game, in the game bar, and on the live site. Only the letters of the name open it, not the empty space between the name and the record. Does it still happen to you, and is the pointer then on the letters or on the empty space after them? → Reverse this item. The week pop-up must open only while the pointer is on the team's logo. Hovering the team's name, or the space between the name and the record, must open nothing. Today the name opens it; remove that. Applies to every Slate card (NBA and NBA + Football), the game bar, and the live site.
-**Why (owner, 2026-12-26, in Claude chat):** "hovering over the team logo on the slate gives me the popups but hovering over team names here doesnt give me the popups this is the slate inside the gauntlet if it isnt clear" (the names "Pacers" and "Jazz" beside their logos).
-**What:**
-1. GT-110 says name or logo; on his whiteboard only the logo works. Reproduce on the Slate widget at 100% and scaled, with full names and with short ones, and find why the name is not a hover target there (it may be covered, or only the logo carries the handler in the whiteboard's copy).
-2. Name and logo both open the pop-up, on Slate cards and in the game bar; the pop-up follows the widget's size (GT-39).
-3. If the cause is in calendarkit's Slate kit and cannot be fixed from here, leave this item with `Blocked:` naming the calendarkit item needed.
-**Tests:** e2e: hover the name on a Slate card and in the game bar: the seven-game row shows; same on a scaled widget.
-**Estimate:** build ~30 min · suite ~5 min
-
 A batch from the owner (2026-12-28, Claude chat, 24 numbered notes with pictures of his live apps; the gauntlet ones are below). His words are in quotes. Pictures are not in the repo.
 
 ### GT-147 — Stats window: type any part of a name to find a team or a player
