@@ -99,13 +99,18 @@ export default function LadderBarInfo({ ladder, over, editor }: { ladder: string
           </button>
         </div>
       )}
-      <nav className="gs-bar-links" aria-label="This ladder in bettracker">
+      <nav className="gs-bar-links" aria-label="This ladder's links">
         <a href={`${BETS_LADDERS_URL}?sel=${encodeURIComponent(`rollover:${ladder}`)}`} target="_blank" rel="noopener" data-testid="ladder-bar-ladders">
           Ladders page ↗
         </a>
         <a href={`/bets?sel=${encodeURIComponent(`rollover:${ladder}`)}`} target="_blank" rel="noopener" data-testid="ladder-bar-bets">
           This ladder's bets ↗
         </a>
+        {facts?.chat && (
+          <a href={facts.chat} target="_blank" rel="noopener" title="This ladder's messages in SelfChat" data-testid="ladder-bar-chat">
+            Chat ↗
+          </a>
+        )}
       </nav>
     </>
   );

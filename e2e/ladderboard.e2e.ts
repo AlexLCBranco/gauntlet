@@ -2,7 +2,7 @@ import { bet, realBets } from "./betsReal";
 import { boardLadder, openBoard, standIn, type StandIn } from "./betsStandIn";
 import { whiteboardSaved } from "./helpers";
 import { useTestFolder } from "./savedDays";
-import { expect, test, type Page } from "./test";
+import { expect, test, type Locator, type Page } from "./test";
 
 /**
  * GT-137: a board for one ladder (src/games/LadderBar.tsx, ladderBoards.ts), at `/?ladder=<id>`: a bar with the ladder on
@@ -81,6 +81,42 @@ test("the Ladder widget's Board button opens the ladder's own board: the bar's w
   await page.waitForFunction(() => "editor" in window && !location.search);
   expect(await main()).toEqual(before);
   await expect(bar(page)).toHaveCount(0);
+});
+
+test("GT-142: \"Chat\" beside \"Board\" on the Ladder widget and in the bar of the ladder's board opens its messages in SelfChat in a new tab; without its address there is none", async ({ page, context }, info) => {
+  await context.route("https://selfchat.alexlcb.workers.dev/**", (r) => r.fulfill({ contentType: "text/html", body: "<title>SelfChat</title>" }));
+  const chat = "https://selfchat.alexlcb.workers.dev/?ramble=ladder%3Al1";
+  const opens = async (link: Locator) => {
+    const [tab] = await Promise.all([context.waitForEvent("page"), link.click()]);
+    await expect.poll(() => tab.url()).toBe(chat);
+    await tab.close();
+  };
+  const s = await standIn(page);
+  s.ladders = { l1: boardLadder("l1", "To 20k", ["won", "pending"], { chat }), old: boardLadder("old", "To 20k", ["won", "pending"]) };
+  await openBoard(page);
+  await put(page);
+  await page.evaluate(() => void (window as any).editor.createShape({ id: "shape:old", type: "bets-ladder", x: 300, y: 550, props: { ladder: "old", name: "To 20k" } }));
+  await page.evaluate(() => void (window as any).editor.selectNone());
+  const w = (id: string) => page.locator(`[data-testid="ladder-widget"][data-ladder="${id}"]`);
+  await expect(w("l1").getByTestId("ladder-chat")).toHaveText("Chat");
+  await expect(w("old").getByTestId("ladder-board-button")).toBeVisible();
+  await expect(w("old").getByTestId("ladder-chat")).toHaveCount(0);
+  await page.screenshot({ path: info.outputPath("widget.png") });
+  const place = () => page.evaluate(() => [(window as any).editor.getShape("shape:l1").x, (window as any).editor.getSelectedShapeIds().length]);
+  const before = await place();
+  await opens(w("l1").getByTestId("ladder-chat"));
+  expect(await place()).toEqual(before);
+
+  await make(page);
+  const link = bar(page).getByTestId("ladder-bar-chat");
+  await expect(link).toHaveText("Chat ↗");
+  const [l, b] = [(await link.boundingBox())!, (await bar(page).boundingBox())!];
+  expect([l.x + l.width <= 1600, l.y >= b.y, l.y + l.height <= b.y + b.height, b.height]).toEqual([true, true, true, 72]);
+  await page.screenshot({ path: info.outputPath("bar.png") });
+  await opens(link);
+  await make(page, "old");
+  await expect(bar(page).getByTestId("ladder-bar-bets")).toBeVisible();
+  await expect(bar(page).getByTestId("ladder-bar-chat")).toHaveCount(0);
 });
 
 test("the address of a ladder with no board makes nothing until the click; a deleted ladder and no login say so; the right-click menu and the ladder list open the board too", async ({ page }) => {
@@ -187,7 +223,7 @@ test("a ladder that ends while its board is open: the pen stays; one played agai
   expect(await page.evaluate(async () => (await indexedDB.databases()).filter((d) => d.name?.includes("gauntlet-ladder-")).length)).toBe(0);
 });
 
-test("with the real bettracker: a throwaway ladder's board opens from its address, the bar says how it stands", async ({ page }) => {
+test("with the real bettracker: a throwaway ladder's board opens from its address, the bar says how it stands", async ({ page }, info) => {
   test.skip(!process.env.BETS_PASSWORD, "needs the local bettracker's test password (npm run e2e)");
   await openBoard(page);
   const real = await realBets(page);
@@ -195,10 +231,19 @@ test("with the real bettracker: a throwaway ladder's board opens from its addres
   const more = { rolloverId: id, money: "hypothetical", ladder: { goalRungs: null, goalAmount: 20000, taken: false } };
   try {
     await real.make([bet("2000-01-05", "GT137 first", { ...more, stake: 2800, odds: 1.9, result: "won" }), bet("2000-01-06", "GT137 second", { ...more, stake: 5320, odds: 2.03 })]);
+    // GT-142: bettracker's own card: its pill, then Board, Chat and ⟳ side by side, nothing over another
+    await put(page, id);
+    await expect(widget(page).getByTestId("ladder-chat")).toBeVisible({ timeout: 20_000 });
+    const at = async (part: string) => (await widget(page).getByTestId(part).boundingBox())!;
+    const row = [(await widget(page).getByText(/^Alive/).boundingBox())!, await at("ladder-board-button"), await at("ladder-chat"), await at("ladder-refresh")];
+    for (let i = 1; i < row.length; i++) expect(row[i]!.x).toBeGreaterThanOrEqual(row[i - 1]!.x + row[i - 1]!.width);
+    await page.screenshot({ path: info.outputPath("real.png") });
     await make(page, id);
     await expect(bar(page).getByTestId("ladder-bar-pill")).toHaveText(/^Alive H\$\s5\.320,00$/);
     await expect(bar(page).getByTestId("ladder-bar-rung")).toHaveText("On rung 2");
     await expect(bar(page).getByTestId("ladder-bar-goal")).toContainText("20.000,00");
+    // GT-142
+    await expect(bar(page).getByTestId("ladder-bar-chat")).toHaveAttribute("href", new RegExp(`ramble=ladder%3A${id}$`));
   } finally {
     await real.cleanUp();
   }

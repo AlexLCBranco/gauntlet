@@ -28,18 +28,6 @@ Dropped, never built, IDs not to be reused: GT-65 (2026-12-16, the "GAME Spurs @
 **Tests:** e2e: hover the name on a Slate card and in the game bar: the seven-game row shows; same on a scaled widget.
 **Estimate:** build ~30 min · suite ~5 min
 
-### GT-142 — Ladder board: a link to the ladder's SelfChat talk
-**In short:** The bar of a ladder's board has a "Chat" button that opens that ladder's messages in SelfChat, next to the link back to the ladder in bettracker.
-**Batch:** G
-Blocked: waits for gauntlet GT-137, bettracker BT-263, selfchat SC-60
-**Why (owner, 2026-12-26, in Claude chat):** "also figure out a way of linking ladders and the ladder boards and the ladder selchat thing".
-**What (the way chosen in chat, not confirmed by the owner):**
-1. The ladder board's bar (GT-137) shows two links read from bettracker's `GET /api/ladders?id=`: the ladder in bettracker (as GT-137 has it) and `chat`, the ladder's SelfChat address (BT-263). No address is built here.
-2. The Ladder widget (GT-104 / GT-136) gets the same small "Chat" link beside its "Board" link.
-3. No `chat` in the answer (an older bettracker): no button, nothing else changes.
-**Tests:** unit: the bar with and without `chat`. e2e: the button opens the address in a new tab.
-**Estimate:** build ~30 min · suite ~3 min
-
 A batch from the owner (2026-12-28, Claude chat, 24 numbered notes with pictures of his live apps; the gauntlet ones are below). His words are in quotes. Pictures are not in the repo.
 
 ### GT-147 — Stats window: type any part of a name to find a team or a player

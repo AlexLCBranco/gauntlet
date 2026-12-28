@@ -152,12 +152,28 @@
 .gb-ladder .betkit [data-testid="ladder-card"] > :first-child {
   padding-right: 34px;
 }
-/* GT-137: "Board" left of the refresh mark, and its room */
-.gb-ladder-card .gb-ladder-board {
-  pointer-events: auto;
+/* GT-137: "Board" left of the refresh mark, and its room; GT-142: "Chat" between them */
+.gb-ladder-card .gb-ladder-links {
   position: absolute;
   top: 9px;
   right: 32px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.gb-ladder-card .gb-ladder-chat {
+  pointer-events: auto;
+  color: #9aa3b2;
+  font-size: 12px;
+  line-height: 20px;
+  text-decoration: none;
+  cursor: pointer;
+}
+.gb-ladder-card .gb-ladder-chat:hover {
+  color: #8fc1ff;
+}
+.gb-ladder-card .gb-ladder-board {
+  pointer-events: auto;
   height: 20px;
   padding: 0 7px;
   border: 1px solid #3a4150;
@@ -175,6 +191,9 @@
 }
 .gb-ladder-card[data-board] .betkit [data-testid="ladder-card"] > :first-child {
   padding-right: 90px;
+}
+.gb-ladder-card[data-chat] .betkit [data-testid="ladder-card"] > :first-child {
+  padding-right: 124px;
 }
 /* GT-89: one game's bets only: each bet, its notes in full under it, "3/5" at the end of its row */
 .gb-game {

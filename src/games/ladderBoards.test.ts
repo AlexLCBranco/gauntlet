@@ -64,4 +64,9 @@ describe("GT-137: what the bar on top says of a ladder", () => {
     // a link that is not bettracker's own is no link
     expect(ladderFacts(answer({ from: { ...from, url: "javascript:alert(1)" } })).from).toBeUndefined();
   });
+  it("GT-142: its messages in SelfChat, at bettracker's address; an older bettracker gives none", () => {
+    const chat = "https://selfchat.alexlcb.workers.dev/?ramble=ladder%3Al1";
+    expect(ladderFacts(answer({ chat })).chat).toBe(chat);
+    for (const bad of [undefined, null, 3, "", "javascript:alert(1)", "/bets"]) expect(ladderFacts(answer({ chat: bad })).chat).toBe("");
+  });
 });

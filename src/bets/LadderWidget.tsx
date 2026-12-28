@@ -11,7 +11,7 @@ import { useRightClick } from "../widgets/rightClick";
 import { watchBets } from "./betsData";
 import { DrawBoundary } from "./DrawBoundary";
 import { fitWidget } from "./fitWidget";
-import { usableLadder, type LadderAnswer } from "./ladder";
+import { ladderChat, usableLadder, type LadderAnswer } from "./ladder";
 import { rungsOnly } from "./ladderRungs";
 import { askForLadder, drawsLadders, refreshLadder, useLadder, type LadderKit } from "./ladderData";
 import type { LadderShape } from "./LadderShape";
@@ -100,6 +100,8 @@ function Ladder({
   const drawn = view !== "loading";
   // GT-137: the ladder's own board; there is nothing to open on that board itself (GT-73's rule)
   const hasBoard = ladder !== "" && ladder !== OWN_LADDER && view !== "gone";
+  // GT-142: beside "Board", so not on that board either: its bar has it
+  const chat = hasBoard && answer ? ladderChat(answer) : "";
   const openBoard = () => {
     editor.selectNone();
     openLadderBoard(ladder, { name: answer?.ladder.title || name });
@@ -148,14 +150,21 @@ function Ladder({
         </span>
       )}
       {card && (
-        <div className="gb-ladder-card" data-board={hasBoard || undefined}>
+        <div className="gb-ladder-card" data-board={hasBoard || undefined} data-chat={!!chat || undefined}>
           <DrawBoundary key={`${kit?.kitKey} ${answer?.stamp}`} what="This ladder" log={`The ladder widget could not draw the ladder ${ladder}`} retry={retry} waiting={waiting} own={own}>
             {card}
           </DrawBoundary>
           {hasBoard && !inExport && (
-            <button type="button" className="gb-ladder-board" data-testid="ladder-board-button" title="Open this ladder's board" onPointerDown={own} onPointerUp={own} onClick={openBoard}>
-              Board
-            </button>
+            <div className="gb-ladder-links">
+              <button type="button" className="gb-ladder-board" data-testid="ladder-board-button" title="Open this ladder's board" onPointerDown={own} onPointerUp={own} onClick={openBoard}>
+                Board
+              </button>
+              {chat && (
+                <a className="gb-ladder-chat" href={chat} target="_blank" rel="noopener" title="This ladder's messages in SelfChat" data-testid="ladder-chat">
+                  Chat
+                </a>
+              )}
+            </div>
           )}
           {refresh && !inExport && (
             <button

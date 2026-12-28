@@ -28,6 +28,8 @@ export interface LadderFacts {
   readonly from?: { readonly name: string; readonly how: string; readonly url: string };
   /** The ladder in bettracker. */
   readonly url: string;
+  /** GT-142: its messages in SelfChat; "" from a bettracker before its BT-263. */
+  readonly chat: string;
   /** The day of its last bet; "" = none yet. */
   readonly day: string;
   readonly ending: Ending;
@@ -35,6 +37,12 @@ export interface LadderFacts {
 
 /** A page of bettracker on this site. */
 const betsPath = (v: unknown): string => (typeof v === "string" && /^\/bets(?=[/?]|$)/.test(v) ? v : "");
+
+/** GT-142: the address of a ladder's messages in SelfChat, as bettracker gives it (its BT-263): never made here. */
+export function ladderChat(a: LadderAnswer): string {
+  const { chat } = a.ladder as { chat?: unknown };
+  return typeof chat === "string" && chat.startsWith("https://") ? chat : "";
+}
 
 export function ladderFacts(a: LadderAnswer): LadderFacts {
   const l = a.ladder as unknown as Record<string, unknown>;
@@ -54,6 +62,7 @@ export function ladderFacts(a: LadderAnswer): LadderFacts {
     goals: list(l.bars).map((b) => text(b.text)).filter(Boolean),
     ...(betsPath(from.url) ? { from: { name: text(from.name), how: text(from.how), url: betsPath(from.url) } } : {}),
     url: betsPath(l.url),
+    chat: ladderChat(a),
     day: text(last?.day),
     ending: over ? label || "Finished" : "",
   };
