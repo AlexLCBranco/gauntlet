@@ -3,6 +3,18 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-28 — Batch I: GT-145
+
+- Built: GT-145. Point at a football match on a Slate (Football, My Slate, NBA + Football) and click "Board", or right-click it: the match gets its own board with pages. It is in the list of game boards, in Saved boards and in the backup, like an NBA game's.
+- The address, for bettracker BT-279: `https://gauntlet-home.vercel.app/?match=<footykit's match id>` (example: `/?match=401941713`). A link to a match with no board yet asks first, then makes it.
+- The bar on top: home x away, competition, start time, score (it follows the live score; "Hide score" works), your note, "Your bets" with the number, and links to Sofascore, FotMob and FootyKit. The "Slate" list has the day's football matches under the NBA games, on every game board.
+- Not on a football board: Injuries, Rosters, Lines, Play check, Stats, Rotations. The Angle has no "If…" there, and a draw counts as "did not win".
+- Choices to know: the football card had no Sofascore or FotMob link, so these open the first page a search finds, as bettracker does. "+ Add a page" offers Pregame, 1H live, Halftime, 2H live; Halftime has only your bets on the match. A bet belongs to a match when one of its two teams is in it, bettracker's own rule.
+- Full check (44 min, waited 1 min for rotationkit's check): NOT passed, 12 of 809 failed. Known before (11): bets 40, edges 211, savedboards 158, slate 995, slatehover 525, slatepin 64, slateseries 39, sportslate 236, stripscores 59, perf 63 and 429. New (1): whiteboard 333, now and then; it fails the same way on the code from before this batch (1 of 9 runs). Unit 586 ✓.
+- To know: whiteboard 333 may be a real bug: a page deleted in one tab while a second tab is on it is sometimes still in the saved data. Not looked into.
+- Went wrong on the way: the item's first test run was stopped at 10 minutes, because the match's card lay over the "Hide score" button. Fixed.
+- Batch I is finished. Waiting: C (GT-133), G (GT-142 waits for bettracker BT-263 and selfchat SC-60), J (GT-147, GT-148), K (GT-149), L (GT-150). Ideas added: none. Nothing to test by hand.
+
 ## 2026-12-28 — Batch H: GT-143, GT-144
 
 - Built: GT-143. A new Rosters widget stands under the menu button at the left, 555 wide, and is as tall as its players by itself. If something is there, it goes to the first free place to the right, or under everything when the page is full. Drag a corner and your size stays; "Fit to content" in its right-click menu makes it follow its players again. A new game board's own rosters arrive the same way. Widgets already on boards did not change.
