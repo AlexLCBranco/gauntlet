@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 
-import { gameAddress, gameLabel, type ListedGame } from "../../games/gameBoards";
+import { gameAddress, gameLabel, teamsText, type ListedGame } from "../../games/gameBoards";
 import { LadderLink, useGameBoards, useLadderBoards } from "../../games/GameBoardList";
 import { listedOn } from "../../games/ladderBoards";
 import { dayAndMonth, shortDay } from "../flip";
@@ -199,7 +199,7 @@ export function PickBoard({ boards, month, setMonth, open, seen }: { boards: rea
 function GameLink({ game: g }: { game: ListedGame }) {
   return (
     <a href={gameAddress(g.id)} data-testid="day-game-board" data-game={g.id} title={`Open the board of ${gameLabel(g)}`}>
-      {`${g.away || "TBD"} @ ${g.home || "TBD"}`}
+      {teamsText(g)}
     </a>
   );
 }

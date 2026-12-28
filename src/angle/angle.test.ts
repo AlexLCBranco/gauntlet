@@ -26,6 +26,14 @@ describe("GT-112: a card tied to a player's status", () => {
   });
 });
 
+describe("GT-145: a football match", () => {
+  it("home team first; a draw is a result too: neither team won", () => {
+    expect(teamsOf("Arsenal x Chelsea")).toEqual({ home: "Arsenal", away: "Chelsea" });
+    expect(teamsOf("Knicks @ Cavaliers")).toEqual({ away: "Knicks", home: "Cavaliers" });
+    expect([wonOf("home", { away: 1, home: 1 }, true), wonOf("home", { away: 0, home: 2 }, true), wonOf("home", { away: 1, home: 1 })]).toEqual([false, true, null]);
+  });
+});
+
 describe("GT-113: after the game", () => {
   it("who won, for the team he likes; nothing without a team or a score", () => {
     expect([wonOf("home", { away: 99, home: 101 }), wonOf("away", { away: 99, home: 101 })]).toEqual([true, false]);

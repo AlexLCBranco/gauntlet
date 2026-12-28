@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-28
+- GT-145 — Game boards for football matches
+  Point at a football match on a Slate and click "Board" (or right-click it): it gets its own board with pages, with the match, its score, your bets on it and its links in the bar on top; the NBA's own tools are not on it.
 - GT-144 — "Your bets" on a Slate card shows a bet logged twice as two lines
   A bet logged twice in bettracker is two lines in the menu of its game, each with a small "×2", its own stake and its own result, and the green button counts both.
 - GT-143 — Rosters widget arrives at the top left, wide, and as tall as its players

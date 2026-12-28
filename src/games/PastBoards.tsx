@@ -34,7 +34,9 @@ export function PastBoards({ editor, game }: { editor: Editor; game: ThisGame })
 function PastList({ game }: { game: ThisGame }) {
   const key = rosterKey(seasonOf(game.id), game.awayTri);
   const roster = useRoster(key);
-  const boards = useGameBoards();
+  const all = useGameBoards();
+  // GT-145: only the NBA's
+  const boards = useMemo(() => all.filter((b) => !b.football), [all]);
   const played = roster.answer?.games;
   const past = useMemo(() => pastBoards(game, boards, played ?? []), [game, boards, played]);
 

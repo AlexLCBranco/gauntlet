@@ -1,12 +1,18 @@
 import { SCHEDULE_URL } from "../archive/archive";
 import { boardInfoOf } from "./boardInfo";
-import { addGameBoard, gameAddress, readGameBoards, type GameBoard } from "./gameBoards";
+import { addGameBoard, gameAddress, matchIdOf, readGameBoards, type GameBoard } from "./gameBoards";
+import { loadSnap, matchInfo } from "./matchBoards";
 
 type RawGame = { gameId: string; gameDateEst?: string; awayTeam?: { teamId?: number; teamTricode?: string }; homeTeam?: { teamId?: number; teamTricode?: string } };
 type Raw = { leagueSchedule?: { gameDates?: { games?: RawGame[] }[] } };
 
-/** What the game's board would be called, from the schedule (null: not in it). */
+/** What the game's board would be called, from the schedule (GT-145: a football match's, from footykit's data; null: not in it). */
 export async function findGame(id: string): Promise<Omit<GameBoard, "made"> | null> {
+  const match = matchIdOf(id);
+  if (match) {
+    const snap = await loadSnap();
+    return snap && matchInfo(snap, match);
+  }
   const res = await fetch(SCHEDULE_URL);
   if (!res.ok) return null;
   const raw = (await res.json()) as Raw;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { BAR, barWidth, DEFAULT_LAYOUT, fitBar, GAME_ONLY, KEYS, LABELS, MORE, moveTool, normalizeLayout, REMOVED, sameLayout, SEPARATOR, tooltip, visibleBar } from "./toolbarLayout";
+import { BAR, barWidth, DEFAULT_LAYOUT, fitBar, GAME_ONLY, KEYS, LABELS, MORE, moveTool, normalizeLayout, REMOVED, sameLayout, SEPARATOR, tooltip, unseenTools, visibleBar } from "./toolbarLayout";
 
 describe("toolbar layout", () => {
   const onBar = BAR.filter((id) => id !== SEPARATOR);
@@ -94,6 +94,16 @@ describe("the bar never overflows", () => {
     expect(barWidth(visibleBar(BAR.filter((id) => !GAME_ONLY.has(id))))).toBe(773);
     expect(barWidth(visibleBar(BAR))).toBe(813);
     expect(barWidth(visibleBar(ALL))).toBe(1053);
+  });
+
+  it("GT-145: a football match's board has Bets, Angle, stamps and pictures, and none of the NBA's tools", () => {
+    const seen = (board: "none" | "nba" | "football") => ALL.filter((id) => id !== SEPARATOR && !unseenTools(board).has(id));
+    const football = seen("football");
+    for (const id of ["injuries", "rosters", "lines", "plays", "stats", "rotations"]) expect(football).not.toContain(id);
+    for (const id of ["bets", "planned", "ladder", "angle", "slate", "stamps", "text", "asset", "board"]) expect(football).toContain(id);
+    // an NBA game's board has every tool; the whiteboard as before
+    expect(seen("nba")).toEqual(ALL.filter((id) => id !== SEPARATOR));
+    expect(unseenTools("none")).toEqual(GAME_ONLY);
   });
 
   it("the separator shows only between two tools", () => {

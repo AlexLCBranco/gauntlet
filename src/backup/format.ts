@@ -282,8 +282,8 @@ export interface Summary {
   readonly ladderBoards: number;
 }
 
-/** A game board's database, and a ladder board's (src/games/gameStore.ts). */
-const GAME_DB_PREFIX = "TLDRAW_DOCUMENT_v2gauntlet-game-";
+/** A game board's database (a football match's: GT-145), and a ladder board's (src/games/gameStore.ts). */
+const GAME_DB_PREFIXES = ["TLDRAW_DOCUMENT_v2gauntlet-game-", "TLDRAW_DOCUMENT_v2gauntlet-match-"];
 const LADDER_DB_PREFIX = "TLDRAW_DOCUMENT_v2gauntlet-ladder-";
 
 const countList = (raw: string | undefined, field: string): number => {
@@ -304,7 +304,7 @@ export function summarize(file: BackupFile): Summary {
   let gameBoards = 0;
   let ladderBoards = 0;
   for (const db of file.indexedDB) {
-    if (db.name.startsWith(GAME_DB_PREFIX)) {
+    if (GAME_DB_PREFIXES.some((p) => db.name.startsWith(p))) {
       gameBoards++;
       continue;
     }

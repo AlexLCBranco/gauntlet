@@ -1,4 +1,4 @@
-import { obj, pairsOf, str } from "./gameBets";
+import { obj, onMatch, pairsOf, str } from "./gameBets";
 
 // Pure; tested in gameNotes.test.ts. GT-89: the Bets widget on a game's board: only the bets on that game, each with
 // what the owner wrote before and after it and how sure he was (bettracker BT-157, BT-158: its src/lib/cardNotes.ts).
@@ -66,16 +66,17 @@ export function withNote(cards: readonly unknown[], of: NoteOwner, slot: Slot, n
   });
 }
 
-/** The day's cards on this game, matched as "Your bets" in the game bar matches them (gameBets.ts), in their order. */
-export function cardsOnGame(cards: readonly unknown[], game: string): GameCard[] {
-  const on = gameKey(game);
-  if (!on) return [];
+/** The day's cards on this game, matched as "Your bets" in the game bar matches them (gameBets.ts), in their order. GT-145: `names`, a football match's teams instead. */
+export function cardsOnGame(cards: readonly unknown[], game: string, names?: readonly string[]): GameCard[] {
+  const pair = gameKey(game);
+  const on = names ? onMatch(names) : (text: string) => pairsOf(text).has(pair);
+  if (!names && !pair) return [];
   return cards.flatMap((card) => {
     const c = obj(card);
-    if (!str(c.key) || !pairsOf(str(c.game)).has(on)) return [];
+    if (!str(c.key) || !on(str(c.game))) return [];
     const pieces = Array.isArray(c.lines) ? c.lines.map(obj) : [];
     // a rollover or a ladder: the notes are its pieces', and only the ones on this game are about it
-    const here = pieces.filter((l) => pairsOf(str(l.game)).has(on));
+    const here = pieces.filter((l) => on(str(l.game)));
     const notes = c.notes ? notesOf(c.notes) : (here.length ? here : pieces).flatMap((l) => notesOf(l.notes, pieces.length > 1 ? str(l.text) : ""));
     return [{ card, key: str(c.key), sure: [c, ...pieces].map(sureOf), notes }];
   });

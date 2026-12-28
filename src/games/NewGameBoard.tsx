@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { findGame } from "./findGame";
-import { addGameBoard, gameLabel, type GameBoard } from "./gameBoards";
+import { addGameBoard, gameLabel, teamsText, type GameBoard } from "./gameBoards";
 import "./games.css";
 
 // GT-61: a link to a game that has no board (a stray link, or a board that was deleted) opens this small page, not
@@ -39,7 +39,7 @@ export default function NewGameBoard({ game }: { game: string }) {
         <>
           <p data-testid="new-game-board-text">{info ? `${gameLabel(info)} has no board yet.` : "This game has no board yet."}</p>
           <button type="button" data-testid="new-game-board-make" onClick={make}>
-            {info ? `Make a board for ${info.away} @ ${info.home}` : "Make a board for this game"}
+            {info ? `Make a board for ${teamsText(info)}` : "Make a board for this game"}
           </button>
         </>
       )}

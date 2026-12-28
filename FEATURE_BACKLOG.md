@@ -40,22 +40,6 @@ Blocked: waits for gauntlet GT-137, bettracker BT-263, selfchat SC-60
 **Tests:** unit: the bar with and without `chat`. e2e: the button opens the address in a new tab.
 **Estimate:** build ~30 min · suite ~3 min
 
-A batch from the owner (2026-12-27, Claude chat, notes with pictures of the live whiteboard). His words are in quotes.
-
-### GT-145 — Game boards for football matches
-**In short:** A football match gets its own board with pages, made and opened the same way as an NBA game's.
-**Batch:** I
-**Why (owner, 2026-12-27, in Claude chat):** "i should be able to create boards for soccer games too just like with the nba ones". Idea I-11 (2026-12-14) promoted.
-**What:**
-1. Everything GT-60 / GT-61 do for an NBA game, for a football match of footykit's Slate: "Board" on the match's card in the football Slate, My Slate and the NBA + Football Slates (card menu and right-click), the board with its own pages, the list of game boards, the backup, Saved boards.
-2. The match's key is footykit's own match id, never the teams' names; the address is `?match=<id>` beside the NBA's `?game=<id>` (bettracker BT-279 links to it). Say the exact address in the report so BT-279 can be built.
-3. The game bar (GT-72) for a match: home x away (football's order), competition, kick-off in the owner's time, the score live and final as the Slate has it, and the links the football card already has (Sofascore, FotMob, footykit's day). No calendarkit links.
-4. Widgets that are NBA only (Rosters, Lines from the NBA, Play check, Without, the halftime page's NBA parts) are not offered on a football board; Bets of the game, Angle, notes, stamps, text and pictures work as on any board. "Your bets" in the bar reads bettracker's football bets for that match.
-5. The slate pop-up for picking a game board (GT-108) lists the day's football matches under the NBA games.
-6. Nothing changes for NBA boards.
-**Tests:** unit: the key and address of a match; which widgets a football board offers. e2e: Board on a football card → a board with the match's bar; a second click opens the same board; it is in the list and in the backup.
-**Estimate:** build ~120 min · suite ~6 min
-
 A batch from the owner (2026-12-28, Claude chat, 24 numbered notes with pictures of his live apps; the gauntlet ones are below). His words are in quotes. Pictures are not in the repo.
 
 ### GT-147 — Stats window: type any part of a name to find a team or a player

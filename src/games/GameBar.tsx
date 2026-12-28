@@ -3,8 +3,9 @@ import { createPortal } from "react-dom";
 import type { Editor } from "tldraw";
 
 import { kitReady } from "../slate/kit";
+import { footyKitReady } from "../slate/sport/footyKit";
 import { WidgetBoundary } from "../widgets/WidgetBoundary";
-import { backAddress, gameAddress, gameBoardIds, gameBoardsOfDay, gameLabel, longDay, readGameBoards, setGameScores, stepGame, subscribeGameBoards, type GameBoard } from "./gameBoards";
+import { backAddress, gameAddress, gameBoardIds, gameBoardsOfDay, gameLabel, longDay, matchIdOf, readGameBoards, setGameScores, stepGame, subscribeGameBoards, teamsText, type GameBoard } from "./gameBoards";
 import { NightButton } from "./NightButton";
 import "./games.css";
 
@@ -12,6 +13,11 @@ import "./games.css";
 const GameBarCard = lazy(async () => {
   await kitReady();
   return import("./GameBarCard");
+});
+/** GT-145: a football match's card, footykit's own code. */
+const MatchBarCard = lazy(async () => {
+  await footyKitReady();
+  return import("./MatchBarCard");
 });
 
 /** The board's line in the list, kept up to date. */
@@ -21,7 +27,7 @@ function useGameBoard(game: string): GameBoard | undefined {
   return readGameBoards()[game];
 }
 
-const teamsOf = (g: GameBoard | undefined) => (g ? `${g.away || "TBD"} @ ${g.home || "TBD"}` : "Game board");
+const teamsOf = (g: GameBoard | undefined) => (g ? teamsText(g) : "Game board");
 
 /**
  * GT-73: the game's name. When its night has other game boards: ‹ › beside it step to them, and a click on it lists
@@ -88,11 +94,12 @@ function GameName({ game, g }: { game: string; g: GameBoard | undefined }) {
 /**
  * GT-72: the bar across the top of a game board, the same on every page of it (it replaces GT-60's thin strip): the way
  * back and which game and day it is, the game as its Slate card shows it but laid out wide, its notes, and the links to
- * both teams' calendars. It is no shape: it stands above the whiteboard, whose page starts under it, so it can't be
+ * both teams' calendars (GT-145: a football match's, to the match on other sites). It is no shape: it stands above the whiteboard, whose page starts under it, so it can't be
  * picked, moved or deleted and nothing is drawn below it. One height always (games.css, --gs-bar-h).
  */
 export function GameBar({ game, editor }: { game: string; editor: Editor | null }) {
   const g = useGameBoard(game);
+  const match = matchIdOf(game);
   return (
     <header className="gs-game-bar" data-testid="game-strip" data-game={game}>
       <div className="gs-bar-where">
@@ -113,7 +120,11 @@ export function GameBar({ game, editor }: { game: string; editor: Editor | null 
       {editor && (
         <WidgetBoundary kind="slate">
           <Suspense fallback={<p className="gs-bar-note">Loading the game…</p>}>
-            <GameBarCard game={game} day={g?.day ?? ""} hideScore={!!g?.hideScore} box={g?.series} editor={editor} />
+            {match ? (
+              <MatchBarCard game={game} match={match} day={g?.day ?? ""} hideScore={!!g?.hideScore} editor={editor} />
+            ) : (
+              <GameBarCard game={game} day={g?.day ?? ""} hideScore={!!g?.hideScore} box={g?.series} editor={editor} />
+            )}
           </Suspense>
         </WidgetBoundary>
       )}

@@ -11,6 +11,11 @@ export const MORE: readonly string[] = ["asset", "embed", "lasso", "markup", "te
 /** GT-111: the tools a game's board alone has: elsewhere they are in the arrangement, unseen. They have no key. */
 export const GAME_ONLY: ReadonlySet<string> = new Set(["angle"]);
 
+/** GT-145: the NBA's tools: a football match's board does not have them (no button, no key). */
+export const NBA_ONLY: ReadonlySet<string> = new Set(["injuries", "rosters", "lines", "plays", "stats", "rotations"]);
+/** The tools this page has no button for: the whiteboard (and a ladder's board), an NBA game's board, a football match's. */
+export const unseenTools = (board: "none" | "nba" | "football"): ReadonlySet<string> => (board === "nba" ? new Set() : board === "football" ? NBA_ONLY : GAME_ONLY);
+
 /** Each tool's name on the toolbar and in the ⋮ menu, as the owner named
     them (not tldraw's translations, which follow the browser's language). */
 export const LABELS: Readonly<Record<string, string>> = {
@@ -151,7 +156,7 @@ export const FIXED_ON_BAR: ReadonlySet<string> = new Set(["select", SEPARATOR]);
 /** `id` moved to `to`, at `index` among that list's other items. The same
     layout when the move isn't allowed (Select or the separator into the
     menu, an unknown id) or changes nothing. `unseen`: tools not drawn now
-    (GAME_ONLY), so `index` does not count them. */
+    (unseenTools), so `index` does not count them. */
 export function moveTool(layout: Layout, id: string, to: Place, index: number, unseen: ReadonlySet<string> = new Set()): Layout {
   const from: Place | null = layout.bar.includes(id) ? "bar" : layout.more.includes(id) ? "more" : null;
   if (!from || id === SEPARATOR || (to === "more" && FIXED_ON_BAR.has(id))) return layout;

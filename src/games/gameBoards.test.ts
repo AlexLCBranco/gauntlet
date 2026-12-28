@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { boardInfoOf } from "./boardInfo";
-import { addGameBoard, GAME_BOARDS_KEY, gameAddress, gameBoardList, gameBoardsOfDay, gameDocKey, gameLabel, gameListLine, gameOfAddress, isGameId, setGameScores, longDay, readGameBoards, removeGameBoard, setRostersPut, shortDay, backAddress, stepGame } from "./gameBoards";
+import { addGameBoard, GAME_BOARDS_KEY, gameAddress, gameBoardList, gameBoardsOfDay, gameDocKey, gameLabel, gameListLine, gameOfAddress, isGameId, setGameScores, longDay, readGameBoards, removeGameBoard, setRostersPut, shortDay, backAddress, stepGame, matchIdOf, matchKey } from "./gameBoards";
 
 /** A browser's localStorage, as a plain map. */
 const storage = (start: Record<string, string> = {}) => {
@@ -100,5 +100,33 @@ describe("GT-61: the list of game boards", () => {
     expect(Object.keys(readGameBoards(s)).sort()).toEqual(["g1", "g3"]);
     removeGameBoard("nope", s);
     expect(Object.keys(readGameBoards(s)).sort()).toEqual(["g1", "g3"]);
+  });
+});
+
+describe("GT-145: a football match's board", () => {
+  const match = { home: "Arsenal", away: "Chelsea", day: "2026-11-21", football: true as const, names: ["Arsenal", "ARS", "Chelsea", "CHE"] };
+
+  it("its key is footykit's match id, its address ?match=<id>, and it never mixes with an NBA game", () => {
+    const id = matchKey("401941713");
+    expect(gameAddress(id)).toBe("/?match=401941713");
+    expect(gameOfAddress("?match=401941713")).toBe(id);
+    expect(matchIdOf(id)).toBe("401941713");
+    expect(gameDocKey(id)).toBe("gauntlet-match-401941713");
+    expect(gameOfAddress("?game=401941713")).toBe("401941713");
+    expect(gameDocKey("401941713")).toBe("gauntlet-game-401941713");
+    expect(matchIdOf("0022600430")).toBeNull();
+    // no address but its own opens it, and no nonsense opens anything
+    expect(gameOfAddress("?game=m-401941713")).toBeNull();
+    expect(gameOfAddress("?match=a%20b")).toBeNull();
+    expect(gameOfAddress("?match=")).toBeNull();
+  });
+
+  it("is in the list, home team first, with no rosters to put on it", () => {
+    const s = storage();
+    addGameBoard(matchKey("1"), match, s, 5);
+    const back = readGameBoards(s)[matchKey("1")]!;
+    expect(back).toEqual({ ...match, made: 5 });
+    expect(gameLabel(back)).toBe("Arsenal x Chelsea · 21 Nov");
+    expect(gameListLine(back, 1)).toBe("21 Nov · Arsenal x Chelsea · 1 page");
   });
 });

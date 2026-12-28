@@ -264,7 +264,7 @@ test("GT-61: the list shows every game board, newest day first, with its pages; 
   await openList(page);
   await page.getByTestId("game-board-delete").click();
   await page.getByTestId("game-board-delete-yes").click();
-  await expect(page.getByTestId("game-boards-empty")).toHaveText("No game boards yet. On a Slate, point at an NBA game and click “Board” to make one.");
+  await expect(page.getByTestId("game-boards-empty")).toHaveText("No game boards yet. On a Slate, point at a game and click “Board” to make one.");
 });
 
 test("GT-61: Saved boards lists the game boards (with no save folder too), and a day's game boards show under that day's board", async ({ page }) => {

@@ -62,15 +62,34 @@ export const teamName = (tri: string) => TEAMS.find(([t]) => t === tri)?.[2] ?? 
 /** Two teams in either order, as one key. */
 const pair = (a: string, b: string) => [a, b].sort().join("|");
 
+/** The two sides of each game a card's game text names, as written. */
+const sidesOf = (game: string) => game.split(/\s+·\s+|\s*[/;,]\s*/).map((one) => one.split(/\s*@\s*|\s+(?:vs?\.?|x)\s+/i));
+
 /** The NBA games (as `pair`s) a card's game text names. */
 export function pairsOf(game: string): Set<string> {
   const out = new Set<string>();
-  for (const one of game.split(/\s+·\s+|\s*[/;,]\s*/)) {
-    const sides = one.split(/\s*@\s*|\s+(?:vs?\.?|x)\s+/i).map((s) => INDEX.get(key(s)));
+  for (const written of sidesOf(game)) {
+    const sides = written.map((s) => INDEX.get(key(s)));
     const [a, b] = sides;
     if (sides.length === 2 && a && b && a !== b) out.add(pair(a, b));
   }
   return out;
+}
+
+/** Whether a card's (or a piece's) game text names the game looked at. */
+export type On = (game: string) => boolean;
+const onPair = (p: string): On => (game) => pairsOf(game).has(p);
+/**
+ * GT-145: the same for a football match, from every way its two teams are written (footykit's names). bettracker's own
+ * rule for football (its src/lib/mySlate.ts, matchOf): one of the two teams is enough, a team plays once a day.
+ */
+export function onMatch(names: readonly string[]): On {
+  const known = new Set(names.map(key).filter(Boolean));
+  return (game) =>
+    sidesOf(game).some((written) => {
+      const sides = written.map(key);
+      return sides.length === 2 && !sides.every((s) => INDEX.has(s)) && sides.some((s) => known.has(s));
+    });
 }
 
 /** GT-134: one leg of a line, as the game it is shown on sees it. */
@@ -88,6 +107,7 @@ interface Piece {
   readonly text: string;
   readonly day: string;
   readonly ids: readonly string[];
+  readonly game: string;
   readonly pairs: ReadonlySet<string>;
   readonly result: string;
 }
@@ -124,15 +144,15 @@ export const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 export const obj = (v: unknown) => (v && typeof v === "object" ? (v as Record<string, unknown>) : {});
 
 /**
- * GT-78: what the line says on the game `on` (a `pair`). A rollover or a dutch with pieces on more than one game:
+ * GT-78: what the line says on the game `on`. A rollover or a dutch with pieces on more than one game:
  * its pieces, the ones on this game first, each part in its own order, joined as bettracker joins them (" + " for a
  * rollover, " / " for a dutch, whose pieces are one or the other). Anything else: its name.
  */
-function textOf(c: Record<string, unknown>, on: string): string {
+function textOf(c: Record<string, unknown>, on: On): string {
   const name = str(c.title) || str(c.label) || "Bet";
   if ((c.kind !== "rollover" && c.kind !== "dutch") || !Array.isArray(c.lines)) return name;
   const pieces = c.lines.map(obj).filter((l) => str(l.text));
-  const here = pieces.filter((l) => pairsOf(str(l.game)).has(on));
+  const here = pieces.filter((l) => on(str(l.game)));
   if (!here.length || here.length === pieces.length) return name;
   return [...here, ...pieces.filter((l) => !here.includes(l))].map((l) => str(l.text)).join(c.kind === "dutch" ? " / " : " + ");
 }
@@ -144,16 +164,14 @@ const ENDS: Readonly<Record<string, string>> = { won: "won", lost: "lost", void:
     answer from before bettracker's BT-244. */
 function piecesOf(c: Record<string, unknown>): Piece[] {
   if (c.kind === "dutch" || !Array.isArray(c.legs)) return [];
-  return c.legs.map(obj).filter((l) => str(l.text)).map((l) => ({ text: str(l.text), day: str(l.day), ids: strings(l.gameIds), pairs: pairsOf(str(l.game)), result: str(l.result) }));
+  return c.legs.map(obj).filter((l) => str(l.text)).map((l) => ({ text: str(l.text), day: str(l.day), ids: strings(l.gameIds), game: str(l.game), pairs: pairsOf(str(l.game)), result: str(l.result) }));
 }
 
 /**
- * GT-134: a line's legs on the game `on` (a `pair`; `gameId`: the NBA's id, which tells two games of the same teams
- * apart): the ones on it first, then the others. A ladder: only the legs of the rung played that day.
+ * GT-134: a line's legs on a game (`isHere`): the ones on it first, then the others. A ladder: only the legs of the rung played that day.
  */
-function withLegs(b: GameBet, on: string, gameId: string): GameBet {
+function withLegs(b: GameBet, isHere: (p: Piece) => boolean): GameBet {
   if (!b.pieces?.length) return b;
-  const isHere = (p: Piece) => (gameId && p.ids.length ? p.ids.includes(gameId) : p.pairs.has(on));
   const here = b.pieces.filter(isHere);
   const days = new Set(here.map((p) => p.day));
   const others = b.pieces.filter((p) => !isHere(p) && (!b.ladder || days.has(p.day)));
@@ -191,17 +209,17 @@ export function wordsOf(b: GameBet, start: (gameId: string) => string): { readon
  * that bet won (bettracker's BT-239 says it per game: `ladder.games`). Null: not a ladder, or one that is over. An answer
  * kept from before BT-239 only says that it is being played: "Alive".
  */
-function ladderSays(c: Record<string, unknown>, on: string): Pick<GameBet, "result" | "tone"> | null {
+function ladderSays(c: Record<string, unknown>, on: On): Pick<GameBet, "result" | "tone"> | null {
   const pill = obj(c.pill);
   const { state, games } = obj(c.ladder);
   if (str(pill.tone) !== "alive" && state !== "alive") return null;
-  const here = Array.isArray(games) ? games.map(obj).find((g) => pairsOf(str(g.game)).has(on)) : undefined;
+  const here = Array.isArray(games) ? games.map(obj).find((g) => on(str(g.game))) : undefined;
   const result = str(here?.result);
   if (!here || result === "pending") return { result: "Alive", tone: "alive" };
   return { result: str(here.label), tone: { won: "win", "half-won": "win", lost: "loss", "half-lost": "partial" }[result] ?? "neutral" };
 }
 
-function lineOf(c: Record<string, unknown>, on: string): GameBet {
+function lineOf(c: Record<string, unknown>, on: On): GameBet {
   const pill = obj(c.pill);
   // GT-78: won, its money waiting for the next bet (bettracker BT-145). bettracker counts such a rollover as still open.
   const banked = c.banked === true;
@@ -236,7 +254,7 @@ export function betsByGame(cards: readonly unknown[], movedOn: readonly unknown[
     const c = obj(card);
     if (!str(c.key)) return;
     for (const p of pairsOf(str(c.game))) {
-      const line = moved ? { ...lineOf(c, p), moved } : lineOf(c, p);
+      const line = moved ? { ...lineOf(c, onPair(p)), moved } : lineOf(c, onPair(p));
       const list = out.get(p);
       if (list) list.push(line);
       else out.set(p, [line]);
@@ -251,7 +269,15 @@ const NONE: readonly GameBet[] = [];
 /** The bets on the game of these two teams (tricodes; GT-134: `gameId`, the NBA's id of it, when known). */
 export function betsOn(bets: DayGameBets, away: string | undefined, home: string | undefined, gameId = ""): readonly GameBet[] {
   const on = away && home ? pair(away, home) : "";
-  return bets.get(on)?.map((b) => withLegs(b, on, gameId)) ?? NONE;
+  // the NBA's id tells two games of the same teams apart
+  return bets.get(on)?.map((b) => withLegs(b, (p) => (gameId && p.ids.length ? p.ids.includes(gameId) : p.pairs.has(on)))) ?? NONE;
+}
+
+/** GT-145: the bets on a football match (`names`: onMatch), the day's own first, then the ones listed under a later day now. */
+export function betsOnMatch(cards: readonly unknown[], movedOn: readonly unknown[], names: readonly string[]): GameBet[] {
+  const on = onMatch(names);
+  const lines = (list: readonly unknown[]) => list.map(obj).filter((c) => str(c.key) && on(str(c.game))).map((c) => withLegs(lineOf(c, on), (p) => on(p.game)));
+  return [...lines(cards), ...lines(movedOn).map((b) => ({ ...b, moved: true }))];
 }
 
 /** GT-135: a pick planned for the day, not a bet yet. */
@@ -264,13 +290,14 @@ export interface PlannedPick {
   readonly over: boolean;
 }
 
-/** GT-135: the picks planned on a game, in bettracker's order. `planned`: the day's answer's; `game`: its two teams, however written ("NYK @ CLE"). */
-export function plannedOn(planned: unknown, game: string): readonly PlannedPick[] {
-  const [on] = pairsOf(game);
+/** GT-135: the picks planned on a game, in bettracker's order. `planned`: the day's answer's; `game`: its two teams, however written ("NYK @ CLE"); GT-145: `names`, a football match's teams instead. */
+export function plannedOn(planned: unknown, game: string, names?: readonly string[]): readonly PlannedPick[] {
+  const [pair] = pairsOf(game);
+  const on = names ? onMatch(names) : pair ? onPair(pair) : null;
   if (!on || !Array.isArray(planned)) return [];
   return planned
     .map(obj)
-    .filter((p) => str(p.id) && str(p.text) && pairsOf(str(p.game)).has(on))
+    .filter((p) => str(p.id) && str(p.text) && on(str(p.game)))
     .map((p) => ({ id: str(p.id), text: str(p.text), odds: str(p.odds), over: p.state === "not-placed" }));
 }
 

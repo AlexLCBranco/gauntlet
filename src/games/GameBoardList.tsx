@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 
 import { listLadders } from "../bets/ladderData";
-import { gameAddress, gameBoardIds, gameBoardList, gameDocKey, gameLabel, gameListLine, pagesWords, readGameBoards, shortDay, subscribeGameBoards, type ListedGame } from "./gameBoards";
+import { gameAddress, gameBoardIds, gameBoardList, gameDocKey, gameLabel, gameListLine, pagesWords, readGameBoards, shortDay, subscribeGameBoards, teamsText, type ListedGame } from "./gameBoards";
 import { deleteGameBoard, deleteLadderBoard, pageCounts, type DeleteOutcome } from "./gameStore";
 import { ladderAddress, ladderBoardList, ladderBoardsText, ladderDocKey, listedOn, readLadderBoards, subscribeLadderBoards, type ListedLadder } from "./ladderBoards";
 import "./games.css";
@@ -103,7 +103,7 @@ export function GameBoardList({ empty = true, saved }: { empty?: boolean; saved?
       )}
       {!games.length && empty && (
         <p className="gs-list-empty" data-testid="game-boards-empty">
-          No game boards yet. On a Slate, point at an NBA game and click “Board” to make one.
+          No game boards yet. On a Slate, point at a game and click “Board” to make one.
         </p>
       )}
       {parts.map(({ title, rows }) => (
@@ -182,7 +182,7 @@ export function DayGames({ day, compact }: { day: string; compact?: boolean }) {
       {!compact && <span className="gs-day-games-label">{ladders.length ? "Boards this day:" : "Game boards this day:"}</span>}
       {list.map((g) => (
         <a key={g.id} href={gameAddress(g.id)} data-testid="day-game-board" data-game={g.id} title={`Open the board of ${gameLabel(g)}`} onClick={(e) => e.stopPropagation()}>
-          {`${g.away || "TBD"} @ ${g.home || "TBD"}`}
+          {teamsText(g)}
         </a>
       ))}
       {ladders.map((l) => (

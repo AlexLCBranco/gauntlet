@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { betsByGame, betsOn, betUrl, plannedOn, startWords, wordsOf } from "./gameBets";
+import { betsByGame, betsOn, betsOnMatch, betUrl, plannedOn, startWords, wordsOf } from "./gameBets";
 
 // GT-71: which of a day's bets are on a game. The cards are as bettracker's /bets/api/cards gives them.
 
@@ -167,4 +167,33 @@ it("GT-106: a ladder that went on to a later day is on its earlier game too, aft
   const bets = betsByGame([card("bet:1", "Celtics @ Warriors")], [card("rollover:r", "Celtics @ Warriors", { kind: "rollover" }), card("rollover:q", "Nuggets @ Bulls")]);
   expect(betsOn(bets, "BOS", "GSW").map((b) => [b.key, !!b.moved])).toEqual([["bet:1", false], ["rollover:r", true]]);
   expect(betsOn(bets, "DEN", "CHI").map((b) => b.key)).toEqual(["rollover:q"]);
+});
+
+describe("GT-145: the bets on a football match", () => {
+  const names = ["Coventry City", "Coventry", "COV", "Chelsea", "CHE"];
+  const on = (cards: unknown[], moved: unknown[] = []) => betsOnMatch(cards, moved, names).map((b) => b.key);
+
+  it("however the bet writes the two teams, in either order", () => {
+    const cards = [card("bet:1", "Coventry x Chelsea"), card("bet:2", "Chelsea vs Coventry City"), card("bet:3", "Arsenal x Everton"), card("bet:4", "COV x che")];
+    expect(on(cards)).toEqual(["bet:1", "bet:2", "bet:4"]);
+  });
+
+  it("one of the two teams is enough: a team plays once a day", () => {
+    expect(on([card("bet:1", "Coventry x Chelsea FC")])).toEqual(["bet:1"]);
+  });
+
+  it("an NBA game is never one, nor a text that is no game", () => {
+    expect(on([card("bet:1", "Knicks @ Cavaliers"), card("bet:2", "Chelsea"), card("bet:3", "")])).toEqual([]);
+  });
+
+  it("a rollover with a leg on it says that leg first; one listed under a later day comes after", () => {
+    const roll = card("rollover:1", "Knicks @ Cavaliers · Coventry x Chelsea", { kind: "rollover", title: "Two in a row", lines: [{ text: "Knicks ML", game: "Knicks @ Cavaliers" }, { text: "Chelsea ML", game: "Coventry x Chelsea" }] });
+    const got = betsOnMatch([roll], [card("bet:9", "Coventry x Chelsea")], names);
+    expect(got.map((b) => [b.key, b.text, !!b.moved])).toEqual([["rollover:1", "Chelsea ML + Knicks ML", false], ["bet:9", "bet:9", true]]);
+  });
+
+  it("the picks planned on it", () => {
+    const planned = [{ id: "1", text: "Chelsea ML", game: "Coventry x Chelsea", state: "waiting" }, { id: "2", text: "Knicks ML", game: "Knicks @ Cavaliers", state: "waiting" }];
+    expect(plannedOn(planned, "", names).map((p) => p.id)).toEqual(["1"]);
+  });
 });

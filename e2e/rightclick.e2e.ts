@@ -199,12 +199,13 @@ for (const kind of ["nba", "nba+football"] as const)
     await rightClick(page, w.locator(HEAD[kind]).first());
     await boardItem(page, "scores").click();
     await expect(w).toHaveAttribute("data-scores", "hidden");
-    // a football card has no menu of its own
+    // GT-145: a football card has a menu of its own: the match on other sites, and its board
     if (kind !== "nba" && (await w.locator(".fk-card").count())) {
       await rightClick(page, w.locator(".fk-card").first());
-      await expect(boardItem(page, "scores")).toHaveText("Show scores");
-      await expect(menu(page)).toHaveCount(0);
+      await expect(menu(page).locator("p")).toHaveText([/ x /]);
+      expect(await items(page).allTextContents()).toEqual(["Sofascore ↗", "FotMob ↗", "FootyKit ↗", "Board"]);
       await page.keyboard.press("Escape");
+      await expect(menu(page)).toHaveCount(0);
     }
     // Board makes the game's board and opens it
     await rightClick(page, card);

@@ -40,8 +40,12 @@ export function readOdds(text: string): number | null {
 }
 export const oddsText = (n: number | null) => (n ? n.toFixed(2) : "");
 
-/** The game's teams, from "Knicks @ Cavaliers". */
+/** The game's teams, from "Knicks @ Cavaliers", or (GT-145) from a football match's "Arsenal x Chelsea", home team first. */
 export function teamsOf(name: string): { away: string; home: string } {
+  if (!name.includes(" @ ") && name.includes(" x ")) {
+    const [home = "", away = ""] = name.split(" x ");
+    return { away, home };
+  }
   const [away = "", home = ""] = name.split(" @ ");
   return { away, home };
 }
@@ -81,9 +85,9 @@ export function whenNow(w: Pick<When, "is" | "saw">): string {
 
 /** The final score. */
 export type Final = TeamOdds;
-/** Did the team he likes win; null: no team picked, or no score that says it. */
-export const wonOf = (side: "" | Side, final: Final | undefined): boolean | null =>
-  !side || !final || final.away === final.home ? null : final[side] > final[side === "away" ? "home" : "away"];
+/** Did the team he likes win; null: no team picked, or no score that says it. `draws`: a football match, where nobody won a draw. */
+export const wonOf = (side: "" | Side, final: Final | undefined, draws = false): boolean | null =>
+  !side || !final || (final.away === final.home && !draws) ? null : final[side] > final[side === "away" ? "home" : "away"];
 
 /** His answer to "Did the reason hold?" */
 export interface Held {

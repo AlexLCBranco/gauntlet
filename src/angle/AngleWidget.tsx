@@ -5,7 +5,7 @@ import { askedAgain, watchBets } from "../bets/betsData";
 import { fitWidget } from "../bets/fitWidget";
 import { BETS_LOGIN_URL, BETS_PLANNED_URL } from "../bets/urls";
 import { barGame, barNote } from "../games/barGame";
-import { CURRENT_GAME, gameAddress, readGameBoards, subscribeGameBoards } from "../games/gameBoards";
+import { CURRENT_GAME, gameAddress, matchIdOf, readGameBoards, subscribeGameBoards } from "../games/gameBoards";
 import { useButtonPress } from "../rosters/press";
 import { useLinkPress } from "../slate/linkPress";
 import { slateDayOf } from "../slate/today";
@@ -21,6 +21,8 @@ import "./angle.css";
 // game bar (../games/barGame.ts), and what became of its bets from bettracker (angleData.ts).
 
 const SIDES = ["away", "home"] as const;
+/** GT-145: football names the home team first. */
+const FOOTBALL_SIDES = ["home", "away"] as const;
 const SURE = [1, 2, 3, 4, 5];
 const WHAT: Record<Choice, string> = { ML: "Moneyline: they win", Edge: "A bet on your reason", Both: "Two bets, one of each" };
 const TROUBLE: Record<Exclude<Planned, "ok">, string> = {
@@ -44,6 +46,9 @@ export default function AngleWidget({ shape }: { shape: AngleShape }) {
   const content = useRef<HTMLDivElement>(null);
   const p = shape.props;
   const teams = teamsOf(p.name);
+  // GT-145: a football match can end in a draw, and has no list of players
+  const football = !!matchIdOf(p.game);
+  const sides = football ? FOOTBALL_SIDES : SIDES;
   const team = p.side ? teams[p.side] : "";
   /** What is being typed in. */
   const [open, setOpen] = useState<"reason" | "odds" | null>(null);
@@ -67,7 +72,7 @@ export default function AngleWidget({ shape }: { shape: AngleShape }) {
   useEffect(() => {
     if (bar && (barAway !== p.bar.away || barHome !== p.bar.home || day !== p.day)) quietly({ bar: { away: barAway, home: barHome }, day });
     const s = bar?.score;
-    if (s && s.away !== s.home && (s.away !== p.final?.away || s.home !== p.final?.home)) quietly({ final: { ...s } });
+    if (s && (football || s.away !== s.home) && (s.away !== p.final?.away || s.home !== p.final?.home)) quietly({ final: { ...s } });
     if (bar && when && when.tip !== bar.tip) quietly({ when: { ...when, tip: bar.tip } });
   });
   // GT-112: his status is followed until the game starts, then it stays, as on the Rosters
@@ -76,7 +81,7 @@ export default function AngleWidget({ shape }: { shape: AngleShape }) {
   const lit = litOf(when);
   // GT-113: the score, unless he hid this game's; then nothing here may tell who won
   const hidden = useSyncExternalStore(subscribeGameBoards, () => !!readGameBoards()[p.game]?.hideScore);
-  const won = hidden ? null : wonOf(p.side, p.final);
+  const won = hidden ? null : wonOf(p.side, p.final, football);
   const held = p.held?.is ?? null;
   const oddsOf = (side: Side) => mlOdds(side, p.typed, { away: barAway, home: barHome });
   const odds = p.side ? oddsOf(p.side) : null;
@@ -199,7 +204,7 @@ export default function AngleWidget({ shape }: { shape: AngleShape }) {
     >
       <div className="gan-head">
         <b data-testid="angle-title">Angle{p.name && ` · ${p.name}`}</b>
-        {still && !when && (
+        {still && !when && !football && (
           <button type="button" className="gan-if-add" data-do="if" data-testid="angle-if" title="Make this card count only if a player is out, or only if he plays">
             If…
           </button>
@@ -221,7 +226,7 @@ export default function AngleWidget({ shape }: { shape: AngleShape }) {
       )}
 
       <div className="gan-row">
-        {SIDES.map((side) => (
+        {sides.map((side) => (
           <button key={side} type="button" className="gan-team" data-do="side" data-side={side} data-testid={`angle-${side}`} aria-pressed={p.side === side} disabled={!still || !teams[side]} title={still ? "The team you like" : undefined}>
             {teams[side] || "Not known yet"}
           </button>
@@ -286,14 +291,14 @@ export default function AngleWidget({ shape }: { shape: AngleShape }) {
 
       {p.final && (
         <div className="gan-final" data-testid="angle-final">
-          {hidden ? "The game is over. You hid its score." : `Final score: ${teams.away} ${p.final.away}, ${teams.home} ${p.final.home}`}
+          {hidden ? "The game is over. You hid its score." : `Final score: ${sides.map((s) => `${teams[s]} ${p.final![s]}`).join(", ")}`}
         </div>
       )}
       <div className="gan-grid" data-testid="angle-grid">
         <span />
         {YES_NO.map((wins) => (
           <b key={String(wins)} data-testid="angle-column" data-came={won === null ? undefined : won === wins ? "yes" : "no"}>
-            {won === wins ? `✓ ${team} ${wins ? "won" : "lost"}` : `${team || "Team"} ${wins ? "wins" : "loses"}`}
+            {won === wins ? `✓ ${team} ${wins ? "won" : football ? "did not win" : "lost"}` : `${team || "Team"} ${wins ? "wins" : football ? "does not win" : "loses"}`}
           </b>
         ))}
         {CELLS.map((c) => (

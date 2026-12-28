@@ -12,9 +12,11 @@ import { CardBetCounts } from "../CardBets";
 import { GameRightClick } from "../GameRightClick";
 import { BoardButtons } from "../../games/BoardButtons";
 import { boardInfoOf } from "../../games/boardInfo";
+import { matchIdOf } from "../../games/gameBoards";
+import { matchInfo } from "../../games/matchBoards";
 import { useNightCold, useSlateHover } from "../hover";
 import { useLinkPress } from "../linkPress";
-import { getKit, KIT_CHECK_MS, kitReady, subscribeKit, type Kit } from "../kit";
+import { getKit, kitReady, subscribeKit, type Kit } from "../kit";
 import { DateBar } from "../DateBar";
 import { colsFor, lastRowCount, lastRowShift } from "../columns";
 import { useNoteScroll } from "../noteScroll";
@@ -24,8 +26,8 @@ import { SLATE_TIME_ZONE, slateDateLabel, slateDayOf, stepSlateDate } from "../t
 import { isWide, placeWide } from "../wide";
 import { FOOTY_POPUPS, useFootyPopups, useFootyPress } from "./footyHover";
 import { useFootyNotes } from "./footyNotes";
-import { checkFootyKit, getFootyKit, subscribeFootyKit, type FootyKit } from "./footyKit";
-import type { FootyData } from "./footyPinned";
+import { loadFooty, useFootyData, watchFooty } from "./footyData";
+import { getFootyKit, subscribeFootyKit, type FootyKit } from "./footyKit";
 import { isMine, SPORT_SLATE_TYPE, withNba, type SportSlateShape } from "./SportSlateShape";
 import "./sport.css";
 
@@ -69,51 +71,6 @@ import "./sport.css";
 // columns and "Last row" count all the cards together. GT-64 (owner, 2026-12-16): "NBA + Football" the same, on a day
 // with both; a day with only one of them keeps its one block (GT-25).
 
-// footykit's data: fetched and indexed once per kit (its loader keeps the
-// one promise), shared by every Football Slate on every page. The font is
-// waited for too, so the first sizing measures the cards' real text.
-type Data = { status: "idle" | "loading" | "failed" } | { status: "ready"; data: FootyData };
-let data: Data = { status: "idle" };
-const dataSubs = new Set<() => void>();
-const setData = (d: Data) => {
-  data = d;
-  dataSubs.forEach((f) => f());
-};
-subscribeFootyKit(() => setData({ status: "idle" }));
-const FONT = '400 14px "Inter fk"';
-function load(kit: FootyKit) {
-  if (data.status === "loading" || data.status === "ready") return;
-  setData({ status: "loading" });
-  const font = document.fonts?.load(FONT).catch(() => []);
-  Promise.all([kit.loadFootyData(SLATE_TIME_ZONE), font]).then(
-    ([d]) => getFootyKit() === kit && setData({ status: "ready", data: d }),
-    () => getFootyKit() === kit && setData({ status: "failed" }),
-  );
-}
-const subscribeData = (fn: () => void) => {
-  dataSubs.add(fn);
-  return () => void dataSubs.delete(fn);
-};
-
-// While any Football Slate is on screen: every KIT_CHECK_MS, and when the
-// tab comes back, look for a newer kit (as the NBA Slate does, GT-5).
-let watching = 0;
-let stopWatch = () => {};
-function watch() {
-  if (watching++ === 0) {
-    const check = () => document.visibilityState === "visible" && void checkFootyKit();
-    const t = setInterval(check, KIT_CHECK_MS);
-    document.addEventListener("visibilitychange", check);
-    stopWatch = () => {
-      clearInterval(t);
-      document.removeEventListener("visibilitychange", check);
-    };
-  }
-  return () => {
-    if (--watching === 0) stopWatch();
-  };
-}
-
 /** The widget, drawn with the kits loaded now; a newer kit draws it again from scratch. */
 export default function SportSlateWidget({ shape }: { shape: SportSlateShape }) {
   const kit = useSyncExternalStore(subscribeFootyKit, getFootyKit);
@@ -124,7 +81,7 @@ export default function SportSlateWidget({ shape }: { shape: SportSlateShape }) 
   const nba = useSyncExternalStore(subscribeKit, getKit);
   useEffect(() => void (both && kitReady()), [both]);
   useEffect(() => (both ? watchNbaKit() : undefined), [both]);
-  useEffect(() => watch(), []);
+  useEffect(() => watchFooty(), []);
   if (!kit || (both && !nba)) return null;
   if (mine && typeof kit.slatePickedMatches !== "function") return <OldKit shape={shape} />;
   return <SportSlate key={`${kit.kitKey} ${both ? nba!.kitKey : ""}`} kit={kit} nba={both ? nba : null} shape={shape} />;
@@ -172,21 +129,22 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
   const notePress = useFootyNotes();
   useNoteScroll(content);
   const inExport = useInExport();
-  const d = useSyncExternalStore(subscribeData, () => data);
-  useEffect(() => load(kit), [kit]);
+  const d = useFootyData(kit);
   const ready = d.status === "ready" ? d.data : undefined;
   const nd = useSlateData(nba);
   const nbaReady = nba && nd.status === "ready" ? nd.data : undefined;
   const games = useMemo(() => (nba && nbaReady ? nbaGamesOf(nba, nbaReady, date) : null), [nba, nbaReady, date]);
-  // GT-60: the Board button on each NBA card names the board from its game
+  // GT-60: the Board button on each card names the board from its game (GT-145: a football match's too)
   const boardInfo = useMemo(() => {
     const byId = new Map((games ?? []).map((g) => [g.id, g.game]));
     return (id: string) => {
+      const match = matchIdOf(id);
       const g = byId.get(id);
+      const named = match ? ready && matchInfo(ready.snap, match) : g && boardInfoOf(g);
       // a score hidden here starts hidden on the game's board too (GT-72)
-      return g ? { ...boardInfoOf(g), ...(hideScores && !shownScores.includes(`nba:${id}`) ? { hideScore: true } : {}) } : null;
+      return named ? { ...named, ...(hideScores && !shownScores.includes(match ? `football:${match}` : `nba:${id}`) ? { hideScore: true } : {}) } : null;
     };
-  }, [games, hideScores, shownScores]);
+  }, [games, ready, hideScores, shownScores]);
   // GT-33, "My Slate": only the matches starred in footykit (its stars' store: this browser's, followed across tabs,
   // so a star given or taken there shows or drops its card here at once)
   const mine = isMine(shape.props.sports);
@@ -337,7 +295,7 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
   const failed = d.status === "failed" || (!!nba && nd.status === "failed");
   const state = failed ? "failed" : matches ? (matches.length ? "ready" : "empty") : "loading";
   const retry = () => {
-    load(kit);
+    loadFooty(kit);
     if (nba) retrySlateData(nba);
   };
   return (
@@ -377,7 +335,7 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
         <div style={keep} />
       )}
       <ScoreCovers show={(key) => showScore(editor, shape.id, key)} root={content} hidden={hideScores} shown={shownScores} />
-      <BoardButtons editor={editor} root={content} info={boardInfo} off={inExport || !games?.length} />
+      <BoardButtons editor={editor} root={content} info={boardInfo} off={inExport || !matches?.length} />
       {nba && <CardBetCounts root={content} data={nbaReady} date={date} off={false} />}
       <GameRightClick
         editor={editor}
@@ -385,6 +343,7 @@ function SportSlate({ kit, nba, shape }: { kit: FootyKit; nba: Kit | null; shape
         on={!inExport}
         kit={nba}
         data={nbaReady}
+        football={ready?.snap}
         info={boardInfo}
         date={date}
         widget={() => [

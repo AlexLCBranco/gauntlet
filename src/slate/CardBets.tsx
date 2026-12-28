@@ -2,7 +2,7 @@ import { useEffect, useMemo, type RefObject } from "react";
 import { TEAM_BY_ID } from "calendarkit/src/data/teams";
 
 import { askForSlate, useDay, watchBets } from "../bets/betsData";
-import { betsByGame, betsOn, betUrl, plannedOn, startWords, wordsOf, type DayGameBets, type GameBet, type PlannedPick } from "../bets/gameBets";
+import { betsByGame, betsOn, betsOnMatch, betUrl, plannedOn, startWords, wordsOf, type DayGameBets, type GameBet, type PlannedPick } from "../bets/gameBets";
 import { BETS_PLANNED_URL, PLANNED_TIP } from "../bets/urls";
 import type { CalendarData } from "./calendarkit";
 import "./gameBets.css";
@@ -19,16 +19,27 @@ export interface DayOfBets {
 const NO_BETS: DayOfBets = { bets: new Map(), planned: [] };
 const list = (v: unknown): readonly unknown[] => (Array.isArray(v) ? v : []);
 
-/** The bets of a Slate's day by game. `off`: a Slate from a board file (its data is the file's) or with no NBA: nothing is asked. */
-export function useGameBets(date: string, off: boolean): DayOfBets {
+/** bettracker's answer for a day, asked for by whoever draws its games. */
+function useBetsDay(date: string, off: boolean) {
   const { answer, status } = useDay(off ? "" : date); // "": no day, never asked
   useEffect(() => {
     if (off) return;
     askForSlate(date);
     return watchBets();
   }, [date, off]);
-  const day = off || status === "login" ? undefined : answer;
+  return off || status === "login" ? undefined : answer;
+}
+
+/** The bets of a Slate's day by game. `off`: a Slate from a board file (its data is the file's) or with no NBA: nothing is asked. */
+export function useGameBets(date: string, off: boolean): DayOfBets {
+  const day = useBetsDay(date, off);
   return useMemo(() => (day && (day.cards.length || list(day.movedOn).length || list(day.planned).length) ? { bets: betsByGame(day.cards, list(day.movedOn)), planned: list(day.planned) } : NO_BETS), [day]);
+}
+
+/** GT-145: the bets on a football match of that day, and the picks planned on it. `names`: every way its teams are written. */
+export function useMatchBets(date: string, names: readonly string[]): { readonly lines: readonly GameBet[]; readonly planned: readonly PlannedPick[] } {
+  const day = useBetsDay(date, !date);
+  return useMemo(() => ({ lines: day ? betsOnMatch(day.cards, list(day.movedOn), names) : [], planned: day ? plannedOn(day.planned, "", names) : [] }), [day, names]);
 }
 
 const tricode = (t: { teamId?: number } | undefined) => (t?.teamId ? TEAM_BY_ID.get(t.teamId)?.tricode : undefined);
@@ -76,8 +87,12 @@ export function CardBetCounts({ root, data, date, off }: { root: RefObject<HTMLE
 /** "Your bets" in a game's menu pop-up, the planned picks under them (GT-135); nothing for a game with neither. */
 export function GameBetLines({ bets, data, gameId, date }: { bets: DayOfBets; data: CalendarData | undefined; gameId: string; date: string }) {
   const game = data?.games.find((g) => g.gameId === gameId);
-  const planned = plannedOfGame(bets, game);
-  const lines = betsOfGame(bets, game).map((b) => ({ b, words: wordsOf(b, startIn(data, date)) }));
+  return <BetLines bets={betsOfGame(bets, game)} planned={plannedOfGame(bets, game)} start={startIn(data, date)} date={date} />;
+}
+
+/** `start`: when another game starts, in words. */
+export function BetLines({ bets, planned, start, date }: { bets: readonly GameBet[]; planned: readonly PlannedPick[]; start: (gameId: string) => string; date: string }) {
+  const lines = bets.map((b) => ({ b, words: wordsOf(b, start) }));
   if (!lines.length && !planned.length) return null;
   return (
     <div className="gs-game-bets" data-testid="game-bets">

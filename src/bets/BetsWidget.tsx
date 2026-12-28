@@ -3,7 +3,7 @@ import { useEditor, useValue, type Editor } from "tldraw";
 
 import { frozenMark } from "../archive/format";
 import { getBundle } from "../archive/store";
-import { barGame, boardGame } from "../games/barGame";
+import { barGame, boardGame, matchNames } from "../games/barGame";
 import { DateBar } from "../slate/DateBar";
 import { useLinkPress } from "../slate/linkPress";
 import { slateDayOf, stepSlateDate } from "../slate/today";
@@ -145,9 +145,9 @@ function Bets({
   const bar = barGame.use();
   const over = date < slateDayOf() || (!!bar?.over && boardGame()?.game === only);
   // GT-89: only one game's bets
-  const onGame = useMemo(() => (only && answer ? cardsOnGame(answer.cards, only) : null), [only, answer]);
+  const onGame = useMemo(() => (only && answer ? cardsOnGame(answer.cards, only, matchNames(only)) : null), [only, answer]);
   // GT-135: and the picks planned on it
-  const picks = useMemo(() => (only && answer ? plannedOn(answer.planned, only) : []), [only, answer]);
+  const picks = useMemo(() => (only && answer ? plannedOn(answer.planned, only, matchNames(only)) : []), [only, answer]);
   // The same answer (its stamp unchanged) and kit: the cards are not drawn again.
   const cards = useMemo(() => {
     if (!kit || !answer?.cards.length) return null;

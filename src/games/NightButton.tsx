@@ -3,11 +3,18 @@ import { createPortal } from "react-dom";
 import type { Editor } from "tldraw";
 
 import { kitReady } from "../slate/kit";
+import { footyKitReady } from "../slate/sport/footyKit";
 import { WidgetBoundary } from "../widgets/WidgetBoundary";
 
 const NightList = lazy(async () => {
   await kitReady();
   return import("./NightList");
+});
+
+/** GT-145: the day's football matches, under the NBA's games. */
+const NightMatches = lazy(async () => {
+  await footyKitReady();
+  return import("./NightMatches");
 });
 
 /** How long the mouse may be off the button and the list (the way from one to the other) before the list closes. */
@@ -72,6 +79,11 @@ export function NightButton({ game, day, hideScore, editor }: { game: string; da
             <WidgetBoundary kind="slate">
               <Suspense fallback={<p>Loading the games…</p>}>
                 <NightList game={game} day={day} hideScore={hideScore} editor={editor} close={close} placed={placed} />
+              </Suspense>
+            </WidgetBoundary>
+            <WidgetBoundary kind="slate">
+              <Suspense fallback={null}>
+                <NightMatches game={game} day={day} hideScore={hideScore} editor={editor} close={close} placed={placed} />
               </Suspense>
             </WidgetBoundary>
           </div>,

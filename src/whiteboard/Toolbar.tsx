@@ -3,9 +3,9 @@ import { createPortal } from "react-dom";
 import { TldrawUiIcon, useEditor, useIsToolSelected, useTools, useTranslation, useValue, type TLUiToolItem } from "tldraw";
 
 import { dotsIcon, resetIcon, TOOL_ICONS } from "./toolbarIcons";
-import { BAR_SIZES, barWidth, DEFAULT_LAYOUT, fitBar, FIXED_ON_BAR, GAME_ONLY, KEYS, LABELS, moveTool, SEPARATOR, tooltip, type BarSizes, type Place } from "./toolbarLayout";
+import { BAR_SIZES, barWidth, DEFAULT_LAYOUT, fitBar, FIXED_ON_BAR, KEYS, LABELS, moveTool, SEPARATOR, tooltip, unseenTools, type BarSizes, type Place } from "./toolbarLayout";
 import { setToolbarLayout, toolbarLayout } from "./toolbarStore";
-import { CURRENT_GAME } from "../games/gameBoards";
+import { CURRENT_GAME, CURRENT_MATCH } from "../games/gameBoards";
 import { MARKUP_TOOL, markupKind } from "../markup/markup";
 
 /** Lit: the tool is on, or (Markup drawing arrows or lines) it's the kind
@@ -19,7 +19,7 @@ function useLit(item: TLUiToolItem) {
 import "./toolbar.css";
 
 /** The tools this page has no button for. */
-const UNSEEN: ReadonlySet<string> = CURRENT_GAME ? new Set() : GAME_ONLY;
+const UNSEEN: ReadonlySet<string> = unseenTools(CURRENT_MATCH ? "football" : CURRENT_GAME ? "nba" : "none");
 
 /** A tool's name (toolbarLayout.ts), else tldraw's own label. */
 function useLabel() {
@@ -278,7 +278,7 @@ function Tools() {
   // wait in the menu (fitBar), and a pin that wouldn't fit is refused.
   const { room, sizes } = useBarRoom(moreButton);
   const { shown, spilled } = fitBar(layout.bar.filter((id) => !UNSEEN.has(id)), room, sizes);
-  const inMenu = [...spilled, ...layout.more];
+  const inMenu = [...spilled, ...layout.more.filter((id) => !UNSEEN.has(id))];
   const [full, setFull] = useState(false);
   const fullTimer = useRef(0);
   const onFull = () => {

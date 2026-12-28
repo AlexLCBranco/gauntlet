@@ -3,10 +3,12 @@ import { PageRecordType, useEditor, useValue, type Editor, type TLPage, type TLP
 
 import { barGame } from "./barGame";
 import { addHalftimePage, addHalftimeWidgets, halftimeGame, hasHalftimeWidgets } from "./halftime";
-import { HALFTIME, PAGE_NAMES, pageNamed, sameName } from "./pageNames";
+import { CURRENT_MATCH } from "./gameBoards";
+import { HALFTIME, MATCH_PAGE_NAMES, PAGE_NAMES, pageNamed, sameName } from "./pageNames";
 
 // GT-130: on a game board, "+ Add a page" offers the names the owner uses, and so does a page's own menu in the page list.
 
+const NAMES = CURRENT_MATCH ? MATCH_PAGE_NAMES : PAGE_NAMES;
 const NOT_YET = "This works once the game shows in the bar on top";
 
 type Go = (id: TLPageId) => void;
@@ -57,7 +59,7 @@ export function AddPageList({ go, addBlank, keepFocus }: { go: Go; addBlank: () 
       </button>
       {open && (
         <span className="gauntlet-pages__names" role="menu" aria-label="Add a page" data-testid="add-page-list">
-          {PAGE_NAMES.map(({ name, when }) => {
+          {NAMES.map(({ name, when }) => {
             const used = pageNamed(pages, name);
             const wait = !used && name === HALFTIME && !game;
             return (
@@ -114,12 +116,12 @@ function menuPart(editor: Editor, page: TLPage, go: Go, close: () => void): HTML
   };
   if (sameName(page.name, HALFTIME) && !hasHalftimeWidgets(editor, page.id)) {
     const game = halftimeGame();
-    item("Add the halftime widgets", game && (() => addHalftimeWidgets(editor, page.id, game, go)), game ? "Puts a list for the lines, your bets on this game and links to the box score on this page" : NOT_YET).dataset.testid = "add-halftime-widgets";
+    item("Add the halftime widgets", game && (() => addHalftimeWidgets(editor, page.id, game, go)), game ? (CURRENT_MATCH ? "Puts your bets on this match on this page" : "Puts a list for the lines, your bets on this game and links to the box score on this page") : NOT_YET).dataset.testid = "add-halftime-widgets";
   }
   const head = document.createElement("p");
   head.textContent = "Rename to…";
   group.append(head);
-  for (const { name, when } of PAGE_NAMES) {
+  for (const { name, when } of NAMES) {
     const used = pageNamed(editor.getPages(), name);
     const act = () => {
       editor.markHistoryStoppingPoint("rename page");

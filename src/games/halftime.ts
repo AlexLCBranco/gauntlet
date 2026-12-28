@@ -7,7 +7,7 @@ import { pageBox } from "../pages/keepFilled";
 import { SHEET } from "../pages/sheet";
 import { barGame, boardGame } from "./barGame";
 import { COLUMN_GAP, columnPlace } from "./column";
-import { CURRENT_GAME } from "./gameBoards";
+import { CURRENT_GAME, CURRENT_MATCH } from "./gameBoards";
 import { boxScoreUrl, nbaGameUrl, type LinkGame } from "./gameLinks";
 import { HALFTIME } from "./pageNames";
 
@@ -24,21 +24,25 @@ const linkText = (text: string, href: string): TLRichText => ({
   content: [{ type: "paragraph", content: [{ type: "text", text, marks: [{ type: "link", attrs: { href, target: "_blank", rel: "noopener noreferrer nofollow", class: null } }] }] }],
 });
 
-/** This board's game, once the bar on top knows it: the links need its teams. */
-export function halftimeGame(): LinkGame | null {
+/** An NBA game, or a football match: its page has only the bets on it (the rest is the NBA's). */
+export type HalftimeGame = LinkGame | "match";
+
+/** This board's game, once the bar on top knows it: the links need its teams. GT-145: a football match has no such links. */
+export function halftimeGame(): HalftimeGame | null {
+  if (CURRENT_MATCH) return boardGame() && "match";
   const g = barGame.get();
   return CURRENT_GAME && g?.away && g.home ? { id: CURRENT_GAME, day: g.day, away: g.away, home: g.home } : null;
 }
 
 /** The lines, this game's bets and the two links under each other, on the page on screen, clear of what is there. */
-function putWidgets(editor: Editor, game: LinkGame) {
+function putWidgets(editor: Editor, game: HalftimeGame) {
   const lines = createShapeId();
   const bets = boardGame();
   const size = (type: typeof LINES_TYPE | typeof BETS_TYPE) => editor.getShapeUtil(type).getDefaultProps() as { w: number; h: number };
   const things: { id: TLShapeId; type: string; props: object; w: number; h: number }[] = [
-    { id: lines, type: LINES_TYPE, props: { title: "Halftime lines" }, ...size(LINES_TYPE) },
+    ...(game === "match" ? [] : [{ id: lines, type: LINES_TYPE, props: { title: "Halftime lines" }, ...size(LINES_TYPE) }]),
     ...(bets ? [{ id: createShapeId(), type: BETS_TYPE, props: { date: bets.day, only: bets.game }, ...size(BETS_TYPE) }] : []),
-    ...([["Box score on Hoops Junkie", boxScoreUrl(game)], ["Game on NBA.com", nbaGameUrl(game)]] as const).map(([text, href]) => ({ id: createShapeId(), type: "text", props: { richText: linkText(text, href), size: "s", font: "sans" }, w: 0, h: LINK_H })),
+    ...(game === "match" ? [] : ([["Box score on Hoops Junkie", boxScoreUrl(game)], ["Game on NBA.com", nbaGameUrl(game)]] as const).map(([text, href]) => ({ id: createShapeId(), type: "text", props: { richText: linkText(text, href), size: "s", font: "sans" }, w: 0, h: LINK_H }))),
   ];
   const taken = editor.getCurrentPageShapes().flatMap((s) => editor.getShapePageBounds(s.id) ?? []);
   const all = { w: Math.max(...things.map((t) => t.w)), h: things.reduce((sum, t) => sum + t.h + COLUMN_GAP, -COLUMN_GAP) };
@@ -48,11 +52,11 @@ function putWidgets(editor: Editor, game: LinkGame) {
     editor.createShape({ id, type, x: at.x, y, props, meta: { column } } as TLShapePartial & { type: "text" });
     y += (type === "text" ? editor.getShapeGeometry(id).bounds.h : h) + COLUMN_GAP;
   });
-  typeFirstLine.add(lines);
+  if (game !== "match") typeFirstLine.add(lines);
 }
 
 /** One undo step: the page with its widgets, and on to it. The keys are the first line's once it is drawn (LinesWidget.tsx). */
-export function addHalftimePage(editor: Editor, game: LinkGame, go: (id: TLPageId) => void) {
+export function addHalftimePage(editor: Editor, game: HalftimeGame, go: (id: TLPageId) => void) {
   const page = PageRecordType.createId();
   editor.markHistoryStoppingPoint("halftime page");
   editor.createPage({ id: page, name: HALFTIME, meta: { halftime: true } });
@@ -65,7 +69,7 @@ export function addHalftimePage(editor: Editor, game: LinkGame, go: (id: TLPageI
 export const hasHalftimeWidgets = (editor: Editor, page: TLPageId) => [...editor.getPageShapeIds(page)].some((id) => columnPlace(editor.getShape(id)!) !== null);
 
 /** GT-130: the same widgets on a page that was only given the name. One undo step. */
-export function addHalftimeWidgets(editor: Editor, page: TLPageId, game: LinkGame, go: (id: TLPageId) => void) {
+export function addHalftimeWidgets(editor: Editor, page: TLPageId, game: HalftimeGame, go: (id: TLPageId) => void) {
   editor.markHistoryStoppingPoint("halftime widgets");
   if (editor.getCurrentPageId() !== page) go(page);
   putWidgets(editor, game);

@@ -84,7 +84,7 @@ import { hoverResize } from "./hoverResize";
 import { noTextOnWidgets } from "./noTextOnWidgets";
 import { straightLines } from "./straightLines";
 import { Toolbar } from "./Toolbar";
-import { KEYS, REMOVED } from "./toolbarLayout";
+import { KEYS, NBA_ONLY, REMOVED } from "./toolbarLayout";
 import { keepPageHistory, pageRedo, pageUndo } from "./pageUndo";
 import { keepFreeCardDrops } from "../cards/freeDrop";
 import { keepCardPointer } from "../cards/cardPointer";
@@ -102,7 +102,7 @@ import { rightClicks, ThingMenu } from "../widgets/rightClick";
 import "./whiteboard.css";
 import { dayLeft } from "../library/dayGone";
 import { putFirstRosters } from "../games/firstRosters";
-import { CURRENT_GAME } from "../games/gameBoards";
+import { CURRENT_GAME, CURRENT_MATCH } from "../games/gameBoards";
 import { OWN_BOARD, OWN_LADDER } from "../games/ownBoard";
 import { LadderBar, ladderTabTitle } from "../games/LadderBar";
 import { readLadderBoards } from "../games/ladderBoards";
@@ -113,7 +113,7 @@ import { dropOldGameCard } from "../games/oldCard";
 /** tldraw keeps the whiteboard here (IndexedDB, per origin), and syncs it
     between open tabs. */
 const MAIN_KEY = "gauntlet-whiteboard";
-/** GT-60: a game board (`/?game=<id>`), and GT-137 a ladder's (`/?ladder=<id>`), is a tldraw document of its own; the main whiteboard's is never opened there. */
+/** GT-60: a game board (`/?game=<id>`), and GT-137 a ladder's (`/?ladder=<id>`), is a tldraw document of its own; the main whiteboard's is never opened there. GT-145: so is a football match's (`/?match=<id>`). */
 const PERSISTENCE_KEY = OWN_BOARD ?? MAIN_KEY;
 // Pictures shown small are drawn from smaller copies (src/images/smaller.ts).
 const pictures = smallerPictures(PERSISTENCE_KEY);
@@ -184,6 +184,8 @@ const overrides: TLUiOverrides = {
     onChangeStats((change) => helpers.addDialog({ component: ({ onClose }) => <StatsDialog onClose={onClose} change={change} /> }));
     // GT-124: the Rotations button, next to Stats: Hoop Rotations' bars, game charts and first changes (src/rotations/).
     tools.rotations = rotationsToolItem();
+    // GT-145: a football match's board has none of the NBA's: no button, no key
+    if (CURRENT_MATCH) for (const id of NBA_ONLY) delete tools[id];
     for (const [id, { kbd }] of Object.entries(KEYS)) if (tools[id]) tools[id] = { ...tools[id], kbd };
     return tools;
   },

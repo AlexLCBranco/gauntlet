@@ -1,7 +1,7 @@
 import { createShapeId, type Editor, type TLUiToolItem } from "tldraw";
 
 import { boardGame } from "../games/barGame";
-import { readGameBoards } from "../games/gameBoards";
+import { readGameBoards, teamsText } from "../games/gameBoards";
 import { pageBox } from "../pages/keepFilled";
 import { insideDelta, SHEET } from "../pages/sheet";
 import { placed } from "../slate/AddSlate";
@@ -21,6 +21,6 @@ export function insertAngle(editor: Editor, game: string) {
   const d = insideDelta(at, pageBox.get() ?? SHEET);
   const id = createShapeId();
   editor.markHistoryStoppingPoint("add angle");
-  editor.createShape<AngleShape>({ id, type: ANGLE_TYPE, x: at.x + d.x, y: at.y + d.y, props: { game, name: g ? `${g.away} @ ${g.home}` : "", day: boardGame()?.day ?? g?.day ?? "" } });
+  editor.createShape<AngleShape>({ id, type: ANGLE_TYPE, x: at.x + d.x, y: at.y + d.y, props: { game, name: g ? teamsText(g) : "", day: boardGame()?.day ?? g?.day ?? "" } });
   return placed(editor, id);
 }

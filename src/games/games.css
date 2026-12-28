@@ -1,4 +1,4 @@
-/* GT-60: the Board button and mark on NBA cards (BoardButtons.tsx), and the bar on top of a game board (GameBar.tsx). */
+/* GT-60: the Board button and mark on the Slates' cards (BoardButtons.tsx), and the bar on top of a game board (GameBar.tsx). */
 .gs-board-buttons {
   position: absolute;
   inset: 0;
@@ -187,6 +187,15 @@
 .gs-night-list button span b {
   color: #e6e8ec;
 }
+/* one line for the NBA's games and the football matches under them */
+.gs-night-list .gs-night-legend:has(~ .gs-night-legend) {
+  display: none;
+}
+.gs-night-list .gs-night-football {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #2a2f3a;
+}
 .gs-night-dot {
   display: inline-block;
   width: 8px;
@@ -316,6 +325,115 @@
 .gs-bar-card .ck-slate-header .ck-slate-underdog {
   margin: 0;
 }
+/* GT-145: a football match's bar: footykit's card, laid out wide the same way (72 px: its strip and two team rows, the
+   note beside them), with the competition and the start before it */
+.gs-bar-card.gs-bar-match.gs-slate {
+  position: relative;
+  flex: 1 0 auto;
+  width: auto;
+  display: flex;
+  align-items: center;
+}
+.gs-match-facts {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0 12px;
+  border-left: 1px solid #2a2f3a;
+  color: #9aa3b2;
+  white-space: nowrap;
+}
+.gs-match-facts b {
+  color: #e6e8ec;
+}
+.gs-bar-match .fk-slate-single {
+  flex: 1 0 561px;
+  align-self: stretch;
+  width: auto !important;
+  background: none;
+}
+.gs-bar-match .fk-slate-one {
+  display: block;
+  height: 100%;
+  padding: 0;
+  background: none;
+}
+.gs-bar-match .fk-card {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  box-sizing: border-box;
+  width: auto;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  border-width: 0 1px;
+}
+.gs-bar-match .fk-card-main {
+  flex: none;
+}
+/* the ground's name: no room for a third line */
+.gs-bar-match .fk-card-venue {
+  display: none;
+}
+.gs-bar-match .fk-card-note {
+  flex: 1 0 160px;
+  align-self: stretch;
+  min-width: 160px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 0 10px;
+}
+.gs-bar-match .fk-card-note > :not(.fk-gnote-head) {
+  flex: 1;
+  min-width: 0;
+}
+/* PRE / LIVE / POST: beside the note's end */
+.gs-bar-match .fk-card-note .fk-gnote-head {
+  position: static;
+  order: 2;
+  flex: none;
+  transform: none;
+}
+.gs-match-bets {
+  flex: none;
+  display: flex;
+  align-items: center;
+  padding: 0 0 0 12px;
+}
+.gs-match-bets button {
+  padding: 4px 10px;
+  border: 1px solid #1d9e75;
+  border-radius: 6px;
+  background: #12352a;
+  color: #5dcaa5;
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.gs-match-bets button:hover {
+  border-color: #5dcaa5;
+}
+.gs-match-bets small {
+  color: #9aa3b2;
+}
+.gw-pop:has(> .gs-game-bets) {
+  --ck-muted: #9aa3b2;
+  --ck-text: #e6e8ec;
+  --ck-border: #2a2f3a;
+  --ck-surface-2: #2a2f3a;
+  max-width: 480px;
+}
+.gw-pop > .gs-game-bets {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
 /* GT-131: the season series: the squares of calendarkit's series pop-up, each a link, and who leads beside them */
 .gs-bar-series.ck-root {
   flex: none;

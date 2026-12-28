@@ -1,16 +1,21 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 
-import { addGameBoard, CURRENT_GAME, gameAddress, gameBoardIds, setGameScores, subscribeGameBoards, type GameBoard } from "./gameBoards";
+import { addGameBoard, CURRENT_GAME, gameAddress, gameBoardIds, matchKey, setGameScores, subscribeGameBoards, type GameBoard } from "./gameBoards";
 import type { Editor } from "tldraw";
 import "./games.css";
 
-// GT-60: the "Board" button on every NBA card of a Slate (NBA, NBA + Football, NBA + My Slate). Drawn by the
+// GT-60: the "Board" button on every card of a Slate (NBA; GT-145: football too). Drawn by the
 // whiteboard over the card, as "Show score" is (../slate/hideScores.tsx): the kits' cards are never changed. It shows
 // while the pointer is over the card; a game that already has a board shows a small mark all the time. A click makes
 // the board (only then) and opens it.
 
-/** An NBA game's card (calendarkit's); football cards get nothing yet. */
-const NBA_CARD = ".ck-slate-card[data-game-id]";
+/** A game's card: calendarkit's (NBA) or footykit's (football). */
+const CARD = ".ck-slate-card[data-game-id], .fk-card[data-game-id]";
+/** The board's id of a card's game. */
+const boardIdOf = (card: Element | null | undefined) => {
+  const id = card?.getAttribute("data-game-id");
+  return id ? (card!.matches(".fk-card") ? matchKey(id) : id) : null;
+};
 /** How far a press may move and still be a click. */
 const CLICK_SLOP = 4;
 
@@ -54,12 +59,16 @@ export function BoardButtons({ editor, root, info, off }: { editor: Editor; root
       const box = el.getBoundingClientRect();
       const k = box.width ? el.offsetWidth / box.width : 1;
       const next: Spot[] = [];
-      for (const card of el.querySelectorAll(NBA_CARD)) {
-        const id = card.getAttribute("data-game-id");
+      for (const card of el.querySelectorAll(CARD)) {
+        const id = boardIdOf(card);
         // GT-73: never on the card of the game whose board this is
         if (!id || id === CURRENT_GAME) continue;
         const r = card.getBoundingClientRect();
-        next.push({ id, right: Math.round((r.right - box.left) * k), top: Math.round((r.top - box.top) * k) });
+        // GT-145: beside NBA games a football card has "⚽ Football" in its corner: under that, in the free room there
+        const cell = card.closest('.gs-sport-cell[data-sport="football"]');
+        const mark = cell?.querySelector(".gs-sport-mark")?.getBoundingClientRect();
+        const [right, top] = mark ? [cell!.getBoundingClientRect().right, mark.bottom] : [r.right, r.top];
+        next.push({ id, right: Math.round((right - box.left) * k), top: Math.round((top - box.top) * k) });
       }
       setSpots((prev) => (same(prev, next) ? prev : next));
     };
@@ -75,7 +84,7 @@ export function BoardButtons({ editor, root, info, off }: { editor: Editor; root
     const move = (e: PointerEvent) => {
       const t = e.target as Element | null;
       const btn = t?.closest?.("[data-board-game]");
-      const id = btn ? btn.getAttribute("data-board-game") : (t?.closest?.(NBA_CARD)?.getAttribute("data-game-id") ?? null);
+      const id = btn ? btn.getAttribute("data-board-game") : boardIdOf(t?.closest?.(CARD));
       setOver((o) => (o === id ? o : id));
     };
     const leave = () => setOver(null);

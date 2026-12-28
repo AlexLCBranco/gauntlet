@@ -75,7 +75,7 @@ function List({ kit, game, day, hideScore, editor, close, placed }: Props & { ki
         );
       })}
       {now.some((g) => boards.has(g.gameId)) && (
-        <p>
+        <p className="gs-night-legend">
           <b className="gs-night-dot" /> has a board already
         </p>
       )}

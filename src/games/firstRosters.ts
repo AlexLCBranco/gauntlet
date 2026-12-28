@@ -2,7 +2,7 @@ import type { Editor } from "tldraw";
 
 import { newRosters } from "../rosters/arrive";
 import { ROSTERS_TYPE, type RostersShape } from "../rosters/RostersShape";
-import { readGameBoards, setRostersPut } from "./gameBoards";
+import { matchIdOf, readGameBoards, setRostersPut } from "./gameBoards";
 
 /**
  * GT-132: a game board has its game's rosters on page 1 by itself: a new one at once, one from before the next time it is
@@ -12,7 +12,8 @@ import { readGameBoards, setRostersPut } from "./gameBoards";
 export function putFirstRosters(editor: Editor, game: string, beforeStart: boolean): void {
   const board = readGameBoards()[game];
   const page = editor.getPages()[0];
-  if (!board || !page || board.rosters === "put" || editor.getIsReadonly()) return;
+  // GT-145: the Rosters are the NBA's
+  if (matchIdOf(game) || !board || !page || board.rosters === "put" || editor.getIsReadonly()) return;
   const things = [...editor.getPageShapeIds(page.id)].map((id) => editor.getShape(id)!);
   const there = things.some((s) => s.type === ROSTERS_TYPE && (s as RostersShape).props.game === game);
   if (!there) {
