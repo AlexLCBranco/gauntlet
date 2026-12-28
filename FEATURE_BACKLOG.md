@@ -42,19 +42,6 @@ Blocked: waits for gauntlet GT-137, bettracker BT-263, selfchat SC-60
 
 A batch from the owner (2026-12-27, Claude chat, notes with pictures of the live whiteboard). His words are in quotes.
 
-### GT-144 — "Your bets" on a Slate card shows a bet logged twice as two lines
-**In short:** A bet logged twice in bettracker is two lines in the card's menu and counts as 2 on the green button.
-**Batch:** H
-Blocked: waits for bettracker BT-278
-**Why (owner, 2026-12-27, picture of the Jazz @ Kings card menu: the button says "1" and "Your bets" has one line, "Acuff 30 pts or 10 ass 1.59 H$ 1.000,00"):** "HERE THE ACUFF BET SHOULD APPEAR TWICE TOO" ("too": as bettracker's own table does since its BT-252).
-**What:**
-1. Where: `src/bets/gameBets.ts` (`lineOf`, the day's bets by game), `src/slate/CardBets.tsx`, `src/slate/GameRightClick.tsx`, `src/bets/OneGameBets.tsx`.
-2. Each of the two entries bettracker gives (BT-278) is its own line, one under the other, each with a small "×2" mark, its own stake and its own result. Nothing merges two lines because their words are the same.
-3. The count on the card's button, in the game bar and in the right-click menu counts both.
-4. If BT-278's report says bettracker already gave two entries, find where the whiteboard drops one (a key used twice is the first place to look) and fix it here.
-**Tests:** unit: two entries with the same text and different keys → two lines, count 2. e2e: fixture day with a twice-logged bet.
-**Estimate:** build ~35 min · suite ~4 min
-
 ### GT-145 — Game boards for football matches
 **In short:** A football match gets its own board with pages, made and opened the same way as an NBA game's.
 **Batch:** I

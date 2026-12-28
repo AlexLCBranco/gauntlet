@@ -110,6 +110,8 @@ export interface GameBet {
   readonly moved?: boolean;
   /** Something of it is still to settle: a leg on another game may still wait for it. */
   readonly open: boolean;
+  /** GT-144: one of a bet logged twice (bettracker's BT-278: each is a card of its own), marked "×2". */
+  readonly twice?: boolean;
   /** GT-134: its legs, this game's first, when it has some on other games (a ladder: always), in place of `text`. */
   readonly legs?: readonly BetLeg[];
   /** GT-134: a ladder's name ("Ladder ×2"), said before its legs. */
@@ -213,6 +215,7 @@ function lineOf(c: Record<string, unknown>, on: string): GameBet {
     key: str(c.key),
     text: textOf(c, on),
     rollover: c.kind === "rollover",
+    ...(c.twice === true ? { twice: true } : {}),
     odds: str(c.odds),
     stake: str(c.stake),
     open,

@@ -178,6 +178,36 @@ test("a game's bets: their number in its green menu button on every NBA Slate ki
   expect(await page.evaluate(() => (window as any).editor.getSelectedShapeIds())).toEqual([]);
 });
 
+test("GT-144: a bet logged twice is two lines with \"×2\", in the pop-up and in the right-click menu, and counts as two", async ({ page }, info) => {
+  const { date, games } = await aNight(page);
+  const [a, b] = games as [RawGame, RawGame];
+  const name = (g: RawGame) => `${g.awayTeam.teamTricode} @ ${g.homeTeam.teamTricode}`;
+  const card = (key: string, game: string, more: object) => ({ key, kind: "bet", title: "Acuff 30 pts or 10 ass", game, odds: "1.59", stake: "H$ 1.000,00", money: "hypothetical", pill: { label: "Pending", tone: "pending" }, settled: false, net: 0, label: "", lines: [], ...more });
+  const cards = [card("bet:one", name(a), { twice: true }), card("bet:two", name(a), { twice: true, stake: "H$ 500,00", settled: true, pill: { label: "Won", tone: "win" } }), card("bet:alone", name(b), {})];
+  await standIn(page, { [date]: { ...answer(date, 0), cards, stamp: "twice" } as unknown as Answer });
+  await ready(page);
+  await openBoard(page);
+  await slates(page, date);
+  for (const w of [NBA, MIX]) {
+    await expect(menuOf(page, w, a.gameId)).toHaveAttribute("data-gs-bets", "2", { timeout: 30_000 });
+    await expect(menuOf(page, w, b.gameId)).toHaveAttribute("data-gs-bets", "1");
+    await page.mouse.move(960, 1000);
+    await menuOf(page, w, a.gameId).hover();
+    const lines = page.locator(POPUP).getByTestId("game-bet");
+    await expect(lines).toHaveCount(2);
+    expect((await lines.allInnerTexts()).map((t) => t.split(/\n+/))).toEqual([["Acuff 30 pts or 10 ass", "×2", "1.59", "H$ 1.000,00"], ["Acuff 30 pts or 10 ass", "×2", "1.59", "H$ 500,00", "Won"]]);
+    expect(await lines.evaluateAll((els) => els.map((e) => new URL((e as HTMLAnchorElement).href).searchParams.get("sel")))).toEqual(["bet:one", "bet:two"]);
+    await page.locator(POPUP).screenshot({ path: info.outputPath(`twice-${w === NBA ? "nba" : "both"}.png`) });
+  }
+  await page.mouse.move(960, 1000);
+  await expect(page.locator(POPUP)).toHaveCount(0);
+  await page.locator(`${NBA} .ck-slate-card[data-game-id="${a.gameId}"]`).click({ button: "right", position: { x: 12, y: 6 } });
+  const menu = page.getByTestId("thing-menu");
+  await expect(menu.getByTestId("thing-bet-0")).toHaveText("Acuff 30 pts or 10 ass ×2 · 1.59 · H$ 1.000,00 ↗");
+  await expect(menu.getByTestId("thing-bet-1")).toHaveText("Acuff 30 pts or 10 ass ×2 · 1.59 · H$ 500,00 · Won ↗");
+  await expect(menu.getByTestId("thing-bet-2")).toHaveCount(0);
+});
+
 test("GT-78: a rollover in \"Your bets\" has its tag and a tint and starts with the piece on this game; a banked win says so; nothing is cut", async ({ page }, info) => {
   const { date, games } = await aNight(page);
   const name = (g: RawGame) => `${g.awayTeam.teamTricode} @ ${g.homeTeam.teamTricode}`;

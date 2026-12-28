@@ -36,6 +36,11 @@ describe("betsByGame", () => {
     expect(betsOn(betsByGame(cards), "BOS", "GSW").map((b) => [b.text, b.odds])).toEqual([["Curry points", "1.75"], ["Tatum 25+ pts + Jokic 10+ ast", "1.90"]]);
     expect(keys(cards, "DEN", "CHI")).toEqual(["rollover:r"]);
   });
+  it("GT-144: a bet logged twice is two lines, each marked, with its own stake and result", () => {
+    const [g, title] = ["Jazz @ Kings", "Acuff 30 pts or 10 ass"];
+    const cards = [card("bet:1", g, { title, twice: true, stake: "H$ 1.000,00" }), card("bet:2", g, { title, twice: true, stake: "H$ 500,00", settled: true, pill: { label: "Won", tone: "win" } }), card("bet:3", g)];
+    expect(betsOn(betsByGame(cards), "UTA", "SAC").map((b) => [b.key, b.text, b.twice, b.stake, b.result])).toEqual([["bet:1", title, true, "H$ 1.000,00", ""], ["bet:2", title, true, "H$ 500,00", "Won"], ["bet:3", "bet:3", undefined, "R$ 100,00", ""]]);
+  });
   it("the result shows only once settled; a cash-out says what it paid", () => {
     const g = "Celtics @ Warriors";
     const of = (more: object) => betsOn(betsByGame([card("b", g, more)]), "BOS", "GSW")[0]!;

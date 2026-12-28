@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-28
+- GT-144 — "Your bets" on a Slate card shows a bet logged twice as two lines
+  A bet logged twice in bettracker is two lines in the menu of its game, each with a small "×2", its own stake and its own result, and the green button counts both.
 - GT-143 — Rosters widget arrives at the top left, wide, and as tall as its players
   A new Rosters widget stands under the menu button at the left, 555 wide, and is as tall as its players by itself; once you size it by hand the size stays, and "Fit to content" in its right-click menu makes it follow its players again.
 

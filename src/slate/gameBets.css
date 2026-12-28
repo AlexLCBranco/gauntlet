@@ -115,6 +115,12 @@
   line-height: 16px;
   text-transform: uppercase;
 }
+/* GT-144: "×2", one of a bet logged twice: yellow, as bettracker marks it */
+.gs-game-bet-twice {
+  border-color: rgb(250 204 21 / 0.4);
+  background: rgb(250 204 21 / 0.15);
+  color: #fef08a;
+}
 /* GT-135: a planned pick is no bet yet: a grey tag, dimmer words */
 .gs-game-planned {
   color: #b4bcc9;

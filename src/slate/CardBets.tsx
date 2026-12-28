@@ -83,7 +83,7 @@ export function GameBetLines({ bets, data, gameId, date }: { bets: DayOfBets; da
     <div className="gs-game-bets" data-testid="game-bets">
       <div className="gs-game-bets-title">Your bets</div>
       {lines.map(({ b, words }) => (
-        <a key={b.key} className="gs-game-bet" data-testid="game-bet" data-rollover={b.rollover || undefined} href={betUrl(date, b)} target="_blank" rel="noopener" title={`${words.map((w) => w.text).join(" ")}\nOpen this bet in bettracker`}>
+        <a key={b.key} className="gs-game-bet" data-testid="game-bet" data-rollover={b.rollover || undefined} href={betUrl(date, b)} target="_blank" rel="noopener" title={`${words.map((w) => w.text).join(" ")}\n${b.twice ? "You logged this bet twice: this is one of the two\n" : ""}Open this bet in bettracker`}>
           {b.rollover && (
             <span className="gs-game-bet-tag" data-testid="game-bet-rollover">
               Rollover
@@ -104,6 +104,11 @@ export function GameBetLines({ bets, data, gameId, date }: { bets: DayOfBets; da
             </span>
           ) : (
             <span className="gs-game-bet-text">{b.text}</span>
+          )}
+          {b.twice && (
+            <span className="gs-game-bet-tag gs-game-bet-twice" data-testid="game-bet-twice">
+              ×2
+            </span>
           )}
           <span className="gs-game-bet-odds">{b.odds}</span>
           <span className="gs-game-bet-stake">{b.stake}</span>

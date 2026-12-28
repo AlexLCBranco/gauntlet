@@ -38,7 +38,7 @@ export function GameRightClick({ editor, id, on, kit, data, info, date, frozen, 
       mine.forEach((b, i) => {
         const words = wordsOf(b, startIn(data, date));
         const name = b.legs && b.ladder ? [{ text: `${b.ladder}:`, dim: false }] : [];
-        const label = [...name, ...words, { text: ["", b.odds, b.stake, b.result].filter((x, n) => !n || x).join(" · ").trim(), dim: false }];
+        const label = [...name, ...words, { text: [b.twice ? "×2" : "", b.odds, b.stake, b.result].filter((x, n) => !n || x).join(" · ").trim(), dim: false }];
         items.push({ id: `bet-${i}`, label: label.map((w) => w.text).join(" "), words: b.legs && label, tip: "Open this bet in bettracker", href: betUrl(date, b), apart: i ? undefined : "Your bets" });
       });
       plannedOfGame(bets, g).forEach((p, i) => items.push({ id: `planned-${i}`, label: ["Planned", p.text, p.odds, p.over && "Not placed"].filter(Boolean).join(" · "), tip: PLANNED_TIP, href: BETS_PLANNED_URL, apart: i || mine.length ? undefined : "Your bets" }));

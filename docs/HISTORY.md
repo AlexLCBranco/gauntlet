@@ -3,6 +3,11 @@
 Finished work, moved out of HANDOFF.md word for word (newest first).
 HANDOFF.md keeps only what is still open.
 
+## From HANDOFF (2026-12-28)
+
+- GT-132 BUILT (2026-12-27): src/games/firstRosters.ts, called at every open (a new board: `rosters: "new"` in its line of `gauntlet:game-boards`) and from GameBarCard.tsx once the schedule says the game is still to come (a board from before: no `rosters` there). `"put"` = done, never again; the tests' openGameBoard writes it, so their boards start empty. Shape meta `corner`: fitWidget keeps its top left corner at the first sizing. Not an undo step. e2e/firstrosters.e2e.ts (use setSystemTime there: with setFixedTime tldraw never saves the session).
+- GT-131 BUILT (2026-12-27): GameSeries.tsx draws calendarkit's own series pop-up inside the bar (useSeriesContent now takes where the squares lead) and games.css hides all of it but the squares; no hover there any more. A square with `/?game=` as its link is a game with a board (the mark is CSS). The pinned box of GT-95 opens from the words ("NYK leads 2–1"). series.ts: `status` replaces words and squares. Squares are 104 px wide, 78 under a 1800 px window; the note takes what is left. e2e/gameseries.e2e.ts.
+
 ## From HANDOFF (2026-12-27)
 
 - GT-130 BUILT (2026-12-27): src/games/AddPageList.tsx (the list; "Rename to…" put into tldraw's own page menu as plain DOM, since a React portal there counts as a press outside and closes it), pageNames.ts pure (a name counts as used whatever its letters), halftime.ts (GT-91's widgets, now also on a page that only has the name: "Add the halftime widgets" shows while nothing on the page has meta `column`). src/pages/freeSpot.ts: a free place on a page. e2e/pagenames.e2e.ts.
