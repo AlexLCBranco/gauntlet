@@ -3,6 +3,18 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-28 — Batch H: GT-143, GT-144
+
+- Built: GT-143. A new Rosters widget stands under the menu button at the left, 555 wide, and is as tall as its players by itself. If something is there, it goes to the first free place to the right, or under everything when the page is full. Drag a corner and your size stays; "Fit to content" in its right-click menu makes it follow its players again. A new game board's own rosters arrive the same way. Widgets already on boards did not change.
+- Built: GT-144. A bet logged twice in bettracker is two lines in its game's menu, each with a yellow "×2", its own stake and result, and the green button counts 2. It waited for bettracker BT-278, which shipped (v0.328.0). The whiteboard never dropped a bet itself: bettracker had put the two together.
+- Choices to know: a new Rosters widget is not selected, because the style panel opens at the left and would cover it. It does cover it when you select it there (its "⇥" button moves the panel to the right side).
+- To know: the width stays 555, so "Full" has small letters (more words in the same width; drag a corner to make them bigger). And when someone becomes Questionable, all letters get a little smaller to make room for the word; GT-149 (Batch K) is about that.
+- Changed after sizing by hand: hiding a player leaves the size as it is, so there can be an empty band at the bottom until "Fit to content". This also holds for an old widget once you drag its corner.
+- Full check (45 min, waited 1 min for rotationkit's check): NOT passed, 12 of 804 failed. Known before (11): bets 40, edges 211, savedboards 158, slate 995, slatehover 525, slatepin 64, slateseries 39, sportslate 236, stripscores 59, perf 63 and 429. New (1): popupclicks 191 (NBA Slate at size 1.6), passes when run alone; no cause found. Unit 572 ✓.
+- Went wrong on the way: the first test run of the item was stopped at its time limit, because the style panel lay over the new widget and the tests waited for it. That is why a new one is not selected now.
+- Batch H is finished. Waiting: C (GT-133), G (GT-142 waits for bettracker BT-263 and selfchat SC-60), I (GT-145), J (GT-147, GT-148), K (GT-149), L (GT-150).
+- Ideas added: none. Nothing to test by hand.
+
 ## 2026-12-27 — Batch F: GT-141
 
 - Built: GT-141. Ctrl+Z puts back a status or a "Why…" you set by mistake in a Rosters or Injuries widget, and Ctrl+Y does it again, in order with everything else on the page. A note at the top says "Marked Brunson Playing" with an "Undo". A "Why…" is one step, however many letters you typed.
