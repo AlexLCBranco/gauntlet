@@ -118,6 +118,69 @@ Blocked: waits for tenniskit TK-21, gauntlet GT-157
 **Tests:** unit: one board per match; no button when a player is not known. e2e (saved copies): open a match board from the Slate and from the draw, the header, type a note and an end time, add a page, the link back to the tournament board, the board is in the list and comes back from a backup.
 **Estimate:** build ~120 min · suite ~44 min
 
+A batch from the owner (2026-12-29, Claude chat, 27 numbered notes with pictures of his live apps; the gauntlet ones are below, each with its number in that list). His words are in quotes. Pictures are not in the repo.
+
+### GT-159 — Game menu: links that fit each bet
+**In short:** In a Slate game's menu, each of "Your bets" gets links made for it: the player's numbers for that stat, his rotations, and the matchup.
+**Batch:** R
+**Why (owner, 2026-12-29, note 4, picture of the menu: "Your bets · Davion Mitchell 8 ass · 1.82 · H$ 1.000,00", then "NBA.com ↗", "Heat last 10 ↗", "Mavericks last 10 ↗"):** "i need dynamic stats to appear on this little menu that relate toi whatever bet i have so player rotations and stats for players and team stats and results for teams gimme some options". Offered: links only, numbers in the menu, or both; he took both ("C"). This item is the links; GT-160 is the numbers.
+**What:**
+1. Where: the "Your bets" part of a game's menu (`src/slate/CardBets.tsx`, `src/bets/gameBets.ts`).
+2. Under a bet on a player's number ("Davion Mitchell 8 ass"): "Mitchell assists, last 10" (the StatMuse builder with the player, the stat and "last 10 games" filled in, as CalendarKit's CK-190 fills a team's), "Mitchell rotations" (Hoop Rotations, found by his name) and "Mitchell vs Mavericks" (the builder, his games against tonight's opponent).
+3. Under a bet on a team (moneyline, spread, its own total): that team's last 10 (the builder) and the two teams' earlier games this season.
+4. The player and the stat are read from the pick as bettracker's cards give it; a pick that cannot be read for sure gets no links, never a guess. A dutch or a combination gets links for each of its picks on this game, each pick once.
+5. The menu's own links (NBA.com, each team's last 10) stay under them.
+**Tests:** unit: the links for an assists pick, a moneyline, an unreadable pick, a dutch with two players. e2e: the menu of a game with one player bet shows its three links.
+**Estimate:** build ~60 min · suite ~44 min
+
+### GT-160 — Game menu: the player's last five for that stat, in the menu
+**In short:** Under a bet on a player's number, the menu shows his last five games for that stat as small squares against the bet's line.
+**Batch:** R
+Blocked: waits for statmuse-builder SM-42
+**Why (owner, 2026-12-29, note 4):** as GT-159; the numbers half of "C", so he sees them without a click.
+**What:**
+1. Under such a bet: five squares, oldest to newest, each with that game's number for the stat (7 · 9 · 4 · 11 · 8), green when it met the bet's line, red when not; a hover says the date and opponent.
+2. The numbers: a free game log, first choice ESPN's (the source bettracker and the StatMuse builder already use), the player found through the StatMuse builder's `data/players.json` (SM-42). Asked for only when the menu is opened, kept for the session; never a request to a Vercel site.
+3. Full-game stats only: a bet on a quarter or a half shows the full-game numbers with "full games" said beside them.
+4. No sure player, or no free source that a page can read: no squares, nothing said. If no free source works at all, build nothing of this item and leave it with a `Blocked:` line saying what was tried.
+**Tests:** unit: the squares and their colours from a fixture log; an over and an under. e2e (saved answers): the menu shows five squares for a points bet.
+**Estimate:** build ~75 min · suite ~44 min
+
+### GT-161 — Game menu: a bet logged twice is one line with "×2"
+**In short:** Two identical "×2" bets in a game's menu are drawn as one line with one "×2".
+**Batch:** R
+**Why (owner, 2026-12-29, note 5, picture of the menu with "Acuff 30 pts or 10 ass ×2 · 2.05 · H$ 1.000,00" twice):** "for the sake of space here just gimme 1 x2 cell for situations like this one".
+**What:** In "Your bets" (`src/slate/CardBets.tsx`, GT-144), two cards that bettracker marks as one pair (`twice`) and that still say the same thing are one line with the "×2" mark; its amount is one bet's, as each of them shows today. Its click opens the first of the two. A pair that no longer says the same (one settled, one cashed out) stays two lines. The right-click menu's list does the same.
+**Tests:** unit: a pair is one line; a pair that differs is two. e2e: the picture's case shows one line.
+**Estimate:** build ~25 min · suite ~44 min
+
+### GT-162 — A board per sport for a day, made on a click
+**In short:** A day's board gets one button per sport that plays that day (NBA, Football, Tennis); a click makes that sport's own board for the day, with its Slate on top.
+**Batch:** S
+**Why (owner, 2026-12-29, note 20):** "now that i think about it there will be a lot of days where ill need different boards for different sports how do we handle that i dont know if its worth having one general board for every sport for that day combined with invidual boards with the slates and whatever else for each sport and complementary boards for those plus the boards for individual games we gotta figure the system out". The system offered in chat: the day's board stays the hub, sport boards are made on a click, game boards hang off them. Asked whether the general board is still worth it: "initially yes lets see if it gets used cause its too many places to write stuff so its gonna be inconsistent but we aint gonna have everything flawless this quickly anyway so lets test shit out".
+**What:**
+1. On a day's board, beside its other buttons (and GT-153's "Extras"): one button per sport with games that day. A sport with nothing on shows no button.
+2. The first click makes the page, right after the day's board, named "<the day> · NBA" (or Football, Tennis), puts that sport's Slate for the day at its top, and goes there; later clicks only go there. A day he never clicks stays one page.
+3. Under the Slate the page is an ordinary page: he writes and drops anything on it.
+4. The day's board keeps everything it has today (the combined Slate, his bets). This is a trial: the day's board is the part to cut if he ends up writing on the sport boards only, so nothing else is built to depend on it.
+5. Tennis uses GT-156's Slate; until that ships, no Tennis button.
+6. A sport board is a page like any other for saving and the page count.
+**Chosen in Claude chat, not yet confirmed by the owner:** "Extras" (GT-153) stays one per day, not one per sport board; he was asked and did not answer.
+**Tests:** unit: which buttons a day gets, the page's name and place. e2e: the button makes the page once with that sport's Slate; a second click only goes there; a day with no football has no Football button.
+**Estimate:** build ~90 min · suite ~44 min
+
+### GT-163 — Day, sport and game boards: one line of links, and they move together
+**In short:** Every day, sport and game board has a line at the top like "Day › NBA › Mavericks @ Heat" to hop between them, and a day's boards are saved away together.
+**Batch:** S
+**Why (owner, 2026-12-29, note 20):** as GT-162: "we gotta figure the system out". With a day board, sport boards, Extras and game boards, getting between them and keeping the page count down is what makes it usable.
+**What:**
+1. A line of links at the top of a day's board, its sport boards, its Extras page and its game boards: the day, then the sport, then the game. Each part is a link; on a day or sport board the line also lists the boards under it that exist.
+2. A game's board is under its sport's board when that exists, else straight under the day.
+3. When a day's board moves to the saved boards (the rule of the 30 newest pages), its sport boards, Extras page and game boards move with it as one group, and come back together.
+4. The line is not part of a copied picture.
+**Tests:** unit: the line's parts for each kind of board; what moves with a day. e2e: hop day → NBA → a game → back; saving a day away takes its sport board along.
+**Estimate:** build ~75 min · suite ~44 min
+
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 ### GT-18 — Arrows attach to one card
