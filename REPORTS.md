@@ -3,6 +3,16 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-29 — Batch K: GT-149
+
+- Built: GT-149. Every line of the Rosters widget has fixed places: the name, the status (always as wide as "Questionable"), the minutes. A player turning Questionable or Out, your own click on a status, or a site that does not answer moves none of the four edges, in Small and Full, new, sized by hand or older.
+- To know: the kept room makes the words in Small smaller: about 16 px instead of about 20 in a new widget. Full at the same width is small to read, as before; make it bigger by its corner.
+- To know: the widgets already on your boards keep their width and top left corner, but most get a little shorter, once, the first time you open them. After that they stay.
+- A line more or fewer (a player joins or leaves a team): only the height follows. It could be avoided too, by always keeping 2 or 3 empty lines at the bottom; not done, because every widget would then have an empty strip. Hiding players, and a long "Why…" you type in Full, still change the height, as these are your own changes.
+- A long name in Full becomes "S. Gilgeous-Alexander", then "Gilgeous-Alexander"; in Small "Gilgeous-A.". The yellow line when Hoop Rotations is silent is shorter, so it fits in one line.
+- Full check (43 min, no waiting): NOT passed, 14 of 818 failed, all seen in earlier reports, none on the Rosters: bets 40, edges 194, 211 and 229, popupclicks 191 (passed when run earlier today on the same code), savedboards 158, slate 995, slatehover 525, slatepin 64, slateseries 39, sportslate 236, stripscores 59, perf 63 and 429. Unit ✓. The new test fails on the old code and passes now.
+- Batch K is finished. Waiting: L (GT-150), M (GT-151), N (GT-152, GT-153), O (GT-154; GT-155 waits for footykit FK-149). Ideas added: none. Nothing to test by hand.
+
 ## 2026-12-29 — Batch J: GT-147, GT-148
 
 - Built: GT-147. Every list in the Stats window is a box: click it for the whole list, or type any part of a name. "blaz", "port" and "POR" find the Trail Blazers. Arrows and Enter pick, Esc closes only the list, clicking away keeps what was there. The app had no such box yet, so this is the first one.
