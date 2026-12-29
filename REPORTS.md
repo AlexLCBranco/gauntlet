@@ -3,6 +3,16 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-29 — Batch L: GT-150
+
+- Built: GT-150. The ☰ menu starts with "Library" (once "Saved boards"), alone, bold, in the light purple of the app, with its icon. Then: Game and ladder boards; Keep this page, Move to Library, Clear page; Add existing board or map; Files; Edit, View, Preferences, Keyboard shortcuts.
+- "Files" holds: Save board to file, Open board file, Import Excalidraw file, Backups, Export. The language is inside Preferences. Nothing was removed.
+- "Saved boards" is gone from every text: the page's title, the messages ("moved to the Library"), the list of game boards. The addresses are the same.
+- To know: the order and the "Files" line were chosen in Claude chat and not yet confirmed by you. One board in the Library is still called "a saved board" in some messages ("This saved board is damaged").
+- To know: Export's two choices and the list of languages are now one step deeper than before.
+- Full check (44 min, no waiting): NOT passed, 14 of 821 failed, none from this change. Seen in earlier reports (13): bets 40, edges 211 and 229, savedboards 158, slate 995, slatehover 355 and 525, slatepin 64, slateseries 39, sportslate 236, stripscores 59, perf 63 and 429. New (1): slatehover 552 (the pop-up of a season series does not open); it fails 5 of 6 times on the code from before this batch too. Cause not looked into. Unit 602 ✓, the menu's own tests ✓, live ✓.
+- Batch L is finished. Waiting: M (GT-151), N (GT-152, GT-153), O (GT-154; GT-155 waits for footykit FK-149). Ideas added: none. Nothing to test by hand.
+
 ## 2026-12-29 — Batch K: GT-149
 
 - Built: GT-149. Every line of the Rosters widget has fixed places: the name, the status (always as wide as "Questionable"), the minutes. A player turning Questionable or Out, your own click on a status, or a site that does not answer moves none of the four edges, in Small and Full, new, sized by hand or older.
