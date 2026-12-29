@@ -82,6 +82,62 @@ Blocked: waits for footykit FK-149
 **Tests:** e2e: place a cup from a fixture, advance a team, reset.
 **Estimate:** build ~45 min · suite ~44 min
 
+From the tenniskit plan (2026-12-29, Claude chat; the owner's answers are in tenniskit TK-20 and TK-21). TennisKit is private and runs only on the owner's PC (`http://localhost:4270`), with no Vercel: these three items cost the site no requests.
+
+### GT-156 — Tennis Slate widget, live from TennisKit on this PC
+**In short:** A new "Tennis" Slate can be dropped on a board: every tennis match of a day, live from TennisKit running on this PC.
+**Batch:** P
+Blocked: waits for tenniskit TK-20
+**Why (owner, 2026-12-28):** he wants "full integration" of tenniskit with the gauntlet, tennis Slates first. 2026-12-29: nothing of tenniskit goes online, so the widget reads from his PC.
+**What:**
+1. "Tennis" is one more choice where a Slate is picked. It is a Slate of its own, never mixed into the NBA or football ones.
+2. Its lines are TennisKit's own, from its kit at `http://localhost:4270/slatekit/manifest.json` (tenniskit TK-20), loaded as Hoop Rotations' kit is (`src/rotations/rotaKit.ts`: a kit from another address, drawn with this page's React, the kit asks for its own data). `usableManifest` allows exactly that address for this kit and no other. The kit's two files are kept in this browser as rotakit's are; the day's matches are never kept.
+3. It behaves as the other Slates: the date bar with ← / →, the date box and "Today"; it arrives as wide as the page, under the bar (GT-109); it grows and shrinks from its corners, and its hover boxes follow its size (GT-39); a click away saves what was typed; "Hide scores"; its notes scroll inside themselves. A right click on a match has "Open in TennisKit" and "See the draw".
+4. A small "Tournaments" menu on the widget ticks which tournaments show (all at first). The choice is saved with the widget.
+5. When TennisKit cannot be reached, the widget says one of two things, with a "Try again" button, and tries by itself every 30 seconds and when the tab comes back:
+   - this browser has reached TennisKit before: "Start TennisKit on this PC to see this."
+   - it never has: "This only works on your PC. If this is your PC, start TennisKit."
+6. A saved board (the library, the backup) keeps the widget as "Tennis, this day, these tournaments", never the matches: opened again with TennisKit running it is live, without it it shows the message of step 5.
+7. A page with no Tennis Slate loads none of this. A Grand Slam day (over 100 lines) must not slow down dragging or drawing: a speed test says so.
+8. If Chrome asks the owner once whether this site may reach his PC (tenniskit TK-20's report says exactly what it asks), the widget shows one line while it waits: "Chrome is asking if this page may reach your PC. Click Allow."
+**Chosen in Claude chat, not yet confirmed by the owner:** with TennisKit off, a saved board shows the message, not the last matches it showed.
+**Tests:** the tests never need TennisKit running: they use a saved copy of its kit and of two days (a Grand Slam day, an empty day), as the Rotations tests do. unit: the manifest rule lets that one address in and nothing else. e2e: place it, change the day, untick a tournament, resize, hover, type a note; both messages; "Try again"; the widget in a saved board. speed: a Grand Slam day.
+**Estimate:** build ~150 min · suite ~44 min
+
+### GT-157 — A board for every tennis tournament
+**In short:** A "Board" button next to a tournament in the Tennis Slate opens that tournament's own board: its draw, its matches of the day, and room to write.
+**Batch:** Q
+Blocked: waits for tenniskit TK-21, gauntlet GT-156
+**Why (owner, 2026-12-28):** "each tournament with its own board". 2026-12-29, what goes on it: "the draw, that day's Slate for this tournament only, and space for notes".
+**What:**
+1. Each tournament's heading in the Tennis Slate gets a "Board" button, as game cards have. The first click makes the board; later clicks open the same one. One board per tournament and year. Challenger tournaments have no button (tenniskit has no draw for them).
+2. Top bar, fixed as on game boards (GT-72): name, year, surface, level, first and last day, his note on the tournament (click to change it), and links to its pages in TennisKit.
+3. Page 1: the draw, across the page. It is TennisKit's own draw piece (tenniskit TK-21): Full | Half | Quarter, real results with the green ✓, a click lets a player win (purple ✓), Reset. A small menu on it picks which draw (men's singles, women's singles, doubles). What-ifs are the same ones as in TennisKit.
+4. Page 2: the Tennis Slate with only this tournament ticked, on today's date, on the left; the rest of the page is empty for his notes. More pages are added as on game boards.
+5. A match in the draw and a line in that Slate both have the match's "Board" button (GT-158).
+6. "Tennis draw" is also a widget of its own, for any free board: it asks which tournament and which draw.
+7. Tournament boards are listed, backed up and deleted with the game boards (GT-61), under "Tennis".
+8. TennisKit not running: the bar and the pieces show the messages of GT-156; everything he wrote or drew on the board is there as always.
+**Chosen in Claude chat, not yet confirmed by the owner:** the draw alone on page 1 and the day's matches with the writing room on page 2 (the draw of a big tournament needs the whole page).
+**Tests:** unit: one board per tournament and year; no button for a Challenger. e2e (saved copies of tenniskit's answers): open a board from the Slate, the bar, switch the draw, zoom to a quarter, pick a winner and Reset, page 2 shows only that tournament, the board is in the list and comes back from a backup.
+**Estimate:** build ~150 min · suite ~44 min
+
+### GT-158 — A board for one tennis match
+**In short:** A "Board" button on a tennis match opens that match's own board, with the two players side by side on top and the rest free to write on.
+**Batch:** Q
+Blocked: waits for tenniskit TK-21, gauntlet GT-157
+**Why (owner, 2026-12-28):** "each match gets an individual board". 2026-12-29: "the two players side by side, with ranking, head-to-head, last matches, days of rest", his numbers and notes; made "only when the owner clicks that match, never all at once".
+**What:**
+1. Every match line of the Tennis Slate and every match of a draw has a "Board" button. A board is made only by that click, never for a whole day or draw at once. A match whose two players are not both known yet has no button.
+2. The top of the board is TennisKit's match sheet (tenniskit TK-21), fixed as a game board's header: both players with ranking and points, their last 5 matches, days and hours of rest, head-to-head (since 2023 and the typed career one), round, court, start, delays, the score once played, his numbers and his note. He can type notes, numbers, the career head-to-head and the end time right there; they are saved in TennisKit's file and show in TennisKit too.
+3. Under it the page is empty. Pages are added as on game boards.
+4. Links in the header: both players' pages in TennisKit, the draw, and this tournament's board (GT-157).
+5. No "Board" button for this match inside its own board (the rule of GT-73).
+6. Match boards are listed, backed up and deleted with the game boards (GT-61), under "Tennis", grouped by tournament.
+7. TennisKit not running: the header shows the message of GT-156; what he wrote on the board is there as always.
+**Tests:** unit: one board per match; no button when a player is not known. e2e (saved copies): open a match board from the Slate and from the draw, the header, type a note and an end time, add a page, the link back to the tournament board, the board is in the list and comes back from a backup.
+**Estimate:** build ~120 min · suite ~44 min
+
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 ### GT-18 — Arrows attach to one card
