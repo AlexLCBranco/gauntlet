@@ -24,8 +24,8 @@ type Fitted = BetsShape | LadderShape | LadderPartShape | PlannedShape | Injurie
 export const NEW_BETS = { scale: 0.85, meta: { small: true } } as const;
 
 /** Keeps a Bets, Ladder, Planned, Injuries, Rosters, Lines, Play check, Angle or Rotations widget's box the size of what is drawn (`el`), never an undo step.
-    `start`: the most a new one is scaled, and what it is marked with. */
-export function fitWidget(editor: Editor, id: Fitted["id"], el: HTMLElement, start?: { readonly scale: number; readonly meta: object }) {
+    `start`: the most a new one is scaled, and what it is marked with; `long`: it may be longer than the page, never narrower for it (GT-149). */
+export function fitWidget(editor: Editor, id: Fitted["id"], el: Pick<HTMLElement, "offsetWidth" | "offsetHeight">, start?: { readonly scale: number; readonly meta: object; readonly long?: boolean }) {
   const cur = editor.getShape<Fitted>(id);
   if (!cur || el.offsetWidth === 0) return;
   const p = cur.props;
@@ -58,7 +58,7 @@ export function fitWidget(editor: Editor, id: Fitted["id"], el: HTMLElement, sta
     update({ x: at.x + d.x, y: at.y + d.y, props: next, ...marked });
     return;
   }
-  const f = fitBoard(natural, p.scale, page);
+  const f = fitBoard(natural, p.scale, start?.long ? { w: Infinity, h: Infinity } : page);
   if (Math.abs(f.w - p.w) < 0.5 && Math.abs(f.h - p.h) < 0.5 && f.scale === p.scale) return;
   resized({ props: f }, f.w, f.h);
 }

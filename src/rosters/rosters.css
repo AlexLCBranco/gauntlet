@@ -1,13 +1,12 @@
 /* GT-81: the Rosters widget (RostersWidget.tsx), in the Injuries widget's dark look. Scaled as a whole, like a picture;
-   as tall as its lines (or as the owner made it: its last line stays at the bottom), never a scroll bar. Colour is only for the statuses, the owner's dot and the teams' lines. */
+   as tall as its lines (or as the owner made it: its last line stays at the bottom), never a scroll bar. GT-149: every
+   part of a line has a fixed width (rosterSize.ts has the same numbers), so a status never makes it wider or taller. Colour is only for the statuses, the owner's dot and the teams' lines. */
 .gro {
   position: absolute;
   top: 0;
   left: 0;
   display: flex;
   flex-direction: column;
-  width: max-content;
-  min-width: 340px;
   box-sizing: border-box;
   transform-origin: 0 0;
   padding: 7px 10px 5px;
@@ -20,18 +19,19 @@
 }
 .gro-teams {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
-  column-gap: 18px;
+  column-gap: 16px;
 }
 .gro-team {
   display: grid;
-  grid-template-columns: auto 1fr auto;
-  column-gap: 5px;
+  /* the name, the dot and the widest mark ("Questionable"), the minutes */
+  grid-template-columns: 96px minmax(0, 1fr) 15px;
+  column-gap: 4px;
 }
 .gro[data-size="full"] .gro-team {
-  grid-template-columns: auto 1fr auto auto;
-  column-gap: 10px;
+  grid-template-columns: 120px minmax(0, 1fr) 52px 46px;
+  column-gap: 8px;
 }
 .gro-team > b {
   grid-column: 1 / -1;
@@ -45,7 +45,7 @@
   grid-column: 1 / -1;
   grid-template-columns: subgrid;
   align-items: center;
-  min-height: 20px;
+  min-height: 22px;
   white-space: nowrap;
 }
 .gro-row[data-status="out"] .gro-name {
@@ -55,6 +55,9 @@
 .gro-row,
 .gro button {
   pointer-events: auto;
+}
+.gro-room {
+  grid-column: 1 / -1;
 }
 .gro-cut {
   grid-column: 1 / -1;
@@ -72,6 +75,7 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
+  min-width: 0;
   min-height: 20px;
 }
 .gro button {
@@ -87,11 +91,14 @@
   flex: 1;
   align-items: center;
   justify-content: flex-end;
+  min-width: 0;
   height: 20px;
   padding: 0;
 }
 .gro-pill {
-  padding: 0 6px;
+  overflow: hidden;
+  padding: 0 5px;
+  text-overflow: ellipsis;
   border-radius: 999px;
   background: #f0c95a;
   color: #14161c;
@@ -116,7 +123,7 @@
 }
 .gro-status .gro-dot {
   flex: none;
-  width: 14px;
+  width: 12px;
   height: 20px;
   padding: 0;
   background: radial-gradient(circle, #f0c95a 3px, transparent 3.5px);
@@ -131,6 +138,8 @@
   display: flex;
   align-items: baseline;
   gap: 8px;
+  height: 16px;
+  white-space: nowrap;
   margin-top: auto;
   padding-top: 3px;
   color: #9aa3b2;
@@ -138,9 +147,11 @@
 }
 .gro-foot > span {
   flex: 1;
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
 }
 .gro-trouble {
-  max-width: 260px;
   color: #f0c95a;
 }
 .gro .gro-foot button {
@@ -158,13 +169,17 @@
 }
 /* the owner's dot stands right before the mark */
 .gro-status .gro-dot + .gro-mark {
-  flex: none;
+  flex: 0 1 auto;
 }
 
 /* GT-82: a name is a button (its menu), and "Stats without…" stands under a column */
 .gro .gro-name {
+  justify-self: start;
+  overflow: hidden;
+  max-width: 100%;
   padding: 0;
   text-align: left;
+  text-overflow: ellipsis;
 }
 .gro .gro-name:hover {
   text-decoration: underline;
@@ -172,12 +187,15 @@
 .gro .gro-without {
   grid-column: 1 / -1;
   justify-self: start;
+  box-sizing: border-box;
+  height: 19px;
   margin-top: 4px;
-  padding: 1px 7px;
+  padding: 0 7px;
   border: 1px solid #2a2f3a;
   border-radius: 6px;
   color: #9aa3b2;
   font-size: 11px;
+  line-height: 17px;
 }
 .gro .gro-without:hover {
   border-color: #9aa3b2;
@@ -216,7 +234,7 @@
 
 /* GT-119: Full: why he was marked, after the mark; a long reason takes more lines, never "…" */
 .gro-note {
-  max-width: 200px;
+  flex: 0 0 94px;
   margin-left: 6px;
   color: #c3c9d4;
   font-size: 12px;
@@ -225,7 +243,7 @@
   overflow-wrap: anywhere;
 }
 .gro-row[data-why] .gro-mark {
-  flex: none;
+  flex: 0 1 auto;
 }
 /* a reason needs its mark in sight, also when the mark is "Playing" */
 .gro-row[data-status="playing"][data-why] .gro-pill {

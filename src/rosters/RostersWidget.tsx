@@ -21,6 +21,7 @@ import { marksOf, sayMine } from "./mine";
 import { PlayerMenu, WidgetMenu, WithoutMenu } from "./RosterMenus";
 import { asOf, nextMark, nickname, rosterKey, seasonOf, STATUS_WORD, teamColor, teamLines, UNDER_MIN, underMin, type DayMarks, type Line } from "./rosters";
 import { ROSTERS_TYPE, type RostersShape } from "./RostersShape";
+import { CUT, DRAWN_W, NAME_W, nameThatFits, WITHOUT } from "./rosterSize";
 import { undoMine } from "./undoMine";
 import { usePassed } from "./usePassed";
 import { WhyPop } from "./WhyPop";
@@ -112,7 +113,7 @@ function LiveRosters({ shape, started }: { shape: RostersShape; started: boolean
     }
   }
   let trouble = "";
-  if (lines && down) trouble = "Hoop Rotations did not answer. This is the last roster it gave.";
+  if (lines && down) trouble = "Hoop Rotations did not answer. This is its last roster.";
   else if (lines && hurt.status === "failed") trouble = hurt.answer ? "ESPN did not answer. Who is out is from its last list." : "ESPN did not answer, so nobody is marked Out yet.";
   return <Rosters shape={shape} teams={[away, home]} away={lines?.away} home={lines?.home} hidden={hidden} message={message} trouble={trouble} retry={failed || trouble ? retry : undefined} waiting={waiting} markDay={day} marks={marks} />;
 }
@@ -171,10 +172,9 @@ function Rosters({
     ro.observe(el);
     return () => ro.disconnect();
   }, [editor, shape.id, drawn, message, inExport, readonly]);
-  // Sized by hand it is given room (below), and does not say itself that its content changed.
-  const byHand = shape.meta.auto === false;
+  // It is given the room of its box (below), so it does not say itself that its content became shorter.
   useLayoutEffect(() => {
-    if (content.current && drawn && !inExport && !readonly && shape.meta.auto !== undefined) fitRosters(editor, shape.id, content.current, !message);
+    if (content.current && drawn && !inExport && !readonly) fitRosters(editor, shape.id, content.current, !message);
   });
 
   /** The teams whose hidden players are looked at now. */
@@ -239,6 +239,10 @@ function Rosters({
   const menuSide = menu && sides.find((s) => s.side === menu.side);
   const menuLine = menuSide?.all.find((l) => l.id === menu?.player);
 
+  const width = DRAWN_W[full ? "full" : "small"];
+  // one from before GT-149 that is only looked at: never wider than its box
+  const drawnScale = Math.min(scale || 1, scale ? shape.props.w / width : 1);
+
   return (
     <div
       ref={content}
@@ -247,7 +251,7 @@ function Rosters({
       data-game={shape.props.game}
       data-state={message ? "message" : note ? "kept" : "live"}
       data-size={full ? "full" : "small"}
-      style={{ transform: `scale(${scale || 1})`, visibility: scale || !drawn ? "visible" : "hidden", ...(byHand && scale ? { minWidth: shape.props.w / scale, minHeight: shape.props.h / scale } : {}) }}
+      style={{ width, transform: `scale(${drawnScale})`, visibility: scale || !drawn ? "visible" : "hidden", ...(scale ? { minWidth: shape.props.w / drawnScale, minHeight: shape.props.h / drawnScale } : {}) }}
       {...handlers}
     >
       {message ? (
@@ -256,12 +260,15 @@ function Rosters({
         </div>
       ) : (
         <div className="gro-teams">
-          {sides.map((s) => (
+          {sides.map((s) => {
+            const cutAt = s.lines.findIndex((l, i) => l.status === "out" && i > 0 && s.lines[i - 1]!.status !== "out");
+            const without = !inExport && missing(s.lines).length > 0;
+            return (
             <div key={s.side} className="gro-team" data-testid={`rosters-${s.side}`}>
               <b style={{ borderColor: teamColor(s.team) }}>{nickname(s.team)}</b>
               {!s.all.length && <div className="gro-msg">No games played yet this season.</div>}
               {s.lines.map((l, i) => (
-                <PlayerLine key={l.id} line={l} side={s.side} full={full} cut={l.status === "out" && i > 0 && s.lines[i - 1]!.status !== "out"} canMark={!!markDay} />
+                <PlayerLine key={l.id} line={l} side={s.side} full={full} cut={i === cutAt} canMark={!!markDay} />
               ))}
               {s.off.length > 0 && (
                 <button type="button" className="gro-hidden" data-do="hidden" data-side={s.side} data-testid={`rosters-hidden-${s.side}`} aria-expanded={open.includes(s.side)} title={open.includes(s.side) ? "Fold them away again" : "See who is hidden"}>
@@ -269,22 +276,25 @@ function Rosters({
                 </button>
               )}
               {open.includes(s.side) && s.off.map((l) => <PlayerLine key={l.id} line={l} side={s.side} full={full} cut={false} canMark={!!markDay} hidden />)}
-              {!inExport && missing(s.lines).length > 0 && (
+              {/* GT-149: the room of what is not there now, so a status never changes the height */}
+              <div className="gro-room" style={{ height: (cutAt < 0 ? CUT : 0) + (without ? 0 : WITHOUT) }} />
+              {without && (
                 <button type="button" className="gro-without" data-do="without" data-side={s.side} data-testid={`rosters-without-${s.side}`} title={`How the ${nickname(s.team)} do without the players who are out`}>
                   Stats without…
                 </button>
               )}
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
       <div className="gro-foot">
-        <span className={trouble ? "gro-trouble" : undefined} data-testid="rosters-foot">
+        <span className={trouble ? "gro-trouble" : undefined} data-testid="rosters-foot" title={trouble || undefined}>
           {trouble || note}
         </span>
         {retry && !inExport && (
           <button type="button" data-do="retry" data-testid="rosters-retry" disabled={waiting}>
-            {waiting ? "Trying again in a few seconds…" : "Try again"}
+            {waiting ? "Trying again…" : "Try again"}
           </button>
         )}
         {!message && markDay && !inExport && (
@@ -313,9 +323,18 @@ function Rosters({
   );
 }
 
+let pen: CanvasRenderingContext2D | null = null;
+/** How wide a name is in a line (rosters.css's font, at 100%). */
+function widthOf(text: string): number {
+  pen ??= document.createElement("canvas").getContext("2d");
+  if (!pen) return 0;
+  pen.font = '13px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+  return pen.measureText(text).width;
+}
+
 function PlayerLine({ line: l, side, full, cut, canMark, hidden }: { line: Line; side: string; full: boolean; cut: boolean; canMark: boolean; hidden?: boolean }) {
   const word = STATUS_WORD(l.status);
-  const tip = whyTip(l.note) + (l.status ? STATUS[l.status].tip : "He plays.");
+  const tip = whyTip(l.note) + (l.status ? STATUS[l.status].tip : "He plays.") + (l.status && l.why ? ` Hurt: ${l.why}.` : "");
   const pill = (
     <span className="gro-pill">
       {word}
@@ -327,7 +346,7 @@ function PlayerLine({ line: l, side, full, cut, canMark, hidden }: { line: Line;
       {cut && <div className="gro-cut" data-testid="rosters-cut" />}
       <div className="gro-row" data-testid="rosters-line" data-side={side} data-player={l.id} data-status={l.status || "playing"} data-mine={l.mine || undefined} data-why={(full && !!l.note) || undefined} data-hidden={hidden || undefined}>
         <button type="button" className="gro-name" data-do="menu" data-testid="rosters-name" title={`${l.full}: open his stats`}>
-          {full ? l.full : l.name}
+          {nameThatFits(l, full, NAME_W[full ? "full" : "small"], widthOf)}
         </button>
         <span className="gro-status">
           {hidden && canMark && (

@@ -14,14 +14,29 @@ export function autoSize(natural: Size, most: Size): Size & { scale: number } {
 /** Sized by hand: the box stays, and all that is in it fits. */
 export const scaleIn = (natural: Size, box: Size) => Math.min(box.w / Math.max(1, natural.w), box.h / Math.max(1, natural.h));
 
-/** One team's list: its players, and how many of them stand under the line because they are out. */
-type List = { readonly lines: number; readonly out: number };
-// rosters.css, at 100%
-const NATURAL_W = 345;
-const [TITLE, ROW, CUT, WITHOUT, REST] = [27, 20, 7, 23, 32];
+/** GT-149: as wide as it is, whatever its lines say; only its height follows them. */
+export function keepWidth(natural: Size, w: number): Size & { scale: number } {
+  const scale = w / Math.max(1, natural.w);
+  return { scale, w, h: natural.h * scale };
+}
 
-/** About how big it will be, before anything of it is drawn: the longer of the two lists counts. */
-export function guessSize(away: List, home: List): Size {
-  const tall = (t: List) => TITLE + t.lines * ROW + (t.out ? CUT + WITHOUT : 0);
-  return { w: NATURAL_W, h: Math.max(tall(away), tall(home)) + REST };
+// rosters.css, at 100%. GT-149: every width is fixed, so nothing a line says makes the widget wider.
+/** How wide it is drawn: Small and Full. */
+export const DRAWN_W = { small: 448, full: 904 } as const;
+/** How wide the place for a name is. */
+export const NAME_W = { small: 96, full: 120 } as const;
+/** The line over those who are out, and "Stats without…" under them: their room is kept when they are not there. */
+export const [CUT, WITHOUT] = [7, 23];
+const [TITLE, ROW, REST] = [27, 22, 32];
+
+/** About how big it will be, before anything of it is drawn, from the players of each team: the longer list counts. */
+export const guessSize = (away: number, home: number): Size => ({ w: DRAWN_W.small, h: TITLE + Math.max(away, home) * ROW + CUT + WITHOUT + REST });
+
+/** GT-149: the longest way to write a name that is no wider than `room`; none is: the shortest one (its end is cut). */
+export function nameThatFits(p: { readonly name: string; readonly full: string }, full: boolean, room: number, widthOf: (text: string) => number): string {
+  const [first = "", ...rest] = p.full.split(" ");
+  const ways = full && rest.length ? [p.full, `${first[0]}. ${rest.join(" ")}`, p.name] : [p.name];
+  // "Gilgeous-Alexander" → "Gilgeous-A."
+  if (/-\p{L}{2,}$/u.test(p.name)) ways.push(p.name.replace(/-(\p{L})\p{L}+$/u, "-$1."));
+  return ways.find((t) => widthOf(t) <= room) ?? ways.reduce((a, b) => (widthOf(b) < widthOf(a) ? b : a));
 }

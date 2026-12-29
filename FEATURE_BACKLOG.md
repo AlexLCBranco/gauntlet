@@ -18,19 +18,6 @@ Dropped, never built, IDs not to be reused: GT-65 (2026-12-16, the "GAME Spurs @
 
 A batch from the owner (2026-12-28, Claude chat, 24 numbered notes with pictures of his live apps; the gauntlet ones are below). His words are in quotes. Pictures are not in the repo.
 
-### GT-149 — Rosters widget never changes size by itself
-**In short:** A player becoming Questionable or Out no longer makes the Rosters widget wider or taller, so what you placed around it stays put.
-**Batch:** K
-**Why (owner, 2026-12-28, picture of the Rosters widget, Trail Blazers and Pistons, "Smith · Questionable · 11"):** "the size changes of this widget are fucking with my boards cause im placing stuff around this widget and then he gets bigger cause someones questionable and there goes my spacing how do we fix that".
-**What:**
-1. Where: `src/rosters/RostersWidget.tsx`, `RostersShape.tsx`, `rosters.css`. Each team's column has fixed parts: the name, a place for a status chip that is always kept free (as wide as the widest chip, "Questionable"), the minutes. A chip showing up fills its place; nothing gets wider.
-2. The widget's size on the page changes only when he changes it (Small / Full, or resizing it). A refresh of the data never changes its width or its height.
-3. Height: a player moving between the playing list and the list of those out keeps the number of lines. If a refresh brings one line more or fewer (a player added to a team), the widget keeps its top left corner and its width, and only then its height follows; say so in the report if this case can be avoided too.
-4. A name too long for its place goes to its short form before anything is cut.
-5. Goes with GT-143 (how it arrives): build after it if GT-143 is still waiting.
-**Tests:** e2e: with stubbed data, a player turning Questionable, then Out, leaves the widget's four edges where they were to the pixel.
-**Estimate:** build ~45 min · suite ~4 min
-
 ### GT-150 — Main menu: "Library" first, the rest tidied
 **In short:** "Saved boards" is renamed "Library" and sits first in the menu, highlighted; the rarely used file items move into one "Files" line.
 **Batch:** L

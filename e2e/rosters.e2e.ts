@@ -28,12 +28,11 @@ test("one click on a game board adds it: both teams in minutes order, Out at the
   await expect(line(page, "Mobley").locator(".gro-pill")).toHaveText("Questionable");
   await expect(w(page).getByTestId("rosters-cut")).toHaveCount(1);
   await expect(line(page, "Mitchell").locator(".gro-num")).toHaveText("34");
-  // about 340 x 450 at 100%, every line the same height
+  // 448 x about 510 at 100%, every line the same height
   const size = await w(page).evaluate((el) => [(el as HTMLElement).offsetWidth, (el as HTMLElement).offsetHeight]);
-  expect(size[0]).toBeGreaterThanOrEqual(340);
-  expect(size[0]).toBeLessThan(375);
-  expect(size[1]).toBeGreaterThan(400);
-  expect(size[1]).toBeLessThan(475);
+  expect(size[0]).toBe(448);
+  expect(size[1]).toBeGreaterThan(470);
+  expect(size[1]).toBeLessThan(540);
   expect(new Set(await w(page).locator(".gro-row").evaluateAll((els) => els.map((e) => (e as HTMLElement).offsetHeight))).size).toBe(1);
   await noScroll(page);
 
@@ -195,6 +194,7 @@ test("GT-119: Why…: a reason typed after a mark, kept by a click away; in Full
   const [pill, note] = [await box(hart.locator(".gro-pill")), await box(hart.getByTestId("rosters-note"))];
   expect(note.x).toBeGreaterThanOrEqual(pill.x + pill.width);
   const long = "a 3in4 where the 1st and 3rd game are tv games and the 2nd one is a forgettable one";
+  await page.keyboard.press("Escape"); // the style panel away
   await hart.getByTestId("rosters-name").click({ button: "right" });
   await page.getByTestId("thing-why").click();
   await expect(text).toHaveValue("spare spot");
@@ -308,7 +308,7 @@ test("Hoop Rotations or ESPN down: plain words, Try again, and the last roster s
 
   f.down = true;
   await page.reload();
-  await expect(w(page).getByTestId("rosters-foot")).toHaveText("Hoop Rotations did not answer. This is the last roster it gave.", { timeout: 20_000 });
+  await expect(w(page).getByTestId("rosters-foot")).toHaveText("Hoop Rotations did not answer. This is its last roster.", { timeout: 20_000 });
   await expect(w(page).getByTestId("rosters-line")).toHaveCount(36);
   f.down = false;
   f.espnDown = true;
@@ -727,8 +727,88 @@ test("GT-143: a second one stands beside the first, a third under a full page in
     e.createShape({ type: "rosters", x: 700, y: 200, props: { game, day, w: 340, h: 440, scale: 1 } });
   }, [GAME, DAY]);
   await expect(w(page).getByTestId("rosters-line")).toHaveCount(36);
-  await expect.poll(async () => (await placeOf(page)).h).toBeGreaterThan(441);
+  await expect.poll(async () => Math.abs((await placeOf(page)).h - 440)).toBeGreaterThan(5);
   const old = await placeOf(page);
-  expect([old.x, old.y, (await shapes(page))[0].props.scale]).toEqual([700, 200, 1]);
-  expect(old.w).toBeLessThan(400);
+  // GT-149: as wide as it was, its fixed widths scaled into that
+  expect([old.x, old.y]).toEqual([700, 200]);
+  expect(old.w).toBeCloseTo(340, 0);
+});
+
+test("GT-149: Questionable, then Out, then ESPN or Hoop Rotations silent: the four edges stay to the pixel, Small and Full, new, sized by hand and from before", async ({ page }, info) => {
+  const f = await feed(page);
+  const hurt = f.hurt[0]!;
+  const nobody = () => void (f.hurt = []);
+  const all = (status: string, why: string) =>
+    void (f.hurt = ["Donovan Mitchell", "James Harden", "Craig Porter Jr.", "Karl-Anthony Towns", "Mohamed Diawara"].map((full, i) => ({ ...hurt, id: String(i), team: i < 3 ? "CLE" : "NY", name: full, full, status, why })));
+  nobody();
+  await addOnGameBoard(page);
+  await page.keyboard.press("Escape");
+  const edges = async () => {
+    const [b, s] = [await box(w(page)), await placeOf(page)];
+    return [b.x, b.y, b.x + b.width, b.y + b.height, s.x, s.y, s.x + s.w, s.y + s.h].map((n) => Math.round(n * 10) / 10);
+  };
+  let n = 0;
+  /** Opens the board again with what the two sites say now. */
+  const again = async () => {
+    f.stamp = `s${++n}`;
+    await whiteboardSaved(page, GAME_DB);
+    await page.clock.fastForward(60_000);
+    await page.reload();
+    await expect(w(page).getByTestId("rosters-line")).toHaveCount(36, { timeout: 20_000 });
+  };
+  const goRound = async (kind: string) => {
+    const was = await edges();
+    for (const [status, why] of [["questionable", "left hamstring soreness"], ["out", "left hamstring soreness"]] as const) {
+      all(status, why);
+      await again();
+      await expect(w(page).locator(`.gro-row[data-status="${status}"]`)).toHaveCount(5);
+      expect(await edges(), `${kind}, ${status}`).toEqual(was);
+      await page.screenshot({ path: info.outputPath(`${kind}-${status}.png`) });
+    }
+    f.espnDown = f.down = true;
+    await again();
+    await expect(w(page).getByTestId("rosters-foot")).toHaveText("Hoop Rotations did not answer. This is its last roster.");
+    // said whole, in one line
+    expect(await w(page).getByTestId("rosters-foot").evaluate((e) => e.scrollWidth <= (e as HTMLElement).offsetWidth)).toBe(true);
+    expect(await edges(), `${kind}, no answer`).toEqual(was);
+    f.espnDown = f.down = false;
+    nobody();
+    await again();
+    await expect(w(page).locator('.gro-row:not([data-status="playing"])')).toHaveCount(0);
+    expect(await edges(), `${kind}, all play`).toEqual(was);
+    // his own click, with its dot
+    for (const status of ["questionable", "out", "playing"]) {
+      await line(page, "Porter Jr.").getByTestId("rosters-status").click();
+      await expect(line(page, "Porter Jr.")).toHaveAttribute("data-status", status);
+      expect(await edges(), `${kind}, clicked ${status}`).toEqual(was);
+    }
+    await line(page, "Porter Jr.").getByTestId("rosters-dot").click();
+    // no mark is cut, no name runs into it
+    expect(await w(page).locator(".gro-row").evaluateAll((els) => els.filter((e) => e.scrollWidth > (e as HTMLElement).offsetWidth).length)).toBe(0);
+  };
+  await goRound("small");
+  await w(page).getByTestId("rosters-size").click();
+  await expect(w(page)).toHaveAttribute("data-size", "full");
+  await goRound("full");
+  await w(page).getByTestId("rosters-size").click();
+  await expect(w(page)).toHaveAttribute("data-size", "small");
+
+  await page.evaluate(() => {
+    const e = (window as any).editor;
+    const s = e.getCurrentPageShapes().find((x: any) => x.type === "rosters");
+    e.updateShape({ id: s.id, type: "rosters", props: { w: 430, h: 640 }, meta: { auto: false } });
+  });
+  await expect.poll(async () => (await box(w(page))).height).toBeCloseTo(640, 0);
+  await goRound("by hand");
+
+  // one from before GT-143
+  await page.evaluate(([game, day]) => {
+    const e = (window as any).editor;
+    e.deleteShapes(e.getCurrentPageShapes().map((s: any) => s.id));
+    e.createShape({ type: "rosters", x: 700, y: 200, props: { game, day, w: 356, h: 440, scale: 1 } });
+  }, [GAME, DAY]);
+  await expect(w(page).getByTestId("rosters-line")).toHaveCount(36);
+  await expect.poll(async () => (await placeOf(page)).w).toBeCloseTo(356, 0);
+  await expect.poll(async () => Math.abs((await box(w(page))).height - (await placeOf(page)).h)).toBeLessThan(1);
+  await goRound("before");
 });
