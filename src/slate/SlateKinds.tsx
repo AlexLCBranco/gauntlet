@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { atom, useEditor, useValue, type Editor } from "tldraw";
 
 import { cursorPlace } from "../widgets/WidgetPicker";
-import { insertSlate, insertSportSlate } from "./AddSlate";
+import { insertSlate, insertSportSlate, insertTennisSlate } from "./AddSlate";
 import { lastSlateKind, rememberSlateKind, SLATE_KIND_NAMES, SLATE_KINDS, type SlateKind } from "./slateMemory";
 import { slateDayOf, slateToday } from "./today";
 import "../widgets/widgets.css";
@@ -26,6 +26,7 @@ export function toggleSlateKinds(editor: Editor) {
 /** Puts a Slate of `kind` for today on the page, and remembers the kind. */
 export function placeSlateKind(editor: Editor, kind: SlateKind) {
   rememberSlateKind(kind);
+  if (kind === "tennis") return insertTennisSlate(editor, slateToday());
   return kind === "nba" ? insertSlate(editor, slateToday()) : insertSportSlate(editor, kind, slateDayOf());
 }
 
@@ -42,7 +43,7 @@ export function SlateKindPicker() {
     if (!open) return;
     setLit(lastSlateKind());
     const clamp = (x: number) => Math.min(Math.max(x, 8), window.innerWidth - WIDTH - 8);
-    if (open.screen) setPos({ left: clamp(open.screen.x), top: Math.min(open.screen.y, window.innerHeight - 200) });
+    if (open.screen) setPos({ left: clamp(open.screen.x), top: Math.min(open.screen.y, window.innerHeight - 230) });
     else {
       const b = document.querySelector('[data-testid="tools.slate"]')?.getBoundingClientRect() ?? document.querySelector(".gk-toolbar")?.getBoundingClientRect();
       setPos({ left: clamp(b ? b.left + b.width / 2 - WIDTH / 2 : window.innerWidth / 2 - WIDTH / 2), top: b ? b.bottom + 6 : 60 });
@@ -107,7 +108,7 @@ export function SlateKindPicker() {
           <span>{SLATE_KIND_NAMES[kind]}</span>
         </button>
       ))}
-      <div className="gs-kinds-hint">Press 1, 2, 3, 4 or 5. Enter picks the lit one.</div>
+      <div className="gs-kinds-hint">Press 1, 2, 3, 4, 5 or 6. Enter picks the lit one.</div>
     </div>
   );
 }

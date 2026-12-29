@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-29
+- GT-156 — Tennis Slate widget, live from TennisKit on this PC
+  "Tennis" is one more choice under the Slate button: every match of the day as TennisKit shows it, live, with your notes and times saved in TennisKit, a day bar and a "Tournaments" list to tick; when TennisKit is off it says how to start it.
 - GT-150 — Main menu: "Library" first, the rest tidied
   In the ☰ menu "Saved boards" is now "Library", first and highlighted, and saving, opening and importing files, the backups and Export are inside one line, "Files".
 - GT-149 — Rosters widget never changes size by itself

@@ -1,0 +1,55 @@
+/* The Tennis Slate (GT-156): TennisKit's own lines at their natural size, scaled from the top left corner. */
+.gs-slate.gs-tennis {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: max-content;
+  transform-origin: 0 0;
+}
+.gs-tennis .tenniskit {
+  user-select: none;
+}
+.gs-tennis .gs-tennis-msg .gs-slate-retry {
+  align-self: center;
+}
+.gs-tennis .gs-tennis-msg {
+  justify-content: flex-start;
+  align-items: center;
+  /* clear of the date bar, which lies over its top left corner */
+  padding-top: 56px;
+  text-align: center;
+}
+
+/* "Hide scores" (../hideScores.tsx): the sets, who won, and what else tells it. They keep their room. */
+.gs-tennis[data-scores="hidden"] .tk-match:not([data-gs-score="shown"]) :is([data-testid="sets"], .tk-result-won, .tk-tag-ended, [data-gs-same-day]),
+.gs-tennis[data-scores="hidden"] .tk-match[data-gs-score="hidden"] [data-testid="wins"] {
+  visibility: hidden;
+}
+.gs-tennis[data-scores="hidden"] .tk-match:not([data-gs-score="shown"]) .tk-side-won,
+.gs-tennis[data-scores="hidden"] .tk-match:not([data-gs-score="shown"]) .tk-side-won * {
+  font-weight: inherit;
+}
+
+/* In the date bar: the date box, "Today" and "Tournaments" */
+.gs-slate-bar .gs-tennis-day {
+  height: 22px;
+  margin-left: 4px;
+  padding: 0 4px;
+  border: 1px solid var(--ck-border, #2a2f3a);
+  border-radius: 5px;
+  background: #0f1117;
+  color: inherit;
+  color-scheme: dark;
+  font: inherit;
+  font-size: 12px;
+}
+.gs-slate-bar button.gs-tennis-bar {
+  width: auto;
+  margin-left: 4px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+.gs-slate-bar button.gs-tennis-bar:disabled {
+  opacity: 0.45;
+  cursor: default;
+}

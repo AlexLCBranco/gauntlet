@@ -17,6 +17,7 @@ import { WEB_EMBED_TYPE } from "../embed/WebEmbedShape";
 import { MAP_TYPE } from "../maps/MapShape";
 import { SLATE_TYPE } from "../slate/SlateShape";
 import { SPORT_SLATE_TYPE } from "../slate/sport/SportSlateShape";
+import { TENNIS_SLATE_TYPE } from "../slate/tennis/TennisSlateShape";
 import { STATS_TYPE } from "../stats/StatsShape";
 
 // GT-55 (owner, 2026-12-13): "i shouldnt be able to create a writing box
@@ -38,6 +39,7 @@ import { STATS_TYPE } from "../stats/StatsShape";
 export const NO_TEXT_ON: ReadonlySet<string> = new Set([
   SLATE_TYPE,
   SPORT_SLATE_TYPE,
+  TENNIS_SLATE_TYPE,
   BETS_TYPE,
   LADDER_TYPE,
   LADDER_PART_TYPE,

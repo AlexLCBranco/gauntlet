@@ -67,6 +67,7 @@ const STROKES: Record<string, number> = { s: 2, m: 3.5, l: 5, xl: 10 };
 const WIDGETS: Record<string, { label: string; tint: string }> = {
   "calendarkit-slate": { label: "Slate", tint: "#1f4d8f" },
   "sport-slate": { label: "Slate", tint: "#1d6b48" },
+  "tennis-slate": { label: "Tennis", tint: "#4d6b1d" },
   "bets-day": { label: "Bets", tint: "#7a4a12" },
   "bets-ladder": { label: "Ladder", tint: "#7a4a12" },
   "ladder-part": { label: "Ladder", tint: "#7a4a12" },

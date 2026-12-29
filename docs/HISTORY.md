@@ -5,6 +5,7 @@ HANDOFF.md keeps only what is still open.
 
 ## From HANDOFF (2026-12-29)
 
+- GT-144 BUILT (2026-12-28; bettracker BT-278 v0.328.0): the day's answer has a card for each of the two, with `twice`; gameBets.ts passes it on as `twice` (the "×2" in CardBets.tsx and GameRightClick.tsx; the Bets widget's own is the kit's). Nothing here ever dropped one: bettracker had merged them.
 - GT-143 BUILT (2026-12-28): src/rosters/arrive.ts (place and size), rosterSize.ts (pure). Shape meta `auto`: the most it may measure ({ w, h }) = as tall as its lines; `false` = sized by hand (the box stays, the content is scaled into it: min sizes in RostersWidget.tsx); none = from before (fitWidget as ever). Meta `arriving` until its first lines are drawn: then it looks for a free place with its real height. A new one is not selected: the style panel would cover it. Full keeps the width, so its text is small (as the spec says).
 
 ## From HANDOFF (2026-12-28)

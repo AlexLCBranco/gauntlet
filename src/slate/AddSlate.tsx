@@ -2,6 +2,7 @@ import { createShapeId, type Editor, type TLShapeId, type TLUiToolItem } from "t
 
 import { SLATE_TYPE, type SlateShape } from "./SlateShape";
 import { notesHiddenAtFirst, SPORT_SLATE_TYPE, type SlateSports, type SportSlateShape } from "./sport/SportSlateShape";
+import { TENNIS_SLATE_TYPE, type TennisSlateShape } from "./tennis/TennisSlateShape";
 import { slateDayOf, slateToday } from "./today";
 import { showWide, WIDE_START, wideCorner } from "./wide";
 
@@ -35,6 +36,15 @@ export function insertSportSlate(editor: Editor, sports: SlateSports, date = sla
   editor.markHistoryStoppingPoint("add slate");
   showWide(editor);
   editor.createShape<SportSlateShape>({ id, type: SPORT_SLATE_TYPE, ...wideCorner(editor), props: { date, sports, hideNotes: notesHiddenAtFirst(sports), ...WIDE_START.props }, meta: WIDE_START.meta });
+  return placed(editor, id);
+}
+
+/** GT-156: the same for a Tennis Slate, with all of the day's tournaments. */
+export function insertTennisSlate(editor: Editor, date = slateToday()) {
+  const id = createShapeId();
+  editor.markHistoryStoppingPoint("add slate");
+  showWide(editor);
+  editor.createShape<TennisSlateShape>({ id, type: TENNIS_SLATE_TYPE, ...wideCorner(editor), props: { date }, meta: WIDE_START.meta });
   return placed(editor, id);
 }
 

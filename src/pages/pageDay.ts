@@ -20,7 +20,7 @@ import { dayInName, isoDay, parseDay } from "./dayLink";
 export type DayFrom = "hand" | "widget" | "made" | "name" | "saved";
 
 /** The shapes that are about one day: their `date` prop ("2026-11-14"). */
-export const DAY_WIDGET_TYPES: readonly string[] = ["calendarkit-slate", "sport-slate", "bets-day"];
+export const DAY_WIDGET_TYPES: readonly string[] = ["calendarkit-slate", "sport-slate", "tennis-slate", "bets-day"];
 
 export const isIsoDay = (v: unknown): v is string => typeof v === "string" && parseDay(v) !== null;
 

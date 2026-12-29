@@ -8,3 +8,6 @@ playwright-report
 
 # Toolbar screenshots (e2e/toolbar.e2e.ts, scripts/excalidraw-shots.mjs)
 screenshots
+
+# A saved copy of TennisKit, which is private (this repo is public): node scripts/save-tennis.mjs makes it
+e2e/fixtures/tenniskit

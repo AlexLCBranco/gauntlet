@@ -84,26 +84,6 @@ Blocked: waits for footykit FK-149
 
 From the tenniskit plan (2026-12-29, Claude chat; the owner's answers are in tenniskit TK-20 and TK-21). TennisKit is private and runs only on the owner's PC (`http://localhost:4270`), with no Vercel: these three items cost the site no requests.
 
-### GT-156 — Tennis Slate widget, live from TennisKit on this PC
-**In short:** A new "Tennis" Slate can be dropped on a board: every tennis match of a day, live from TennisKit running on this PC.
-**Batch:** P
-Blocked: waits for tenniskit TK-20
-**Why (owner, 2026-12-28):** he wants "full integration" of tenniskit with the gauntlet, tennis Slates first. 2026-12-29: nothing of tenniskit goes online, so the widget reads from his PC.
-**What:**
-1. "Tennis" is one more choice where a Slate is picked. It is a Slate of its own, never mixed into the NBA or football ones.
-2. Its lines are TennisKit's own, from its kit at `http://localhost:4270/slatekit/manifest.json` (tenniskit TK-20), loaded as Hoop Rotations' kit is (`src/rotations/rotaKit.ts`: a kit from another address, drawn with this page's React, the kit asks for its own data). `usableManifest` allows exactly that address for this kit and no other. The kit's two files are kept in this browser as rotakit's are; the day's matches are never kept.
-3. It behaves as the other Slates: the date bar with ← / →, the date box and "Today"; it arrives as wide as the page, under the bar (GT-109); it grows and shrinks from its corners, and its hover boxes follow its size (GT-39); a click away saves what was typed; "Hide scores"; its notes scroll inside themselves. A right click on a match has "Open in TennisKit" and "See the draw".
-4. A small "Tournaments" menu on the widget ticks which tournaments show (all at first). The choice is saved with the widget.
-5. When TennisKit cannot be reached, the widget says one of two things, with a "Try again" button, and tries by itself every 30 seconds and when the tab comes back:
-   - this browser has reached TennisKit before: "Start TennisKit on this PC to see this."
-   - it never has: "This only works on your PC. If this is your PC, start TennisKit."
-6. A saved board (the library, the backup) keeps the widget as "Tennis, this day, these tournaments", never the matches: opened again with TennisKit running it is live, without it it shows the message of step 5.
-7. A page with no Tennis Slate loads none of this. A Grand Slam day (over 100 lines) must not slow down dragging or drawing: a speed test says so.
-8. If Chrome asks the owner once whether this site may reach his PC (tenniskit TK-20's report says exactly what it asks), the widget shows one line while it waits: "Chrome is asking if this page may reach your PC. Click Allow."
-**Chosen in Claude chat, not yet confirmed by the owner:** with TennisKit off, a saved board shows the message, not the last matches it showed.
-**Tests:** the tests never need TennisKit running: they use a saved copy of its kit and of two days (a Grand Slam day, an empty day), as the Rotations tests do. unit: the manifest rule lets that one address in and nothing else. e2e: place it, change the day, untick a tournament, resize, hover, type a note; both messages; "Try again"; the widget in a saved board. speed: a Grand Slam day.
-**Estimate:** build ~150 min · suite ~44 min
-
 ### GT-157 — A board for every tennis tournament
 **In short:** A "Board" button next to a tournament in the Tennis Slate opens that tournament's own board: its draw, its matches of the day, and room to write.
 **Batch:** Q

@@ -16,7 +16,7 @@ import type { Editor, TLShapeId, TLShapePartial } from "tldraw";
 export type ScoreProps = {
   /** Every score of the Slate hidden (false on a new Slate). */
   hideScores: boolean;
-  /** While hidden: the games whose score is shown again (`nba:<game id>`, `football:<match id>`). */
+  /** While hidden: the games whose score is shown again (`nba:<game id>`, `football:<match id>`, `tennis:<match id>`). */
   shownScores: string[];
 };
 
@@ -47,14 +47,14 @@ export function hideStripResults<S extends StripGameLike>(look: StripLookup<S> |
   };
 }
 
-/** A game's card, in either kit. */
-const CARD = ".ck-slate-card[data-game-id], .fk-card[data-game-id]";
-/** A team's score on a card, in either kit. Keep in step with calendarkit.css. */
-const SCORE = ".ck-slate-score, .fk-card-score";
+/** A game's card, in any kit (GT-156: a match's line on the Tennis Slate). */
+const CARD = ".ck-slate-card[data-game-id], .fk-card[data-game-id], .tk-match[data-match]";
+/** A team's score on a card, in any kit (a tennis match can have a winner and no sets). Keep in step with calendarkit.css and tennis/tennis.css. */
+const SCORE = ".ck-slate-score, .fk-card-score, .tk-sets, .tk-result-won, .tk-tag-ended";
 /** How far a press may move and still be a click. */
 const CLICK_SLOP = 4;
 
-const keyOf = (card: Element) => `${card.matches(".fk-card") ? "football" : "nba"}:${card.getAttribute("data-game-id")}`;
+const keyOf = (card: Element) => card.matches(".tk-match") ? `tennis:${card.getAttribute("data-match")}` : `${card.matches(".fk-card") ? "football" : "nba"}:${card.getAttribute("data-game-id")}`;
 const propsOf = (editor: Editor, id: TLShapeId) => editor.getShape(id)?.props as Partial<ScoreProps> | undefined;
 
 /** Hide every score of the Slate, or show them all again: one undo step. */
@@ -83,13 +83,15 @@ const same = (a: Spot[], b: Spot[]) => a.length === b.length && a.every((s, i) =
  * none, so no button). Put inside the widget's box (`root`, the element that carries `data-scores`). Nothing is
  * watched and nothing is drawn while the scores are on show.
  */
-export function ScoreCovers({ show, root, hidden, shown }: { /** Shows one game's score again ("nba:<game id>") */ show: (key: string) => void; root: RefObject<HTMLElement | null>; hidden: boolean; shown: readonly string[] }) {
+export function ScoreCovers({ show, mark, root, hidden, shown }: { /** Shows one game's score again ("nba:<game id>") */ show: (key: string) => void; /** Marks what else gives a result away, each time the cards change */ mark?: (root: HTMLElement) => void; root: RefObject<HTMLElement | null>; hidden: boolean; shown: readonly string[] }) {
   const [spots, setSpots] = useState<Spot[]>([]);
   const shownKey = shown.join("|");
   // `root` is set only after this component's first layout effects: they run once more with it, still before anything
   // is on screen (a plain effect could show a hidden result for a moment)
   const [attached, setAttached] = useState(false);
   useLayoutEffect(() => setAttached(true), []);
+  const markRef = useRef(mark);
+  markRef.current = mark;
   useLayoutEffect(() => {
     const el = root.current;
     if (!el || !hidden) {
@@ -103,6 +105,7 @@ export function ScoreCovers({ show, root, hidden, shown }: { /** Shows one game'
       const box = el.getBoundingClientRect();
       const k = box.width ? el.offsetWidth / box.width : 1;
       const next: Spot[] = [];
+      markRef.current?.(el);
       for (const card of el.querySelectorAll(CARD)) {
         const key = keyOf(card);
         if (open.has(key)) {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { manifestKey, usableManifest } from "./manifest";
+import { kitFiles, manifestKey, usableManifest } from "./manifest";
 
 const good = { api: 1, version: "1.76.0", js: "/calendar/slatekit/slatekit-Bsqj7KOP.js", css: "/calendar/slatekit/style-CRZ3Bvzc.css" };
 
@@ -33,6 +33,21 @@ describe("GT-5: the Slate kit manifest", () => {
     expect(usableManifest(bets, "bets", 2)).toBeNull();
     expect(usableManifest(bets, "calendar", 1)).toBeNull();
     for (const js of ["https://evil.example/bets/x.js", "/bets/../calendar/x.js", "/betsx/x.js"]) expect(usableManifest({ ...bets, js }, "bets", 1), js).toBeNull();
+  });
+  it("GT-156: TennisKit's kit comes from http://localhost:4270/slatekit/ on this PC, and from nowhere else", () => {
+    const tennis = { api: 1, version: "0.20.1", js: "/slatekit/slatekit-f9f5a87e2c.js", css: "/slatekit/slatekit-285148736d.css" };
+    const m = usableManifest(tennis, "slatekit", 1)!;
+    expect(kitFiles(m, "slatekit")).toEqual(["http://localhost:4270/slatekit/slatekit-f9f5a87e2c.js", "http://localhost:4270/slatekit/slatekit-285148736d.css"]);
+    for (const js of ["http://localhost:4271/slatekit/x.js", "http://127.0.0.1:4270/slatekit/x.js", "https://evil.example/slatekit/x.js", "//evil.example/slatekit/x.js", "@evil.example/slatekit/x.js", ":80/slatekit/x.js", "/slatekit/../notebook.json", "/slatekitx/x.js", "/rotakit/x.js", "/x.js"]) {
+      expect(usableManifest({ ...tennis, js }, "slatekit", 1), js).toBeNull();
+      expect(usableManifest({ ...tennis, css: js }, "slatekit", 1), js).toBeNull();
+    }
+    expect(usableManifest({ ...tennis, api: 2 }, "slatekit", 1)).toBeNull();
+    // and no other kit gets that address
+    for (const base of ["calendar", "football", "bets", "rotakit"] as const) {
+      expect(usableManifest(tennis, base, 1), base).toBeNull();
+      expect(kitFiles({ ...tennis, js: `/${base}/x.js`, css: null }, base)[0]).not.toContain("localhost");
+    }
   });
   it("junk: not used", () => {
     for (const m of [null, undefined, "x", 1, [], {}]) expect(usableManifest(m)).toBeNull();

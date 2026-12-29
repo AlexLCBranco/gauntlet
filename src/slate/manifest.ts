@@ -11,8 +11,11 @@ export interface Manifest {
   css: string | null;
 }
 
-/** A kit's folder on this site: calendarkit's, footykit's (GT-14), or bettracker's (GT-27); Hoop Rotations' (GT-124) is on its own site. */
-export type KitBase = "calendar" | "football" | "bets" | "rotakit";
+/** A kit's folder: on this site calendarkit's, footykit's (GT-14) and bettracker's (GT-27); on their own (KIT_SITES) Hoop Rotations' (GT-124) and TennisKit's (GT-156). */
+export type KitBase = "calendar" | "football" | "bets" | "rotakit" | "slatekit";
+
+/** The one address each kit's files may come from ("" = this site). TennisKit runs on the owner's PC only. */
+export const KIT_SITES: Record<KitBase, string> = { calendar: "", football: "", bets: "", rotakit: "https://rotationkit.vercel.app", slatekit: "http://localhost:4270" };
 
 /** The kit's own files only: same site, under its folder (/calendar/ or /football/), no other host (code is run from here). */
 const ours = (u: unknown, base: KitBase): u is string => typeof u === "string" && u.startsWith(`/${base}/`) && /^\/[\w./-]+(\?[\w=&.-]*)?$/.test(u) && !u.includes("..");
@@ -28,3 +31,6 @@ export function usableManifest(m: unknown, base: KitBase = "calendar", wanted: n
 
 /** What identifies a kit: a different one means the widgets draw again. */
 export const manifestKey = (m: Manifest) => `${m.js} ${m.css ?? ""}`;
+
+/** The addresses of a usable manifest's files: its code, then its stylesheet if it has one. */
+export const kitFiles = (m: Manifest, base: KitBase): string[] => [m.js, ...(m.css ? [m.css] : [])].map((f) => KIT_SITES[base] + f);
