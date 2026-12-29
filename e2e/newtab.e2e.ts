@@ -55,9 +55,9 @@ for (const kind of ["nba", "nba+football"] as const)
     expect(await page.evaluate(() => (window as any).editor.getSelectedShapeIds())).toEqual([]);
   });
 
-test("the menu's Saved boards opens its tab where window.open is refused", async ({ page }) => {
+test("the menu's Library opens its tab where window.open is refused", async ({ page }) => {
   await page.getByTestId("main-menu.button").click();
   const tab = page.context().waitForEvent("page", { timeout: 5_000 });
-  await page.getByTestId("main-menu.saved-boards").click();
+  await page.getByTestId("main-menu.library").click();
   await (await tab).waitForURL(/\/library\//);
 });

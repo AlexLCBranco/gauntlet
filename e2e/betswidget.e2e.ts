@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 
 import { answer, betsShapes, cardsOf, openBoard, place, shapeOf, standIn, titles, widget } from "./betsStandIn";
-import { copyKey, whiteboardSaved } from "./helpers";
+import { copyKey, openFilesMenu, whiteboardSaved } from "./helpers";
 import { expect, test, type Page } from "./test";
 
 /**
@@ -353,7 +353,7 @@ test("it is a whiteboard item like the others: copy and paste, delete, undo, the
 
 /** Main menu → Save board to file: the file, read back. */
 async function saveToFile(page: Page) {
-  await page.getByTestId("main-menu.button").click();
+  await openFilesMenu(page);
   const download = page.waitForEvent("download");
   await page.getByTestId("main-menu.save-board-file").click();
   const d = await download;
@@ -363,7 +363,7 @@ async function saveToFile(page: Page) {
 /** Main menu → Open board file…: on its new page. */
 async function openFile(page: Page, path: string) {
   const before = await page.evaluate(() => (window as any).editor.getPages().length);
-  await page.getByTestId("main-menu.button").click();
+  await openFilesMenu(page);
   const chooser = page.waitForEvent("filechooser");
   await page.getByTestId("main-menu.open-board-file").click();
   await (await chooser).setFiles(path);

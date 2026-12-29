@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { expect, test } from "./test";
 
 import { checkBothModes, checkImported, imported, openWhiteboard, type ExcElement } from "./excalidrawChecks";
+import { openFilesMenu } from "./helpers";
 
 /**
  * The owner's own Excalidraw drawing, imported (Excalidraw parity item 2).
@@ -23,7 +24,7 @@ test.use({ viewport: { width: 1920, height: 1080 } });
 test("the owner's Excalidraw drawing imports with every element's place, size, colours, font and size, text inside its box, and every picture", async ({ page }) => {
   const drawing = JSON.parse(readFileSync(FILE, "utf-8")) as { elements: ExcElement[] };
   await openWhiteboard(page);
-  await page.getByTestId("main-menu.button").click();
+  await openFilesMenu(page);
   const chooser = page.waitForEvent("filechooser");
   await page.getByRole("menuitem", { name: "Import Excalidraw file…" }).click();
   await (await chooser).setFiles(FILE);
@@ -36,7 +37,7 @@ test("the owner's Excalidraw drawing imports with every element's place, size, c
 test("the owner's drawing in dark mode looks as in Excalidraw's dark mode: white boxes dark, blue text blue, pictures untouched; light mode shows the stored colours", async ({ page }) => {
   const drawing = JSON.parse(readFileSync(FILE, "utf-8")) as { elements: ExcElement[] };
   await openWhiteboard(page);
-  await page.getByTestId("main-menu.button").click();
+  await openFilesMenu(page);
   const chooser = page.waitForEvent("filechooser");
   await page.getByRole("menuitem", { name: "Import Excalidraw file…" }).click();
   await (await chooser).setFiles(FILE);

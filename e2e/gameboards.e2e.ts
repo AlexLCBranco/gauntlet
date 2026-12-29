@@ -205,5 +205,5 @@ test("GT-60: the 7-page rule moves nothing out of a game board, and its menu has
   expect((await pages(page)).length).toBe(11);
   await page.getByTestId("main-menu.button").click();
   await expect(page.getByTestId("main-menu.move-page")).toHaveCount(0);
-  await expect(page.getByTestId("main-menu.saved-boards")).toBeVisible();
+  await expect(page.getByTestId("main-menu.library")).toBeVisible();
 });

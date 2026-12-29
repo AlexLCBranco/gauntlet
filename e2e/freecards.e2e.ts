@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 
 import { expect, test, type Page } from "./test";
 
-import { box, openBoardList, seedBoard, whiteboardSaved } from "./helpers";
+import { box, openBoardList, openFilesMenu, seedBoard, whiteboardSaved } from "./helpers";
 
 /**
  * GT-6 step 2: cards leave their list. A card dropped on the empty page is
@@ -365,14 +365,14 @@ test("a board file keeps a card on the page, and an exported picture shows it", 
   // Main menu → Save board to file, then Open board file…: a new page with the card.
   await page.keyboard.press("Escape");
   await page.evaluate(() => void (window as any).editor.selectNone());
-  await page.getByTestId("main-menu.button").click();
+  await openFilesMenu(page);
   const download = page.waitForEvent("download");
   await page.getByTestId("main-menu.save-board-file").click();
   const path = (await (await download).path())!;
   const json = await readFile(path, "utf8");
   expect(json).toContain("boardkit-free-card");
   const pages = await page.evaluate(() => (window as any).editor.getPages().length);
-  await page.getByTestId("main-menu.button").click();
+  await openFilesMenu(page);
   const chooser = page.waitForEvent("filechooser");
   await page.getByTestId("main-menu.open-board-file").click();
   await (await chooser).setFiles(path);

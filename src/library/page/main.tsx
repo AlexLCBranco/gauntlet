@@ -88,7 +88,7 @@ function LibraryPage() {
   return (
     <main className="lib" data-testid="saved-boards">
       <header className="lib-head">
-        <h1>Saved boards</h1>
+        <h1>Library</h1>
         <a className="lib-back" href="/">
           ← Back to the whiteboard
         </a>

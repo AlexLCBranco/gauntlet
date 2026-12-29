@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from "./test";
 
-import { whiteboardSaved } from "./helpers";
+import { openFilesMenu, whiteboardSaved } from "./helpers";
 
 /**
  * The whiteboard (whiteboard phase 1: the floor), the home page `/`. Fresh,
@@ -869,7 +869,7 @@ test("zoom buttons and Ctrl+/Ctrl- go in steps of 10% up to 800%; at 100% on a w
 test("main menu Backups opens /backup/ in a new tab; the whiteboard stays", async ({ page, context }) => {
   await open(page);
   const url = page.url();
-  await page.getByTestId("main-menu.button").click();
+  await openFilesMenu(page);
   const [tab] = await Promise.all([context.waitForEvent("page"), page.getByRole("menuitem", { name: "Backups" }).click()]);
   await tab.waitForLoadState();
   expect(new URL(tab.url()).pathname).toBe("/backup/");

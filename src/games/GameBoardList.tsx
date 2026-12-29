@@ -158,7 +158,7 @@ export function GameBoardList({ empty = true, saved }: { empty?: boolean; saved?
       ))}
       {!saved && ladders.over.length > 0 && (
         <p className="gs-list-empty" data-testid="ladder-boards-over">
-          Boards of finished ladders are in Saved boards.
+          Boards of finished ladders are in the Library.
         </p>
       )}
     </div>

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 
 import { expect, test, type Page } from "./test";
 
-import { whiteboardSaved } from "./helpers";
+import { openFilesMenu, whiteboardSaved } from "./helpers";
 import { checkBothModes, checkImported, imported, openWhiteboard, type ExcElement } from "./excalidrawChecks";
 
 /**
@@ -62,7 +62,7 @@ test("pasting a copied Excalidraw drawing keeps every element's place, size, col
 
 test("imported colours follow Excalidraw's dark mode: dark mode draws them as Excalidraw's does, light mode as stored, pictures untouched, also after a reload", async ({ page }) => {
   await openWhiteboard(page);
-  await page.getByTestId("main-menu.button").click();
+  await openFilesMenu(page);
   const chooser = page.waitForEvent("filechooser");
   await page.getByRole("menuitem", { name: "Import Excalidraw file…" }).click();
   await (await chooser).setFiles(FIXTURE.pathname.replace(/^\/([A-Za-z]:)/, "$1"));
@@ -76,7 +76,7 @@ test("imported colours follow Excalidraw's dark mode: dark mode draws them as Ex
 
 test("a .excalidraw file opened from the main menu, or dropped on the whiteboard, is imported the same way", async ({ page }) => {
   await openWhiteboard(page);
-  await page.getByTestId("main-menu.button").click();
+  await openFilesMenu(page);
   const chooser = page.waitForEvent("filechooser");
   await page.getByRole("menuitem", { name: "Import Excalidraw file…" }).click();
   await (await chooser).setFiles(FIXTURE.pathname.replace(/^\/([A-Za-z]:)/, "$1"));

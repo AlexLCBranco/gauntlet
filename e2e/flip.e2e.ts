@@ -32,7 +32,7 @@ test.describe("GT-46 Saved boards flips day by day", () => {
     await savedDays(page, DAYS);
     await openNewest(page);
     await showing(page, "P20", "Fri 20 Nov 2026");
-    await expect(page).toHaveTitle("Fri 20 Nov 2026 — Saved boards");
+    await expect(page).toHaveTitle("Fri 20 Nov 2026 — Library");
     // The newest: no arrow to the right.
     await expect(page.getByTestId("flip-newer")).toHaveCount(0);
     await expect(page.getByTestId("flip-older")).toBeVisible();

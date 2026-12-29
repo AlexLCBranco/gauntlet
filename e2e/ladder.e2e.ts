@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 
 import { bet, realBets } from "./betsReal";
 import { answer, finishedLadder, ladder, openBoard, place as placeBets, standIn, widget as betsWidget } from "./betsStandIn";
-import { whiteboardSaved } from "./helpers";
+import { openFilesMenu, whiteboardSaved } from "./helpers";
 import { expect, test, type Page } from "./test";
 
 /**
@@ -253,13 +253,13 @@ test("a board file keeps the ladder as it was; Go live shows it as it is now", a
   await place(page, "l1");
   await expect(widgets(page).getByTestId("ladder-row")).toHaveCount(2);
   const download = page.waitForEvent("download");
-  await page.getByTestId("main-menu.button").click();
+  await openFilesMenu(page);
   await page.getByTestId("main-menu.save-board-file").click();
   const path = (await (await download).path())!;
   expect(JSON.parse(await readFile(path, "utf8")).bets["ladder-l1"].ladder.rows).toHaveLength(2);
 
   s.ladders.l1 = ladder("l1", "To 20k", 5);
-  await page.getByTestId("main-menu.button").click();
+  await openFilesMenu(page);
   const chooser = page.waitForEvent("filechooser");
   await page.getByTestId("main-menu.open-board-file").click();
   await (await chooser).setFiles(path);

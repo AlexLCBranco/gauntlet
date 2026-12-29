@@ -99,6 +99,13 @@ export async function showCalendarNotes(ck: Page) {
   await expect(b).toHaveAttribute("aria-pressed", "false");
 }
 
+/** GT-150: opens main menu → "Files" (the board as a file, imports, backups, export). */
+export async function openFilesMenu(page: Page) {
+  await page.getByTestId("main-menu.button").click();
+  await page.getByTestId("main-menu-sub.files-button").click();
+  await expect(page.getByTestId("main-menu.save-board-file")).toBeVisible();
+}
+
 /** The list of Boardkit's boards: main menu → "Add existing board…" (the
     toolbar's Board button makes a new one). */
 export async function openBoardList(page: Page) {

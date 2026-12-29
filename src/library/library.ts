@@ -392,7 +392,7 @@ export function keepLibrary(editor: Editor, docDb: string): () => void {
       names.push(page.name);
       await idle();
     }
-    if (names.length) tellPageNote(names.length === 1 ? `"${names[0]}" moved to Saved boards.` : `${names.length} pages moved to Saved boards.`);
+    if (names.length) tellPageNote(names.length === 1 ? `"${names[0]}" moved to the Library.` : `${names.length} pages moved to the Library.`);
   }
 
   /**
@@ -422,7 +422,7 @@ export function keepLibrary(editor: Editor, docDb: string): () => void {
     // As it was: its own meta (never "made today" when it comes back, pageDayLive.ts keepMadeDays).
     const records = [{ ...pageRecord, meta: { made: null, ...pageRecord.meta } }, ...g.shapes, ...g.bindings] as TLRecord[];
     takeOut(pageId);
-    tellPageNote(`"${page.name}" moved to Saved boards.`, {
+    tellPageNote(`"${page.name}" moved to the Library.`, {
       label: "Undo",
       run: () => {
         if (editor.getPage(pageId)) return;

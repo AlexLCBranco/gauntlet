@@ -150,6 +150,7 @@ test("removed tools appear nowhere: not on the bar, the ⋮ menu, the main menu 
   await page.getByTestId("main-menu.button").click();
   await nowhere("the main menu");
   // Image and web embed come in only through the ⋮ menu.
+  await page.getByTestId("main-menu-sub.files-button").click();
   await expect(page.getByRole("menuitem", { name: "Backups" })).toBeVisible();
   for (const name of [/Insert embed/, /Upload media/, /Insert image/, /Web embed/]) await expect(page.getByRole("menuitem", { name }), String(name)).toHaveCount(0);
   await expect(page.locator('[data-testid="main-menu.insert-embed"], [data-testid="main-menu.insert-media"]')).toHaveCount(0);
@@ -741,7 +742,7 @@ for (const size of [
     expect(menu.right).toBeLessThan(bar.left);
     // It still opens the menu.
     await page.getByTestId("main-menu.button").click();
-    await expect(page.getByTestId("main-menu.save-board-file")).toBeVisible();
+    await expect(page.getByTestId("main-menu.library")).toBeVisible();
   });
 }
 

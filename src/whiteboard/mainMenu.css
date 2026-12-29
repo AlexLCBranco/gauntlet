@@ -1,0 +1,13 @@
+/* GT-150: the Library is the main menu's main line: bold, in the accent colour, with its icon. */
+.tlui-menu [data-testid="main-menu.library"] {
+  color: #a8a5ff;
+  font-weight: 700;
+}
+.tl-theme__light .tlui-menu [data-testid="main-menu.library"] { color: #5b57d1; }
+.tlui-menu [data-testid="main-menu.library"]::after {
+  background-color: rgb(168 165 255 / 0.16);
+  opacity: 1;
+}
+.tlui-menu [data-testid="main-menu.library"][data-highlighted]::after,
+.tlui-menu [data-testid="main-menu.library"]:hover::after { background-color: rgb(168 165 255 / 0.28); }
+.tlui-menu [data-testid="main-menu.library"] .tlui-button__label { font-weight: inherit; }

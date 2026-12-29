@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 
 import { expect, test, type BrowserContext, type Page } from "./test";
 
-import { box, seedBoard, seedMap } from "./helpers";
+import { box, openFilesMenu, seedBoard, seedMap } from "./helpers";
 
 /**
  * GT-10: "Save board to file" keeps the current page with a frozen copy of
@@ -73,7 +73,7 @@ async function dayBoard(page: Page, context: BrowserContext) {
 
 /** Main menu → Save board to file: the file, read back. */
 async function saveToFile(page: Page) {
-  await page.getByTestId("main-menu.button").click();
+  await openFilesMenu(page);
   const download = page.waitForEvent("download");
   await page.getByTestId("main-menu.save-board-file").click();
   const d = await download;
@@ -84,7 +84,7 @@ async function saveToFile(page: Page) {
 /** Main menu → Open board file…: the new page. */
 async function openFile(page: Page, path: string) {
   const before = await page.evaluate(() => (window as any).editor.getPages().length);
-  await page.getByTestId("main-menu.button").click();
+  await openFilesMenu(page);
   const chooser = page.waitForEvent("filechooser");
   await page.getByTestId("main-menu.open-board-file").click();
   await (await chooser).setFiles(path);
@@ -226,7 +226,7 @@ test("a frozen Slate goes live too (one undo step), and a file that isn't a boar
 
   // not a board file: nothing is added, and the reason is shown
   const pages = await page.evaluate(() => (window as any).editor.getPages().length);
-  await page.getByTestId("main-menu.button").click();
+  await openFilesMenu(page);
   const chooser = page.waitForEvent("filechooser");
   await page.getByTestId("main-menu.open-board-file").click();
   await (await chooser).setFiles({ name: "notes.json", mimeType: "application/json", buffer: Buffer.from('{"hello":1}') });

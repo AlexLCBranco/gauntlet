@@ -155,7 +155,7 @@ export default function SavedBoards({ boards, file, go, all, reload, unreadable,
   const copy = shown?.copy ?? null;
   const title = dayTitle(boards, at);
   useEffect(() => {
-    document.title = `${shortDay(listedDay(boards[at]!))} — Saved boards`;
+    document.title = `${shortDay(listedDay(boards[at]!))} — Library`;
   }, [boards, at]);
 
   const [editor, setEditor] = useState<Editor | null>(null);

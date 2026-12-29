@@ -24,7 +24,7 @@ export const todayIso = () => listedDay({ day: null, savedAt: new Date().toISOSt
  */
 export function PickBoard({ boards, month, setMonth, open, seen }: { boards: readonly ListedBoard[]; month: string; setMonth: (month: string) => void; open: (file: string) => void; seen: string | null }) {
   useEffect(() => {
-    document.title = "Saved boards — Gauntlet";
+    document.title = "Library — Gauntlet";
   }, []);
   const today = todayIso();
   const over = useLadderBoards().over;

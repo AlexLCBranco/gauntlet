@@ -1,6 +1,6 @@
 import { expect, test, type BrowserContext, type Page } from "./test";
 
-import { seedBoard } from "./helpers";
+import { openFilesMenu, seedBoard } from "./helpers";
 
 /**
  * Automatic backups (src/backup/auto.ts): kept in this browser by
@@ -183,7 +183,7 @@ test("the home page is the whiteboard and keeps backups by itself; the old /whit
   expect((await kept(page)).map((b) => b.json)).toContain(earlier.json);
 
   // Main menu → Backups → the backup page in a new tab, both backups listed.
-  await page.getByTestId("main-menu.button").click();
+  await openFilesMenu(page);
   const [tab] = await Promise.all([context.waitForEvent("page"), page.getByRole("menuitem", { name: "Backups" }).click()]);
   await expect(tab).toHaveURL(/\/backup\/$/);
   await expect(tab.getByRole("list", { name: "Automatic backups" }).getByRole("listitem")).toHaveCount(2);

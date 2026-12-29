@@ -89,7 +89,7 @@ test.describe("GT-51 the whiteboard keeps 7 pages", () => {
     expect(await page.evaluate(() => localStorage.getItem("gauntlet:library:keep"))).toBe("7");
     const names = await pageNames(page);
     expect(names).toEqual(["Page 4", "Page 5", "Page 6", "Page 7", "Page 8", "Page 9", "Page 10"]);
-    await expect(page.getByTestId("day-link-note")).toHaveText(/^3 pages moved to Saved boards\./);
+    await expect(page.getByTestId("day-link-note")).toHaveText(/^3 pages moved to the Library\./);
     // All three copies were checked before they left.
     const note = await page.evaluate(() => JSON.parse(localStorage.getItem("gauntlet:library")!));
     for (const id of ids.slice(0, 3)) expect(note.pages[id].checked).toBe(true);
@@ -152,7 +152,7 @@ test.describe("GT-51 the whiteboard keeps 7 pages", () => {
     await page.getByTestId("main-menu.button").click();
     await page.getByTestId("main-menu.move-page").click();
     await expect.poll(() => pageNames(page), { timeout: 30_000 }).toEqual(["Page 1", "Page 3"]);
-    await expect(page.getByTestId("day-link-note")).toContainText('"Page 2" moved to Saved boards.');
+    await expect(page.getByTestId("day-link-note")).toContainText('"Page 2" moved to the Library.');
     expect(await page.evaluate((id) => JSON.parse(localStorage.getItem("gauntlet:library")!).pages[id].checked, target)).toBe(true);
 
     await page.getByTestId("day-link-note-action").click();
@@ -194,7 +194,7 @@ test.describe("GT-51 the whiteboard keeps 7 pages", () => {
       return out.slice(1);
     });
     expect(await pageNames(page)).toHaveLength(7);
-    await expect(page.getByTestId("day-link-note")).toHaveText(/^21 pages moved to Saved boards\./);
+    await expect(page.getByTestId("day-link-note")).toHaveText(/^21 pages moved to the Library\./);
     const sorted = [...gaps].sort((a, b) => a - b);
     const p95 = sorted[Math.floor(sorted.length * 0.95)] ?? 0;
     // A frame every 16 ms; drawing feels stuck past ~100 ms.
@@ -269,6 +269,6 @@ test.describe("GT-51 the whiteboard keeps 7 pages", () => {
       editor.setCurrentPage(editor.getPages()[0].id);
     });
     await page.getByTestId("main-menu.button").click();
-    await expect(page.getByTestId("main-menu.keep-page")).toContainText("Let this page move to Saved boards");
+    await expect(page.getByTestId("main-menu.keep-page")).toContainText("Let this page move to Library");
   });
 });

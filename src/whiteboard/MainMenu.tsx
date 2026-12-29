@@ -1,8 +1,12 @@
 import {
+  AccessibilityMenu,
+  ColorSchemeMenu,
   DefaultMainMenu,
   EditSubmenu,
   ExportFileContentSubMenu,
-  PreferencesGroup,
+  InputModeMenu,
+  KeyboardShortcutsMenuItem,
+  LanguageMenu,
   TldrawUiButton,
   TldrawUiButtonLabel,
   TldrawUiDialogBody,
@@ -12,6 +16,16 @@ import {
   TldrawUiDialogTitle,
   TldrawUiMenuGroup,
   TldrawUiMenuItem,
+  TldrawUiMenuSubmenu,
+  ToggleDebugModeItem,
+  ToggleDynamicSizeModeItem,
+  ToggleEdgeScrollingItem,
+  ToggleFocusModeItem,
+  ToggleGridItem,
+  TogglePasteAtCursorItem,
+  ToggleSnapModeItem,
+  ToggleToolLockItem,
+  ToggleWrapModeItem,
   useDialogs,
   useEditor,
   useValue,
@@ -20,6 +34,8 @@ import {
 } from "tldraw";
 
 import { lazy, Suspense } from "react";
+
+import "./mainMenu.css";
 
 import { openBoardPicker } from "../boards/AddBoard";
 import { openMapPicker } from "../maps/AddMap";
@@ -117,19 +133,46 @@ function ClearPageDialog({ onClose }: { onClose: () => void }) {
   );
 }
 
-/** tldraw's main menu (top left), plus "Clear page" like Excalidraw's
-    "Reset the canvas", which asks first, and adding an existing board or
-    map (the toolbar's Board and Map buttons make new ones). */
+/**
+ * The main menu (top left). GT-150 (owner: "theres a lot of trash here"): the Library first and highlighted, then
+ * the boards of games and ladders, this page, adding an existing board or map (the toolbar's Board and Map buttons
+ * make new ones), "Files" with what is rarely used, and tldraw's own lines.
+ */
 export function MainMenu() {
   const { addDialog } = useDialogs();
-  const editor = useEditor();
   return (
     <DefaultMainMenu>
-      <TldrawUiMenuGroup id="gauntlet-add">
-        <TldrawUiMenuItem id="add-existing-board" label={"Add existing board…" as never} icon="plus" onSelect={openBoardPicker} />
-        <TldrawUiMenuItem id="add-existing-map" label={"Add existing map…" as never} icon="plus" onSelect={openMapPicker} />
+      <TldrawUiMenuGroup id="gauntlet-library">
+        <TldrawUiMenuItem
+          id="library"
+          label={"Library" as never}
+          iconLeft="external-link"
+          onSelect={() => {
+            // GT-32: every page saved on its own, to look at (a new tab: the whiteboard stays open).
+            window.open("/library/", "_blank", "noopener");
+          }}
+        />
+      </TldrawUiMenuGroup>
+      <TldrawUiMenuGroup id="gauntlet-boards">
+        <TldrawUiMenuItem
+          id="game-boards"
+          label={"Game and ladder boards" as never}
+          icon="external-link"
+          onSelect={() => {
+            addDialog({
+              component: () => (
+                <Suspense fallback={null}>
+                  <GameBoardsDialog />
+                </Suspense>
+              ),
+            });
+          }}
+        />
       </TldrawUiMenuGroup>
       <TldrawUiMenuGroup id="gauntlet-page">
+        {/* GT-60, GT-137: a game's or a ladder's board: its pages never move to the Library */}
+        {!OWN_BOARD && <KeepPageItem />}
+        {!OWN_BOARD && <MovePageItem />}
         <TldrawUiMenuItem
           id="clear-page"
           label={"Clear page" as never}
@@ -138,6 +181,32 @@ export function MainMenu() {
             addDialog({ component: ClearPageDialog });
           }}
         />
+      </TldrawUiMenuGroup>
+      <TldrawUiMenuGroup id="gauntlet-add">
+        <TldrawUiMenuItem id="add-existing-board" label={"Add existing board…" as never} icon="plus" onSelect={openBoardPicker} />
+        <TldrawUiMenuItem id="add-existing-map" label={"Add existing map…" as never} icon="plus" onSelect={openMapPicker} />
+      </TldrawUiMenuGroup>
+      <TldrawUiMenuGroup id="gauntlet-files">
+        <FilesSubmenu />
+      </TldrawUiMenuGroup>
+      {/* tldraw's own menu without "Insert embed…" and "Upload media…":
+          the toolbar's ⋮ menu is the only way in (owner, 2026-10-22). */}
+      <TldrawUiMenuGroup id="basic">
+        <EditSubmenu />
+        <ViewSubmenu />
+        <PreferencesSubmenu />
+        <KeyboardShortcutsMenuItem />
+      </TldrawUiMenuGroup>
+    </DefaultMainMenu>
+  );
+}
+
+/** GT-150: "Files ›": the board as a file, files brought in, the backups and tldraw's export. */
+function FilesSubmenu() {
+  const editor = useEditor();
+  return (
+    <TldrawUiMenuSubmenu id="files" label={"Files" as never} size="small">
+      <TldrawUiMenuGroup id="files-items">
         <TldrawUiMenuItem
           id="save-board-file"
           label={"Save board to file" as never}
@@ -156,32 +225,6 @@ export function MainMenu() {
           icon="file"
           onSelect={() => pickExcalidrawFile(editor)}
         />
-        {/* GT-60, GT-137: a game's or a ladder's board: its pages never move to Saved boards */}
-        {!OWN_BOARD && <KeepPageItem />}
-        {!OWN_BOARD && <MovePageItem />}
-        <TldrawUiMenuItem
-          id="game-boards"
-          label={"Game and ladder boards" as never}
-          icon="external-link"
-          onSelect={() => {
-            addDialog({
-              component: () => (
-                <Suspense fallback={null}>
-                  <GameBoardsDialog />
-                </Suspense>
-              ),
-            });
-          }}
-        />
-        <TldrawUiMenuItem
-          id="saved-boards"
-          label={"Saved boards" as never}
-          icon="external-link"
-          onSelect={() => {
-            // GT-32: every page saved on its own, to look at (a new tab: the whiteboard stays open).
-            window.open("/library/", "_blank", "noopener");
-          }}
-        />
         <TldrawUiMenuItem
           id="backup"
           label={"Backups" as never}
@@ -191,22 +234,40 @@ export function MainMenu() {
             window.open("/backup/", "_blank", "noopener");
           }}
         />
-      </TldrawUiMenuGroup>
-      {/* tldraw's own menu without "Insert embed…" and "Upload media…":
-          the toolbar's ⋮ menu is the only way in (owner, 2026-10-22). */}
-      <TldrawUiMenuGroup id="basic">
-        <EditSubmenu />
-        <ViewSubmenu />
         <ExportFileContentSubMenu />
       </TldrawUiMenuGroup>
-      <PreferencesGroup />
-    </DefaultMainMenu>
+    </TldrawUiMenuSubmenu>
+  );
+}
+
+/** tldraw's own Preferences (its PreferencesGroup, 5.5.2) with the language inside it (GT-150). */
+function PreferencesSubmenu() {
+  return (
+    <TldrawUiMenuSubmenu id="preferences" label="menu.preferences">
+      <TldrawUiMenuGroup id="preferences-actions">
+        <ToggleSnapModeItem />
+        <ToggleToolLockItem />
+        <ToggleGridItem />
+        <ToggleWrapModeItem />
+        <ToggleFocusModeItem />
+        <ToggleEdgeScrollingItem />
+        <ToggleDynamicSizeModeItem />
+        <TogglePasteAtCursorItem />
+        <ToggleDebugModeItem />
+      </TldrawUiMenuGroup>
+      <TldrawUiMenuGroup id="user-interface-submenus">
+        <AccessibilityMenu />
+        <InputModeMenu />
+        <ColorSchemeMenu />
+        <LanguageMenu />
+      </TldrawUiMenuGroup>
+    </TldrawUiMenuSubmenu>
   );
 }
 
 /**
  * GT-32 step 5: the whiteboard keeps its newest pages (7 since GT-51, a setting on the
- * Saved boards page); older ones move to Saved boards on their own. A page
+ * Library page); older ones move to the Library on their own. A page
  * kept with this item never moves (its meta `keep`, saved with the page).
  */
 function KeepPageItem() {
@@ -216,7 +277,7 @@ function KeepPageItem() {
   return (
     <TldrawUiMenuItem
       id="keep-page"
-      label={(kept ? "Let this page move to Saved boards" : "Keep this page in the whiteboard") as never}
+      label={(kept ? "Let this page move to Library" : "Keep this page in the whiteboard") as never}
       icon={kept ? "unlock" : "lock"}
       onSelect={() => {
         editor.markHistoryStoppingPoint("keep page");
@@ -227,7 +288,7 @@ function KeepPageItem() {
 }
 
 /**
- * GT-51: "Move to Saved boards": the page shown leaves the whiteboard now
+ * GT-51: "Move to Library": the page shown leaves the whiteboard now
  * (saved and checked first when it needs it), with Undo (src/library/library.ts).
  */
 function MovePageItem() {
@@ -235,7 +296,7 @@ function MovePageItem() {
   return (
     <TldrawUiMenuItem
       id="move-page"
-      label={"Move to Saved boards" as never}
+      label={"Move to Library" as never}
       icon="external-link"
       onSelect={() => void window.dispatchEvent(new CustomEvent(MOVE_PAGE_EVENT, { detail: editor.getCurrentPageId() }))}
     />

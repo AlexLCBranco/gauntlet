@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-29
+- GT-150 — Main menu: "Library" first, the rest tidied
+  In the ☰ menu "Saved boards" is now "Library", first and highlighted, and saving, opening and importing files, the backups and Export are inside one line, "Files".
 - GT-149 — Rosters widget never changes size by itself
   A player becoming Questionable or Out, or a site that does not answer, no longer moves any edge of the widget: the place for "Questionable" is always kept free, so the words in it are a little smaller than before.
 - GT-148 — Stats window: "Which numbers?" follows what you picked
