@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { questionWords, statmuseUrl, type StatsQuestion } from "./espn";
 import { getStats, getTeamOf } from "./getGames";
 import { statsMigrations } from "./StatsShape";
-import { athleteUrl, readBox, readSchedule, rosterUrl, scheduleUrl, seasonName, summaryUrl } from "./teamStats";
+import { athleteUrl, labelsFor, nameOf, readBox, readSchedule, rosterUrl, scheduleUrl, seasonName, summaryUrl, switchStats, teamAverage, withScore } from "./teamStats";
 import SAVED from "./fixtures/wizards.json";
 
 // Saved ESPN answers (trimmed), the Wizards on 2026-12-22. Anthony Davis (6583) had missed 4 of their 29 games; the
@@ -87,6 +87,48 @@ describe("getStats", () => {
       if (url.endsWith("event=401910135")) delete json.boxscore;
     });
     await expect(getStats(q({}), fetchFn)).rejects.toThrow("box score");
+  });
+});
+
+describe("which numbers (GT-148)", () => {
+  it("a team's games offer the result, the points and the team's totals; the others a player's numbers", () => {
+    expect(labelsFor("games")).toEqual(["Result", "PTS", "OPP", "DIFF", "REB", "AST", "STL", "BLK", "TO", "FG", "FG%", "3PT", "3P%", "FT", "FT%", "PF"]);
+    for (const kind of ["player", "players"] as const) expect(labelsFor(kind)).toEqual(["MIN", "PTS", "REB", "AST", "STL", "BLK", "TO", "FG", "FG%", "3PT", "3P%", "FT", "FT%", "PF"]);
+    for (const kind of ["games", "player", "players"] as const) for (const l of labelsFor(kind)) expect(nameOf(kind, l)).not.toBe("");
+    expect([nameOf("games", "PTS"), nameOf("player", "PTS")]).toEqual(["points for", "points"]);
+  });
+  it("ESPN gives every number offered for a team, in every game", async () => {
+    const { games } = await getStats(q({}), espn().fetchFn);
+    for (const g of games) for (const l of labelsFor("games")) if (l !== "Result") expect(withScore(g).s[l], `${l} in ${g.id}`).toMatch(/\d/);
+  });
+  it("points for, against and the margin come from the score; the average margin has its sign", async () => {
+    const games = (await getStats(q({}), espn().fetchFn)).games.map(withScore);
+    expect(games.map((g) => [g.s.PTS, g.s.OPP, g.s.DIFF])).toEqual([
+      ["108", "105", "+3"],
+      ["91", "116", "-25"],
+      ["75", "114", "-39"],
+      ["132", "139", "-7"],
+    ]);
+    expect(teamAverage(games, ["PTS", "OPP", "DIFF"])).toEqual({ PTS: "101.5", OPP: "118.5", DIFF: "-17.0" });
+    expect(teamAverage(games.slice(0, 1), ["DIFF"])).toEqual({ DIFF: "+3.0" });
+    expect(teamAverage([], ["DIFF"])).toEqual({ DIFF: "" });
+  });
+  it("a switch keeps the ticks both sides have and drops the others; a team's games start with the result", () => {
+    expect(switchStats(["MIN", "PTS", "REB"], "games")).toEqual(["Result", "PTS", "REB"]);
+    expect(switchStats(["Result", "PTS", "OPP", "DIFF", "FG%"], "player")).toEqual(["PTS", "FG%"]);
+    expect(switchStats(["Result", "OPP"], "players")).toEqual([]);
+    expect(switchStats(["MIN", "PTS"], "players")).toEqual(["MIN", "PTS"]);
+  });
+  it("a card of a team's games made before this keeps its result column; other cards are left alone", () => {
+    const step = (statsMigrations.sequence as unknown as { up: (p: Record<string, unknown>) => void; down: (p: Record<string, unknown>) => void }[])[1]!;
+    const p: Record<string, unknown> = { kind: "games", stats: ["AST", "PTS"] };
+    step.up(p);
+    expect(p.stats).toEqual(["Result", "AST", "PTS"]);
+    step.down(p);
+    expect(p.stats).toEqual(["AST", "PTS"]);
+    const his: Record<string, unknown> = { kind: "player", stats: ["PTS"] };
+    step.up(his);
+    expect(his.stats).toEqual(["PTS"]);
   });
 });
 

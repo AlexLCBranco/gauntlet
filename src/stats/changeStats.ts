@@ -37,12 +37,14 @@ export function fieldsOf(q: StatsQuestion): StatsFields {
   };
 }
 
-/** The numbers ticked, in the picker's order; a card with an order of its own keeps it, new ones at its end. */
-export function orderStats(picked: readonly string[], card: readonly string[] = []): string[] {
-  const usual = STAT_LABELS.filter((l) => picked.includes(l));
-  const own = STAT_LABELS.filter((l) => card.includes(l));
-  if (own.every((l, i) => l === card[i])) return usual;
-  const kept = card.filter((l) => picked.includes(l));
+/** The numbers ticked, in the picker's order (`labels`: all it offers); a card with an order of its own keeps it, new
+    ones at its end. */
+export function orderStats(picked: readonly string[], card: readonly string[] = [], labels: readonly string[] = STAT_LABELS): string[] {
+  const usual = labels.filter((l) => picked.includes(l));
+  const had = card.filter((l) => labels.includes(l));
+  const own = labels.filter((l) => had.includes(l));
+  if (own.every((l, i) => l === had[i])) return usual;
+  const kept = had.filter((l) => picked.includes(l));
   return [...kept, ...usual.filter((l) => !kept.includes(l))];
 }
 

@@ -3,7 +3,7 @@ import { BaseBoxShapeUtil, HTMLContainer, T, createShapePropsMigrationIds, creat
 import { ExportStyles } from "../whiteboard/exportStyles";
 import { WidgetBoundary } from "../widgets/WidgetBoundary";
 import { STATS_KINDS, type OutPlayer, type StatGame, type StatsKind } from "./espn";
-import type { PlayerLine } from "./teamStats";
+import { RESULT, type PlayerLine } from "./teamStats";
 import { StatsWidget } from "./StatsWidget";
 
 export const STATS_TYPE = "player-stats";
@@ -28,7 +28,8 @@ declare module "tldraw" {
       opp: string;
       /** How many games: the last N; 0 = every game of the season. */
       last: number;
-      /** The numbers shown, by ESPN's label (MIN, PTS, …), in this order. */
+      /** The numbers shown, by ESPN's label (MIN, PTS, …; a team's games also "Result", OPP, DIFF: teamStats.ts), in
+          this order. */
       stats: string[];
       /** StatMuse's page for the question when the paste gave one; "" = made from the question. */
       statmuse: string;
@@ -58,8 +59,9 @@ const gameValidator = T.object({
   s: T.dict(T.string, T.string),
 });
 
-const versions = createShapePropsMigrationIds(STATS_TYPE, { Teams: 1 });
-/** Stats widgets already on a board (and in backups) are about one player, with nobody left out. */
+const versions = createShapePropsMigrationIds(STATS_TYPE, { Teams: 1, Result: 2 });
+/** Stats widgets already on a board (and in backups) are about one player, with nobody left out (1); a team's games
+    always had the result, before it could be picked (2). */
 export const statsMigrations = createShapePropsMigrationSequence({
   sequence: [
     {
@@ -69,6 +71,16 @@ export const statsMigrations = createShapePropsMigrationSequence({
       },
       down(props: Record<string, unknown>) {
         for (const k of ["kind", "team", "out", "lines", "season"]) delete props[k];
+      },
+    },
+    {
+      id: versions.Result,
+      up(props: Record<string, unknown>) {
+        const stats = props.stats as string[];
+        if (props.kind === "games" && !stats.includes(RESULT)) props.stats = [RESULT, ...stats];
+      },
+      down(props: Record<string, unknown>) {
+        props.stats = (props.stats as string[]).filter((l) => ![RESULT, "OPP", "DIFF"].includes(l));
       },
     },
   ],

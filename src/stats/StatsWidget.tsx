@@ -9,10 +9,10 @@ import { useLinkPress } from "../slate/linkPress";
 import { useInExport } from "../whiteboard/exportStyles";
 import { useRightClick, type MenuItem } from "../widgets/rightClick";
 import { besideSpot, changeStats, gamesKey, madeFrom } from "./changeStats";
-import { averageRow, boxScoreUrl, questionWords, STAT_NAMES, statmuseUrl, teamOf, type StatGame } from "./espn";
+import { averageRow, boxScoreUrl, questionWords, statmuseUrl, teamOf, type StatGame } from "./espn";
 import { getStats, MAX_SEASONS } from "./getGames";
 import { STATS_TYPE, type StatsShape } from "./StatsShape";
-import { playerUrl, seasonName, type PlayerLine } from "./teamStats";
+import { nameOf, playerUrl, RESULT, seasonName, teamAverage, withScore, type PlayerLine } from "./teamStats";
 import "./stats.css";
 
 // GT-35: the Stats widget's table. ESPN is asked only when the widget has no numbers yet (just made, or changed to
@@ -29,17 +29,21 @@ const asOfDay = (iso: string) => new Intl.DateTimeFormat("en-US", { month: "shor
 
 const CHANGE_TIP = "Pick other numbers, games or players for this card";
 
-/** The table's columns before the numbers. */
-const LEAD = 4;
+/** The table's columns before the numbers: the day, where, against whom (and the result). */
+const LEAD = 3;
 
 export function StatsWidget({ shape }: { shape: StatsShape }) {
   const editor = useEditor();
   const content = useRef<HTMLDivElement>(null);
   const inExport = useInExport();
   const readonly = useValue("readonly", () => editor.getIsReadonly(), [editor]);
-  const { kind, team, out, lines, season, espn, player, opp, last, games, asOf, scale } = shape.props;
+  const { kind, team, out, lines, season, espn, player, opp, last, asOf, scale } = shape.props;
+  // a team's games: the numbers its score gives too, and the result only when it was asked for (GT-148)
+  const games = kind === "games" ? shape.props.games.map(withScore) : shape.props.games;
+  const result = kind !== "games" || shape.props.stats.includes(RESULT);
   // a team's minutes are the same every game: no column
-  const stats = kind === "games" ? shape.props.stats.filter((l) => l !== "MIN") : shape.props.stats;
+  const stats = kind === "games" ? shape.props.stats.filter((l) => l !== "MIN" && l !== RESULT) : shape.props.stats;
+  const lead = result ? LEAD + 1 : LEAD;
   const [asking, setAsking] = useState(false);
   const [failed, setFailed] = useState(false);
   const links = useLinkPress("a.gst-link");
@@ -114,7 +118,7 @@ export function StatsWidget({ shape }: { shape: StatsShape }) {
   const count = `${games.length} ${games.length === 1 ? "game" : "games"}`;
   const question = questionWords({ kind, player, team, opp, last, out });
   const statmuse = shape.props.statmuse || statmuseUrl(question);
-  const avg = averageRow(games, stats);
+  const avg = kind === "games" ? teamAverage(games, stats) : averageRow(games, stats);
   const canChange = !readonly && !shape.isLocked;
   // GT-85: the same items on the table (the card's own menu) and on the title (over the whiteboard's)
   const menu = () => {
@@ -126,7 +130,7 @@ export function StatsWidget({ shape }: { shape: StatsShape }) {
   };
   useRightClick(shape.id, !inExport, { thing: (el) => (el.closest(".gst-table") ? { title: `${who}${kind === "players" ? " players" : ""}`, items: menu() } : null), widget: menu });
   const z = scale || 1;
-  const cols = `repeat(${LEAD + stats.length}, auto)`;
+  const cols = `repeat(${lead + stats.length}, auto)`;
   return (
     <div
       ref={content}
@@ -178,7 +182,7 @@ export function StatsWidget({ shape }: { shape: StatsShape }) {
             <span>Player</span>
             <span className="gst-num">Games</span>
             {stats.map((l) => (
-              <span key={l} className="gst-num" title={`${STAT_NAMES[l]}, average a game`}>
+              <span key={l} className="gst-num" title={`${nameOf(kind, l)}, average a game`}>
                 {l}
               </span>
             ))}
@@ -194,24 +198,26 @@ export function StatsWidget({ shape }: { shape: StatsShape }) {
             <span>Day</span>
             <span>Where</span>
             <span>Against</span>
-            <span>Result</span>
+            {result && <span>Result</span>}
             {stats.map((l) => (
-              <span key={l} className="gst-num" title={STAT_NAMES[l]}>
+              <span key={l} className="gst-num" title={nameOf(kind, l)}>
                 {l}
               </span>
             ))}
           </div>
           {games.map((g) => (
-            <GameRow key={g.id} g={g} stats={stats} />
+            <GameRow key={g.id} g={g} result={result} stats={stats} />
           ))}
-          <div className="gst-row gst-avg" data-testid="stats-average">
-            <span style={{ gridColumn: `span ${LEAD}` }}>Average of {count}</span>
-            {stats.map((l) => (
-              <span key={l} className="gst-num">
-                {avg[l]}
-              </span>
-            ))}
-          </div>
+          {stats.length > 0 && (
+            <div className="gst-row gst-avg" data-testid="stats-average">
+              <span style={{ gridColumn: `span ${lead}` }}>Average of {count}</span>
+              {stats.map((l) => (
+                <span key={l} className="gst-num">
+                  {avg[l]}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
       )}
       {view === "loading" && (
@@ -273,16 +279,18 @@ function PlayerRow({ p, stats }: { p: PlayerLine; stats: string[] }) {
   );
 }
 
-function GameRow({ g, stats }: { g: StatGame; stats: string[] }) {
+function GameRow({ g, result, stats }: { g: StatGame; result: boolean; stats: string[] }) {
   const won = g.result === "W";
   return (
     <a className="gst-row gst-game gst-link" href={boxScoreUrl(g.id)} target="_blank" rel="noopener" draggable={false} title="Open this game's box score on ESPN" data-testid="stats-game" data-game={g.id}>
       <span>{gameDay.format(new Date(g.date))}</span>
       <span>{g.home ? "Home" : "Away"}</span>
       <span title={g.oppName}>{g.opp}</span>
-      <span className={won ? "gst-won" : g.result === "L" ? "gst-lost" : undefined}>
-        {won ? "Won" : g.result === "L" ? "Lost" : g.result} {g.score}
-      </span>
+      {result && (
+        <span className={won ? "gst-won" : g.result === "L" ? "gst-lost" : undefined}>
+          {won ? "Won" : g.result === "L" ? "Lost" : g.result} {g.score}
+        </span>
+      )}
       {stats.map((l) => (
         <span key={l} className="gst-num">
           {g.s[l] ?? ""}

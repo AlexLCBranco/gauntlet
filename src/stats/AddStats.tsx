@@ -19,11 +19,12 @@ import { insideDelta, SHEET } from "../pages/sheet";
 import { placed } from "../slate/AddSlate";
 import { cursorOnPage } from "../widgets/WidgetPicker";
 import { besideSpot, EMPTY_FIELDS, fieldsOf, gamesKey, madeFrom, orderStats } from "./changeStats";
-import { MAX_GAMES, readStatsPaste, STAT_LABELS, STAT_NAMES, TEAM_CHOICES, type OutPlayer, type StatsKind, type StatsQuestion } from "./espn";
+import { MAX_GAMES, readStatsPaste, TEAM_CHOICES, type OutPlayer, type StatsKind, type StatsQuestion } from "./espn";
 import { findIn, type Choice } from "./findIn";
 import { getPlayers, getRoster, getTeamOf, searchPlayers } from "./getGames";
 import { PickOne } from "./PickOne";
 import { STATS_TYPE, type StatsShape } from "./StatsShape";
+import { labelsFor, nameOf, switchStats } from "./teamStats";
 import "./stats.css";
 
 /** GT-35: the toolbar's "Stats" button (key N): asks for the player, the other team and how many games. */
@@ -227,13 +228,15 @@ export function StatsDialog({ onClose, change }: { onClose: () => void; change?:
           : "No NBA player with that name.";
   /** Another team's players can be missing now. */
   const pickKind = (k: StatsKind) => {
+    if (k === kind) return;
     if (((k === "player" ? hisTeam : team) || null) !== (rosterOf || null)) setOut([]);
     setKind(k);
+    setStats((s) => switchStats(s, k));
   };
   const all = allSet ?? (kind === "players" || out.length > 0);
   const n = Number(last);
   const games = all ? 0 : Number.isInteger(n) && n >= 1 && n <= MAX_GAMES ? n : null;
-  const shown = orderStats(stats, card?.props.stats).filter((l) => !(kind === "games" && l === "MIN"));
+  const shown = orderStats(stats, card?.props.stats, labelsFor(kind));
   const ready = (kind === "player" ? !!player : !!team) && games !== null && shown.length > 0;
   const done = (how: "add" | "change") => {
     if (!ready) return;
@@ -304,9 +307,9 @@ export function StatsDialog({ onClose, change }: { onClose: () => void; change?:
           <div className="gst-pick-label">
             Which numbers?
             <div className="gst-pick-stats">
-              {STAT_LABELS.filter((l) => kind !== "games" || l !== "MIN").map((l) => (
-                <button key={l} type="button" aria-pressed={stats.includes(l)} title={STAT_NAMES[l]} data-testid={`stats-pick-${l}`} onClick={() => toggle(l)}>
-                  {l} <span className="gst-pick-hint">{STAT_NAMES[l]}</span>
+              {labelsFor(kind).map((l) => (
+                <button key={l} type="button" aria-pressed={stats.includes(l)} title={nameOf(kind, l)} data-testid={`stats-pick-${l}`} onClick={() => toggle(l)}>
+                  {l} <span className="gst-pick-hint">{nameOf(kind, l)}</span>
                 </button>
               ))}
             </div>

@@ -1,4 +1,4 @@
-import { averageRow, STAT_LABELS, TEAMS, type OutPlayer, type StatGame } from "./espn";
+import { averageRow, STAT_LABELS, STAT_NAMES, TEAMS, type OutPlayer, type StatGame, type StatsKind } from "./espn";
 
 // A team's numbers for the Stats widget, from ESPN's free (unofficial) site API. Pure: no fetch; tested in
 // teamStats.test.ts with saved answers. Always site.web.api.espn.com: the same paths on site.api.espn.com answer curl
@@ -16,6 +16,47 @@ export const playerUrl = (espn: string) => `https://www.espn.com/nba/player/_/id
 
 /** "2027" → "2026-27". */
 export const seasonName = (season: string) => `${Number(season) - 1}-${season.slice(-2)}`;
+
+// ---- GT-148: which numbers can be picked: a player's, or a team's when the card is about its games ----
+
+/** The "Won 112-104" column of a team's games. A player's games always have it, so there it is no choice. */
+export const RESULT = "Result";
+/** What a team has in a game: the score (from the schedule), then its totals (from the box score: TOTALS). */
+const TEAM_LABELS: readonly string[] = [RESULT, "PTS", "OPP", "DIFF", "REB", "AST", "STL", "BLK", "TO", "FG", "FG%", "3PT", "3P%", "FT", "FT%", "PF"];
+const TEAM_NAMES: Readonly<Record<string, string>> = {
+  ...STAT_NAMES,
+  [RESULT]: "won or lost, and the score",
+  PTS: "points for",
+  OPP: "points against",
+  DIFF: "points won or lost by",
+};
+
+/** The numbers "Which numbers?" offers, in its order. */
+export const labelsFor = (kind: StatsKind) => (kind === "games" ? TEAM_LABELS : STAT_LABELS);
+/** What a number means, in plain words. */
+export const nameOf = (kind: StatsKind, label: string) => (kind === "games" ? TEAM_NAMES : STAT_NAMES)[label] ?? "";
+
+/** The ticks after the first choice became `to`: the ones that exist there too. A table of games shows who won, as a
+    player's always does, so a team's games start with it ticked. */
+export function switchStats(ticked: readonly string[], to: StatsKind): string[] {
+  const kept = ticked.filter((l) => labelsFor(to).includes(l));
+  return to === "games" && !kept.includes(RESULT) ? [RESULT, ...kept] : kept;
+}
+
+const signed = (n: string) => (Number(n) > 0 ? `+${n}` : Number(n) === 0 ? n.replace("-", "") : n);
+
+/** A team's game with the numbers its score gives ("108-105": 108 for, 105 against, +3). Worked out when drawn, so a
+    card whose numbers were kept from before has them too. */
+export function withScore(g: StatGame): StatGame {
+  const m = /^(\d+)-(\d+)$/.exec(g.score);
+  return m ? { ...g, s: { ...g.s, PTS: m[1]!, OPP: m[2]!, DIFF: signed(String(Number(m[1]) - Number(m[2]))) } } : g;
+}
+
+/** The Average row of a team's games. */
+export function teamAverage(games: readonly StatGame[], stats: readonly string[]): Record<string, string> {
+  const avg = averageRow(games, stats);
+  return avg.DIFF ? { ...avg, DIFF: signed(avg.DIFF) } : avg;
+}
 
 /** One player's averages over the games counted. */
 export interface PlayerLine {

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { besideSpot, EMPTY_FIELDS, fieldsOf, gamesKey, orderStats } from "./changeStats";
 import type { StatsQuestion } from "./espn";
+import { labelsFor } from "./teamStats";
 
 const MURRAY: StatsQuestion = { kind: "player", team: "", out: [{ espn: "3112335", name: "Nikola Jokic" }], espn: "3936299", player: "Jamal Murray", opp: "GS", last: 5, stats: ["PTS", "REB", "AST"] };
 const WIZARDS: StatsQuestion = { kind: "players", team: "WSH", out: [], espn: "", player: "", opp: "", last: 0, stats: ["MIN", "PTS"] };
@@ -22,6 +23,10 @@ describe("the numbers' order", () => {
   it("is the picker's; a new number goes to its usual place", () => {
     expect(orderStats(["AST", "PTS", "STL", "MIN"])).toEqual(["MIN", "PTS", "AST", "STL"]);
     expect(orderStats(["PTS", "AST", "MIN"], ["PTS", "AST"])).toEqual(["MIN", "PTS", "AST"]);
+  });
+  it("is a team's own for its games, also when the card was a player's", () => {
+    expect(orderStats(["REB", "OPP", "Result", "PTS"], ["MIN", "PTS", "REB"], labelsFor("games"))).toEqual(["Result", "PTS", "OPP", "REB"]);
+    expect(orderStats(["Result", "AST", "PTS", "DIFF"], ["Result", "AST", "PTS"], labelsFor("games"))).toEqual(["Result", "AST", "PTS", "DIFF"]);
   });
   it("stays the card's own when it had one", () => {
     expect(orderStats(["AST", "PTS"], ["AST", "PTS"])).toEqual(["AST", "PTS"]);

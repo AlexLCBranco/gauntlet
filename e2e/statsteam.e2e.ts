@@ -64,7 +64,11 @@ test("a team's games without him; a click opens the box score, the title the sam
   await openBoard(page);
   await page.getByTestId("tools.stats").click();
   await page.getByTestId("stats-kind-games").click();
+  // GT-148: a team's numbers, not a player's; the ticks both have stay
   await expect(page.getByTestId("stats-pick-MIN")).toHaveCount(0);
+  await expect(page.getByTestId("stats-pick-Result")).toHaveText("Result won or lost, and the score");
+  await expect(page.getByTestId("stats-pick-OPP")).toHaveText("OPP points against");
+  await expect(page.locator('[data-testid^="stats-pick-"][aria-pressed="true"]')).toHaveText([/^Result/, /^PTS/, /^REB/, /^AST/]);
   await pickIn(page, "team", "Washington Wizards", "wiz");
   await pickIn(page, "out", "Anthony Davis", "davis");
   await page.getByTestId("stats-add").click();
@@ -97,4 +101,38 @@ test("one player's games without a team-mate: the list is his own team, without 
   await expect(page.getByTestId("stats-widget")).toHaveAttribute("data-state", "ready");
   await expect(page.getByTestId("stats-title")).toHaveText("Kyshawn George without Anthony Davis");
   expect((await cells(page, "stats-game")).map((r) => r[2])).toEqual(["NY", "ORL", "OKC", "ATL"]);
+});
+
+test("GT-148: a team's points for, against and margin; the result can be left out; back to a player drops them", async ({ page }, info) => {
+  await espn(page);
+  await openBoard(page);
+  await page.getByTestId("tools.stats").click();
+  await page.getByTestId("stats-kind-games").click();
+  await pickIn(page, "team", "Washington Wizards", "wiz");
+  await pickIn(page, "out", "Anthony Davis", "davis");
+  for (const l of ["OPP", "DIFF", "REB", "AST"]) await page.getByTestId(`stats-pick-${l}`).click();
+  await page.screenshot({ path: info.outputPath("window.png") });
+  await page.getByTestId("stats-add").click();
+  const w = page.getByTestId("stats-widget");
+  await expect(w).toHaveAttribute("data-state", "ready");
+  const rows = await cells(page, "stats-game");
+  expect(rows[0]).toEqual(["Dec 18, 2026", "Home", "NY", "Won 108-105", "108", "105", "+3"]);
+  expect(rows[1]).toEqual(["Nov 28, 2026", "Home", "ORL", "Lost 91-116", "91", "116", "-25"]);
+  expect((await cells(page, "stats-average"))[0]).toEqual(["Average of 4 games", "101.5", "118.5", "-17.0"]);
+  await expect(w.locator(".gst-labels .gst-num", { hasText: "OPP" })).toHaveAttribute("title", "points against");
+  await page.screenshot({ path: info.outputPath("card.png") });
+
+  // without the result: its column is gone, nothing else moves
+  await w.getByTestId("stats-change").click();
+  await page.getByTestId("stats-pick-Result").click();
+  await page.getByTestId("stats-change-card").click();
+  await expect.poll(async () => (await cells(page, "stats-game"))[0]).toEqual(["Dec 18, 2026", "Home", "NY", "108", "105", "+3"]);
+  expect((await cells(page, "stats-average"))[0]).toEqual(["Average of 4 games", "101.5", "118.5", "-17.0"]);
+
+  // the other choices have a player's numbers: only PTS is on both sides
+  await w.getByTestId("stats-change").click();
+  await page.getByTestId("stats-kind-players").click();
+  await expect(page.getByTestId("stats-pick-OPP")).toHaveCount(0);
+  await expect(page.getByTestId("stats-pick-MIN")).toHaveCount(1);
+  await expect(page.locator('[data-testid^="stats-pick-"][aria-pressed="true"]')).toHaveText([/^PTS/]);
 });

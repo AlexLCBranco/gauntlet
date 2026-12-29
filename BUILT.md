@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-29
+- GT-148 — Stats window: "Which numbers?" follows what you picked
+  For "A team's games" the buttons are now a team's: the result with the score, points for, points against, how much they won or lost by, and the team's totals; for players they are a player's, as before.
 - GT-147 — Stats window: type any part of a name to find a team or a player
   In the Stats window you click a box to see the whole list, or type any part of a name: "blaz", "port" and "POR" all find the Trail Blazers, and "williams" finds every Williams.
 
