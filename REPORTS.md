@@ -3,6 +3,15 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-29 — Batch J: GT-147, GT-148
+
+- Built: GT-147. Every list in the Stats window is a box: click it for the whole list, or type any part of a name. "blaz", "port" and "POR" find the Trail Blazers. Arrows and Enter pick, Esc closes only the list, clicking away keeps what was there. The app had no such box yet, so this is the first one.
+- "Which player?" now has all of about 770 NBA players (ESPN's own list). A name that is not in it is still looked up on ESPN. Two players with the same name have their age beside it.
+- Built: GT-148. "A team's games" offers a team's numbers: Result, points for (PTS), points against (OPP), points won or lost by (DIFF), and the team's rebounds, assists, steals, blocks, turnovers, shots, 3s, free throws (with their %) and fouls. A switch keeps the ticks both sides have.
+- Choices to know: the list of team numbers was not confirmed by you yet; steals, blocks and fouls stay in it because ESPN gives them and older cards use them. "Result" is ticked by itself when you pick "A team's games", because that table always had it; now you can take it out. Older cards look the same.
+- Full check (53 min, no waiting): NOT passed, 17 of 817 failed. Known from before (14): bets 40, edges 211 and 229, savedboards 158, slate 995, slatehover 525, slatepin 64, slateseries 39, sportslate 236, stripscores 59, perf 63, 266 and 429, perf-save 275. Others (3): edges 194 fails the same way on the code from before this batch; flip 68 and sportslatehover 132 failed once and pass when run alone. Unit 599 ✓, all the Stats tests ✓.
+- Batch J is finished. Waiting: K (GT-149), L (GT-150), M (GT-151), N (GT-152, GT-153), O (GT-154; GT-155 waits for footykit FK-149). Ideas added: none. Nothing to test by hand.
+
 ## 2026-12-28 — Batch C: GT-133
 
 - Built: GT-133, the way you answered it. Pointing at a team's name, or at the space between the name and the record, opens nothing any more. Only the team's logo shows its seven games. It holds on the NBA Slate, the NBA + Football Slate, the game bar and saved boards. A click on the name still opens the team's calendar.
