@@ -3,6 +3,10 @@
 Finished work, moved out of HANDOFF.md word for word (newest first).
 HANDOFF.md keeps only what is still open.
 
+## From HANDOFF (2026-12-29)
+
+- GT-143 BUILT (2026-12-28): src/rosters/arrive.ts (place and size), rosterSize.ts (pure). Shape meta `auto`: the most it may measure ({ w, h }) = as tall as its lines; `false` = sized by hand (the box stays, the content is scaled into it: min sizes in RostersWidget.tsx); none = from before (fitWidget as ever). Meta `arriving` until its first lines are drawn: then it looks for a free place with its real height. A new one is not selected: the style panel would cover it. Full keeps the width, so its text is small (as the spec says).
+
 ## From HANDOFF (2026-12-28)
 
 - GT-139, GT-140 BUILT (2026-12-27): src/pages/dayOrder.ts (pure) and movePages.ts `keepPagesByDay`: after a change made here to a page or to something with a day, the pages are put in order by day (as few as possible move, in the same undo step). "Page 2" in the list is worked out, never kept: page.name in the data stays "Page 12" (so copies in Saved boards are not saved again), and PageArrows.tsx `listCss` writes the list's names over tldraw's own, also in "Move to page"; `useListNameInBox` for the rename box. The tab title and the "moved to Saved boards" note still say page.name. Every page has meta `came` from the first opening on. GT-107's renaming is left only on game and ladder boards (`keepPageNames`). e2e/pagelist.e2e.ts.
