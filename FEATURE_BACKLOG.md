@@ -66,6 +66,70 @@ A batch from the owner (2026-12-28, Claude chat, 24 numbered notes with pictures
 **Tests:** e2e: the menu's first item is "Library" and opens the library; no "Saved boards" text is left anywhere; every moved item still does its job.
 **Estimate:** build ~40 min · suite ~4 min
 
+From the owner's batch of 2026-12-28, evening (Claude chat, 18 items with pictures).
+
+### GT-151 — Football in the combined Slate is lines, not cards
+**In short:** Under the NBA games, football matches are one tidy line each across the widget, with the note opening only when asked.
+**Batch:** M
+**Why (owner, 2026-12-28, picture of nine NBA cards with three football cards under them):** "i know that the soccer slate has to adapt to the nba slate and thats still the case but this looks disgusting gimme some options here". He picked: "lines".
+**What:**
+1. Where: the football part of the combined Slate (`src/slate/sport/SportSlateWidget.tsx`). The NBA cards do not change in any way.
+2. A thin heading "FOOTBALL · 3", then one line per match, the widget's full width, in columns that line up: start time · home (with its place in the table) · "v" · away · the round · each side's last result (W1, D1, L2) · the three prices as today · a pencil.
+3. The note: hidden while empty. The pencil opens it under the line; a match whose note has text shows it open by itself. Same text, same saving as today (GT-29, GT-33: this replaces "notes shown by default" for football).
+4. The hover is today's, unchanged (GT-24, GT-30), and now also holds what left the line: the squares of each side's last results and the stadium.
+5. Right-click, Hide scores / Show score and everything else a match does today still work on its line.
+**Tests:** unit: a line's pieces from a fixture match. e2e: three matches are three lines with equal column edges; the pencil opens a note that saves; a match with a note opens by itself; the hover shows the squares and the stadium; the NBA cards measure the same as before.
+**Estimate:** build ~75 min · suite ~44 min
+
+### GT-152 — Standings widget: West and East side by side
+**In short:** A new widget puts the NBA standings on any board, both conferences side by side.
+**Batch:** N
+**Why (owner, 2026-12-28, picture of CalendarKit's Standings):** "i wanna have this as in the gauntlet somehow". Then: "initially just the standing side by side i dont need the last 5 next 3 thing and also add a widget for it cause i see some situations where i would wanna add that into other free boards im making on the fly".
+**What:**
+1. "Standings" in the widget picker. It draws CalendarKit's own table from its code and data (never a copy of its rules): seed, the move arrow, team, W, L, Pct, GB, L10, Strk, Diff, with the play-in and playoff lines. No "Last 5 · next 3" squares.
+2. A live widget like the Slate: the hover and clicks of CalendarKit's table work here (a team opens its schedule).
+3. Its day: on a board that has a day it shows the standings as they were before that day's games ("Before the games of Tue 29 Dec"). On a free board it shows today's and says so; its small menu has "Pin to a day…".
+4. Like every widget it scales by its corners, arrives fitted to the page, and never changes size by itself.
+**Tests:** unit: the table before a given day from fixture results. e2e: add it on a dated board and on a free one; pin a day; resize; the hover of a team works.
+**Estimate:** build ~75 min · suite ~44 min
+
+### GT-153 — "Extras": a second page for a day's board
+**In short:** A day's board gets an "Extras" button that makes a page right after it, with that day's standings on top and the rest free to write on.
+**Batch:** N
+**Why (owner, 2026-12-28):** "i was thinking that every gauntlet page for a day gets a complimentary page full of extra useful information like this + space where i get to write shit". The standings on it: "the standings for that day before the games were played". How it appears: he left it to Claude chat ("its a complimentary page what do u suggest").
+**What:**
+1. On a day's board, one button "Extras" beside the day's other buttons. The first click makes the page, places it right after that day's board, names it "<the day> · Extras", puts GT-152's widget at its top pinned to that day, and goes there. Later clicks only go there. On the Extras page a button "Back to the day" does the reverse.
+2. A day never clicked has no second page.
+3. The rest of the page is an ordinary page: he writes and drops anything on it. More ready-made widgets can be added to what it starts with later; it is built as a list of starters, with one entry today.
+4. It is a page like any other for saving, the page count and the rule of the 30 newest pages; it moves to the saved boards together with its day.
+**Chosen in Claude chat, not yet confirmed by the owner:** a button, not a page made by itself for every day (every day would get a second page whether used or not, and the page count is what slows the whiteboard).
+**Tests:** unit: where the page goes and what it is called. e2e: the button makes the page once, the standings are that day's, the second click only goes there, "Back to the day" returns, a day without a click has one page.
+**Estimate:** build ~60 min · suite ~44 min
+
+### GT-154 — Bracket widget: the NBA playoffs and the NBA Cup, clickable
+**In short:** A new widget drops a bracket on the board, filled with the NBA playoffs as they stand or with the NBA Cup, and a click on a team sends it to the next round.
+**Batch:** O
+**Why (owner, 2026-12-28, picture of CalendarKit's "if the season ended today" bracket):** "i need playable brackets like that for the gauntlet too thats one of the things that linkkit does well maybe look into that". Which sports: "nba with the playoffs and the cup and soccer with the cups and tennis in general cause its a tournament style system".
+**What:**
+1. No new bracket is written. Linkkit's bracket (its map kind `bracket`: a click on a player makes them the winner of their match, a hover lights the path, the "Rounds" menu, pinned rounds) is what is drawn; this widget only fills one in.
+2. "Bracket" in the widget picker asks which: "NBA playoffs" or "NBA Cup". Football cups come with GT-155; a bracket typed by hand is Linkkit's own, as today.
+3. NBA playoffs: seeded from CalendarKit's own picture (its `PlayoffPicture` rules) for the board's day (a free board: today), play-in included, home court marked. NBA Cup: this season's knockout round from CalendarKit's Cup bracket, the games already played filled in with their winners.
+4. A click on a team advances it; a click on it again takes that back, and whatever hung on it further on. The play-in resolves into seeds 7 and 8 as he picks.
+5. It is seeded once, when placed, and is his from then on: standings that move never wipe his picks. Its small menu has "Reset to the seeds" (asks first) and says which day it was seeded from. Two copies are two separate what-ifs.
+6. If Linkkit's bracket cannot draw the play-in's second game (the loser of 7 v 8 against the winner of 9 v 10) as it is, build nothing fake: leave this item with a `Blocked:` line saying exactly what Linkkit lacks.
+**Chosen in Claude chat, not yet confirmed by the owner:** picks only, no series score (4–2) to type.
+**Tests:** unit: the seeds for a fixture day; a pick and its undo. e2e: place both kinds, advance a team to the final, undo, reset; a second copy keeps its own picks.
+**Estimate:** build ~120 min · suite ~44 min
+
+### GT-155 — Bracket widget: football cups
+**In short:** The Bracket widget can also be filled with a football cup from footykit.
+**Batch:** O
+Blocked: waits for footykit FK-149
+**Why (owner, 2026-12-28):** "soccer with the cups".
+**What:** The picker's list of GT-154 gets the cups footykit hands over (FK-149), each with the rounds already played filled in. Two-legged ties are one match in the bracket, its aggregate in the hover. Everything else is GT-154's.
+**Tests:** e2e: place a cup from a fixture, advance a team, reset.
+**Estimate:** build ~45 min · suite ~44 min
+
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 ### GT-18 — Arrows attach to one card
