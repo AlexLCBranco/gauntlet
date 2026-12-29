@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 import { openBoard } from "./betsStandIn";
+import { pickIn } from "./statsPick";
 import { expect, test, type Page } from "./test";
 
 /**
@@ -49,8 +50,7 @@ test("Change, add steals, Change this card: STL in place, the same spot and size
 
   await card(page, id).getByTestId("stats-change").click();
   await expect(page.getByTestId("stats-player")).toHaveValue("Victor Wembanyama");
-  await expect(page.getByTestId("stats-picked")).toHaveText("Picked: Victor Wembanyama");
-  await expect(page.getByTestId("stats-opp")).toHaveValue("BOS");
+  await expect(page.getByTestId("stats-opp")).toHaveValue("Boston Celtics");
   await expect(page.getByTestId("stats-last")).toHaveValue("2");
   await expect(page.getByTestId("stats-all")).not.toBeChecked();
   await expect(page.locator('[data-testid^="stats-pick-"][aria-pressed="true"]')).toHaveCount(3);
@@ -78,7 +78,7 @@ test("changed to other games: ESPN is asked for them; undo brings the old number
   const games = card(page, id).getByTestId("stats-game");
   await expect(games).toHaveCount(2);
   await card(page, id).getByTestId("stats-change").click();
-  await page.getByTestId("stats-opp").selectOption("");
+  await pickIn(page, "opp", "Any team", "");
   await page.getByTestId("stats-last").fill("4");
   await page.getByTestId("stats-change-card").click();
   await expect(games).toHaveCount(4);
@@ -97,7 +97,7 @@ test("Add as a new card: this one stays, the new one is beside it, as large; one
   const before = (await cards(page))[0];
   await card(page, id).getByTestId("stats-change").click();
   await page.getByTestId("stats-pick-STL").click();
-  await page.getByTestId("stats-opp").selectOption("");
+  await pickIn(page, "opp", "Any team", "");
   await page.getByTestId("stats-add").click();
   await expect.poll(async () => (await cards(page)).length).toBe(2);
   const made = (await cards(page)).find((s: any) => s.id !== id).id as string;
@@ -124,12 +124,15 @@ test("a team's card, from its right-click menu: every answer is filled in; Cance
   await card(page, id).getByTestId("stats-line").first().click({ button: "right" });
   await page.getByRole("menuitem", { name: "Change" }).or(page.locator(".gw-pop").getByText("Change", { exact: true })).first().click();
   await expect(page.getByTestId("stats-kind-players")).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByTestId("stats-team")).toHaveValue("WSH");
-  await expect(page.getByTestId("stats-out")).toHaveValue("6583");
-  await expect(page.getByTestId("stats-out").locator("option:checked")).toHaveText("Anthony Davis");
+  await expect(page.getByTestId("stats-team")).toHaveValue("Washington Wizards");
+  await expect(page.getByTestId("stats-out")).toHaveValue("Anthony Davis");
+  await expect(page.getByTestId("stats-out")).toHaveAttribute("data-value", "6583");
   // still him once ESPN has given the team's players
-  await expect.poll(() => page.getByTestId("stats-out").locator("option").count()).toBeGreaterThan(5);
-  await expect(page.getByTestId("stats-out")).toHaveValue("6583");
+  await page.getByTestId("stats-out").click();
+  await expect.poll(() => page.getByTestId("stats-out-option").count()).toBeGreaterThan(5);
+  await expect(page.locator('[data-testid="stats-out-option"][aria-selected="true"]')).toHaveText("Anthony Davis");
+  await expect(page.getByTestId("stats-out")).toHaveAttribute("data-value", "6583");
+  await page.keyboard.press("Escape");
   await expect(page.getByTestId("stats-all")).toBeChecked();
   await page.getByTestId("stats-pick-STL").click();
   await page.getByRole("button", { name: "Cancel" }).click();

@@ -6,6 +6,10 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
+## 2026-12-29
+- GT-147 — Stats window: type any part of a name to find a team or a player
+  In the Stats window you click a box to see the whole list, or type any part of a name: "blaz", "port" and "POR" all find the Trail Blazers, and "williams" finds every Williams.
+
 ## 2026-12-28
 - GT-133 — A team's week of games opens only from its logo
   Pointing at a team's name, or at the space after it, opens nothing any more; its logo still shows the seven games, on every Slate, in the game bar and on saved boards.

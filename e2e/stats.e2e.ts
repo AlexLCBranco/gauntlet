@@ -3,6 +3,7 @@ import path from "node:path";
 
 import { openBoard } from "./betsStandIn";
 import { whiteboardSaved } from "./helpers";
+import { pickIn } from "./statsPick";
 import { expect, test, type Page } from "./test";
 
 /**
@@ -77,10 +78,8 @@ test("the Stats button asks for a player, a team and how many games; the widget 
   await page.getByTestId("tools.stats").click();
   await expect(page.getByTestId("stats-picker")).toBeVisible();
   await expect(page.getByTestId("stats-add")).toBeDisabled();
-  await page.getByTestId("stats-player").fill("wemb");
-  await page.getByTestId("stats-found").filter({ hasText: "Victor Wembanyama" }).click();
-  await expect(page.getByTestId("stats-picked")).toHaveText("Picked: Victor Wembanyama");
-  await page.getByTestId("stats-opp").selectOption({ label: "Boston Celtics" });
+  await pickIn(page, "player", "Victor Wembanyama", "wemb");
+  await pickIn(page, "opp", "Boston Celtics", "celt");
   await page.getByTestId("stats-last").fill("2");
   await page.getByTestId("stats-pick-BLK").click();
   await page.getByTestId("stats-add").click();

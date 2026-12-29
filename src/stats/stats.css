@@ -186,8 +186,7 @@
   gap: 4px;
   font-size: 13px;
 }
-.gst-pick input,
-.gst-pick select {
+.gst-pick input {
   box-sizing: border-box;
   height: 32px;
   padding: 0 8px;
@@ -207,17 +206,56 @@
   width: 16px;
   height: 16px;
 }
-.gst-pick input:disabled,
-.gst-pick select:disabled {
+.gst-pick input:disabled {
   opacity: 0.5;
 }
-.gst-pick-results {
-  display: flex;
-  flex-direction: column;
-  max-height: 180px;
-  overflow: auto;
+/* GT-147: a box with a list to pick from (PickOne.tsx); the list lies over what is under it, so nothing moves */
+.gst-one {
+  position: relative;
 }
-.gst-pick-results button,
+.gst-one input {
+  width: 100%;
+  padding-right: 26px;
+}
+.gst-one::after {
+  content: "▾";
+  position: absolute;
+  top: 6px;
+  right: 9px;
+  color: #9aa3b2;
+  pointer-events: none;
+}
+.gst-one-list {
+  position: absolute;
+  top: calc(100% + 3px);
+  left: 0;
+  right: 0;
+  z-index: 5;
+  box-sizing: border-box;
+  max-height: 220px;
+  padding: 4px;
+  overflow: auto;
+  border: 1px solid #3a4252;
+  border-radius: 8px;
+  background: #1d212c;
+  color: #e6e8ec;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.5);
+  user-select: none;
+}
+.gst-one-list [role="option"] {
+  padding: 5px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.gst-one-list [aria-selected="true"] {
+  color: #8cc2ff;
+}
+.gst-one-list [data-lit="true"] {
+  background: #2a3346;
+}
+.gst-one-note {
+  padding: 5px 8px;
+}
 .gst-pick-stats button {
   padding: 5px 8px;
   border: 1px solid transparent;
@@ -228,9 +266,6 @@
   font-size: 13px;
   text-align: left;
   cursor: pointer;
-}
-.gst-pick-results button:hover {
-  background: var(--tl-color-muted-2, #2a2f3a);
 }
 .gst-pick-stats {
   display: flex;

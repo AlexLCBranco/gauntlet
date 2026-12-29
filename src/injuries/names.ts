@@ -2,8 +2,11 @@
 
 const LETTERS: Readonly<Record<string, string>> = { ø: "o", œ: "oe", æ: "ae", ß: "ss", ł: "l", đ: "d" };
 /** A name for telling "the same player" between ESPN and the NBA: no accents, no "Jr.", no signs, small letters. */
-export function foldName(name: string): string {
-  return name
+export const foldName = (name: string) => plainLetters(name).replace(/ (jr|sr|ii|iii|iv|v)$/, "");
+
+/** Any text in plain small letters: no accents, no signs, one space between words. */
+export function plainLetters(text: string): string {
+  return text
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
@@ -11,7 +14,6 @@ export function foldName(name: string): string {
     .replace(/[-‐–]/g, " ")
     .replace(/[^a-z0-9 ]/g, "")
     .trim()
-    .replace(/\s+(jr|sr|ii|iii|iv|v)$/, "")
     .replace(/\s+/g, " ");
 }
 

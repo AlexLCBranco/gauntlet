@@ -18,17 +18,6 @@ Dropped, never built, IDs not to be reused: GT-65 (2026-12-16, the "GAME Spurs @
 
 A batch from the owner (2026-12-28, Claude chat, 24 numbered notes with pictures of his live apps; the gauntlet ones are below). His words are in quotes. Pictures are not in the repo.
 
-### GT-147 — Stats window: type any part of a name to find a team or a player
-**In short:** In the Stats window the team and player lists become boxes you can type in, and "blaz" or "port" both find the Trail Blazers.
-**Batch:** J
-**Why (owner, 2026-12-28, picture of the Stats window with the "Which team?" list open):** "this search box is weird it only works with the first letter".
-**What:**
-1. Where: `src/stats/AddStats.tsx`. Today they are the browser's own lists, which only jump by first letter. Every list of that window ("Which team?", "Which player?", "Without which player?", "Against which team?") becomes one box: click it and the whole list shows; type and it keeps the names that have those letters anywhere (city, nickname, short name "POR"; a player's first or last name; accents ignored).
-2. Arrows and Enter pick, Esc closes, clicking away keeps what was there. "Any team" stays the first choice where it is one.
-3. If the app already has such a box (the rosters' or the game picker's), use it; do not draw a second kind.
-**Tests:** e2e: type "blaz" → Portland Trail Blazers only; "port" → the same; "williams" → Robert Williams III among the players.
-**Estimate:** build ~35 min · suite ~4 min
-
 ### GT-148 — Stats window: "Which numbers?" follows what you picked
 **In short:** For "A team's games" the number buttons are a team's numbers, not a player's.
 **Batch:** J

@@ -1,4 +1,5 @@
-import { gamelogUrl, olderSeason, pickGames, readGameLog, readSearch, searchUrl, type OutPlayer, type StatGame, type StatsQuestion } from "./espn";
+import { gamelogUrl, olderSeason, pickGames, PLAYERS_URL, readGameLog, readPlayers, readSearch, searchUrl, type OutPlayer, type StatGame, type StatsQuestion } from "./espn";
+import type { Choice } from "./findIn";
 import { athleteUrl, playerLines, readAthleteTeam, readBox, readRoster, readSchedule, rosterUrl, scheduleUrl, summaryUrl, type PlayerLine, type TeamBox } from "./teamStats";
 
 // GT-35: asking ESPN (espn.ts says what). Straight from the page: ESPN answers any site, and nothing here goes
@@ -105,6 +106,21 @@ export async function getRoster(team: string, fetchFn: typeof fetch = fetch): Pr
 /** The team a player is on now (ESPN's short name), or null. */
 export async function getTeamOf(espn: string, fetchFn: typeof fetch = fetch): Promise<string | null> {
   return readAthleteTeam(await getJson(athleteUrl(espn), fetchFn));
+}
+
+let everyone: Promise<Choice[]> | null = null;
+/** Every NBA player of now, for the picker: asked once while the page is open (again after a failure). */
+export function getPlayers(fetchFn: typeof fetch = fetch): Promise<Choice[]> {
+  return (everyone ??= getJson(PLAYERS_URL, fetchFn)
+    .then((json) => {
+      const list = readPlayers(json);
+      if (!list) throw new Error("ESPN's answer is not a list of players");
+      return list;
+    })
+    .catch((e) => {
+      everyone = null;
+      throw e;
+    }));
 }
 
 /** NBA players whose name has `text`, for the picker. Throws when ESPN does not answer. */

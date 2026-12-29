@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 import { openBoard } from "./betsStandIn";
+import { pickIn } from "./statsPick";
 import { expect, test, type Page } from "./test";
 
 /**
@@ -39,8 +40,8 @@ test("a team's players without Anthony Davis: averages over the games he missed;
   await page.getByTestId("stats-kind-players").click();
   await expect(page.getByTestId("stats-add")).toBeDisabled();
   await expect(page.getByTestId("stats-out")).toBeDisabled();
-  await page.getByTestId("stats-team").selectOption({ label: "Washington Wizards" });
-  await page.getByTestId("stats-out").selectOption({ label: "Anthony Davis" });
+  await pickIn(page, "team", "Washington Wizards", "wiz");
+  await pickIn(page, "out", "Anthony Davis", "davis");
   await expect(page.getByTestId("stats-all")).toBeChecked();
   await page.screenshot({ path: info.outputPath("picker.png") });
   await page.getByTestId("stats-add").click();
@@ -64,8 +65,8 @@ test("a team's games without him; a click opens the box score, the title the sam
   await page.getByTestId("tools.stats").click();
   await page.getByTestId("stats-kind-games").click();
   await expect(page.getByTestId("stats-pick-MIN")).toHaveCount(0);
-  await page.getByTestId("stats-team").selectOption({ label: "Washington Wizards" });
-  await page.getByTestId("stats-out").selectOption({ label: "Anthony Davis" });
+  await pickIn(page, "team", "Washington Wizards", "wiz");
+  await pickIn(page, "out", "Anthony Davis", "davis");
   await page.getByTestId("stats-add").click();
   const w = page.getByTestId("stats-widget");
   await expect(w).toHaveAttribute("data-state", "ready");
@@ -86,11 +87,12 @@ test("one player's games without a team-mate: the list is his own team, without 
   await openBoard(page);
   await page.getByTestId("tools.stats").click();
   await expect(page.getByTestId("stats-all")).not.toBeChecked();
-  await page.getByTestId("stats-player").fill("kysh");
-  await page.getByTestId("stats-found").first().click();
+  await pickIn(page, "player", "Kyshawn George", "kysh");
   await expect(page.getByTestId("stats-out")).toBeEnabled();
-  await expect(page.getByTestId("stats-out").locator("option", { hasText: "Kyshawn George" })).toHaveCount(0);
-  await page.getByTestId("stats-out").selectOption({ label: "Anthony Davis" });
+  await page.getByTestId("stats-out").click();
+  await expect(page.getByTestId("stats-out-option").filter({ hasText: "Anthony Davis" })).toHaveCount(1);
+  await expect(page.getByTestId("stats-out-option").filter({ hasText: "Kyshawn George" })).toHaveCount(0);
+  await pickIn(page, "out", "Anthony Davis", "davis");
   await page.getByTestId("stats-add").click();
   await expect(page.getByTestId("stats-widget")).toHaveAttribute("data-state", "ready");
   await expect(page.getByTestId("stats-title")).toHaveText("Kyshawn George without Anthony Davis");

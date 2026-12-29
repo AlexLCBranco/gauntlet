@@ -19,8 +19,10 @@ import { insideDelta, SHEET } from "../pages/sheet";
 import { placed } from "../slate/AddSlate";
 import { cursorOnPage } from "../widgets/WidgetPicker";
 import { besideSpot, EMPTY_FIELDS, fieldsOf, gamesKey, madeFrom, orderStats } from "./changeStats";
-import { MAX_GAMES, readStatsPaste, STAT_LABELS, STAT_NAMES, TEAMS, type OutPlayer, type StatsKind, type StatsQuestion } from "./espn";
-import { getRoster, getTeamOf, searchPlayers } from "./getGames";
+import { MAX_GAMES, readStatsPaste, STAT_LABELS, STAT_NAMES, TEAM_CHOICES, type OutPlayer, type StatsKind, type StatsQuestion } from "./espn";
+import { findIn, type Choice } from "./findIn";
+import { getPlayers, getRoster, getTeamOf, searchPlayers } from "./getGames";
+import { PickOne } from "./PickOne";
 import { STATS_TYPE, type StatsShape } from "./StatsShape";
 import "./stats.css";
 
@@ -107,6 +109,8 @@ export function pasteStats(editor: Editor): () => void {
   return () => window.removeEventListener("paste", paste, true);
 }
 
+const choiceOf = (p: OutPlayer): Choice => ({ id: p.espn, name: p.name });
+
 const KINDS: readonly { readonly kind: StatsKind; readonly name: string }[] = [
   { kind: "player", name: "One player's games" },
   { kind: "games", name: "A team's games" },
@@ -118,7 +122,10 @@ export function StatsDialog({ onClose, change }: { onClose: () => void; change?:
   const editor = useEditor();
   const [card] = useState(() => (change ? editor.getShape<StatsShape>(change) : undefined));
   const [first] = useState(() => (card ? fieldsOf(card.props) : EMPTY_FIELDS));
-  const [text, setText] = useState(first.player?.name ?? "");
+  /** What is typed in "Which player?" now. */
+  const [text, setText] = useState("");
+  /** Every NBA player; null = not here yet, "failed" = ESPN did not give the list (then it is asked for what is typed). */
+  const [everyone, setEveryone] = useState<readonly Choice[] | "failed" | null>(null);
   const [found, setFound] = useState<{ espn: string; name: string }[]>([]);
   const [searching, setSearching] = useState<"idle" | "busy" | "failed">("idle");
   const [player, setPlayer] = useState<{ espn: string; name: string } | null>(first.player);
@@ -136,9 +143,20 @@ export function StatsDialog({ onClose, change }: { onClose: () => void; change?:
   const [stats, setStats] = useState<string[]>([...first.stats]);
 
   useEffect(() => {
+    if (kind !== "player") return;
+    let on = true;
+    getPlayers().then(
+      (list) => on && setEveryone(list),
+      () => on && setEveryone("failed"),
+    );
+    return () => void (on = false);
+  }, [kind]);
+
+  // a name that is not in the list (a player of before, or no list): ESPN's own search
+  useEffect(() => {
     const t = text.trim();
-    if (t.length < 2 || (player && player.name === t)) {
-      setFound([]);
+    setFound([]);
+    if (t.length < 2 || !everyone || (everyone !== "failed" && findIn(everyone, t).length)) {
       setSearching("idle");
       return;
     }
@@ -158,7 +176,7 @@ export function StatsDialog({ onClose, change }: { onClose: () => void; change?:
       on = false;
       clearTimeout(timer);
     };
-  }, [text, player]);
+  }, [text, everyone]);
 
   useEffect(() => {
     setHisTeam(null);
@@ -189,6 +207,24 @@ export function StatsDialog({ onClose, change }: { onClose: () => void; change?:
   const outId = out.map((p) => p.espn).join("+");
   const outs = out.length && !others.some((p) => p.espn === outId) ? [{ espn: outId, name: out.map((p) => p.name).join(" and ") }, ...others] : others;
   const pickOut = (id: string) => id !== outId && setOut(others.filter((p) => p.espn === id));
+  const pickPlayer = (c: Choice | null) => {
+    if (!c || c.id === player?.espn) return;
+    setPlayer({ espn: c.id, name: c.name });
+    setOut([]);
+  };
+  const pickTeam = (c: Choice | null) => {
+    if (!c || c.id === team) return;
+    setTeam(c.id);
+    setOut([]);
+  };
+  const playerNote =
+    searching === "failed"
+      ? "ESPN did not answer. Try again in a moment."
+      : searching === "busy" || !everyone
+        ? "Looking on ESPN…"
+        : text.trim().length < 2
+          ? "Type a name, like Wembanyama."
+          : "No NBA player with that name.";
   /** Another team's players can be missing now. */
   const pickKind = (k: StatsKind) => {
     if (((k === "player" ? hisTeam : team) || null) !== (rosterOf || null)) setOut([]);
@@ -230,92 +266,33 @@ export function StatsDialog({ onClose, change }: { onClose: () => void; change?:
               ))}
             </div>
           </div>
-          {kind !== "player" && (
-            <label>
-              Which team?
-              <select data-testid="stats-team" value={team} onChange={(e) => (setTeam(e.target.value), setOut([]))}>
-                <option value="">Pick a team</option>
-                {TEAMS.map((t) => (
-                  <option key={t.abbr} value={t.abbr}>
-                    {t.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-          {kind === "player" && (<>
-          <label>
-            Which player?
-            <input
-              data-testid="stats-player"
+          {kind !== "player" && <PickOne label="Which team?" testid="stats-team" placeholder="Type a team, like Blazers" options={TEAM_CHOICES} value={TEAM_CHOICES.find((t) => t.id === team) ?? null} onPick={pickTeam} />}
+          {kind === "player" && (
+            <PickOne
+              label="Which player?"
+              testid="stats-player"
               autoFocus
               placeholder="Type a name, like Wembanyama"
-              value={text}
-              onChange={(e) => {
-                setText(e.target.value);
-                setPlayer(null);
-                setOut([]);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && ready) done(card ? "change" : "add");
-                else if (e.key === "Enter" && found[0]) {
-                  setPlayer(found[0]);
-                  setText(found[0].name);
-                }
-              }}
+              options={Array.isArray(everyone) ? everyone : []}
+              extra={found.map(choiceOf)}
+              note={playerNote}
+              value={player && choiceOf(player)}
+              onPick={pickPlayer}
+              onType={setText}
+              onEnter={ready ? () => done(card ? "change" : "add") : undefined}
             />
-          </label>
-          {player ? (
-            <span className="gst-pick-hint" data-testid="stats-picked">
-              Picked: {player.name}
-            </span>
-          ) : searching === "failed" ? (
-            <span className="gst-pick-hint">ESPN did not answer. Try again in a moment.</span>
-          ) : searching === "busy" ? (
-            <span className="gst-pick-hint">Looking on ESPN…</span>
-          ) : found.length > 0 ? (
-            <div className="gst-pick-results">
-              {found.map((p) => (
-                <button
-                  key={p.espn}
-                  type="button"
-                  data-testid="stats-found"
-                  onClick={() => {
-                    setPlayer(p);
-                    setText(p.name);
-                  }}
-                >
-                  {p.name}
-                </button>
-              ))}
-            </div>
-          ) : text.trim().length >= 2 ? (
-            <span className="gst-pick-hint">No NBA player with that name.</span>
-          ) : null}
-          </>)}
-          <label>
-            Without which player? (only games he did not play)
-            <select data-testid="stats-out" value={outId} disabled={outs.length === 0} onChange={(e) => pickOut(e.target.value)}>
-              <option value="">Nobody: count every game</option>
-              {outs.map((p) => (
-                <option key={p.espn} value={p.espn}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
-            {rosterFailed && <span className="gst-pick-hint">ESPN did not give the team's players. Close this and try again in a moment.</span>}
-          </label>
-          <label>
-            Against which team?
-            <select data-testid="stats-opp" value={opp} onChange={(e) => setOpp(e.target.value)}>
-              <option value="">Any team</option>
-              {TEAMS.map((t) => (
-                <option key={t.abbr} value={t.abbr}>
-                  {t.name}
-                </option>
-              ))}
-            </select>
-          </label>
+          )}
+          <PickOne
+            label="Without which player? (only games he did not play)"
+            testid="stats-out"
+            none="Nobody: count every game"
+            disabled={outs.length === 0}
+            options={outs.map(choiceOf)}
+            value={out.length ? { id: outId, name: outs.find((p) => p.espn === outId)?.name ?? "" } : null}
+            onPick={(c) => pickOut(c?.id ?? "")}
+          />
+          {rosterFailed && <span className="gst-pick-hint">ESPN did not give the team's players. Close this and try again in a moment.</span>}
+          <PickOne label="Against which team?" testid="stats-opp" none="Any team" options={TEAM_CHOICES} value={TEAM_CHOICES.find((t) => t.id === opp) ?? null} onPick={(c) => setOpp(c?.id ?? "")} />
           <label>
             How many games? (the last ones)
             <input data-testid="stats-last" type="number" min={1} max={MAX_GAMES} disabled={all} value={last} onChange={(e) => setLast(e.target.value)} />

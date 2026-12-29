@@ -8,7 +8,11 @@
 // TO, PTS). No quarter numbers. `?season=` is the year the season ends (2026 = 2025-26); the answer's `filters` list
 // the seasons the player has. ESPN answers any site (Access-Control-Allow-Origin: *), so the page asks it itself.
 
+import type { Choice } from "./findIn";
+
 export const GAMELOG_BASE = "https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/";
+/** Every NBA player of now in one answer (about 770; seen from a web page, 2026-12-29: any site may ask). */
+export const PLAYERS_URL = "https://sports.core.api.espn.com/v3/sports/basketball/nba/athletes?limit=1000&active=true";
 export const SEARCH_URL = "https://site.web.api.espn.com/apis/common/v3/search";
 
 export const gamelogUrl = (espn: string, season?: string) => `${GAMELOG_BASE}${encodeURIComponent(espn)}/gamelog${season ? `?season=${encodeURIComponent(season)}` : ""}`;
@@ -103,6 +107,13 @@ export function teamAbbr(text: string): string | null {
   return hit?.abbr ?? null;
 }
 export const teamOf = (abbr: string) => TEAMS.find((t) => t.abbr === abbr);
+
+/** The 30 teams for the Stats window's boxes, found by city, nickname or any usual short name. */
+export const TEAM_CHOICES: readonly Choice[] = TEAMS.map((t) => ({
+  id: t.abbr,
+  name: t.name,
+  also: [t.abbr, ...Object.keys(ALIASES).filter((a) => ALIASES[a] === t.abbr)].join(" "),
+}));
 
 /** What one ESPN game log answer holds: the games played (not preseason), and the seasons the player has. */
 export interface GameLog {
@@ -251,6 +262,18 @@ export function readSearch(json: unknown): { espn: string; name: string }[] {
   return items
     .filter((i) => i.type === "player" && (i.league === undefined || i.league === "nba") && typeof i.id === "string" && /^\d+$/.test(i.id) && typeof i.displayName === "string")
     .map((i) => ({ espn: i.id as string, name: i.displayName as string }));
+}
+
+/** Every player in ESPN's list, by name; two of the same name have their age beside it. Null = not such a list. */
+export function readPlayers(json: unknown): Choice[] | null {
+  const items = (json as { items?: { id?: unknown; displayName?: unknown; age?: unknown }[] } | null)?.items;
+  if (!Array.isArray(items) || !items.length) return null;
+  const all = items.filter((i) => typeof i.id === "string" && typeof i.displayName === "string") as { id: string; displayName: string; age?: unknown }[];
+  const times = new Map<string, number>();
+  for (const p of all) times.set(p.displayName, (times.get(p.displayName) ?? 0) + 1);
+  return all
+    .map((p) => ({ id: p.id, name: p.displayName, ...(times.get(p.displayName)! > 1 && typeof p.age === "number" ? { hint: `${p.age} years old` } : {}) }))
+    .sort((a, b) => a.name.localeCompare(b.name));
 }
 
 // ---- What a paste on the whiteboard reads (for statmuse-builder SM-12's "Put on whiteboard" button) ----

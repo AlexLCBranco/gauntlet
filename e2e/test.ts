@@ -27,7 +27,7 @@ export const test = base.extend({
     // GT-24: the Slate's cold-weather mark asks Open-Meteo; no test reaches it (a test that needs an answer gives its own)
     await context.route("https://api.open-meteo.com/**", (r) => r.fulfill({ status: 404, body: "" }));
     // GT-35: the Stats widget asks ESPN; no test reaches it (a test that needs an answer gives a saved one: e2e/espnStandIn.ts)
-    await context.route(/^https:\/\/site\.(web\.)?api\.espn\.com\//, (r) => r.fulfill({ status: 503, body: "" }));
+    await context.route(/^https:\/\/(site\.(web\.)?|sports\.core\.)api\.espn\.com\//, (r) => r.fulfill({ status: 503, body: "" }));
     // GT-80: the Injuries widget's list is ESPN's too (through this site's own function)
     await context.route(/\/api\/injuries$/, (r) => r.fulfill({ status: 502, json: { error: "ESPN did not answer" } }));
     // GT-81: the Rosters widget's teams are Hoop Rotations' (through this site's own function)
