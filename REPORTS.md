@@ -3,6 +3,18 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-29 — Batch P: GT-156
+
+- Unblocked: GT-156 waited for tenniskit TK-20, which shipped today (v0.20.0).
+- Built: GT-156. Slate button, then "Tennis" (6): every match of the day as TennisKit shows it, live from this PC. Day bar, "Tournaments" ticks, "Hide scores", notes and times saved in TennisKit, right click for "Open in TennisKit" and "See the draw". TennisKit off: it says so, with "Try again", and comes back by itself.
+- By hand, once, on the live site: when Chrome asks if the page may reach your PC, click Allow. A test cannot click Chrome's own question. If Chrome was told no, the widget says how to allow it.
+- To confirm: with TennisKit off, a saved board shows the message, not the last matches it showed (chosen in Claude chat).
+- Chosen while building: at least one tournament stays ticked; "Hide scores" also hides the head-to-head of a finished match, which would tell who won.
+- To know: this repo is public and tenniskit is private, so the tests' saved copy of TennisKit is on this PC only, not in git. `node scripts/save-tennis.mjs` makes it; without it the tennis tests are skipped.
+- Full check (47 min, waited 14 min for bettracker's check): NOT passed, 18 of 834 failed, none on tennis. Seen in earlier reports (17): bets 40, edges 194, 211 and 229, popupclicks 191, savedboards 158, slate 995, slatehover 525, slatepin 64, slateseries 39, sportslate 236, stripscores 59, widgetfail 50, perf 63, 266 and 429, perf-save 275. New (1): angle 531 (the real bettracker did not answer in 20 s); it passed when run again. Unit ✓. 117 matches on the page: dragging and drawing at full speed.
+- My mistake: that second run started the whole suite by a wrong command and was stopped after 10 minutes, while bettracker's own check was running. If that check has an odd slow failure, this may be why. In that run auto-backup 107 failed too; it passed in the full check.
+- Batch P is finished. Waiting: M (GT-151), N (GT-152, GT-153), O (GT-154; GT-155 waits for footykit FK-149), Q (GT-157, GT-158: tenniskit TK-21 has shipped, v0.21.0, so they can be built now), R (GT-159, GT-161; GT-160 waits for statmuse-builder SM-42), S (GT-162, GT-163). Ideas added: none.
+
 ## 2026-12-29 — Batch L: GT-150
 
 - Built: GT-150. The ☰ menu starts with "Library" (once "Saved boards"), alone, bold, in the light purple of the app, with its icon. Then: Game and ladder boards; Keep this page, Move to Library, Clear page; Add existing board or map; Files; Edit, View, Preferences, Keyboard shortcuts.
