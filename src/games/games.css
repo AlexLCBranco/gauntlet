@@ -209,6 +209,11 @@
   gap: 8px;
   color: #9aa3b2;
 }
+/* GT-163: "Fri 18 Dec › NBA › Knicks @ Rockets": in two rows, so the bar's links stay in sight; in one where there is room. */
+.gs-bar-line { display: flex; flex-direction: column; gap: 5px; }
+@media (min-width: 1880px) {
+  .gs-bar-line { flex-direction: row; align-items: center; gap: 8px; }
+}
 .gs-bar-where button,
 .gs-bar-note button {
   padding: 1px 6px;

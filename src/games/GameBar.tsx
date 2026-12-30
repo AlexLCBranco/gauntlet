@@ -4,6 +4,8 @@ import type { Editor } from "tldraw";
 
 import { kitReady } from "../slate/kit";
 import { footyKitReady } from "../slate/sport/footyKit";
+import { dayAddress, hasSportBoard, SPORT_BOARDS } from "../pages/dayLine";
+import { SPORT_NAMES } from "../pages/daySports";
 import { WidgetBoundary } from "../widgets/WidgetBoundary";
 import { backAddress, gameAddress, gameBoardIds, gameBoardsOfDay, gameLabel, longDay, matchIdOf, readGameBoards, setGameScores, stepGame, subscribeGameBoards, teamsText, type GameBoard } from "./gameBoards";
 import { NightButton } from "./NightButton";
@@ -25,6 +27,38 @@ function useGameBoard(game: string): GameBoard | undefined {
   // the set of ids is a new one each time the list changes
   useSyncExternalStore(subscribeGameBoards, gameBoardIds);
   return readGameBoards()[game];
+}
+
+const onStorage = (fn: () => void) => {
+  window.addEventListener("storage", fn);
+  return () => window.removeEventListener("storage", fn);
+};
+const sportBoards = () => {
+  try {
+    return localStorage.getItem(SPORT_BOARDS);
+  } catch {
+    return null;
+  }
+};
+/** GT-163: the start of the line, "Tue 29 Dec › NBA ›", before the game's name: the sport only when it has a board that day. */
+function DayPath({ day, sport }: { day: string; sport: "nba" | "football" }) {
+  const under = hasSportBoard(useSyncExternalStore(onStorage, sportBoards), day, sport);
+  return (
+    <span className="gs-bar-day">
+      <a href={dayAddress(day)} data-testid="game-strip-day" title="Go to the board of this day">
+        {longDay(day)}
+      </a>
+      <span aria-hidden="true">›</span>
+      {under && (
+        <>
+          <a href={dayAddress(day, sport)} data-testid="game-strip-sport" title={`Go to the ${SPORT_NAMES[sport]} board of this day`}>
+            {SPORT_NAMES[sport]}
+          </a>
+          <span aria-hidden="true">›</span>
+        </>
+      )}
+    </span>
+  );
 }
 
 const teamsOf = (g: GameBoard | undefined) => (g ? teamsText(g) : "Game board");
@@ -103,15 +137,17 @@ export function GameBar({ game, editor }: { game: string; editor: Editor | null 
   return (
     <header className="gs-game-bar" data-testid="game-strip" data-game={game}>
       <div className="gs-bar-where">
-        <a href={backAddress(g?.day)} data-testid="game-strip-back">
-          ‹ Back to whiteboard
-        </a>
-        <span className="gs-bar-name">
-          <GameName game={game} g={g} />
-          {editor && <NightButton game={game} day={g?.day ?? ""} hideScore={!!g?.hideScore} editor={editor} />}
+        <span className="gs-bar-line" data-testid="game-bar-line">
+          {g?.day && <DayPath day={g.day} sport={match ? "football" : "nba"} />}
+          <span className="gs-bar-name">
+            <GameName game={game} g={g} />
+            {editor && <NightButton game={game} day={g?.day ?? ""} hideScore={!!g?.hideScore} editor={editor} />}
+          </span>
         </span>
         <span className="gs-bar-day">
-          {g?.day && <span data-testid="game-strip-day">{longDay(g.day)}</span>}
+          <a href={backAddress(g?.day)} data-testid="game-strip-back">
+            ‹ Back to whiteboard
+          </a>
           <button type="button" data-testid="game-bar-scores" title={g?.hideScore ? "Show this game's score here" : "Hide this game's score here"} onClick={() => setGameScores(game, !g?.hideScore)}>
             {g?.hideScore ? "Show score" : "Hide score"}
           </button>

@@ -4,6 +4,7 @@ import type { ListedBoard } from "./list";
 import { MARKS_DIR, marksProblem, type MarksFile } from "./marks";
 import { drawThumb, plainText, thumbName, thumbOf } from "./thumb";
 import { boardWords } from "./words";
+import { madeFrom } from "../pages/extras";
 import { widgetDays } from "../pages/pageDay";
 import { DAY_WISHES } from "../pages/pageDayLive";
 
@@ -51,6 +52,7 @@ export async function readShelf(): Promise<Shelf> {
       try {
         const v = JSON.parse(await (await (entry as FileSystemFileHandle).getFile()).text()) as LibraryFile;
         if (libraryProblem(v)) throw new Error(libraryProblem(v)!);
+        const from = madeFrom((v.content.pageRecord as { meta?: { extras?: unknown; sportOf?: unknown } }).meta);
         boards.push({
           file: entry.name,
           page: v.page,
@@ -59,6 +61,7 @@ export async function readShelf(): Promise<Shelf> {
           things: v.content.shapes.length,
           picture: names.has(thumbName(entry.name)),
           pageId: v.pageId,
+          ...(from !== null ? { with: from } : {}),
           order: String((v.content.pageRecord as { index?: unknown }).index ?? ""),
           words: boardWords(v),
           ...(onlySaved(v) ? { fix: fixClues(v) } : {}),

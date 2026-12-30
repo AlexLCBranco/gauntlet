@@ -52,6 +52,16 @@ describe("GT-153: a day's board and its Extras leave together", () => {
   });
 });
 
+describe("GT-163: a day's sport boards and its Extras leave with it", () => {
+  const list = [...pages(3), { id: "nba", pinned: false, with: "page:1" }, { id: "football", pinned: false, with: "page:1" }, { id: "ex", pinned: false, with: "page:1" }];
+  it("one page too many: the whole day leaves, and nothing of another day", () => {
+    expect(pagesToLeave(list, 5, "page:3", all)).toEqual({ leave: ["page:1", "nba", "football", "ex"], waiting: [] });
+  });
+  it("one of them is shown: the day stays whole", () => {
+    expect(pagesToLeave(list, 5, "nba", all).leave).toEqual(["page:2"]);
+  });
+});
+
 describe("GT-51: the whiteboard keeps 7 pages", () => {
   it("the default is 7", () => {
     expect(DEFAULT_KEEP).toBe(7);

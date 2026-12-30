@@ -28,6 +28,7 @@ import { startMarking, type Marking } from "./marking";
 import { Calendar } from "./Calendar";
 import { DayPicker } from "./DayPicker";
 import { DayGames, GameBoardList } from "../../games/GameBoardList";
+import { sendGroup } from "../sendGroup";
 import { SendToWhiteboard } from "./Send";
 import { Settings } from "./Settings";
 
@@ -430,7 +431,7 @@ export default function SavedBoards({ boards, file, go, all, reload, unreadable,
                 {adding ? "Done" : "Add changes"}
               </button>
             )}
-            {editor && got && <SendToWhiteboard file={got.file} pageId={copy.pageId} before={marksWritten} />}
+            {editor && got && <SendToWhiteboard file={got.file} pageId={copy.pageId} group={sendGroup(boards, copy.pageId)} before={marksWritten} />}
           </>
         )}
         <Settings boards={boards} reload={reload} unreadable={unreadable} slot={rightSlot} />

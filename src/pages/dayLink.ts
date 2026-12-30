@@ -1,5 +1,8 @@
 import type { Editor, TLPageId } from "tldraw";
 
+import { SPORT_PARAM } from "./dayLine";
+import { madeFrom } from "./extras";
+
 // GT-23: a link opens the page of a given day. "/?date=2026-11-24" (from
 // bettracker, say) jumps to the page whose NAME has that day in it; the
 // owner names each daily page with its day by hand. The whiteboard lives in
@@ -151,6 +154,8 @@ export const closePageNote = (action: NoteAction): void => {
  * "date" leaves the address without a reload, so a later reload is as ever.
  * GT-73: "from=game" beside it is the way back from a game's board: the page the tab was on stays when it is of that
  * day, and with no page of that day the whiteboard just opens as it was (no note, no Saved boards).
+ * GT-163: "sport=nba" beside it asks for that sport's board of the day; a day alone is the day's own board, never its
+ * Extras or a sport's, while it has one.
  */
 export function openDayLink(editor: Editor, dayOf: (id: TLPageId) => string | null = () => null, left: (iso: string) => Promise<boolean> = async () => false): void {
   let url: URL;
@@ -164,6 +169,8 @@ export function openDayLink(editor: Editor, dayOf: (id: TLPageId) => string | nu
   const back = url.searchParams.get("from") === "game";
   url.searchParams.delete("date");
   url.searchParams.delete("from");
+  const sport = url.searchParams.get(SPORT_PARAM);
+  url.searchParams.delete(SPORT_PARAM);
   try {
     history.replaceState(history.state, "", url.pathname + url.search + url.hash);
   } catch {
@@ -171,7 +178,8 @@ export function openDayLink(editor: Editor, dayOf: (id: TLPageId) => string | nu
   }
   const day = parseDay(text);
   if (back && day && dayOf(editor.getCurrentPageId()) === isoDay(day)) return;
-  const page = day && findPageForDay(editor.getPages().map((p) => ({ id: p.id, name: p.name, day: dayOf(p.id) })), day);
+  const pages = editor.getPages().map((p) => ({ id: p.id, name: p.name, day: dayOf(p.id), sport: p.meta?.sport, own: madeFrom(p.meta) === null }));
+  const page = day && ((sport && pages.find((p) => p.day === isoDay(day) && !p.own && p.sport === sport)) || findPageForDay([...pages.filter((p) => p.own), ...pages.filter((p) => !p.own)], day));
   if (page) {
     if (page.id !== editor.getCurrentPageId()) editor.setCurrentPage(page.id as TLPageId);
     return;

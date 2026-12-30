@@ -48,7 +48,7 @@ async function take(editor: Editor, docDb: string, r: SendRequest): Promise<Send
   if (typeof copy === "string") return { ...base, state: "failed", text: copy };
   const marks = await readMarks(r.file, copy.pageId);
   // A tab in the back shows it, ready for "Go to whiteboard"; the one you are looking at stays as it is.
-  const { text, added } = await putBack(editor, docDb, copy, typeof marks === "string" ? null : marks, document.hidden);
+  const { text, added } = await putBack(editor, docDb, copy, typeof marks === "string" ? null : marks, document.hidden && !r.along);
   if (added) {
     // Its copy stays its copy until the page is changed (format.ts `arrived`).
     const folder = await backupFolder();
@@ -59,7 +59,7 @@ async function take(editor: Editor, docDb: string, r: SendRequest): Promise<Send
       keepEntry(folder.name, pageId, { ...(entry ?? { file: libraryFileName(pageId), savedAt: copy.savedAt, print: copy.print, checked: true, day: listedDay(copy) }), arrived: g.print });
     }
   }
-  tellPageNote(text);
+  if (!r.along) tellPageNote(text);
   return { ...base, state: "done", text };
 }
 

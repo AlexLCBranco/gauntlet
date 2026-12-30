@@ -54,11 +54,11 @@ export interface PageForKeep {
   readonly id: string;
   /** Kept with "Keep this page in the whiteboard". */
   readonly pinned: boolean;
-  /** GT-153: a day's Extras: the page it was made from (page meta `extras`). They leave together. */
+  /** GT-153, GT-163: a day's Extras or sport board: the page it was made from (src/pages/extras.ts `madeFrom`). They leave together. */
   readonly with?: unknown;
 }
 
-/** GT-153: page `id` and what moves with it: a day's board and its Extras, in the order of `pages`. */
+/** GT-153, GT-163: page `id` and what moves with it: a day's board, its sport boards and its Extras, in the order of `pages`. */
 export function together<T extends { readonly id: string; readonly with?: unknown }>(pages: readonly T[], id: string): T[] {
   const of = (p: T) => (pages.some((x) => x.id === p.with) ? p.with : p.id);
   const me = pages.find((p) => p.id === id);
@@ -71,8 +71,8 @@ export function together<T extends { readonly id: string; readonly with?: unknow
  * number (`pages`: the oldest first; a kept page and the page shown now don't count as
  * leaving: they are skipped) leave, each only when `copyReady` says its copy
  * is checked and up to date. A page that waits is never replaced by a newer
- * one. A day's board and its Extras (GT-153) count as they are, two pages, but
- * leave, wait or stay as one, as old as the older of them.
+ * one. A day's board, its sport boards (GT-163) and its Extras (GT-153) count as they are, a page each, but
+ * leave, wait or stay as one, as old as the oldest of them.
  */
 export function pagesToLeave(pages: readonly PageForKeep[], keep: number, shownNow: string, copyReady: (id: string) => boolean): { leave: string[]; waiting: string[] } {
   let over = pages.length - keep;

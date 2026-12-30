@@ -1,0 +1,56 @@
+/* GT-163: the line of links on top of a day's boards (DayLineBar.tsx): right of the toolbar and no higher than it, so it
+   lies over no Slate (a Slate starts under the toolbar). In a narrow window it takes a second row. */
+.gauntlet-day-line {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  z-index: 400;
+  min-height: 44px;
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  gap: 2px 8px;
+  padding: 2px 12px;
+  border-radius: 10px;
+  background: #232329;
+  color: #e3e3e8;
+  box-shadow: 0 1px 6px rgb(0 0 0 / 0.35);
+  font: 13px/18px system-ui, sans-serif;
+  white-space: nowrap;
+  user-select: none;
+}
+/* no room beside the toolbar */
+.gauntlet-day-line[data-under] { top: 54px; min-height: 0; max-width: calc(100% - 16px); }
+.gauntlet-day-line > span { display: inline-flex; gap: 8px; }
+.gauntlet-day-line b { font-weight: 600; }
+.gauntlet-day-line a,
+.gauntlet-day-line button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #8fc1ff;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.gauntlet-day-line a:hover,
+.gauntlet-day-line button:hover { text-decoration: underline; }
+.gauntlet-day-line__next { color: #a0a0aa; }
+.gauntlet-day-line__games { position: relative; }
+.gauntlet-day-line__list {
+  position: absolute;
+  top: calc(100% + 16px);
+  right: -12px;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 160px);
+  overflow-y: auto;
+  padding: 6px;
+  border-radius: 10px;
+  background: #232329;
+  box-shadow: 0 2px 12px rgb(0 0 0 / 0.45);
+}
+.gauntlet-day-line__list a { padding: 6px 10px; border-radius: 6px; }
+.gauntlet-day-line__list a:hover { background: #33333b; text-decoration: none; }

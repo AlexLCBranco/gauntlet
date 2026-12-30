@@ -83,18 +83,6 @@ Blocked: waits for tenniskit TK-21, gauntlet GT-157
 
 A batch from the owner (2026-12-29, Claude chat, 27 numbered notes with pictures of his live apps; the gauntlet ones are below, each with its number in that list). His words are in quotes. Pictures are not in the repo.
 
-### GT-163 — Day, sport and game boards: one line of links, and they move together
-**In short:** Every day, sport and game board has a line at the top like "Day › NBA › Mavericks @ Heat" to hop between them, and a day's boards are saved away together.
-**Batch:** S
-**Why (owner, 2026-12-29, note 20):** as GT-162: "we gotta figure the system out". With a day board, sport boards, Extras and game boards, getting between them and keeping the page count down is what makes it usable.
-**What:**
-1. A line of links at the top of a day's board, its sport boards, its Extras page and its game boards: the day, then the sport, then the game. Each part is a link; on a day or sport board the line also lists the boards under it that exist.
-2. A game's board is under its sport's board when that exists, else straight under the day.
-3. When a day's board moves to the saved boards (the rule of the 30 newest pages), its sport boards, Extras page and game boards move with it as one group, and come back together.
-4. The line is not part of a copied picture.
-**Tests:** unit: the line's parts for each kind of board; what moves with a day. e2e: hop day → NBA → a game → back; saving a day away takes its sport board along.
-**Estimate:** build ~75 min · suite ~44 min
-
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 ### GT-18 — Arrows attach to one card

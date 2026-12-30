@@ -17,6 +17,8 @@ export interface ListedBoard {
   readonly picture?: boolean;
   /** GT-45: the whiteboard page it is a copy of. */
   readonly pageId?: string;
+  /** GT-163: a day's Extras or sport board: the whiteboard page it was made from. They go back to the whiteboard together. */
+  readonly with?: string;
   /** GT-45: its place in the whiteboard's page order (tldraw's page index). */
   readonly order?: string;
   /** GT-45: set when its day is only the day it was saved: what "Fix days" guesses from. */

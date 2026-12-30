@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-30
+- GT-163 — Day, sport and game boards: one line of links, and they move together
+  A line at the top right like "Tue 29 Dec › NBA", with the boards under it, and "Tue 29 Dec › NBA › Mavericks @ Heat" on a game's board: each part is a link. A day goes to the Library with its sport boards and Extras, and "Send to whiteboard" brings them all back.
 - GT-162 — A board per sport for a day
   A day's board has one button for each sport that plays that day (NBA, Football, Tennis); the first click makes that sport's own page right after it, with its Slate on top, and later clicks go there.
 - GT-161 — Game menu: a bet logged twice is one line with "×2"

@@ -66,6 +66,7 @@ import { PAGE_CAMERA, keepFilled, showPageStart, zoomTo100 } from "../pages/keep
 import { keepInsideSheet } from "../pages/keepInside";
 import { keepPageNames, keepPagesByDay } from "../pages/movePages";
 import { PageArrows } from "../pages/PageArrows";
+import { DayLine, keepSportBoards } from "../pages/DayLineBar";
 import { DayLinkNote } from "../pages/DayLinkNote";
 import { openDayLink } from "../pages/dayLink";
 import { keepDayWishes, keepMadeDays, madeToday, pageDayOf } from "../pages/pageDayLive";
@@ -349,6 +350,8 @@ function setUp(editor: Editor) {
   const stopPageOrder = own ? keepPageNames(editor) : keepPagesByDay(editor);
   const stopWishes = own ? noop : keepDayWishes(editor);
   const stopPictureDays = own ? noop : keepPictureDays(editor);
+  // GT-163: a game's board says which sport boards its day has
+  const stopSportBoards = own ? noop : keepSportBoards(editor);
   if (!own) openDayLink(
     editor,
     (id) => {
@@ -465,6 +468,7 @@ function setUp(editor: Editor) {
     stopPage();
     stopMade();
     stopPageOrder();
+    stopSportBoards();
     stopWishes();
     stopPictureDays();
     stopTitle();
@@ -532,6 +536,7 @@ export function Whiteboard() {
         }}
       >
         <PageArrows />
+        {!OWN_BOARD && <DayLine />}
       </Tldraw>
       <BoardkitParts />
       <MapParts />

@@ -120,6 +120,6 @@ test("GT-153: it moves to the Library together with its day, by hand (one Undo g
 
   const lib = await context.newPage();
   await lib.goto("/library/");
-  await lib.getByTestId("pick-open").filter({ hasText: "Extras" }).click();
+  await lib.getByRole("button", { name: /Extras$/ }).click();
   await expect(lib.getByTestId("standings-title-words")).toHaveText("Before the games of Tue 15 Dec", { timeout: 20_000 });
 });

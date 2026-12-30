@@ -28,6 +28,8 @@ export interface SendRequest {
   readonly want: "in" | "out";
   /** When it was asked for (ms). */
   readonly at: number;
+  /** GT-163: it goes along with another board of its day: the whiteboard neither shows it nor tells of it. */
+  readonly along?: true;
 }
 
 export interface SendNote {
@@ -80,9 +82,9 @@ export function withSendsLock<T>(fn: () => Promise<T>): Promise<T> {
   return locks ? (locks.request(LOCK, fn) as Promise<T>) : fn();
 }
 
-/** Asks the whiteboard to add (or take out) a saved board's page. */
-export function askWhiteboard(r: Omit<SendRequest, "at">): Promise<void> {
-  return withSendsLock(async () => writeSends(withRequest(readSends(), { ...r, at: Date.now() })));
+/** Asks the whiteboard to add (or take out) saved boards' pages, in this order. */
+export function askWhiteboard(all: readonly Omit<SendRequest, "at">[]): Promise<void> {
+  return withSendsLock(async () => writeSends(all.reduce((queue, r) => withRequest(queue, { ...r, at: Date.now() }), readSends())));
 }
 
 /** The pages the whiteboard has, as it last said (an empty list before it ever did). */

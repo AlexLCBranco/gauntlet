@@ -18,6 +18,7 @@ import { linkedMaps, readWhiteboardMap } from "../maps/linkkit";
 import { MAP_TYPE } from "../maps/MapShape";
 import { SLATE_TYPE } from "../slate/SlateShape";
 import { tellPageNote } from "../pages/dayLink";
+import { madeFrom } from "../pages/extras";
 import { localDay, type DayFrom } from "../pages/pageDay";
 import { pageDayOf } from "../pages/pageDayLive";
 import { byArrival } from "../pages/pageOrder";
@@ -380,12 +381,12 @@ export function keepLibrary(editor: Editor, docDb: string): () => void {
    */
   async function moveOldPages(folderName: string) {
     // the oldest are those that came first, wherever they are in the list now (GT-107)
-    const pages = byArrival(editor.getPages().map((p) => ({ id: p.id, pinned: p.meta?.keep === true, came: p.meta?.came, with: p.meta?.extras })));
+    const pages = byArrival(editor.getPages().map((p) => ({ id: p.id, pinned: p.meta?.keep === true, came: p.meta?.came, with: madeFrom(p.meta) })));
     const { leave } = pagesToLeave(pages, readKeep(), editor.getCurrentPageId(), (id) => readyIn(folderName, id));
     const names: string[] = [];
     for (const id of leave as TLPageId[]) {
       if (stopped) break;
-      // a day's board and its Extras in one go (GT-153)
+      // a day's board, its sport boards and its Extras in one go (GT-153, GT-163)
       const all = together(pages, id).flatMap((p) => editor.getPage(p.id) ?? []);
       // Changed, kept or shown since: it stays (looked at again on the next pass).
       if (!all.length || all.some((p) => p.meta?.keep === true || p.id === editor.getCurrentPageId() || !readyIn(folderName, p.id))) continue;
@@ -400,14 +401,14 @@ export function keepLibrary(editor: Editor, docDb: string): () => void {
 
   /**
    * GT-51: "Move to Saved boards" (the menu): the page leaves now, with Undo. A page whose copy is not checked and up
-   * to date is saved and checked first; if that fails, it stays. GT-153: a day's board and its Extras go together
+   * to date is saved and checked first; if that fails, it stays. GT-153, GT-163: a day's board, its sport boards and its Extras go together
    * (not one kept with "Keep this page").
    */
   async function moveNow(pageId: TLPageId): Promise<void> {
     const page = editor.getPage(pageId);
     if (!page) return;
-    const ids = together(editor.getPages().map((p) => ({ id: p.id, with: p.meta?.extras, kept: p.meta?.keep === true })), pageId).flatMap((p) => (p.id === pageId || !p.kept ? [p.id] : []));
-    const called = ids.map((id) => `"${editor.getPage(id)!.name}"`).join(" and ");
+    const ids = together(editor.getPages().map((p) => ({ id: p.id, with: madeFrom(p.meta), kept: p.meta?.keep === true })), pageId).flatMap((p) => (p.id === pageId || !p.kept ? [p.id] : []));
+    const called = ids.map((id) => `"${editor.getPage(id)!.name}"`).join(", ").replace(/", "(?!.*", ")/, '" and "');
     const one = ids.length === 1;
     if (editor.getPages().length === ids.length) return tellPageNote(one ? "This is the only page, so it stays. Make another page first." : "There is no other page, so these stay. Make another page first.");
     const folder = await backupFolder();
@@ -422,7 +423,7 @@ export function keepLibrary(editor: Editor, docDb: string): () => void {
       const bad = waiting();
       if (bad) {
         const problem = readNote()?.pages[bad]?.problem;
-        return tellPageNote(`"${editor.getPage(bad)!.name}" could not be saved, so ${one ? "it stays" : "both stay"} in the whiteboard.${problem ? ` ${problem}` : ""}`);
+        return tellPageNote(`"${editor.getPage(bad)!.name}" could not be saved, so ${one ? "it stays" : "they all stay"} in the whiteboard.${problem ? ` ${problem}` : ""}`);
       }
     }
     const gathered = ids.flatMap((id) => gather(editor, id) ?? []);
