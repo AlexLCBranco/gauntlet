@@ -3,6 +3,19 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-30 — Batch R: GT-159, GT-160, GT-161
+
+- Built: GT-159. Under each of "Your bets" in a game's menu are links made for it. "Davion Mitchell 8 ass": "Mitchell assists, last 10", "Mitchell rotations", "Mitchell vs Mavericks". A bet on a team: its last 10, and the two teams' games this season. A bet the app can't read for sure gets no links.
+- Built: GT-160 (unblocked: statmuse-builder SM-42 shipped, v0.55.1). Under a bet on a player's number: his last five games as squares, oldest first, green when enough for the bet, red when not. The numbers come from ESPN, only when the menu opens.
+- Built: GT-161. A bet logged twice is one line with one "×2", also in the right-click list. The green number on the button still counts two.
+- To confirm (chosen here): on a bet on a quarter or a half the squares are grey, because full-game numbers against a quarter's line would nearly always be green. On an old game's menu, the five games are the ones before that game.
+- To know: BetTracker does not tell the whiteboard which part of the game a bet is on. When you type it as "@2h" at the end, the words are cut off, so that bet is read as a full game and its squares are coloured as one. The fix is in BetTracker (send the part with each pick). Not planned anywhere yet.
+- To know: names you taught BetTracker yourself ("Who is this?") are not known here; its built-in nicknames are.
+- Full check (44 min, no waiting): NOT passed, 11 of 851 failed; unit 641 ✓. Seen in earlier reports (10): bets 40, edges 194 and 211, savedboards 158, slate 995, slatehover 525, slatepin 64, slateseries 39, perf 63 and 429. New (1): slate 254, not from this batch: it fails the same on the code before it. This morning's CalendarKit (v1.233.0) has a "Note for the night…" line that its copied picture leaves out. Nothing is wrong on screen; the test needs a change.
+- Live ✓ (64 requests: a page made and deleted, a made-up bet showed its links and squares with ESPN's real numbers).
+- To know: while reading BetTracker's code, one command also tried to list its secret settings files (`.env`). It was blocked, nothing was read, and it was not needed.
+- Waiting: O (GT-154, GT-155: blocked by linkkit LK-3), Q (GT-157, GT-158: tenniskit TK-21 and GT-156 have shipped, so they can be built), S (GT-162, GT-163). Ideas added: none. Nothing to test by hand.
+
 ## 2026-12-30 — Batch O: nothing built (GT-154, GT-155 blocked)
 
 - Not built: GT-154 (Bracket widget). Its own point 6 says to stop if Linkkit's bracket cannot draw the play-in's last game, and it cannot. In Linkkit only the winner of a game moves on. The play-in needs the loser of 7 v 8 to play again. Tried on Linkkit's real code: a loser put in that game is replaced by the winner as soon as the map loads.
