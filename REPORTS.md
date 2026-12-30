@@ -3,6 +3,21 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-30 — Batch S: GT-162, GT-163
+
+- Built: GT-162. A day's board has one button for each sport that plays that day (NBA, Football, Tennis), beside "Extras". The first click makes that sport's own page, "Tue 15 Dec · NBA", right after the day, with its Slate on top. Later clicks go there. "Back to the day" returns.
+- Built: GT-163. A line of links at the top right, like "Tue 29 Dec › NBA", and "Tue 29 Dec › NBA › Mavericks @ Heat" on a game's board. Each part is a link. More than one game board is a list, "3 game boards ▾". A day goes to the Library with its sport boards and its Extras, and "Send to whiteboard" brings them all back.
+- To know: the Tennis button shows only in a browser that has used TennisKit before, and TennisKit must be running the first time a day is looked at.
+- To know: game boards are kept apart from the whiteboard's pages, so they never leave with a day. The Library lists them under their day.
+- To know: in a narrow window the line sits under the toolbar. On a game's board it takes a second row in windows narrower than 1880.
+- To confirm: Extras stays one per day, not one per sport. The spec says you have not confirmed this yet.
+- Full check (45 min, no waiting): NOT passed, 18 of 862 failed; unit 660 ✓. Seen before (14): bets 40, edges 194 and 211, savedboards 158, slate 254 and 995, slatehover 355, 525 and 552, slatepin 64, slateseries 39, whiteboard 333, perf 63 and 429. Slatehover 552 was run on the code before this batch too: it fails there 2 times in 10.
+- The other 4: slate 916 was a real fault of this batch (the NBA games file was asked for twice); repaired. Injuries 66 and standings 88 were faults in the tests; repaired. Fullpage 207 failed once, then passed 2 of 2, cause not found.
+- To know: the full check was not run again after these repairs. The repaired tests and the tests of both items were, 2 to 4 times each: all passed. Slate 916 also needed a change in the test: a day's board now asks once for the football file, at most every 6 hours, and the test waits for that.
+- Live ✓ (68 requests: a day's page and its NBA page made and deleted, the line's link used).
+- To know: BetTracker's folder on this PC has 4 commits that are not on GitHub, and a stray test file (e2e/zz-tmp.spec.ts). Not from this session, not touched.
+- Waiting: O (GT-154, GT-155: blocked by linkkit LK-3), Q (GT-157, GT-158: tenniskit TK-21 and GT-156 have shipped, so they can be built). Ideas added: none. Nothing to test by hand.
+
 ## 2026-12-30 — Batch R: GT-159, GT-160, GT-161
 
 - Built: GT-159. Under each of "Your bets" in a game's menu are links made for it. "Davion Mitchell 8 ass": "Mitchell assists, last 10", "Mitchell rotations", "Mitchell vs Mavericks". A bet on a team: its last 10, and the two teams' games this season. A bet the app can't read for sure gets no links.
