@@ -1,6 +1,6 @@
 import type { Editor, TLShapeId } from "tldraw";
 
-import { betUrl, wordsOf } from "../bets/gameBets";
+import { betUrl, pairsAsOne, wordsOf } from "../bets/gameBets";
 import { BETS_PLANNED_URL, PLANNED_TIP } from "../bets/urls";
 import { openGameBoard, type GameInfo } from "../games/BoardButtons";
 import { CURRENT_GAME, gameBoardIds, matchIdOf, matchKey, teamsText } from "../games/gameBoards";
@@ -48,7 +48,7 @@ export function GameRightClick({ editor, id, on, kit, data, football, info, date
       const items: MenuItem[] = [{ id: "matchup", label: MATCHUP_TIP, href: matchupUrl(g.gameId) }];
       kit.gameLinks?.(g, Date.now()).forEach((l, i) => items.push({ id: `link-${i}`, label: l.label, href: l.url }));
       items.push(...boardItem(g.gameId));
-      const mine = betsOfGame(bets, g);
+      const mine = pairsAsOne(betsOfGame(bets, g));
       mine.forEach((b, i) => {
         const words = wordsOf(b, startIn(data, date));
         const name = b.legs && b.ladder ? [{ text: `${b.ladder}:`, dim: false }] : [];

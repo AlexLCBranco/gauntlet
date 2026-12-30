@@ -2,7 +2,7 @@ import { Fragment, useEffect, useMemo, type RefObject } from "react";
 import { TEAM_BY_ID } from "calendarkit/src/data/teams";
 
 import { askForSlate, useDay, watchBets } from "../bets/betsData";
-import { betsByGame, betsOn, betsOnMatch, betUrl, plannedOn, startWords, wordsOf, type DayGameBets, type GameBet, type PlannedPick } from "../bets/gameBets";
+import { betsByGame, betsOn, betsOnMatch, betUrl, pairsAsOne, plannedOn, startWords, wordsOf, type DayGameBets, type GameBet, type PlannedPick } from "../bets/gameBets";
 import { BETS_PLANNED_URL, PLANNED_TIP } from "../bets/urls";
 import type { CalendarData } from "./calendarkit";
 import { PickLinks, type OnGame } from "./PickLinks";
@@ -96,14 +96,14 @@ export function GameBetLines({ bets, data, gameId, date }: { bets: DayOfBets; da
 
 /** `start`: when another game starts, in words. `game`: the NBA game, for the links under each bet (GT-159); none on a football match. */
 export function BetLines({ bets, planned, start, date, game }: { bets: readonly GameBet[]; planned: readonly PlannedPick[]; start: (gameId: string) => string; date: string; game?: OnGame }) {
-  const lines = bets.map((b) => ({ b, words: wordsOf(b, start) }));
+  const lines = pairsAsOne(bets).map((b) => ({ b, words: wordsOf(b, start) }));
   if (!lines.length && !planned.length) return null;
   return (
     <div className="gs-game-bets" data-testid="game-bets">
       <div className="gs-game-bets-title">Your bets</div>
       {lines.map(({ b, words }) => (
         <Fragment key={b.key}>
-          <a className="gs-game-bet" data-testid="game-bet" data-rollover={b.rollover || undefined} href={betUrl(date, b)} target="_blank" rel="noopener" title={`${words.map((w) => w.text).join(" ")}\n${b.twice ? "You logged this bet twice: this is one of the two\n" : ""}Open this bet in bettracker`}>
+          <a className="gs-game-bet" data-testid="game-bet" data-rollover={b.rollover || undefined} href={betUrl(date, b)} target="_blank" rel="noopener" title={`${words.map((w) => w.text).join(" ")}\n${b.both ? "You logged this bet twice: the money here is for one of the two\n" : b.twice ? "You logged this bet twice: this is one of the two\n" : ""}Open this bet in bettracker`}>
             {b.rollover && (
               <span className="gs-game-bet-tag" data-testid="game-bet-rollover">
                 Rollover

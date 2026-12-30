@@ -83,14 +83,6 @@ Blocked: waits for tenniskit TK-21, gauntlet GT-157
 
 A batch from the owner (2026-12-29, Claude chat, 27 numbered notes with pictures of his live apps; the gauntlet ones are below, each with its number in that list). His words are in quotes. Pictures are not in the repo.
 
-### GT-161 — Game menu: a bet logged twice is one line with "×2"
-**In short:** Two identical "×2" bets in a game's menu are drawn as one line with one "×2".
-**Batch:** R
-**Why (owner, 2026-12-29, note 5, picture of the menu with "Acuff 30 pts or 10 ass ×2 · 2.05 · H$ 1.000,00" twice):** "for the sake of space here just gimme 1 x2 cell for situations like this one".
-**What:** In "Your bets" (`src/slate/CardBets.tsx`, GT-144), two cards that bettracker marks as one pair (`twice`) and that still say the same thing are one line with the "×2" mark; its amount is one bet's, as each of them shows today. Its click opens the first of the two. A pair that no longer says the same (one settled, one cashed out) stays two lines. The right-click menu's list does the same.
-**Tests:** unit: a pair is one line; a pair that differs is two. e2e: the picture's case shows one line.
-**Estimate:** build ~25 min · suite ~44 min
-
 ### GT-162 — A board per sport for a day, made on a click
 **In short:** A day's board gets one button per sport that plays that day (NBA, Football, Tennis); a click makes that sport's own board for the day, with its Slate on top.
 **Batch:** S

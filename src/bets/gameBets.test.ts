@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { betsByGame, betsOn, betsOnMatch, betUrl, plannedOn, startWords, wordsOf } from "./gameBets";
+import { betsByGame, betsOn, betsOnMatch, betUrl, pairsAsOne, plannedOn, startWords, wordsOf } from "./gameBets";
 
 // GT-71: which of a day's bets are on a game. The cards are as bettracker's /bets/api/cards gives them.
 
@@ -40,6 +40,18 @@ describe("betsByGame", () => {
     const [g, title] = ["Jazz @ Kings", "Acuff 30 pts or 10 ass"];
     const cards = [card("bet:1", g, { title, twice: true, stake: "H$ 1.000,00" }), card("bet:2", g, { title, twice: true, stake: "H$ 500,00", settled: true, pill: { label: "Won", tone: "win" } }), card("bet:3", g)];
     expect(betsOn(betsByGame(cards), "UTA", "SAC").map((b) => [b.key, b.text, b.twice, b.stake, b.result])).toEqual([["bet:1", title, true, "H$ 1.000,00", ""], ["bet:2", title, true, "H$ 500,00", "Won"], ["bet:3", "bet:3", undefined, "R$ 100,00", ""]]);
+  });
+  it("GT-161: a bet logged twice is one line while both say the same, the first one's; two once they differ", () => {
+    const [g, title] = ["Jazz @ Kings", "Acuff 30 pts or 10 ass"];
+    const won = { settled: true, pill: { label: "Won", tone: "win" } };
+    const of = (...more: object[]) => pairsAsOne(betsOn(betsByGame(more.map((m, i) => card(`bet:${i + 1}`, g, { title, twice: true, ...m }))), "UTA", "SAC")).map((b) => [b.key, !!b.both]);
+    expect(of({}, {})).toEqual([["bet:1", true]]);
+    expect(of(won, won)).toEqual([["bet:1", true]]);
+    expect(of({}, won)).toEqual([["bet:1", false], ["bet:2", false]]);
+    expect(of({}, { stake: "H$ 500,00" })).toEqual([["bet:1", false], ["bet:2", false]]);
+    expect(of({ twice: undefined }, { twice: undefined }), "two bets that only look the same").toEqual([["bet:1", false], ["bet:2", false]]);
+    expect(of({}, {}, {}, {}), "two pairs").toEqual([["bet:1", true], ["bet:3", true]]);
+    expect(of({}, { title: "Other" }, {})).toEqual([["bet:1", true], ["bet:2", false]]);
   });
   it("the result shows only once settled; a cash-out says what it paid", () => {
     const g = "Celtics @ Warriors";

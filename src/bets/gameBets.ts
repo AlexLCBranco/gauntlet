@@ -136,6 +136,8 @@ export interface GameBet {
   readonly open: boolean;
   /** GT-144: one of a bet logged twice (bettracker's BT-278: each is a card of its own), marked "×2". */
   readonly twice?: boolean;
+  /** GT-161: both of them, drawn as one line (`pairsAsOne`). */
+  readonly both?: boolean;
   /** GT-134: its legs, this game's first, when it has some on other games (a ladder: always), in place of `text`. */
   readonly legs?: readonly BetLeg[];
   /** GT-134: a ladder's name ("Ladder ×2"), said before its legs. */
@@ -286,6 +288,28 @@ export function betsOn(bets: DayGameBets, away: string | undefined, home: string
   const on = away && home ? pair(away, home) : "";
   // the NBA's id tells two games of the same teams apart
   return bets.get(on)?.map((b) => withLegs(b, (p) => (gameId && p.ids.length ? p.ids.includes(gameId) : p.pairs.has(on)))) ?? NONE;
+}
+
+/**
+ * GT-161: the lines to draw: the two of a bet logged twice are one while they say the same in everything, the first one's.
+ * Once they differ (one settled, one cashed out) each has its line again. The number on the button still counts both.
+ */
+export function pairsAsOne(bets: readonly GameBet[]): GameBet[] {
+  const out: GameBet[] = [];
+  const alone = new Map<string, number>();
+  for (const b of bets) {
+    const says = b.twice ? JSON.stringify({ ...b, key: "" }) : "";
+    const first = says ? alone.get(says) : undefined;
+    if (first === undefined) {
+      if (says) alone.set(says, out.length);
+      out.push(b);
+    } else {
+      out[first] = { ...out[first]!, both: true };
+      // four the same are two pairs
+      alone.delete(says);
+    }
+  }
+  return out;
 }
 
 /** GT-145: the bets on a football match (`names`: onMatch), the day's own first, then the ones listed under a later day now. */

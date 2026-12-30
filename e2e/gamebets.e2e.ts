@@ -180,7 +180,7 @@ test("a game's bets: their number in its green menu button on every NBA Slate ki
   expect(await page.evaluate(() => (window as any).editor.getSelectedShapeIds())).toEqual([]);
 });
 
-test("GT-144: a bet logged twice is two lines with \"×2\", in the pop-up and in the right-click menu, and counts as two", async ({ page }, info) => {
+test("GT-144: a bet logged twice whose two differ is two lines with \"×2\", in the pop-up and in the right-click menu, and counts as two", async ({ page }, info) => {
   const { date, games } = await aNight(page);
   const [a, b] = games as [RawGame, RawGame];
   const name = (g: RawGame) => `${g.awayTeam.teamTricode} @ ${g.homeTeam.teamTricode}`;
@@ -208,6 +208,32 @@ test("GT-144: a bet logged twice is two lines with \"×2\", in the pop-up and in
   await expect(menu.getByTestId("thing-bet-0")).toHaveText("Acuff 30 pts or 10 ass ×2 · 1.59 · H$ 1.000,00 ↗");
   await expect(menu.getByTestId("thing-bet-1")).toHaveText("Acuff 30 pts or 10 ass ×2 · 1.59 · H$ 500,00 · Won ↗");
   await expect(menu.getByTestId("thing-bet-2")).toHaveCount(0);
+});
+
+test("GT-161: a bet logged twice is one line with one \"×2\", in the pop-up and in the right-click menu, and a click opens the first; the button still counts two", async ({ page }, info) => {
+  const { date, games } = await aNight(page);
+  const a = games[0]!;
+  const card = (key: string) => ({ key, kind: "bet", title: "Acuff 30 pts or 10 ass", game: `${a.awayTeam.teamTricode} @ ${a.homeTeam.teamTricode}`, twice: true, odds: "2.05", stake: "H$ 1.000,00", money: "hypothetical", pill: { label: "Pending", tone: "pending" }, settled: false, net: 0, label: "", lines: [] });
+  await standIn(page, { [date]: { ...answer(date, 0), cards: [card("bet:one"), card("bet:two")], stamp: "pair" } as unknown as Answer });
+  await ready(page);
+  await openBoard(page);
+  await slates(page, date);
+  for (const w of [NBA, MIX]) {
+    await expect(menuOf(page, w, a.gameId)).toHaveAttribute("data-gs-bets", "2", { timeout: 30_000 });
+    await page.mouse.move(960, 1000);
+    await menuOf(page, w, a.gameId).hover();
+    const lines = page.locator(POPUP).getByTestId("game-bet");
+    await expect(lines).toHaveCount(1);
+    expect((await lines.innerText()).split(/\n+/)).toEqual(["Acuff 30 pts or 10 ass", "×2", "2.05", "H$ 1.000,00"]);
+    expect(new URL(await lines.evaluate((e) => (e as HTMLAnchorElement).href)).searchParams.get("sel")).toBe("bet:one");
+    await page.locator(POPUP).screenshot({ path: info.outputPath(`pair-${w === NBA ? "nba" : "both"}.png`) });
+  }
+  await page.mouse.move(960, 1000);
+  await expect(page.locator(POPUP)).toHaveCount(0);
+  await page.locator(`${NBA} .ck-slate-card[data-game-id="${a.gameId}"]`).click({ button: "right", position: { x: 12, y: 6 } });
+  const menu = page.getByTestId("thing-menu");
+  await expect(menu.getByTestId("thing-bet-0")).toHaveText("Acuff 30 pts or 10 ass ×2 · 2.05 · H$ 1.000,00 ↗");
+  await expect(menu.getByTestId("thing-bet-1")).toHaveCount(0);
 });
 
 /** GT-159: StatMuse builder's list of players, as GitHub answers it; what was asked is counted. */
