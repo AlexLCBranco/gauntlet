@@ -80,7 +80,7 @@ test("the button adds the day's list; a star puts a player on top; Watched only 
   await line(page, "D. Melton").getByTestId("injuries-star").click();
   expect((await names(page))[0]).toBe("D. Melton");
   // a star is only a star: the widget did not move, nor lose its pick
-  await page.evaluate((id) => (window as any).editor.select(id), (await shapes(page))[0].id);
+  await page.evaluate((id) => void (window as any).editor.select(id), (await shapes(page))[0].id);
   await page.getByTestId("injuries-watched-only").click();
   await expect(w(page).getByTestId("injuries-line")).toHaveCount(1);
   await noScroll(page);

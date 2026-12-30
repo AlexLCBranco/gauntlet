@@ -4,6 +4,7 @@ import { useEditor, useValue, type Editor } from "tldraw";
 import { useInExport } from "../whiteboard/exportStyles";
 
 import { fitBoard } from "../boards/fit";
+import { daysFromSlate } from "../pages/daySportsLive";
 import { pageBox, sizePage } from "../pages/keepFilled";
 import { arriveDeltaNow, roomForWindow, windowSize } from "../pages/arrive";
 import { SHEET } from "../pages/sheet";
@@ -69,7 +70,10 @@ function load(kit: Kit) {
   if (data.status === "loading" || data.status === "ready") return;
   setData({ status: "loading" });
   const font = document.fonts?.load(FONT).catch(() => []);
-  Promise.all([kit.loadCalendarData(), font]).then(
+  const file = kit.loadCalendarData();
+  // GT-162: the days with NBA games, for the buttons of a day's board
+  daysFromSlate("nba", file, (d) => d.games.map((g) => g.dateEt));
+  Promise.all([file, font]).then(
     ([d]) => getKit() === kit && setData({ status: "ready", data: d }),
     () => getKit() === kit && setData({ status: "failed" }),
   );

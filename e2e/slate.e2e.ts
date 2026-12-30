@@ -978,13 +978,17 @@ test("Slate: one schedule request for every widget on every page; no timers or r
   // At rest: nothing asked of the network, no timer or frame from the Slate's code.
   await page.evaluate(() => void (window as any).editor.selectNone());
   await page.mouse.move(5, 500);
-  await page.waitForTimeout(500);
+  // GT-162: a day's board looks once, a moment after it opens, for the sports of that day (then not for 6 hours).
+  // The NBA days come from the Slate's own file, so only the football file is asked for.
+  await expect.poll(() => asked.filter((p) => p === "/football/data/snapshot.json").length).toBe(1);
+  await page.waitForTimeout(1000);
   const n = asked.length;
   await page.evaluate(() => ((window as any).__slateTimers.length = 0));
   await page.waitForTimeout(3000);
   // (The backup worker is the save's, not the Slate's: its script is asked
   // for once, when the page's first backup runs.)
   expect(asked.slice(n).filter((p) => !/^\/assets\/worker-[^/]+\.js$/.test(p))).toEqual([]);
+  expect(asked.filter((p) => p.endsWith("/calendar/data/schedule.json"))).toHaveLength(1);
   expect(await page.evaluate(() => (window as any).__slateTimers)).toEqual([]);
   // One `storage` listener for the notes on the page, for all 4 widgets.
   expect(await page.evaluate(() => (window as any).__slateStorage)).toBe(1);

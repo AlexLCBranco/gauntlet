@@ -48,17 +48,31 @@ const subscribe = (fn: () => void) => {
   return () => void subs.delete(fn);
 };
 
+type FileSport = "nba" | "football";
+/** The files a Slate on the page is reading by itself, or has read: they are not asked for a second time here. */
+const bySlate = new Set<FileSport>();
+/** A Slate reads its sport's file: `days` gives the days in it. Not read after all: this looks for itself again. */
+export function daysFromSlate<T>(sport: FileSport, file: Promise<T>, days: (file: T) => Iterable<string>): void {
+  bySlate.add(sport);
+  file.then(
+    (f) => know(sport, [...new Set(days(f))].sort()),
+    () => bySlate.delete(sport),
+  );
+}
+const know = (sport: FileSport, days: readonly string[]) => {
+  if (days.length) keep((was) => ({ ...was, [sport]: days, at: { ...was.at, [sport]: Date.now() } }));
+};
+
 const tried: Partial<Record<Sport, number>> = {};
-async function refresh(sport: "nba" | "football") {
+async function refresh(sport: FileSport) {
   const now = Date.now();
-  if (now - (parse(kept).at?.[sport] ?? 0) < FRESH_MS || now - (tried[sport] ?? 0) < AGAIN_MS) return;
+  if (bySlate.has(sport) || now - (parse(kept).at?.[sport] ?? 0) < FRESH_MS || now - (tried[sport] ?? 0) < AGAIN_MS) return;
   tried[sport] = now;
   try {
     const r = await fetch(sport === "nba" ? SCHEDULE_URL : SNAP_URL);
     if (!r.ok) return;
     const file = (await r.json()) as unknown;
-    const days = sport === "nba" ? nbaDays(file) : footballDays(file as Snap);
-    if (days.length) keep((was) => ({ ...was, [sport]: days, at: { ...was.at, [sport]: now } }));
+    know(sport, sport === "nba" ? nbaDays(file) : footballDays(file as Snap));
   } catch {
     // What was known stays.
   }
@@ -92,8 +106,8 @@ export function useSportsOn(day: string | null): readonly Sport[] {
       void refresh("football");
       void refreshTennis(day);
     };
-    // after the page itself: drawing and its widgets go first
-    const wait = setTimeout(look, 1_000);
+    // after the page itself: drawing and its widgets go first (a Slate on it brings its sport's days: daysFromSlate)
+    const wait = setTimeout(look, 2_500);
     window.addEventListener("focus", look);
     return () => {
       clearTimeout(wait);

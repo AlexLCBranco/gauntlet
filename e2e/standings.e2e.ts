@@ -106,9 +106,9 @@ test("GT-152: on a free board, today's; Pin to a day, one undo step; it stays pi
   expect(await size(page)).toEqual(before);
   // the page did not become a page of that day
   await expect(page.getByTestId("page-day")).toHaveAttribute("data-day", DAY);
-  await page.evaluate(() => (window as any).editor.undo());
+  await page.evaluate(() => void (window as any).editor.undo());
   await expect(words(page)).toHaveText("Today's standings (Tue 22 Dec)");
-  await page.evaluate(() => (window as any).editor.redo());
+  await page.evaluate(() => void (window as any).editor.redo());
   await expect(words(page)).toHaveText("Before the games of Thu 10 Dec");
   await whiteboardSaved(page);
   await page.reload();

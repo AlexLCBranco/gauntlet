@@ -1,5 +1,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 
+import { footballDays } from "../../pages/daySports";
+import { daysFromSlate } from "../../pages/daySportsLive";
 import { KIT_CHECK_MS } from "../kit";
 import { SLATE_TIME_ZONE } from "../today";
 import { checkFootyKit, getFootyKit, subscribeFootyKit, type FootyKit } from "./footyKit";
@@ -23,7 +25,10 @@ export function loadFooty(kit: FootyKit) {
   if (data.status === "loading" || data.status === "ready") return;
   setData({ status: "loading" });
   const font = document.fonts?.load(FONT).catch(() => []);
-  Promise.all([kit.loadFootyData(SLATE_TIME_ZONE), font]).then(
+  const file = kit.loadFootyData(SLATE_TIME_ZONE);
+  // GT-162: the days with football, for the buttons of a day's board
+  daysFromSlate("football", file, (d) => footballDays(d.snap));
+  Promise.all([file, font]).then(
     ([d]) => getFootyKit() === kit && setData({ status: "ready", data: d }),
     () => getFootyKit() === kit && setData({ status: "failed" }),
   );
