@@ -75,12 +75,16 @@ test("GT-154: the NBA playoffs: play to the Finals, take back, undo, reset, relo
   const [shape] = await shapes(page);
   const size = { w: shape.props.w, h: shape.props.h };
   const seeds = await stored(page, shape.props.mapId);
-  await page.evaluate(() => (window as any).editor.selectNone());
+
+  // playable at once: no style panel over the first game
+  expect(await picked(page)).toEqual([]);
+  await press(page, 1, 0);
+  await expect.poll(async () => (await names(page, 2))[1]).toBe(start[0]);
 
   // 7 v 8 in the West: the winner goes to the first round, the loser gets one more game
   await press(page, 1, 2);
   await expect.poll(async () => (await names(page, 3))[7]).toBe(start[2]);
-  expect((await names(page, 2))[0]).toBe(start[3]);
+  await expect.poll(async () => (await names(page, 2))[0]).toBe(start[3]);
   // a click plays, it does not pick up the widget
   expect(await picked(page)).toEqual([]);
   await press(page, 1, 1);
@@ -162,6 +166,7 @@ test("GT-154: the NBA Cup on a free board, with the games played; a copy keeps i
   expect(await names(page, 1)).not.toContain(NOBODY);
   // by 22 December this season's Cup is over: its games are filled in
   await expect(w(page).locator(".gbr-row[data-winner]")).toHaveCount(7);
+  await page.evaluate((id) => void (window as any).editor.select(id), (await shapes(page))[0].id);
   await expect(page.getByTestId("bracket-seeded")).toHaveText("The Cup as it was on Tue 22 Dec");
   const [one] = await shapes(page);
   const real = await names(page, 3);

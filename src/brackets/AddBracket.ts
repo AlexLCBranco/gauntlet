@@ -14,7 +14,7 @@ import type { BracketKind } from "./fill";
 const boardDay = (editor: Editor): string | null => (OWN_BOARD ? boardGame()?.day || null : realDayOf(daysOfPages(editor), editor.getCurrentPageId()));
 
 /**
- * GT-154: a new LinkKit bracket filled with the NBA playoffs or the NBA Cup, on the current page, selected: one undo step.
+ * GT-154: a new LinkKit bracket filled with the NBA playoffs or the NBA Cup, on the current page: one undo step.
  * `still`: whether it is still wanted once the teams are known. Why not, for the picker, or null when done.
  */
 export async function insertBracket(editor: Editor, kind: BracketKind, corner: { x: number; y: number } | undefined, still: () => boolean): Promise<string | null> {
@@ -36,5 +36,7 @@ export async function insertBracket(editor: Editor, kind: BracketKind, corner: {
   // plain JSON: tldraw keeps nothing else in a meta
   placeMap(editor, made.id, "add bracket", { bracket: JSON.parse(JSON.stringify(mark)) }, corner);
   keepMade(made.id);
+  // ready to play: the style panel of a selected widget lies over the first game of a bracket as wide as the window
+  editor.selectNone();
   return null;
 }

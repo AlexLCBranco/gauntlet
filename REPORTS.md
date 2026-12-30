@@ -3,6 +3,19 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-30 — Batch O: GT-154
+
+- Built: GT-154 (unblocked: linkkit LK-3 shipped, v0.0.121). "Bracket" under "Add widget" (E) asks "NBA playoffs" or "NBA Cup". Click a team to send it on; click it again to take it back, with everything after it. Ctrl+Z works.
+- The playoffs have the play-in. They use the standings before the games of the board's day; on a free board, today's. The Cup has this season's played games filled in.
+- Click the space between the games: a bar says which day the teams come from, with "Reset to the seeds", which asks first. A copy keeps its own picks.
+- To know: "HOME" in the last two rounds shows on the whiteboard only, not when you open the same bracket in LinkKit. In the NBA Finals nobody gets "HOME" when both teams won the same share of games.
+- To know: a bracket is played, not edited, on the whiteboard. To change a name or hide rounds, open it in LinkKit.
+- To confirm (from the spec): picks only, no series score to type.
+- Full check (47 min, no waiting): NOT passed, 14 of 865 failed; unit ✓. All 14 also failed in the last batch's check: bets 40, edges 194 and 211, savedboards 158, slate 254 and 999 (was 995), slatehover 355, 525 and 552, slatepin 64, slateseries 39, whiteboard 333, perf 63 and 429.
+- To know: the first live look found a fault the tests had missed: the side panel lay over a new bracket's first game. Repaired (a new bracket is no longer left selected) and tested; the full check was not run again after this small change.
+- Not built: GT-155 (football cups): not in this session's job. What it waited for has now shipped (footykit FK-149, GT-154), so it can be built.
+- Waiting: O (GT-155), Q (GT-157, GT-158: what they waited for has shipped). Ideas added: none. Nothing to test by hand.
+
 ## 2026-12-30 — Batch S: GT-162, GT-163
 
 - Built: GT-162. A day's board has one button for each sport that plays that day (NBA, Football, Tennis), beside "Extras". The first click makes that sport's own page, "Tue 15 Dec · NBA", right after the day, with its Slate on top. Later clicks go there. "Back to the day" returns.
