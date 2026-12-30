@@ -3,6 +3,17 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-30 — Batch O: nothing built (GT-154, GT-155 blocked)
+
+- Not built: GT-154 (Bracket widget). Its own point 6 says to stop if Linkkit's bracket cannot draw the play-in's last game, and it cannot. In Linkkit only the winner of a game moves on. The play-in needs the loser of 7 v 8 to play again. Tried on Linkkit's real code: a loser put in that game is replaced by the winner as soon as the map loads.
+- Also missing in Linkkit: teams that start in a later round (seeds 1 to 6), and a "home" mark beside a team.
+- Not built: GT-155 (football cups). footykit FK-149 has shipped (v0.156.0), but this item only adds cups to GT-154's widget, so it waits for GT-154. Cups with a play-off round before the last 16 need the same Linkkit change.
+- Written: linkkit LK-3, the missing piece, under Ready in Linkkit's backlog. Once it ships, GT-154 unblocks itself, then GT-155.
+- To confirm: LK-3 was written by Claude Code, not in Claude chat; nobody has checked it with you yet.
+- The NBA Cup alone would fit Linkkit's bracket today. It was not built alone, because point 6 says to leave the whole item.
+- No app code changed, so no full check was run and nothing new is live. The lists' own check ✓.
+- Waiting: O (GT-154, GT-155: blocked), Q (GT-157, GT-158: tenniskit TK-21 has shipped, v0.21.0, so they can be built now), R (GT-159, GT-160, GT-161: statmuse-builder SM-42 has shipped, v0.55.1, so GT-160 can be built now), S (GT-162, GT-163). Ideas added: none. Nothing to test by hand.
+
 ## 2026-12-30 — Batch N: GT-152, GT-153
 
 - Built: GT-152. "Add widget" (E) has "Standings (NBA, West and East)": both tables side by side, as they stood before the games of its page's day. On a page with no day: today's. "Pin to a day…" (right click, or the bar over the picked widget) keeps it on one day; one click undoes that. Pointing and clicking work as in CalendarKit.

@@ -23,6 +23,7 @@ From the owner's batch of 2026-12-28, evening (Claude chat, 18 items with pictur
 ### GT-154 — Bracket widget: the NBA playoffs and the NBA Cup, clickable
 **In short:** A new widget drops a bracket on the board, filled with the NBA playoffs as they stand or with the NBA Cup, and a click on a team sends it to the next round.
 **Batch:** O
+Blocked: waits for linkkit LK-3. Linkkit's bracket cannot draw the play-in's second game (checked 2026-12-30 on its v0.0.120, point 6 below): every place after the first round takes only the winner of one fixed earlier match, never a loser, and a loser put there is replaced by the winner when the map loads; a match cannot send its winner to one game and its loser to another; and no team can start in a later round, as seeds 1 to 6 do. It also has no home-court mark on a row (point 3).
 **Why (owner, 2026-12-28, picture of CalendarKit's "if the season ended today" bracket):** "i need playable brackets like that for the gauntlet too thats one of the things that linkkit does well maybe look into that". Which sports: "nba with the playoffs and the cup and soccer with the cups and tennis in general cause its a tournament style system".
 **What:**
 1. No new bracket is written. Linkkit's bracket (its map kind `bracket`: a click on a player makes them the winner of their match, a hover lights the path, the "Rounds" menu, pinned rounds) is what is drawn; this widget only fills one in.
@@ -38,7 +39,7 @@ From the owner's batch of 2026-12-28, evening (Claude chat, 18 items with pictur
 ### GT-155 — Bracket widget: football cups
 **In short:** The Bracket widget can also be filled with a football cup from footykit.
 **Batch:** O
-Blocked: waits for footykit FK-149
+Blocked: waits for footykit FK-149, gauntlet GT-154
 **Why (owner, 2026-12-28):** "soccer with the cups".
 **What:** The picker's list of GT-154 gets the cups footykit hands over (FK-149), each with the rounds already played filled in. Two-legged ties are one match in the bracket, its aggregate in the hover. Everything else is GT-154's.
 **Tests:** e2e: place a cup from a fixture, advance a team, reset.
