@@ -83,19 +83,6 @@ Blocked: waits for tenniskit TK-21, gauntlet GT-157
 
 A batch from the owner (2026-12-29, Claude chat, 27 numbered notes with pictures of his live apps; the gauntlet ones are below, each with its number in that list). His words are in quotes. Pictures are not in the repo.
 
-### GT-160 — Game menu: the player's last five for that stat, in the menu
-**In short:** Under a bet on a player's number, the menu shows his last five games for that stat as small squares against the bet's line.
-**Batch:** R
-Blocked: waits for statmuse-builder SM-42
-**Why (owner, 2026-12-29, note 4):** as GT-159; the numbers half of "C", so he sees them without a click.
-**What:**
-1. Under such a bet: five squares, oldest to newest, each with that game's number for the stat (7 · 9 · 4 · 11 · 8), green when it met the bet's line, red when not; a hover says the date and opponent.
-2. The numbers: a free game log, first choice ESPN's (the source bettracker and the StatMuse builder already use), the player found through the StatMuse builder's `data/players.json` (SM-42). Asked for only when the menu is opened, kept for the session; never a request to a Vercel site.
-3. Full-game stats only: a bet on a quarter or a half shows the full-game numbers with "full games" said beside them.
-4. No sure player, or no free source that a page can read: no squares, nothing said. If no free source works at all, build nothing of this item and leave it with a `Blocked:` line saying what was tried.
-**Tests:** unit: the squares and their colours from a fixture log; an over and an under. e2e (saved answers): the menu shows five squares for a points bet.
-**Estimate:** build ~75 min · suite ~44 min
-
 ### GT-161 — Game menu: a bet logged twice is one line with "×2"
 **In short:** Two identical "×2" bets in a game's menu are drawn as one line with one "×2".
 **Batch:** R

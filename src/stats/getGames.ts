@@ -24,15 +24,15 @@ async function getJson(url: string, fetchFn: typeof fetch): Promise<unknown> {
 /**
  * The player's last `last` games against `opp` ("" = any team), newest first: this season first, then the season
  * before, and so on (MAX_SEASONS at most) until there are enough. Fewer when he has not played that many. Throws when
- * ESPN does not answer or answers something that is not a game log.
+ * ESPN does not answer or answers something that is not a game log. `before` (ISO): only games that started before then.
  */
-export async function getGames(espn: string, opp: string, last: number, fetchFn: typeof fetch = fetch): Promise<StatGame[]> {
+export async function getGames(espn: string, opp: string, last: number, fetchFn: typeof fetch = fetch, before?: string): Promise<StatGame[]> {
   const all: StatGame[] = [];
   let season: string | null = null;
   for (let i = 0; i < MAX_SEASONS; i++) {
     const log = readGameLog(await getJson(gamelogUrl(espn, season ?? undefined), fetchFn));
     if (!log) throw new Error("ESPN's answer is not a game log");
-    all.push(...log.games);
+    all.push(...(before ? log.games.filter((g) => Date.parse(g.date) < Date.parse(before)) : log.games));
     const picked = pickGames(all, opp, last);
     if (picked.length >= last) return picked;
     season = olderSeason(log, season ?? log.season);

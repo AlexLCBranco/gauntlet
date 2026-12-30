@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import { betsByGame, betsOn } from "./gameBets";
+import type { StatGame } from "../stats/espn";
+import { getGames } from "../stats/getGames";
+import { squaresOf } from "./lastFive";
 import { pickGroups } from "./pickLinks";
 import { meets, playerNamed, readPick, readPlayersFile, type NbaPlayer } from "./picks";
 
@@ -99,4 +102,40 @@ it("GT-159: StatMuse builder's file: name, ESPN's number and team; anything else
 
 it("GT-160: a number against the line", () => {
   expect([meets({ stats: ["ast"], side: "over", needed: 8 }, 8), meets({ stats: ["ast"], side: "over", needed: 8 }, 7), meets({ stats: ["ast"], side: "under", needed: 8 }, 8), meets({ stats: ["ast"], side: "under", needed: 8 }, 9)]).toEqual([true, false, true, false]);
+});
+
+describe("squaresOf", () => {
+  const game = (id: string, date: string, s: Record<string, string>, home = true): StatGame => ({ id, date, home, opp: "DAL", oppName: "Dallas Mavericks", result: "W", score: "110-100", s });
+  const games = [game("b", "2026-12-28T01:30Z", { AST: "9", PTS: "20", "3PT": "3-7" }, false), game("a", "2026-12-20T23:00Z", { AST: "7", PTS: "11", "3PT": "0-2" })];
+  const of = (more: object) => squaresOf(games, { stats: ["ast"], side: "over", needed: 8, ...more });
+  it("GT-160: oldest first, each with its number, green when it meets the line; a game after midnight is the night before's", () => {
+    expect(of({})).toEqual([
+      { id: "a", got: 7, won: false, tip: "Sun 20 Dec vs Mavericks: 7. Not enough for this bet" },
+      { id: "b", got: 9, won: true, tip: "Sun 27 Dec @ Mavericks: 9. Enough for this bet" },
+    ]);
+  });
+  it("GT-160: an under is the other way round; threes made; a sum; a part of the game has no colour", () => {
+    const won = (more: object) => of(more).map((s) => [s.got, s.won]);
+    expect(won({ side: "under", needed: 8 })).toEqual([[7, true], [9, false]]);
+    expect(won({ stats: ["3pm"], needed: 3 })).toEqual([[0, false], [3, true]]);
+    expect(won({ stats: ["pts", "ast"], needed: 20 })).toEqual([[18, false], [29, true]]);
+    expect(won({ part: "4q" })).toEqual([[7, undefined], [9, undefined]]);
+    expect(won({ stats: ["stl"] }), "a number ESPN does not have").toEqual([]);
+  });
+});
+
+it("GT-160: his last five are the ones before the menu's game, over two seasons when needed", async () => {
+  const log = (season: string, dates: string[]) => ({
+    filters: [{ name: "season", value: season, options: [{ value: "2027" }, { value: "2026" }] }],
+    labels: ["AST"],
+    events: Object.fromEntries(dates.map((d) => [d, { id: d, gameDate: d, atVs: "vs", gameResult: "W", score: "1-0", opponent: { abbreviation: "DAL" } }])),
+    seasonTypes: [{ displayName: "Regular Season", categories: [{ type: "event", events: dates.map((d) => ({ eventId: d, stats: ["5"] })) }] }],
+  });
+  const asked: string[] = [];
+  const from = (async (url: string) => {
+    asked.push(url);
+    return new Response(JSON.stringify(url.includes("season=2026") ? log("2026", ["2026-04-01T23:00Z", "2026-04-03T23:00Z"]) : log("2027", ["2026-12-01T23:00Z", "2026-12-20T23:00Z", "2026-12-28T23:00Z"])));
+  }) as typeof fetch;
+  expect((await getGames("1", "", 3, from, "2026-12-28T23:00:00Z")).map((g) => g.id)).toEqual(["2026-12-20T23:00Z", "2026-12-01T23:00Z", "2026-04-03T23:00Z"]);
+  expect(asked.length).toBe(2);
 });

@@ -141,6 +141,36 @@
   color: var(--ck-accent);
   text-decoration: underline;
 }
+/* GT-160: his last five for the bet's number: a line of its own under the links */
+.gs-five {
+  display: flex;
+  flex-basis: 100%;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  color: var(--ck-muted);
+}
+.gs-five-of {
+  margin-right: 4px;
+}
+.gs-five-square {
+  min-width: 20px;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: #3a404c;
+  color: #e6e8ec;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+}
+.gs-five-square[data-won="true"] {
+  background: #166534;
+  color: #dcfce7;
+}
+.gs-five-square[data-won="false"] {
+  background: #7f1d1d;
+  color: #fee2e2;
+}
 /* GT-135: a planned pick is no bet yet: a grey tag, dimmer words */
 .gs-game-planned {
   color: #b4bcc9;

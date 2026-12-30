@@ -89,7 +89,8 @@ export function CardBetCounts({ root, data, date, off }: { root: RefObject<HTMLE
 export function GameBetLines({ bets, data, gameId, date }: { bets: DayOfBets; data: CalendarData | undefined; gameId: string; date: string }) {
   const game = data?.games.find((g) => g.gameId === gameId);
   const [away, home] = [tricode(game?.awayTeam), tricode(game?.homeTeam)];
-  const on = useMemo((): OnGame | undefined => (away && home ? { teams: [away, home] } : undefined), [away, home]);
+  const starts = game?.startTimeUtc ?? undefined;
+  const on = useMemo((): OnGame | undefined => (away && home ? { teams: [away, home], start: starts } : undefined), [away, home, starts]);
   return <BetLines bets={betsOfGame(bets, game)} planned={plannedOfGame(bets, game)} start={startIn(data, date)} date={date} game={on} />;
 }
 

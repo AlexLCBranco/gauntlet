@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+
 import { answer, cardsOf, openBoard, place, standIn, type Answer } from "./betsStandIn";
 import { expect, test, type Locator, type Page } from "./test";
 
@@ -228,6 +230,7 @@ test("GT-159: under a bet on a player's number its three links, under a moneylin
   await standIn(page, { [date]: { ...answer(date, 0), cards: [card("bet:p", "Zed Mitchell 8 ass", name(a)), card("bet:t", `${home} ML`, name(a)), card("bet:x", "Night special", name(a)), card("bet:c", "Something else", name(c))], stamp: "links" } as unknown as Answer });
   let arrive = () => {};
   const asked = await playersFile(page, [{ name: "Zed Mitchell", espn: "77", team: home }, { name: "Zed Mitchell", espn: "78", team: "XXX" }], new Promise<void>((r) => (arrive = r)));
+  await page.route(/\/gamelog/, () => {}); // his last five (GT-160) stay to come: their room is kept
   await ready(page);
   await openBoard(page);
   await slates(page, date);
@@ -269,6 +272,58 @@ test("GT-159: under a bet on a player's number its three links, under a moneylin
   await menuOf(page, MIX, a.gameId).hover();
   await expect(page.locator(POPUP).getByTestId("pick-links")).toHaveCount(2);
   expect(asked.length).toBe(1);
+});
+
+test("GT-160: under a bet on a player's points his last five as squares, oldest first, green or red against the line, in the room kept for them; asked once, only when the menu opens; no answer from ESPN: the links alone", async ({ page }, info) => {
+  const { date, games } = await aNight(page);
+  const [a, b] = games as [RawGame, RawGame];
+  const name = (g: RawGame) => `${g.awayTeam.teamTricode} @ ${g.homeTeam.teamTricode}`;
+  const card = (key: string, title: string, game: string) => ({ key, kind: "bet", title, game, odds: "1.82", stake: "H$ 1.000,00", money: "hypothetical", pill: { label: "Pending", tone: "pending" }, settled: false, net: 0, label: "", lines: [] });
+  await standIn(page, { [date]: { ...answer(date, 0), cards: [card("bet:p", "Wemby 25 pts", name(a)), card("bet:q", "Silent 4 4q pts", name(b))], stamp: "five" } as unknown as Answer });
+  await playersFile(page, [{ name: "Victor Wembanyama", espn: "5104157", team: a.homeTeam.teamTricode }, { name: "Joe Silent", espn: "99", team: b.homeTeam.teamTricode }]);
+  const log = JSON.parse(await readFile("src/stats/fixtures/gamelog-2027.json", "utf8"));
+  const asked: string[] = [];
+  let arrive = () => {};
+  const wait = new Promise<void>((r) => (arrive = r));
+  await page.route(/^https:\/\/site\.web\.api\.espn\.com\/.*\/athletes\/(\d+)\/gamelog/, async (r) => {
+    asked.push(/athletes\/(\d+)/.exec(r.request().url())![1]!);
+    if (asked.at(-1) === "99") return r.fulfill({ status: 500, body: "" });
+    await wait;
+    return r.fulfill({ json: log, headers: { "access-control-allow-origin": "*" } });
+  });
+  await ready(page);
+  await openBoard(page);
+  await slates(page, date);
+  await expect(menuOf(page, NBA, a.gameId)).toHaveAttribute("data-gs-bets", "1", { timeout: 30_000 });
+  expect(asked).toEqual([]);
+  await menuOf(page, NBA, a.gameId).hover();
+  await expect(page.locator(POPUP).getByTestId("pick-links")).toHaveCount(1);
+  await expect.poll(() => asked).toEqual(["5104157"]);
+  const before = await page.locator(POPUP).boundingBox();
+  arrive();
+  const squares = page.locator(POPUP).getByTestId("pick-square");
+  await expect(squares).toHaveCount(5);
+  // the five newest of the saved log, oldest first
+  const at = log.labels.indexOf("PTS");
+  const all = log.seasonTypes.filter((t: { displayName: string }) => !/preseason/i.test(t.displayName)).flatMap((t: { categories: { type: string; events: { eventId: string; stats: string[] }[] }[] }) => t.categories.filter((c) => c.type === "event").flatMap((c) => c.events));
+  const want = all.map((e: { eventId: string; stats: string[] }) => ({ on: Date.parse(log.events[e.eventId].gameDate), pts: e.stats[at]! })).sort((x: { on: number }, y: { on: number }) => x.on - y.on).slice(-5).map((x: { pts: string }) => [x.pts, String(Number(x.pts) >= 25), Number(x.pts) >= 25 ? "rgb(22, 101, 52)" : "rgb(127, 29, 29)"]);
+  expect(await squares.evaluateAll((els) => els.map((el) => [el.textContent, (el as HTMLElement).dataset.won, getComputedStyle(el).backgroundColor]))).toEqual(want);
+  await expect(page.locator(POPUP).getByTestId("pick-five")).toContainText("Last 5 points (needs 25+)");
+  await expect(squares.first()).toHaveAttribute("title", /^\w{3} \d+ \w{3} (vs|@) .+: \d+\. (Enough|Not enough) for this bet$/);
+  expect(await page.locator(POPUP).boundingBox()).toEqual(before);
+  await page.locator(POPUP).screenshot({ path: info.outputPath("five.png") });
+  await page.mouse.move(960, 1000);
+  await expect(page.locator(POPUP)).toHaveCount(0);
+  await menuOf(page, MIX, a.gameId).hover();
+  await expect(squares).toHaveCount(5);
+  expect(asked).toEqual(["5104157"]);
+  // ESPN does not answer: the links, no squares, nothing said
+  await page.mouse.move(960, 1000);
+  await expect(page.locator(POPUP)).toHaveCount(0);
+  await menuOf(page, NBA, b.gameId).hover();
+  await expect(page.locator(POPUP).getByTestId("pick-last10")).toHaveText("Silent 4th quarter points, last 10 ↗");
+  await expect.poll(() => asked.at(-1)).toBe("99");
+  await expect(page.locator(POPUP).locator(".gs-five")).toHaveCount(0);
 });
 
 test("GT-78: a rollover in \"Your bets\" has its tag and a tint and starts with the piece on this game; a banked win says so; nothing is cut", async ({ page }, info) => {

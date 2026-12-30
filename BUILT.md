@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-30
+- GT-160 — Game menu: the player's last five for that stat
+  Under a bet on a player's number, his five games before this one as small squares, oldest first: green when the number was enough for the bet, red when not; point at one for its day and opponent. A bet on a quarter or half shows his full games, in grey, and says so.
 - GT-159 — Game menu: links that fit each bet
   Under each of "Your bets" in a game's menu: a player's last 10 for that stat, his rotations and the matchup; for a team its last 10 and the two teams' games this season. A bet the app can't read for sure gets none.
 

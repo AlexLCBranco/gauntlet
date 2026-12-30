@@ -65,8 +65,12 @@ function teamLinks(tri: string, teams: Teams): PickLink[] {
   ];
 }
 
-/** Whether a bet's picks name a player: only then is the list of players asked for. */
-export const namesPlayer = (picks: readonly string[]) => picks.some((t) => readPick(t)?.kind === "player");
+/** The numbers of each pick on a player: only with one is the list of players asked for. */
+export const playerPicks = (picks: readonly string[]): (readonly PickLine[])[] =>
+  picks.flatMap((t) => {
+    const p = readPick(t);
+    return p?.kind === "player" ? [p.lines] : [];
+  });
 
 /** What a bet's picks on this game are on, each player or team once; a pick that is not read for sure is left out. */
 export function pickGroups(picks: readonly string[], teams: Teams, players: readonly NbaPlayer[]): PickGroup[] {
@@ -74,7 +78,10 @@ export function pickGroups(picks: readonly string[], teams: Teams, players: read
   const lines = new Map<NbaPlayer | string, PickLine[]>();
   for (const p of read) {
     const who = p.kind === "team" ? (teams.includes(p.team) ? p.team : null) : playerNamed(p.name, players, teams);
-    if (who) lines.set(who, [...(lines.get(who) ?? []), ...(p.kind === "player" ? p.lines : [])]);
+    if (!who) continue;
+    const had = lines.get(who) ?? [];
+    // the same number written two ways ("8 ass", "8+ ass") is one
+    lines.set(who, [...had, ...(p.kind === "player" ? p.lines.filter((l) => !had.some((x) => JSON.stringify(x) === JSON.stringify(l))) : [])]);
   }
   return [...lines].map(([who, all]): PickGroup => (typeof who === "string" ? { key: who, links: teamLinks(who, teams), lines: [] } : { key: who.espn, player: who, lines: all, links: playerLinks(who, shortName(who, players, teams), all, teams) }));
 }
