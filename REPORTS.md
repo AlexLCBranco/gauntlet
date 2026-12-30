@@ -3,6 +3,17 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-29 — Batch M: GT-151
+
+- Built: GT-151. On "NBA + Football" and "NBA + My Slate", the matches are under "FOOTBALL · 3", one line each across the widget, columns lined up. The NBA cards are unchanged.
+- Notes: the pencil opens one; left empty, it goes away. A match with a note, or with a mark (the eyes), shows it by itself. So "Show notes / Hide notes" now works only on the NBA cards of these two Slates.
+- Hover: rest on a line for a moment and a small window shows each side's last games, the tags and the stadium. The windows of the streak, the season series and the competition open as before.
+- To confirm: the spec says "the three prices as today", but a match shows two today, home and away: you had the draw price removed (footykit FK-44). The line has those two. The draw price would need footykit to give it again.
+- To know: with 1 column the widget is narrow, so the football lines are small to read; 2 or 3 columns are full size. "Last row" now counts only the NBA cards, and no match fills the free spot after the last NBA game any more (GT-64).
+- Full check (49 min, waited 1 min for bettracker's check): NOT passed, 11 of 839 failed, all seen in earlier reports, none on the football lines: bets 40, edges 211 and 229, savedboards 158, slate 995, slatehover 525, slatepin 64, slateseries 39, perf 63, 266 and 429. Unit 612 ✓. sportslate 236, failing since 22 December, is repaired.
+- To know: rightclick 67 (the Rosters menu) failed once while building, then passed twice. Cause not looked into. The two tests of GT-64's grid were removed with it.
+- Batch M is finished. Waiting: N (GT-152, GT-153), O (GT-154; GT-155 waits for footykit FK-149, which has shipped, v0.156.0, so it can be built now), Q (GT-157, GT-158), R (GT-159, GT-161; GT-160 waits for statmuse-builder SM-42), S (GT-162, GT-163). Ideas added: none. Nothing to test by hand.
+
 ## 2026-12-29 — Batch P: GT-156
 
 - Unblocked: GT-156 waited for tenniskit TK-20, which shipped today (v0.20.0).
