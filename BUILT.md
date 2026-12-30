@@ -6,6 +6,10 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
+## 2026-12-30
+- GT-159 — Game menu: links that fit each bet
+  Under each of "Your bets" in a game's menu: a player's last 10 for that stat, his rotations and the matchup; for a team its last 10 and the two teams' games this season. A bet the app can't read for sure gets none.
+
 ## 2026-12-29
 - GT-153 — "Extras": a second page for a day's board
   "Extras" beside the page arrows, on a day's board: the first click makes a page right after it, with that day's standings on top and the rest free to write on; "Back to the day" returns, and both move to the Library together.

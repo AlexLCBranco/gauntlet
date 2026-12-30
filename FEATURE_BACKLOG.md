@@ -83,19 +83,6 @@ Blocked: waits for tenniskit TK-21, gauntlet GT-157
 
 A batch from the owner (2026-12-29, Claude chat, 27 numbered notes with pictures of his live apps; the gauntlet ones are below, each with its number in that list). His words are in quotes. Pictures are not in the repo.
 
-### GT-159 — Game menu: links that fit each bet
-**In short:** In a Slate game's menu, each of "Your bets" gets links made for it: the player's numbers for that stat, his rotations, and the matchup.
-**Batch:** R
-**Why (owner, 2026-12-29, note 4, picture of the menu: "Your bets · Davion Mitchell 8 ass · 1.82 · H$ 1.000,00", then "NBA.com ↗", "Heat last 10 ↗", "Mavericks last 10 ↗"):** "i need dynamic stats to appear on this little menu that relate toi whatever bet i have so player rotations and stats for players and team stats and results for teams gimme some options". Offered: links only, numbers in the menu, or both; he took both ("C"). This item is the links; GT-160 is the numbers.
-**What:**
-1. Where: the "Your bets" part of a game's menu (`src/slate/CardBets.tsx`, `src/bets/gameBets.ts`).
-2. Under a bet on a player's number ("Davion Mitchell 8 ass"): "Mitchell assists, last 10" (the StatMuse builder with the player, the stat and "last 10 games" filled in, as CalendarKit's CK-190 fills a team's), "Mitchell rotations" (Hoop Rotations, found by his name) and "Mitchell vs Mavericks" (the builder, his games against tonight's opponent).
-3. Under a bet on a team (moneyline, spread, its own total): that team's last 10 (the builder) and the two teams' earlier games this season.
-4. The player and the stat are read from the pick as bettracker's cards give it; a pick that cannot be read for sure gets no links, never a guess. A dutch or a combination gets links for each of its picks on this game, each pick once.
-5. The menu's own links (NBA.com, each team's last 10) stay under them.
-**Tests:** unit: the links for an assists pick, a moneyline, an unreadable pick, a dutch with two players. e2e: the menu of a game with one player bet shows its three links.
-**Estimate:** build ~60 min · suite ~44 min
-
 ### GT-160 — Game menu: the player's last five for that stat, in the menu
 **In short:** Under a bet on a player's number, the menu shows his last five games for that stat as small squares against the bet's line.
 **Batch:** R

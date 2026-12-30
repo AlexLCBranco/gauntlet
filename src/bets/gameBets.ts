@@ -40,7 +40,8 @@ const TEAMS: readonly (readonly [tricode: string, city: string, name: string, ..
   ["WAS", "Washington", "Wizards", "wiz", "wsh"],
 ];
 
-const key = (s: string) =>
+/** A name as names are compared: no accents, dots or apostrophes, lower case. */
+export const fold = (s: string) =>
   s
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
@@ -53,8 +54,11 @@ const INDEX = new Map<string, string>();
 for (const [tri, city, name, ...short] of TEAMS) {
   // a city two teams share ("LA", "Los Angeles") is nobody's
   const cities = tri === "LAC" || tri === "LAL" ? [] : [city];
-  for (const alias of [tri, name, `${city} ${name}`, ...cities, ...short]) INDEX.set(key(alias), tri);
+  for (const alias of [tri, name, `${city} ${name}`, ...cities, ...short]) INDEX.set(fold(alias), tri);
 }
+
+/** The tricode of a team, however it is written; "" when it is none of the 30, or a city two of them share. */
+export const teamCode = (name: string) => INDEX.get(fold(name)) ?? "";
 
 /** A team as bettracker writes it ("Trail Blazers"), from its tricode; "" when it is none of the 30. */
 export const teamName = (tri: string) => TEAMS.find(([t]) => t === tri)?.[2] ?? "";
@@ -69,7 +73,7 @@ const sidesOf = (game: string) => game.split(/\s+·\s+|\s*[/;,]\s*/).map((one) =
 export function pairsOf(game: string): Set<string> {
   const out = new Set<string>();
   for (const written of sidesOf(game)) {
-    const sides = written.map((s) => INDEX.get(key(s)));
+    const sides = written.map((s) => INDEX.get(fold(s)));
     const [a, b] = sides;
     if (sides.length === 2 && a && b && a !== b) out.add(pair(a, b));
   }
@@ -84,10 +88,10 @@ const onPair = (p: string): On => (game) => pairsOf(game).has(p);
  * rule for football (its src/lib/mySlate.ts, matchOf): one of the two teams is enough, a team plays once a day.
  */
 export function onMatch(names: readonly string[]): On {
-  const known = new Set(names.map(key).filter(Boolean));
+  const known = new Set(names.map(fold).filter(Boolean));
   return (game) =>
     sidesOf(game).some((written) => {
-      const sides = written.map(key);
+      const sides = written.map(fold);
       return sides.length === 2 && !sides.every((s) => INDEX.has(s)) && sides.some((s) => known.has(s));
     });
 }
@@ -138,6 +142,10 @@ export interface GameBet {
   readonly ladder?: string;
   /** GT-134: what `legs` is made of (betsOn). */
   readonly pieces?: readonly Piece[];
+  /** GT-159: a dutch's splits, one or the other: never drawn as `legs`. */
+  readonly splits?: readonly Piece[];
+  /** GT-159: what it bets on this game, pick by pick, each once ("Davion Mitchell 8 ass"). */
+  readonly picks: readonly string[];
 }
 
 export const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
@@ -160,17 +168,22 @@ function textOf(c: Record<string, unknown>, on: On): string {
 const strings = (v: unknown): string[] => (Array.isArray(v) ? v.map(str).filter(Boolean) : []);
 const ENDS: Readonly<Record<string, string>> = { won: "won", lost: "lost", void: "money back", "cash-out": "cashed out", "half-won": "half won", "half-lost": "half lost" };
 
-/** GT-134: the legs of a rollover, a ladder or a combination; none for a dutch (its pieces are one or the other) or an
-    answer from before bettracker's BT-244. */
+/** GT-134: every leg of a card; none in an answer from before bettracker's BT-244. */
 function piecesOf(c: Record<string, unknown>): Piece[] {
-  if (c.kind === "dutch" || !Array.isArray(c.legs)) return [];
+  if (!Array.isArray(c.legs)) return [];
   return c.legs.map(obj).filter((l) => str(l.text)).map((l) => ({ text: str(l.text), day: str(l.day), ids: strings(l.gameIds), game: str(l.game), pairs: pairsOf(str(l.game)), result: str(l.result) }));
 }
+
+const once = (texts: readonly string[]) => [...new Set(texts)];
+/** GT-159: a card's picks on the game `on` in an answer with no legs: its lines there, or (a single bet) its title. */
+const picksOf = (c: Record<string, unknown>, on: On) => (c.kind === "bet" ? [str(c.title)] : once((Array.isArray(c.lines) ? c.lines : []).map(obj).filter((l) => on(str(l.game))).map((l) => str(l.text)))).filter(Boolean);
 
 /**
  * GT-134: a line's legs on a game (`isHere`): the ones on it first, then the others. A ladder: only the legs of the rung played that day.
  */
-function withLegs(b: GameBet, isHere: (p: Piece) => boolean): GameBet {
+function withLegs(bet: GameBet, isHere: (p: Piece) => boolean): GameBet {
+  const said = bet.pieces ?? bet.splits;
+  const b = said ? { ...bet, picks: once(said.filter(isHere).map((p) => p.text)) } : bet;
   if (!b.pieces?.length) return b;
   const here = b.pieces.filter(isHere);
   const days = new Set(here.map((p) => p.day));
@@ -228,10 +241,12 @@ function lineOf(c: Record<string, unknown>, on: On): GameBet {
   const playing = open ? ladderSays(c, on) : null;
   const pieces = piecesOf(c);
   return {
-    ...(pieces.length ? { pieces } : {}),
+    // a dutch's pieces are one or the other
+    ...(pieces.length ? (c.kind === "dutch" ? { splits: pieces } : { pieces }) : {}),
     ...(pieces.length && c.kind === "ladder" ? { ladder: str(c.title) || "Ladder" } : {}),
     key: str(c.key),
     text: textOf(c, on),
+    picks: picksOf(c, on),
     rollover: c.kind === "rollover",
     ...(c.twice === true ? { twice: true } : {}),
     odds: str(c.odds),

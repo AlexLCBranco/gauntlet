@@ -208,6 +208,69 @@ test("GT-144: a bet logged twice is two lines with \"×2\", in the pop-up and in
   await expect(menu.getByTestId("thing-bet-2")).toHaveCount(0);
 });
 
+/** GT-159: StatMuse builder's list of players, as GitHub answers it; what was asked is counted. */
+async function playersFile(page: Page, players: { name: string; espn: string; team: string }[], wait?: Promise<void>) {
+  const asked: string[] = [];
+  await page.route("https://raw.githubusercontent.com/**", async (r) => {
+    asked.push(r.request().url());
+    await wait;
+    await r.fulfill({ json: { players }, headers: { "access-control-allow-origin": "*" } });
+  });
+  return asked;
+}
+
+test("GT-159: under a bet on a player's number its three links, under a moneyline the team's two, under a pick not understood none; the pop-up keeps its size when the players arrive", async ({ page, context }, info) => {
+  const { date, games } = await aNight(page);
+  const [a, , c] = games as [RawGame, RawGame, RawGame];
+  const home = a.homeTeam.teamTricode;
+  const name = (g: RawGame) => `${g.awayTeam.teamTricode} @ ${g.homeTeam.teamTricode}`;
+  const card = (key: string, title: string, game: string) => ({ key, kind: "bet", title, game, odds: "1.82", stake: "H$ 1.000,00", money: "hypothetical", pill: { label: "Pending", tone: "pending" }, settled: false, net: 0, label: "", lines: [] });
+  await standIn(page, { [date]: { ...answer(date, 0), cards: [card("bet:p", "Zed Mitchell 8 ass", name(a)), card("bet:t", `${home} ML`, name(a)), card("bet:x", "Night special", name(a)), card("bet:c", "Something else", name(c))], stamp: "links" } as unknown as Answer });
+  let arrive = () => {};
+  const asked = await playersFile(page, [{ name: "Zed Mitchell", espn: "77", team: home }, { name: "Zed Mitchell", espn: "78", team: "XXX" }], new Promise<void>((r) => (arrive = r)));
+  await ready(page);
+  await openBoard(page);
+  await slates(page, date);
+  await expect(menuOf(page, NBA, a.gameId)).toHaveAttribute("data-gs-bets", "3", { timeout: 30_000 });
+  // a menu with no bet on a player asks nothing
+  await menuOf(page, NBA, c.gameId).hover();
+  await expect(page.locator(POPUP).getByTestId("game-bet")).toHaveCount(1);
+  expect(asked).toEqual([]);
+  await page.mouse.move(960, 1000);
+  await expect(page.locator(POPUP)).toHaveCount(0);
+
+  await menuOf(page, NBA, a.gameId).hover();
+  await expect(page.getByTestId("pick-waiting")).toHaveCount(1);
+  const before = await page.locator(POPUP).boundingBox();
+  arrive();
+  const groups = page.locator(POPUP).getByTestId("pick-links");
+  await expect(groups).toHaveCount(2);
+  const found = await groups.evaluateAll((els) => els.map((el) => [...el.querySelectorAll("a")].map((l) => [l.textContent, l.href, l.target])));
+  const nick = (await page.locator(`${POPUP} a.ck-game-link:has-text("last 10")`).allInnerTexts()).map((t) => t.replace(/ last 10.*/, "")); // "Heat", "Mavericks": away, home
+  expect(found[0]!.map(([t]) => t)).toEqual(["Mitchell assists, last 10 ↗", "Mitchell rotations ↗", expect.stringMatching(/^Mitchell vs .+ ↗$/)]);
+  expect(found[0]!.map(([, u]) => u)).toEqual(["https://statmuse-builder.vercel.app/?player=Zed%20Mitchell&stat=assists&period=last%2010%20games", "https://rotationkit.vercel.app/player?name=Zed%20Mitchell", expect.stringContaining("&view=gamelog&opponent=")]);
+  expect(found[1]!.map(([t]) => t)).toEqual([expect.stringMatching(/last 10 ↗$/), expect.stringMatching(/ vs .+ this season ↗$/)]);
+  expect(found.flat().every(([, , t]) => t === "_blank")).toBe(true);
+  expect(nick.length, "the menu's own links stay").toBe(2);
+  expect(await page.locator(POPUP).boundingBox()).toEqual(before);
+  expect(asked.length).toBe(1);
+  await page.locator(POPUP).screenshot({ path: info.outputPath("links.png") });
+  // a click opens the link, not the bet
+  await context.route("https://statmuse-builder.vercel.app/**", (r) => r.fulfill({ contentType: "text/html", body: "builder" }));
+  const to = (await page.getByTestId("pick-last10").first().boundingBox())!;
+  await page.mouse.move(to.x + 10, to.y + to.height / 2, { steps: 6 });
+  const [tab] = await Promise.all([context.waitForEvent("page"), page.mouse.click(to.x + 10, to.y + to.height / 2)]);
+  await tab.waitForLoadState();
+  expect(new URL(tab.url()).searchParams.get("stat")).toBe("assists");
+  await tab.close();
+  // once for the page, whatever is opened after
+  await page.mouse.move(960, 1000);
+  await expect(page.locator(POPUP)).toHaveCount(0);
+  await menuOf(page, MIX, a.gameId).hover();
+  await expect(page.locator(POPUP).getByTestId("pick-links")).toHaveCount(2);
+  expect(asked.length).toBe(1);
+});
+
 test("GT-78: a rollover in \"Your bets\" has its tag and a tint and starts with the piece on this game; a banked win says so; nothing is cut", async ({ page }, info) => {
   const { date, games } = await aNight(page);
   const name = (g: RawGame) => `${g.awayTeam.teamTricode} @ ${g.homeTeam.teamTricode}`;

@@ -66,7 +66,7 @@
 .gs-game-bets {
   order: -1;
   max-width: 460px; /* a rollover's tag, two pieces and "Banked win" on one line */
-  max-height: 260px;
+  max-height: 340px;
   overflow-y: auto;
   margin-bottom: 6px;
   padding-bottom: 6px;
@@ -120,6 +120,26 @@
   border-color: rgb(250 204 21 / 0.4);
   background: rgb(250 204 21 / 0.15);
   color: #fef08a;
+}
+/* GT-159: the links made for a bet, under its line, on the bet's own indent */
+.gs-pick {
+  min-width: 400px; /* three links on one line; the same before the players are here (the pop-up is placed once) */
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 12px;
+  padding: 0 4px 4px 12px;
+  font-size: 11px;
+  line-height: 18px;
+}
+.gs-pick-link {
+  color: var(--ck-muted);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.gs-pick-link:hover,
+.gs-pick-link:focus-visible {
+  color: var(--ck-accent);
+  text-decoration: underline;
 }
 /* GT-135: a planned pick is no bet yet: a grey tag, dimmer words */
 .gs-game-planned {

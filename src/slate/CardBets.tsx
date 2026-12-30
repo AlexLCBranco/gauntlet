@@ -1,10 +1,11 @@
-import { useEffect, useMemo, type RefObject } from "react";
+import { Fragment, useEffect, useMemo, type RefObject } from "react";
 import { TEAM_BY_ID } from "calendarkit/src/data/teams";
 
 import { askForSlate, useDay, watchBets } from "../bets/betsData";
 import { betsByGame, betsOn, betsOnMatch, betUrl, plannedOn, startWords, wordsOf, type DayGameBets, type GameBet, type PlannedPick } from "../bets/gameBets";
 import { BETS_PLANNED_URL, PLANNED_TIP } from "../bets/urls";
 import type { CalendarData } from "./calendarkit";
+import { PickLinks, type OnGame } from "./PickLinks";
 import "./gameBets.css";
 
 // GT-71: the owner's bets on a game, on its NBA card: how many, in its menu button (GT-76: a green box, "2⌄"),
@@ -87,52 +88,57 @@ export function CardBetCounts({ root, data, date, off }: { root: RefObject<HTMLE
 /** "Your bets" in a game's menu pop-up, the planned picks under them (GT-135); nothing for a game with neither. */
 export function GameBetLines({ bets, data, gameId, date }: { bets: DayOfBets; data: CalendarData | undefined; gameId: string; date: string }) {
   const game = data?.games.find((g) => g.gameId === gameId);
-  return <BetLines bets={betsOfGame(bets, game)} planned={plannedOfGame(bets, game)} start={startIn(data, date)} date={date} />;
+  const [away, home] = [tricode(game?.awayTeam), tricode(game?.homeTeam)];
+  const on = useMemo((): OnGame | undefined => (away && home ? { teams: [away, home] } : undefined), [away, home]);
+  return <BetLines bets={betsOfGame(bets, game)} planned={plannedOfGame(bets, game)} start={startIn(data, date)} date={date} game={on} />;
 }
 
-/** `start`: when another game starts, in words. */
-export function BetLines({ bets, planned, start, date }: { bets: readonly GameBet[]; planned: readonly PlannedPick[]; start: (gameId: string) => string; date: string }) {
+/** `start`: when another game starts, in words. `game`: the NBA game, for the links under each bet (GT-159); none on a football match. */
+export function BetLines({ bets, planned, start, date, game }: { bets: readonly GameBet[]; planned: readonly PlannedPick[]; start: (gameId: string) => string; date: string; game?: OnGame }) {
   const lines = bets.map((b) => ({ b, words: wordsOf(b, start) }));
   if (!lines.length && !planned.length) return null;
   return (
     <div className="gs-game-bets" data-testid="game-bets">
       <div className="gs-game-bets-title">Your bets</div>
       {lines.map(({ b, words }) => (
-        <a key={b.key} className="gs-game-bet" data-testid="game-bet" data-rollover={b.rollover || undefined} href={betUrl(date, b)} target="_blank" rel="noopener" title={`${words.map((w) => w.text).join(" ")}\n${b.twice ? "You logged this bet twice: this is one of the two\n" : ""}Open this bet in bettracker`}>
-          {b.rollover && (
-            <span className="gs-game-bet-tag" data-testid="game-bet-rollover">
-              Rollover
-            </span>
-          )}
-          {b.legs && b.ladder && (
-            <span className="gs-game-bet-tag" data-testid="game-bet-ladder">
-              {b.ladder}
-            </span>
-          )}
-          {b.legs ? (
-            <span className="gs-game-bet-text gs-game-bet-legs">
-              {words.map((w, i) => (
-                <span key={i} data-testid="game-bet-leg" data-dim={w.dim || undefined}>
-                  {w.text}
-                </span>
-              ))}
-            </span>
-          ) : (
-            <span className="gs-game-bet-text">{b.text}</span>
-          )}
-          {b.twice && (
-            <span className="gs-game-bet-tag gs-game-bet-twice" data-testid="game-bet-twice">
-              ×2
-            </span>
-          )}
-          <span className="gs-game-bet-odds">{b.odds}</span>
-          <span className="gs-game-bet-stake">{b.stake}</span>
-          {b.result && (
-            <span className="gs-game-bet-result" data-tone={b.tone}>
-              {b.result}
-            </span>
-          )}
-        </a>
+        <Fragment key={b.key}>
+          <a className="gs-game-bet" data-testid="game-bet" data-rollover={b.rollover || undefined} href={betUrl(date, b)} target="_blank" rel="noopener" title={`${words.map((w) => w.text).join(" ")}\n${b.twice ? "You logged this bet twice: this is one of the two\n" : ""}Open this bet in bettracker`}>
+            {b.rollover && (
+              <span className="gs-game-bet-tag" data-testid="game-bet-rollover">
+                Rollover
+              </span>
+            )}
+            {b.legs && b.ladder && (
+              <span className="gs-game-bet-tag" data-testid="game-bet-ladder">
+                {b.ladder}
+              </span>
+            )}
+            {b.legs ? (
+              <span className="gs-game-bet-text gs-game-bet-legs">
+                {words.map((w, i) => (
+                  <span key={i} data-testid="game-bet-leg" data-dim={w.dim || undefined}>
+                    {w.text}
+                  </span>
+                ))}
+              </span>
+            ) : (
+              <span className="gs-game-bet-text">{b.text}</span>
+            )}
+            {b.twice && (
+              <span className="gs-game-bet-tag gs-game-bet-twice" data-testid="game-bet-twice">
+                ×2
+              </span>
+            )}
+            <span className="gs-game-bet-odds">{b.odds}</span>
+            <span className="gs-game-bet-stake">{b.stake}</span>
+            {b.result && (
+              <span className="gs-game-bet-result" data-tone={b.tone}>
+                {b.result}
+              </span>
+            )}
+          </a>
+          {game && <PickLinks picks={b.picks} game={game} />}
+        </Fragment>
       ))}
       {planned.map((p) => (
         <a key={p.id} className="gs-game-bet gs-game-planned" data-testid="game-planned" href={BETS_PLANNED_URL} target="_blank" rel="noopener" title={`${p.text}\n${PLANNED_TIP}`}>
