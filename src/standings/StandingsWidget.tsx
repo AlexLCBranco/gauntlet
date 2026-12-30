@@ -180,8 +180,30 @@ function PinBox({ pin, focus, set }: { pin: string; focus: boolean; set: (day: s
   useEffect(() => {
     if (box.current && box.current.value !== pin) box.current.value = pin;
   }, [pin]);
+  // The right-click menu gives the keys back to the whiteboard when it is really gone, on a busy PC after the box got
+  // them: until the person presses something (2 s at most), the box takes them again.
   useEffect(() => {
-    if (focus) box.current?.focus({ preventScroll: true });
+    const el = box.current;
+    if (!focus || !el) return;
+    let frame = 0;
+    const take = () => el.focus({ preventScroll: true });
+    const again = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(take);
+    };
+    const stop = () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(end);
+      el.removeEventListener("blur", again);
+      window.removeEventListener("pointerdown", stop, true);
+      window.removeEventListener("keydown", stop, true);
+    };
+    const end = setTimeout(stop, 2000);
+    el.addEventListener("blur", again);
+    window.addEventListener("pointerdown", stop, true);
+    window.addEventListener("keydown", stop, true);
+    take();
+    return stop;
   }, [focus]);
   return (
     <label className="gst-pin">

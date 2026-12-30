@@ -96,6 +96,9 @@ test("GT-152: on a free board, today's; Pin to a day, one undo step; it stays pi
   await page.getByRole("menuitem", { name: "Pin to a day…" }).click();
   const box = page.getByTestId("standings-pin-day");
   await expect(box).toBeFocused();
+  // on a busy PC the menu gives the keys back to the whiteboard after that: the box takes them again
+  await page.evaluate(() => (window as any).editor.getContainer().focus());
+  await expect(box).toBeFocused();
   await box.fill("2026-12-10");
   await expect(words(page)).toHaveText("Before the games of Thu 10 Dec");
   await expect(w(page).getByTestId("standings-counts")).toContainText("pinned to this day");
