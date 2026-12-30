@@ -83,21 +83,6 @@ Blocked: waits for tenniskit TK-21, gauntlet GT-157
 
 A batch from the owner (2026-12-29, Claude chat, 27 numbered notes with pictures of his live apps; the gauntlet ones are below, each with its number in that list). His words are in quotes. Pictures are not in the repo.
 
-### GT-162 — A board per sport for a day, made on a click
-**In short:** A day's board gets one button per sport that plays that day (NBA, Football, Tennis); a click makes that sport's own board for the day, with its Slate on top.
-**Batch:** S
-**Why (owner, 2026-12-29, note 20):** "now that i think about it there will be a lot of days where ill need different boards for different sports how do we handle that i dont know if its worth having one general board for every sport for that day combined with invidual boards with the slates and whatever else for each sport and complementary boards for those plus the boards for individual games we gotta figure the system out". The system offered in chat: the day's board stays the hub, sport boards are made on a click, game boards hang off them. Asked whether the general board is still worth it: "initially yes lets see if it gets used cause its too many places to write stuff so its gonna be inconsistent but we aint gonna have everything flawless this quickly anyway so lets test shit out".
-**What:**
-1. On a day's board, beside its other buttons (and GT-153's "Extras"): one button per sport with games that day. A sport with nothing on shows no button.
-2. The first click makes the page, right after the day's board, named "<the day> · NBA" (or Football, Tennis), puts that sport's Slate for the day at its top, and goes there; later clicks only go there. A day he never clicks stays one page.
-3. Under the Slate the page is an ordinary page: he writes and drops anything on it.
-4. The day's board keeps everything it has today (the combined Slate, his bets). This is a trial: the day's board is the part to cut if he ends up writing on the sport boards only, so nothing else is built to depend on it.
-5. Tennis uses GT-156's Slate; until that ships, no Tennis button.
-6. A sport board is a page like any other for saving and the page count.
-**Chosen in Claude chat, not yet confirmed by the owner:** "Extras" (GT-153) stays one per day, not one per sport board; he was asked and did not answer.
-**Tests:** unit: which buttons a day gets, the page's name and place. e2e: the button makes the page once with that sport's Slate; a second click only goes there; a day with no football has no Football button.
-**Estimate:** build ~90 min · suite ~44 min
-
 ### GT-163 — Day, sport and game boards: one line of links, and they move together
 **In short:** Every day, sport and game board has a line at the top like "Day › NBA › Mavericks @ Heat" to hop between them, and a day's boards are saved away together.
 **Batch:** S

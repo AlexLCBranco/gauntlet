@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-30
+- GT-162 — A board per sport for a day
+  A day's board has one button for each sport that plays that day (NBA, Football, Tennis); the first click makes that sport's own page right after it, with its Slate on top, and later clicks go there.
 - GT-161 — Game menu: a bet logged twice is one line with "×2"
   Two identical bets are one line with one "×2" (the money is one bet's), in the menu and in the right-click list; once they differ, like one cashed out, each has its line again.
 - GT-160 — Game menu: the player's last five for that stat

@@ -1,10 +1,28 @@
-import { createShapeId, type Editor, type TLShapeId, type TLUiToolItem } from "tldraw";
+import { createShapeId, type Editor, type TLShapeId, type TLShapePartial, type TLUiToolItem } from "tldraw";
 
 import { SLATE_TYPE, type SlateShape } from "./SlateShape";
 import { notesHiddenAtFirst, SPORT_SLATE_TYPE, type SlateSports, type SportSlateShape } from "./sport/SportSlateShape";
 import { TENNIS_SLATE_TYPE, type TennisSlateShape } from "./tennis/TennisSlateShape";
 import { slateDayOf, slateToday } from "./today";
+import type { SlateKind } from "./slateMemory";
 import { showWide, WIDE_START, wideCorner } from "./wide";
+
+/** A new Slate of `kind` pinned to `date`, its top left corner at `at`; its first cards make it as wide as the page (wide.ts). */
+export function slateStart(kind: SlateKind, date: string, at: { x: number; y: number }): TLShapePartial {
+  const { props, meta } = WIDE_START;
+  if (kind === "nba") return { id: createShapeId(), type: SLATE_TYPE, ...at, props: { date, ...props }, meta } as TLShapePartial<SlateShape>;
+  if (kind === "tennis") return { id: createShapeId(), type: TENNIS_SLATE_TYPE, ...at, props: { date }, meta } as TLShapePartial<TennisSlateShape>;
+  return { id: createShapeId(), type: SPORT_SLATE_TYPE, ...at, props: { date, sports: kind, hideNotes: notesHiddenAtFirst(kind), ...props }, meta } as TLShapePartial<SportSlateShape>;
+}
+
+/** Puts it at the page's top left, selected: one undo step. */
+function insert(editor: Editor, kind: SlateKind, date: string) {
+  editor.markHistoryStoppingPoint("add slate");
+  showWide(editor);
+  const slate = slateStart(kind, date, wideCorner(editor));
+  editor.createShapes([slate]);
+  return placed(editor, slate.id);
+}
 
 /** The toolbar's "Slate" button, next to Board and Map: a click puts a
     Slate widget for today (São Paulo's date) on the current page. Wired in
@@ -22,30 +40,18 @@ export function slateToolItem(editor: Editor): TLUiToolItem {
     the page and right under the toolbar (GT-109, wide.ts), selected. It
     sizes itself once its cards are drawn (SlateWidget.tsx). */
 export function insertSlate(editor: Editor, date = slateToday()) {
-  const id = createShapeId();
-  editor.markHistoryStoppingPoint("add slate");
-  showWide(editor);
-  editor.createShape<SlateShape>({ id, type: SLATE_TYPE, ...wideCorner(editor), props: { date, ...WIDE_START.props }, meta: WIDE_START.meta });
-  return placed(editor, id);
+  return insert(editor, "nba", date);
 }
 
 /** GT-14: the same for a Football Slate, pinned to the Slate day `date`
     (today's: São Paulo's day, which starts at 05:00). */
 export function insertSportSlate(editor: Editor, sports: SlateSports, date = slateDayOf()) {
-  const id = createShapeId();
-  editor.markHistoryStoppingPoint("add slate");
-  showWide(editor);
-  editor.createShape<SportSlateShape>({ id, type: SPORT_SLATE_TYPE, ...wideCorner(editor), props: { date, sports, hideNotes: notesHiddenAtFirst(sports), ...WIDE_START.props }, meta: WIDE_START.meta });
-  return placed(editor, id);
+  return insert(editor, sports, date);
 }
 
 /** GT-156: the same for a Tennis Slate, with all of the day's tournaments. */
 export function insertTennisSlate(editor: Editor, date = slateToday()) {
-  const id = createShapeId();
-  editor.markHistoryStoppingPoint("add slate");
-  showWide(editor);
-  editor.createShape<TennisSlateShape>({ id, type: TENNIS_SLATE_TYPE, ...wideCorner(editor), props: { date }, meta: WIDE_START.meta });
-  return placed(editor, id);
+  return insert(editor, "tennis", date);
 }
 
 /** Selected, the keys back on the whiteboard (also the Bets widget's: ../bets/AddBets.tsx). */

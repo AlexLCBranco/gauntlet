@@ -4,7 +4,9 @@ import { DefaultPageMenu, PageRecordType, useEditor, useValue, type Editor, type
 
 import { showPageStart } from "./keepFilled";
 import { DayButton } from "./DayButton";
-import { extrasButton, goBackToDay, goToExtras } from "./extrasPage";
+import { SPORT_NAMES } from "./daySports";
+import { useSportsOn } from "./daySportsLive";
+import { extrasButton, goToExtras, goToPage, goToSport } from "./extrasPage";
 import { isOwnName, listRows, type ListRow } from "./dayOrder";
 import { realDayOf, shortDayNoYear } from "./pageDay";
 import { daysOfPages } from "./pageDayLive";
@@ -206,9 +208,11 @@ export function PageArrows() {
   const looking = useValue("only looking", () => editor.getIsReadonly(), [editor]);
   // GT-117: the day a new page would be for (null: this page has none), and what the page list writes on its rows
   const day = useValue("day for a new page", () => (OWN_BOARD ? null : realDayOf(daysOfPages(editor), editor.getCurrentPageId())), [editor]);
-  // GT-153: "Extras" on a day's page, "Back to the day" on its Extras
+  // GT-153: "Extras" on a day's page, "Back to the day" on its Extras and (GT-162) its sport boards
   const extras = useValue("extras of the day", () => (OWN_BOARD ? null : extrasButton(editor)), [editor]);
   const [what, where] = extras ? [extras.slice(0, extras.indexOf(":")), extras.slice(extras.indexOf(":") + 1)] : [];
+  // GT-162: a day's board has one button for each sport that plays that day
+  const sports = useSportsOn(what === "extras" ? where! : null);
   const rows = useValue(
     "rows of the page list",
     () => {
@@ -282,13 +286,18 @@ export function PageArrows() {
           + Page for {shortDayNoYear(day)}
         </button>
       )}
+      {sports.map((sport) => (
+        <button key={sport} type="button" className="gauntlet-pages__add" data-testid={`day-sport-${sport}`} title={`The ${SPORT_NAMES[sport]} board of ${shortDayNoYear(where!)}: its games on top, and room to write. The first click makes it.`} onPointerDown={keepFocus} onClick={click(() => goToSport(editor, where!, sport))}>
+          {SPORT_NAMES[sport]}
+        </button>
+      ))}
       {what === "extras" && (
         <button type="button" className="gauntlet-pages__add" data-testid="day-extras" title={`One more page for ${shortDayNoYear(where!)}: its standings before the games, and room to write. The first click makes it.`} onPointerDown={keepFocus} onClick={click(() => goToExtras(editor, where!))}>
           Extras
         </button>
       )}
       {what === "back" && (
-        <button type="button" className="gauntlet-pages__add" data-testid="back-to-day" title="Go to the board of this day" onPointerDown={keepFocus} onClick={click(() => goBackToDay(editor, where!))}>
+        <button type="button" className="gauntlet-pages__add" data-testid="back-to-day" title="Go to the board of this day" onPointerDown={keepFocus} onClick={click(() => goToPage(editor, where!))}>
           Back to the day
         </button>
       )}
