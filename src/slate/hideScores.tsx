@@ -75,7 +75,7 @@ export function showScore(editor: Editor, id: TLShapeId, key: string) {
 }
 
 /** Where a game's score is, in the widget's own pixels (before its scale). */
-type Spot = { key: string; right: number; mid: number };
+type Spot = { key: string; right: number; mid: number; /** on a football line (GT-151): one line high */ line: boolean };
 const same = (a: Spot[], b: Spot[]) => a.length === b.length && a.every((s, i) => s.key === b[i]!.key && s.right === b[i]!.right && s.mid === b[i]!.mid);
 
 /**
@@ -124,8 +124,11 @@ export function ScoreCovers({ show, mark, root, hidden, shown }: { /** Shows one
           bottom = Math.max(bottom, r.bottom);
         }
         if (right === -Infinity) continue;
+        // GT-151: on a football line the button stands where the last results are (hidden with the score), over no name
+        const last = card.closest(".gs-line") && [...card.querySelectorAll(".fk-card-streak")].pop()?.getBoundingClientRect();
+        if (last) right = last.right;
         card.setAttribute("data-gs-score", "hidden");
-        next.push({ key, right: Math.round((right - box.left) * k), mid: Math.round(((top + bottom) / 2 - box.top) * k) });
+        next.push({ key, right: Math.round((right - box.left) * k), mid: Math.round(((top + bottom) / 2 - box.top) * k), line: !!last });
       }
       setSpots((prev) => (same(prev, next) ? prev : next));
     };
@@ -168,7 +171,7 @@ export function ScoreCovers({ show, mark, root, hidden, shown }: { /** Shows one
         <button
           key={s.key}
           type="button"
-          className="gs-show-score"
+          className={`gs-show-score${s.line ? " gs-show-score-line" : ""}`}
           data-testid="show-score"
           data-game={s.key}
           title="Show this game's score"

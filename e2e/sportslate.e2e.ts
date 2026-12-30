@@ -233,15 +233,15 @@ async function bothDay(page: Page) {
   return { raw, date, games: nba[date]! };
 }
 
-test("GT-25, GT-64: a Combined Slate is one grid, the NBA games first then the football, each in start-time order, under one \"NBA · n\" heading; an NBA card is 509 × 78 and fills its cell with no frame of its own; a football card fits inside an NBA spot", async ({ page }) => {
+test("GT-25, GT-151: a Combined Slate has the NBA games first, then the football, each in start-time order under its own heading; an NBA card is 509 × 78 and fills its cell with no frame of its own; a football match is a line across the widget", async ({ page }) => {
   await page.route("**/calendar/api/odds**", (r) => r.fulfill({ status: 404, body: "" }));
   const { date, games } = await bothDay(page);
   await open(page);
   await place(page, date, "shape:mix", 150, "nba+football");
   const w = widget(page, "shape:mix");
   await expect(w).toHaveAttribute("data-state", "ready", { timeout: 30_000 });
-  const [, m, d] = date.split("-");
-  await expect(w.getByTestId("sport-slate-header-label")).toHaveText(`SLATE · ${weekday(date)} ${d}-${m} · NBA + Football`);
+  // (how the day is written is calendarkit's: "Sat, Nov 14" since its v1.188.1)
+  await expect(w.getByTestId("sport-slate-header-label")).toHaveText(new RegExp(`^SLATE · ${weekday(date)}\\b.*\\b${Number(date.slice(8))}\\b.* · NBA \\+ Football$`));
 
   const got = await cells(page);
   const nba = got.filter((c) => c.sport === "nba");
@@ -255,29 +255,27 @@ test("GT-25, GT-64: a Combined Slate is one grid, the NBA games first then the f
     const starts = list.map((c) => Date.parse(c.start));
     expect(starts).toEqual([...starts].sort((a, b) => a - b));
   }
-  // GT-64: one thin heading, the NBA's (as on "NBA + My Slate"); no football heading
-  await expect(w.getByTestId("sport-slate-heading")).toHaveText([`NBA · ${nba.length}`]);
+  await expect(w.getByTestId("sport-slate-heading")).toHaveText([`NBA · ${nba.length}`, `Football · ${foot.length}`]);
   for (const c of got) {
-    expect(c.mark, c.id).toBe(c.sport);
-    expect(c.block, c.id).toBe("all");
+    expect(c.block, c.id).toBe(c.sport);
     expect(c.frame, c.id).toBe(0);
     if (c.sport === "nba") {
+      expect(c.mark, c.id).toBe("nba");
       // no box inside a box: the card fills its cell, and the cell's line is its only border
       expect(c.gaps, c.id).toEqual([0, 0, 0, 0]);
       expect(c.card![0], c.id).toBeCloseTo(509, 0);
       expect(c.card![1], c.id).toBeCloseTo(78, 0);
     } else {
-      // a football card fits inside one NBA spot (GT-57's fitting)
-      expect(c.card![0], c.id).toBeLessThanOrEqual(509.5);
-      expect(c.cell[1], c.id).toBeCloseTo(78, 0);
-      expect(c.card![1], c.id).toBeLessThanOrEqual(78.5);
+      // a football match: a line as wide as the two columns
+      expect(c.cell[0], c.id).toBeCloseTo(2 * 508 + 1, 0);
+      expect(c.cell[1], c.id).toBeLessThan(40);
     }
   }
   // two columns of 509 px cells sharing their borders: one clean rectangle
   const widths = await w.getByTestId("sport-slate-block").evaluateAll((els) => els.map((el) => [el.getAttribute("data-sport"), (el as HTMLElement).offsetWidth, (el as HTMLElement).offsetLeft]));
   const full = await w.locator(".gs-sport-grid").evaluate((el) => el.offsetWidth);
   expect(full).toBe(2 * 508 + 1);
-  expect(widths).toEqual([["all", full - 1, 0]]);
+  expect(widths).toEqual([["nba", full - 1, 0], ["football", full - 1, 0]]);
   // the widget's box ends where the last block ends
   const end = await w.evaluate((root) => {
     const last = [...root.querySelectorAll('[data-testid="sport-slate-cell"]')].pop()!.getBoundingClientRect();
@@ -307,7 +305,8 @@ test("GT-25: a Combined Slate on a day with football only has one block, \"Footb
   expect(got.length).toBeGreaterThan(0);
   expect(new Set(got.map((c) => c.sport))).toEqual(new Set(["football"]));
   await expect(w.getByTestId("sport-slate-heading")).toHaveText([`Football · ${got.length}`]);
-  for (const c of got) expect(c.card![0], c.id).toBeCloseTo(509, 0);
+  // GT-151: lines as wide as the Slate's columns
+  for (const c of got) expect(c.cell[0], c.id).toBeCloseTo(Math.min(2, got.length) * 508 + 1, 0);
 });
 
 test("GT-21: an NBA game that starts at 01:00 São Paulo time on the 19th is under the 18th's Combined Slate; the widget picker places one for today", async ({ page }) => {

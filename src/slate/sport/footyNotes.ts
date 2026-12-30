@@ -31,6 +31,19 @@ const openField = () => {
   return a?.closest(`.gs-sport-slate ${BOX}`) ? a : null;
 };
 
+/** Opens a note's field for typing, the caret at its end. */
+export function openNote(f: HTMLElement | null) {
+  if (!f?.isConnected) return;
+  f.focus({ preventScroll: true });
+  // GT-41: a styled-text box takes the caret at its start; put it at the end, as the NBA notes do
+  if (!f.isContentEditable) return;
+  const r = document.createRange();
+  r.selectNodeContents(f);
+  r.collapse(false);
+  document.getSelection()?.removeAllRanges();
+  document.getSelection()?.addRange(r);
+}
+
 /** The football cards' notes. Spread the result on the widget (with the other handlers of the same names). */
 export function useFootyNotes() {
   const press = useRef<{ x: number; y: number; field: HTMLElement }>(undefined);
@@ -41,17 +54,7 @@ export function useFootyNotes() {
       if (!p || Math.hypot(e.clientX - p.x, e.clientY - p.y) > CLICK_SLOP) return;
       // after the whiteboard's own handling of the release (it takes the focus back to its canvas)
       setTimeout(() => {
-        const f = p.field;
-        if (!f.isConnected) return;
-        f.focus({ preventScroll: true });
-        // GT-41: a styled-text box takes the caret at its start; put it at the end, as the NBA notes do
-        if (f.isContentEditable) {
-          const r = document.createRange();
-          r.selectNodeContents(f);
-          r.collapse(false);
-          document.getSelection()?.removeAllRanges();
-          document.getSelection()?.addRange(r);
-        }
+        openNote(p.field);
       });
     };
     // a press anywhere but in the open note, or on its card's ⇄, saves and closes it

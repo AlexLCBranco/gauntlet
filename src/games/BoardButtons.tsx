@@ -64,10 +64,9 @@ export function BoardButtons({ editor, root, info, off }: { editor: Editor; root
         // GT-73: never on the card of the game whose board this is
         if (!id || id === CURRENT_GAME) continue;
         const r = card.getBoundingClientRect();
-        // GT-145: beside NBA games a football card has "⚽ Football" in its corner: under that, in the free room there
-        const cell = card.closest('.gs-sport-cell[data-sport="football"]');
-        const mark = cell?.querySelector(".gs-sport-mark")?.getBoundingClientRect();
-        const [right, top] = mark ? [cell!.getBoundingClientRect().right, mark.bottom] : [r.right, r.top];
+        // GT-151: on a football line, in the room kept left of its pencil, on the line's middle (the button is 28 px with its gaps)
+        const pencil = card.closest(".gs-line")?.querySelector(".gs-line-pencil")?.getBoundingClientRect();
+        const [right, top] = pencil ? [pencil.left, (pencil.top + pencil.bottom) / 2 - 14 / k] : [r.right, r.top];
         next.push({ id, right: Math.round((right - box.left) * k), top: Math.round((top - box.top) * k) });
       }
       setSpots((prev) => (same(prev, next) ? prev : next));
@@ -84,7 +83,7 @@ export function BoardButtons({ editor, root, info, off }: { editor: Editor; root
     const move = (e: PointerEvent) => {
       const t = e.target as Element | null;
       const btn = t?.closest?.("[data-board-game]");
-      const id = btn ? btn.getAttribute("data-board-game") : boardIdOf(t?.closest?.(CARD));
+      const id = btn ? btn.getAttribute("data-board-game") : boardIdOf(t?.closest?.(CARD) ?? t?.closest?.(".gs-line")?.querySelector(CARD));
       setOver((o) => (o === id ? o : id));
     };
     const leave = () => setOver(null);

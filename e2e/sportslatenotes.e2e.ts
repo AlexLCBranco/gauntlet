@@ -107,7 +107,7 @@ test("GT-24 notes: a new Combined Slate has its notes hidden; the bar's \"Show n
     const s = r(root).width / (root as HTMLElement).offsetWidth;
     return {
       cut: cells.filter((c) => { const card = c.querySelector(".ck-slate-card, .fk-card"); return !card || !inside(r(card), r(c)) || !inside(r(c), r(root)); }).length,
-      widths: [...new Set(cells.map((c) => (c as HTMLElement).offsetWidth))],
+      widths: [...new Set(cells.filter((c) => c.getAttribute("data-sport") === "nba").map((c) => (c as HTMLElement).offsetWidth))],
       nbaCard: (root.querySelector(".ck-slate-card") as HTMLElement).offsetWidth,
       football: [...new Set([...root.querySelectorAll<HTMLElement>(".fk-card")].map((c) => c.offsetWidth))],
       overlap: cells.some((a, i) => cells.some((b, j) => j > i && r(a).left < r(b).right - 1.5 * s && r(b).left < r(a).right - 1.5 * s && r(a).top < r(b).bottom - 1.5 * s && r(b).top < r(a).bottom - 1.5 * s)),
@@ -117,7 +117,9 @@ test("GT-24 notes: a new Combined Slate has its notes hidden; the bar's \"Show n
   expect(layout.overlap).toBe(false);
   expect(layout.widths).toHaveLength(1);
   expect(layout.widths[0]).toBeGreaterThanOrEqual(layout.nbaCard);
-  expect(layout.football).toEqual([561]); // GT-29: with their own note box under the rows
+  // GT-151: the football matches are lines, with no note box while there is nothing in it
+  expect(layout.football).toHaveLength(1);
+  await expect(mix(page).locator(".fk-gnote")).toHaveCount(0);
   // the widget's box followed its cards
   const shownBox = await page.evaluate(() => { const e = (window as any).editor; const s = e.getShape("shape:mix"); const el = document.querySelector('[id="shape:mix"] [data-testid="sport-slate-widget"]') as HTMLElement; return { w: s.props.w as number, want: el.offsetWidth * s.props.scale }; });
   expect(shownBox.w).toBeCloseTo(shownBox.want, 0);

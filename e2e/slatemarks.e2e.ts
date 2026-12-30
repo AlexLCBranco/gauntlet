@@ -104,9 +104,9 @@ test("GT-41: a mark set on the whiteboard's NBA and NBA + Football Slates is the
     { id: "shape:mix", type: "sport-slate", x: 960, y: 110, props: { date: day.date, sports: "nba+football", scale: 0.5, hideNotes: false } },
   ]);
   const at = await shapesAt(page);
-  // every card of both Slates has the faint eyes (no marks yet)
+  // every NBA card of both Slates has the faint eyes (no marks yet); a football line's come with its note (GT-151)
   await expect(nba(page).getByTestId("marks-spot")).toHaveCount(day.ids.length);
-  await expect(mix(page).getByTestId("marks-spot")).toHaveCount(day.ids.length + (await mix(page).locator('[data-testid="sport-slate-cell"][data-sport="football"]').count()));
+  await expect(mix(page).getByTestId("marks-spot")).toHaveCount(day.ids.length);
   const spot = nbaCard(nba(page), g0).getByTestId("marks-spot");
   await expect(spot.locator('[data-mark="eyes"]')).toHaveClass(/ck-mark-faint/);
 
@@ -125,7 +125,8 @@ test("GT-41: a mark set on the whiteboard's NBA and NBA + Football Slates is the
   // nothing on the whiteboard moved or was made
   expect(await shapesAt(page)).toEqual(at);
 
-  // Combined Slate: the football card's eyes (footykit's menu), the one bet
+  // Combined Slate: the football line's eyes, beside its note (footykit's menu), the one bet
+  await footCell(mix(page), m0).getByTestId("line-pencil").click();
   const fspot = footCell(mix(page), m0).getByTestId("marks-spot");
   const fmenu = await openMenu(page, fspot, 0.5);
   await fmenu.getByTestId("mark-one-bet").click();

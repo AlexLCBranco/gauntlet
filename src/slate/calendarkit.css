@@ -119,6 +119,11 @@
   cursor: pointer;
   pointer-events: auto;
 }
+/* GT-151: on a football match's line: no higher than the line */
+.gs-show-score-line {
+  padding: 1px 4px;
+  white-space: nowrap;
+}
 .gs-show-score:hover {
   border-color: var(--ck-text, #e6e8ec);
 }

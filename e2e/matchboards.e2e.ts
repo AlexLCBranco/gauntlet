@@ -203,7 +203,7 @@ test("the Slate pop-up lists the day's football matches under the NBA games, on 
   await page.waitForURL(`**/?match=${id}`);
 });
 
-test("NBA + Football Slate: a football card's Board, its mark clear of “Football”, and its right-click menu", async ({ page }) => {
+test("NBA + Football Slate: a football line's Board button and mark stand left of its pencil, and its right-click menu", async ({ page }) => {
   await page.clock.install({ time: new Date(`${DAY}T10:00:00Z`) });
   const snap = await start(page);
   await whiteboard(page, DAY, "nba+football");
@@ -216,13 +216,15 @@ test("NBA + Football Slate: a football card's Board, its mark clear of “Footba
   await page.keyboard.press("Escape");
   await expect(menu).toHaveCount(0);
   const cell = page.locator(`.gs-sport-cell[data-id="${id}"]`);
-  const word = await box(cell.getByTestId("sport-mark"));
+  const pencil = await box(cell.getByTestId("line-pencil"));
   const button = await boardButton(page, card);
-  expect((await box(button)).y).toBeGreaterThanOrEqual(word.y + word.height - 1);
+  const at = await box(button);
+  expect(at.x + at.width).toBeLessThanOrEqual(pencil.x + 1);
   await button.click();
   await page.waitForURL(`**/?match=${id}`);
   await openMatch(page);
   await whiteboard(page, DAY, "nba+football");
   const mark = await box(page.locator(`[data-testid="game-board-mark"][data-board-game="m-${id}"]`));
-  expect(mark.y).toBeGreaterThanOrEqual(word.y + word.height - 1);
+  expect(mark.x + mark.width).toBeLessThanOrEqual(pencil.x + 1);
+  expect(mark.x).toBeGreaterThan(pencil.x - 40);
 });

@@ -95,5 +95,6 @@ export default defineConfig(({ mode }) => ({
     // warning means the bundle grew a lot: find out why.
     chunkSizeWarningLimit: 3000,
   },
-  test: { include: ["src/**/*.test.ts"] },
+  // footykit is source (TypeScript): vitest reads it as this repo's own (footyLines.test.ts)
+  test: { include: ["src/**/*.test.ts"], server: { deps: { inline: ["footykit"] } } },
 }));

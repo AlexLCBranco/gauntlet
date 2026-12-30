@@ -80,9 +80,9 @@ test("GT-54: NBA + My Slate shows the NBA games first, then only the 2 starred f
   expect(day.length).toBeGreaterThan(2);
   await expect(widget(page).getByTestId("sport-slate-header-label")).toContainText("NBA");
   await expect(widget(page).getByTestId("sport-slate-header-label")).toContainText("My Slate");
-  // GT-57: one grid, the NBA games first; no "My Slate" heading
-  await expect(widget(page).getByTestId("sport-slate-heading")).toHaveText([`NBA · ${games.length}`]);
-  await expect(widget(page).getByTestId("sport-slate-block")).toHaveCount(1);
+  // GT-151: the NBA cards, then the picked matches as lines
+  await expect(widget(page).getByTestId("sport-slate-heading")).toHaveText([`NBA · ${games.length}`, "Football · 2"]);
+  await expect(widget(page).getByTestId("sport-slate-block")).toHaveCount(2);
   await expect(widget(page).getByTestId("sport-slate-no-picks")).toHaveCount(0);
   // GT-33: notes on show from the start
   await expect(widget(page)).toHaveAttribute("data-notes", "shown");
@@ -160,62 +160,36 @@ const setCols = (page: Page, cols: number) =>
     ed.updateShape({ id: s.id, type: s.type, props: { cols } });
   }, cols);
 
-test("GT-57: 11 NBA games + 1 picked match make one grid: the match fills row 6, column 2, as big as its neighbour; 3 columns → 4 full rows; it hovers and has its note", async ({ page }) => {
+test("GT-151: 11 NBA games + 1 picked match: the match is one line under the NBA cards, as wide as the widget in 2 and in 3 columns; no empty note box, its pencil opens one; it hovers", async ({ page }) => {
   const { starred, games } = await open(page, (d) => [d[0]!], (n) => n === 11, 1);
   expect(games.length).toBe(11);
   await place(page);
-  await expect(widget(page).getByTestId("sport-slate-block")).toHaveCount(1);
-  await expect(widget(page).locator('[data-testid="sport-slate-heading"][data-sport="football"]')).toHaveCount(0);
-  await expect(widget(page)).not.toContainText("My Slate ·");
-  await expect(widget(page).locator('[data-testid="sport-mark"][data-sport="football"]')).toHaveText("⚽ Football");
-  // 3 columns are a new Slate's (GT-109); in 2: the NBA games in 6 rows, the last one half empty, and the match in that free spot
+  // 3 columns are a new Slate's (GT-109)
   await expect(widget(page)).toHaveAttribute("data-cols", "3");
-  await setCols(page, 2);
-  await expect(widget(page)).toHaveAttribute("data-cols", "2");
-  await expect.poll(async () => Math.max(...rowsCols(await grid(page)).map((c) => c.col))).toBe(2);
-  const two = rowsCols(await grid(page));
-  expect(two.map((c) => c.sport)).toEqual([...Array(11).fill("nba"), "football"]);
-  const match = two[11]!;
-  const neighbour = two[10]!;
-  expect(match.id).toBe(starred[0]);
-  expect([neighbour.row, neighbour.col, match.row, match.col]).toEqual([6, 1, 6, 2]);
-  expect(Math.abs(match.w - neighbour.w)).toBeLessThanOrEqual(1);
-  expect(Math.abs(match.h - neighbour.h)).toBeLessThanOrEqual(1);
-  // the football card fits inside its spot
-  const fits = await widget(page).locator('.gs-sport-cell[data-sport="football"]').evaluate((cell) => {
-    const c = cell.getBoundingClientRect();
-    const k = cell.querySelector(".fk-card")!.getBoundingClientRect();
-    return k.left >= c.left - 1 && k.right <= c.right + 1 && k.top >= c.top - 1 && k.bottom <= c.bottom + 1;
-  });
-  expect(fits).toBe(true);
-  // the whole grid is full: no "Last row" choice
-  await expect(widget(page)).not.toHaveAttribute("data-last-row", /./);
-  // 3 columns: all 12 in 4 full rows
-  await setCols(page, 3);
-  await expect(widget(page)).toHaveAttribute("data-cols", "3");
-  await expect.poll(async () => rowsCols(await grid(page)).map((c) => `${c.row},${c.col}`)).toEqual(Array.from({ length: 12 }, (_, i) => `${Math.floor(i / 3) + 1},${(i % 3) + 1}`));
-  // notes on show: the match has its note box; hover: its competition window
+  for (const cols of [2, 3]) {
+    await setCols(page, cols);
+    await expect(widget(page)).toHaveAttribute("data-cols", String(cols));
+    const nba = async () => rowsCols((await grid(page)).filter((c) => c.sport === "nba"));
+    await expect.poll(async () => Math.max(...(await nba()).map((c) => c.col))).toBe(cols);
+    const last = (await nba()).at(-1)!;
+    const line = (await grid(page)).at(-1)!;
+    expect(line).toMatchObject({ sport: "football", id: starred[0] });
+    expect(line.y).toBeGreaterThanOrEqual(last.y + last.h);
+    expect(Math.abs(line.w - (await box(widget(page))).width)).toBeLessThanOrEqual(3);
+    expect(line.h).toBeLessThan(last.h);
+    // the last row is the NBA's: 11 cards leave one in both
+    await expect(widget(page)).toHaveAttribute("data-last-row", "left");
+  }
+  // the NBA's notes on show; the match's is empty, so hidden, until its pencil is clicked
   await expect(widget(page)).toHaveAttribute("data-notes", "shown");
-  await expect(widget(page).locator('[data-sport="football"] .fk-card .fk-gnote [data-testid="note-text"]')).toHaveCount(1);
+  const note = widget(page).locator('[data-sport="football"] .fk-card .fk-gnote [data-testid="note-text"]');
+  await expect(note).toHaveCount(0);
+  await cells(page, "football").getByTestId("line-pencil").click();
+  await expect(note).toBeFocused();
+  await page.mouse.click(EMPTY.x, EMPTY.y);
+  await expect(note).toHaveCount(0);
   await hover(page, widget(page).locator('[data-sport="football"] .fk-card [data-testid="comp-mark"]').first());
   await expect(page.getByTestId("comp-popup")).toBeVisible();
   await page.mouse.move(EMPTY.x, EMPTY.y, { steps: 2 });
   await expect(page.getByTestId("comp-popup")).toHaveCount(0);
-});
-
-test("GT-57: 10 NBA games + 1 picked match: the match starts a new row; GT-64: NBA + Football is one grid too", async ({ page }) => {
-  const { date, starred } = await open(page, (d) => [d[0]!], (n) => n === 10, 1);
-  await place(page);
-  await setCols(page, 2);
-  await expect.poll(async () => Math.max(...rowsCols(await grid(page)).map((c) => c.col))).toBe(2);
-  const cards = rowsCols(await grid(page));
-  expect(cards.length).toBe(11);
-  expect(cards[10]).toMatchObject({ sport: "football", id: starred[0], row: 6, col: 1 });
-  await expect(widget(page)).toHaveAttribute("data-last-row", "left");
-  // GT-64: the other kind, "NBA + Football" (all matches), is one grid too, with no football heading
-  await page.evaluate((date) => void (window as any).editor.createShape({ id: "shape:both", type: "sport-slate", x: 900, y: 150, props: { date, sports: "nba+football" } }), date);
-  const both = page.locator('[data-testid="sport-slate-widget"][data-sports="nba+football"]');
-  await expect(both).toHaveAttribute("data-state", "ready", { timeout: 30_000 });
-  await expect(both.getByTestId("sport-slate-block")).toHaveCount(1);
-  await expect(both.locator('[data-testid="sport-slate-heading"][data-sport="football"]')).toHaveCount(0);
 });

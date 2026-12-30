@@ -20,19 +20,6 @@ A batch from the owner (2026-12-28, Claude chat, 24 numbered notes with pictures
 
 From the owner's batch of 2026-12-28, evening (Claude chat, 18 items with pictures).
 
-### GT-151 — Football in the combined Slate is lines, not cards
-**In short:** Under the NBA games, football matches are one tidy line each across the widget, with the note opening only when asked.
-**Batch:** M
-**Why (owner, 2026-12-28, picture of nine NBA cards with three football cards under them):** "i know that the soccer slate has to adapt to the nba slate and thats still the case but this looks disgusting gimme some options here". He picked: "lines".
-**What:**
-1. Where: the football part of the combined Slate (`src/slate/sport/SportSlateWidget.tsx`). The NBA cards do not change in any way.
-2. A thin heading "FOOTBALL · 3", then one line per match, the widget's full width, in columns that line up: start time · home (with its place in the table) · "v" · away · the round · each side's last result (W1, D1, L2) · the three prices as today · a pencil.
-3. The note: hidden while empty. The pencil opens it under the line; a match whose note has text shows it open by itself. Same text, same saving as today (GT-29, GT-33: this replaces "notes shown by default" for football).
-4. The hover is today's, unchanged (GT-24, GT-30), and now also holds what left the line: the squares of each side's last results and the stadium.
-5. Right-click, Hide scores / Show score and everything else a match does today still work on its line.
-**Tests:** unit: a line's pieces from a fixture match. e2e: three matches are three lines with equal column edges; the pencil opens a note that saves; a match with a note opens by itself; the hover shows the squares and the stadium; the NBA cards measure the same as before.
-**Estimate:** build ~75 min · suite ~44 min
-
 ### GT-152 — Standings widget: West and East side by side
 **In short:** A new widget puts the NBA standings on any board, both conferences side by side.
 **Batch:** N
