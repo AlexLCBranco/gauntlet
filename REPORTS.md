@@ -3,6 +3,18 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-30 — Batch N: GT-152, GT-153
+
+- Built: GT-152. "Add widget" (E) has "Standings (NBA, West and East)": both tables side by side, as they stood before the games of its page's day. On a page with no day: today's. "Pin to a day…" (right click, or the bar over the picked widget) keeps it on one day; one click undoes that. Pointing and clicking work as in CalendarKit.
+- Built: GT-153. A day's board has a button "Extras" beside "+ Page for …". The first click makes "Tue 15 Dec · Extras" right after it, with that day's standings on top. "Back to the day" returns. The two pages move to the Library together, with one Undo.
+- To know: the look of the table comes from the CalendarKit copy inside this app. If CalendarKit changes the look of its Standings, this widget follows only after that copy is renewed. Games and results are live.
+- To know: from the Library the two pages come back one at a time. Clicking "Extras" while the old one is still in the Library makes a new one.
+- To confirm: a button that makes the page, instead of an Extras page for every day, was chosen in Claude chat and not yet confirmed by you.
+- Full check (48 min, no waiting): NOT passed, 15 of 848 failed. Seen in earlier reports (14): bets 40, edges 194, 211 and 229, savedboards 158, slate 995, slatehover 525 and 552, slatepin 64, slateseries 39, sportslatehover 132 (now line 133), perf 63, 266 and 429. New (1): standings 88, a real bug of this batch: on a busy PC the closing menu took the keyboard away from the "Pin to a day…" box. Repaired; its test fails on the old code, and all the standings tests passed 4 times in a row after it.
+- To know: the full check was not run again after that repair (one small change in the Standings widget only). Unit ✓, live ✓ (91 requests, a page made and deleted). The first live try failed by my own mistake in the check: it looked for "Extras" on a page with no day.
+- To know: another session was busy in bettracker, so the check used a private copy of it (v0.362.0), since deleted.
+- Batch N is finished. Waiting: O (GT-154; GT-155 waits for footykit FK-149, which has shipped, v0.156.0, so it can be built now), Q (GT-157, GT-158: tenniskit TK-21 has shipped, v0.21.0, so they can be built now), R (GT-159, GT-161; GT-160 waits for statmuse-builder SM-42), S (GT-162, GT-163). Ideas added: none. Nothing to test by hand.
+
 ## 2026-12-29 — Batch M: GT-151
 
 - Built: GT-151. On "NBA + Football" and "NBA + My Slate", the matches are under "FOOTBALL · 3", one line each across the widget, columns lined up. The NBA cards are unchanged.
