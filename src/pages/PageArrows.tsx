@@ -4,6 +4,7 @@ import { DefaultPageMenu, PageRecordType, useEditor, useValue, type Editor, type
 
 import { showPageStart } from "./keepFilled";
 import { DayButton } from "./DayButton";
+import { extrasButton, goBackToDay, goToExtras } from "./extrasPage";
 import { isOwnName, listRows, type ListRow } from "./dayOrder";
 import { realDayOf, shortDayNoYear } from "./pageDay";
 import { daysOfPages } from "./pageDayLive";
@@ -205,6 +206,9 @@ export function PageArrows() {
   const looking = useValue("only looking", () => editor.getIsReadonly(), [editor]);
   // GT-117: the day a new page would be for (null: this page has none), and what the page list writes on its rows
   const day = useValue("day for a new page", () => (OWN_BOARD ? null : realDayOf(daysOfPages(editor), editor.getCurrentPageId())), [editor]);
+  // GT-153: "Extras" on a day's page, "Back to the day" on its Extras
+  const extras = useValue("extras of the day", () => (OWN_BOARD ? null : extrasButton(editor)), [editor]);
+  const [what, where] = extras ? [extras.slice(0, extras.indexOf(":")), extras.slice(extras.indexOf(":") + 1)] : [];
   const rows = useValue(
     "rows of the page list",
     () => {
@@ -276,6 +280,16 @@ export function PageArrows() {
       {day && (
         <button type="button" className="gauntlet-pages__add" data-testid="add-day-page" title={`Make one more page for ${shortDayNoYear(day)}. It stays on that day, whatever you put on it.`} onPointerDown={keepFocus} onClick={click(() => addPageForDay(editor, day))}>
           + Page for {shortDayNoYear(day)}
+        </button>
+      )}
+      {what === "extras" && (
+        <button type="button" className="gauntlet-pages__add" data-testid="day-extras" title={`One more page for ${shortDayNoYear(where!)}: its standings before the games, and room to write. The first click makes it.`} onPointerDown={keepFocus} onClick={click(() => goToExtras(editor, where!))}>
+          Extras
+        </button>
+      )}
+      {what === "back" && (
+        <button type="button" className="gauntlet-pages__add" data-testid="back-to-day" title="Go to the board of this day" onPointerDown={keepFocus} onClick={click(() => goBackToDay(editor, where!))}>
+          Back to the day
         </button>
       )}
       {rows && <style>{rows}</style>}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { DEFAULT_KEEP, KEEP_KEY, pagesToLeave, readKeep } from "./keep";
+import { DEFAULT_KEEP, KEEP_KEY, pagesToLeave, readKeep, together } from "./keep";
 
 /** A browser's localStorage, as a plain map. */
 const storage = (start: Record<string, string> = {}) => {
@@ -30,6 +30,25 @@ describe("GT-32 step 5: pages past the newest N leave the whiteboard", () => {
 
   it("the number is a setting: 28 kept of 31 moves three", () => {
     expect(pagesToLeave(pages(31), 28, "page:31", all).leave).toEqual(["page:1", "page:2", "page:3"]);
+  });
+});
+
+describe("GT-153: a day's board and its Extras leave together", () => {
+  // 1 is the oldest; its Extras was made last
+  const list = [...pages(4), { id: "ex", pinned: false, with: "page:1" }];
+  it("one page too many: both leave, however new the Extras is", () => {
+    expect(pagesToLeave(list, 4, "page:4", all)).toEqual({ leave: ["page:1", "ex"], waiting: [] });
+  });
+  it("one has no checked copy: both wait, and no newer page leaves in their place", () => {
+    expect(pagesToLeave(list, 4, "page:4", (id) => id !== "ex")).toEqual({ leave: [], waiting: ["page:1", "ex"] });
+  });
+  it("one is shown or kept: both stay", () => {
+    expect(pagesToLeave(list, 4, "ex", all).leave).toEqual(["page:2"]);
+    expect(pagesToLeave(list.map((p) => ({ ...p, pinned: p.id === "ex" })), 4, "page:4", all).leave).toEqual(["page:2"]);
+  });
+  it("an Extras whose day is gone goes on its own", () => {
+    expect(together(list, "page:1").map((p) => p.id)).toEqual(["page:1", "ex"]);
+    expect(together(list.slice(1), "ex").map((p) => p.id)).toEqual(["ex"]);
   });
 });
 

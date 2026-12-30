@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-29
+- GT-153 — "Extras": a second page for a day's board
+  "Extras" beside the page arrows, on a day's board: the first click makes a page right after it, with that day's standings on top and the rest free to write on; "Back to the day" returns, and both move to the Library together.
 - GT-152 — Standings widget: West and East side by side
   "Standings" under "Add widget" (E): CalendarKit's own table, both conferences side by side; on a day's board as it was before that day's games, on a free board today's, or pinned to a day you pick.
 - GT-151 — Football in the combined Slate is lines, not cards

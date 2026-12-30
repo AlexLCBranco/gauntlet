@@ -20,19 +20,6 @@ A batch from the owner (2026-12-28, Claude chat, 24 numbered notes with pictures
 
 From the owner's batch of 2026-12-28, evening (Claude chat, 18 items with pictures).
 
-### GT-153 — "Extras": a second page for a day's board
-**In short:** A day's board gets an "Extras" button that makes a page right after it, with that day's standings on top and the rest free to write on.
-**Batch:** N
-**Why (owner, 2026-12-28):** "i was thinking that every gauntlet page for a day gets a complimentary page full of extra useful information like this + space where i get to write shit". The standings on it: "the standings for that day before the games were played". How it appears: he left it to Claude chat ("its a complimentary page what do u suggest").
-**What:**
-1. On a day's board, one button "Extras" beside the day's other buttons. The first click makes the page, places it right after that day's board, names it "<the day> · Extras", puts GT-152's widget at its top pinned to that day, and goes there. Later clicks only go there. On the Extras page a button "Back to the day" does the reverse.
-2. A day never clicked has no second page.
-3. The rest of the page is an ordinary page: he writes and drops anything on it. More ready-made widgets can be added to what it starts with later; it is built as a list of starters, with one entry today.
-4. It is a page like any other for saving, the page count and the rule of the 30 newest pages; it moves to the saved boards together with its day.
-**Chosen in Claude chat, not yet confirmed by the owner:** a button, not a page made by itself for every day (every day would get a second page whether used or not, and the page count is what slows the whiteboard).
-**Tests:** unit: where the page goes and what it is called. e2e: the button makes the page once, the standings are that day's, the second click only goes there, "Back to the day" returns, a day without a click has one page.
-**Estimate:** build ~60 min · suite ~44 min
-
 ### GT-154 — Bracket widget: the NBA playoffs and the NBA Cup, clickable
 **In short:** A new widget drops a bracket on the board, filled with the NBA playoffs as they stand or with the NBA Cup, and a click on a team sends it to the next round.
 **Batch:** O

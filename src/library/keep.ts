@@ -54,6 +54,15 @@ export interface PageForKeep {
   readonly id: string;
   /** Kept with "Keep this page in the whiteboard". */
   readonly pinned: boolean;
+  /** GT-153: a day's Extras: the page it was made from (page meta `extras`). They leave together. */
+  readonly with?: unknown;
+}
+
+/** GT-153: page `id` and what moves with it: a day's board and its Extras, in the order of `pages`. */
+export function together<T extends { readonly id: string; readonly with?: unknown }>(pages: readonly T[], id: string): T[] {
+  const of = (p: T) => (pages.some((x) => x.id === p.with) ? p.with : p.id);
+  const me = pages.find((p) => p.id === id);
+  return me ? pages.filter((p) => of(p) === of(me)) : [];
 }
 
 /**
@@ -62,17 +71,22 @@ export interface PageForKeep {
  * number (`pages`: the oldest first; a kept page and the page shown now don't count as
  * leaving: they are skipped) leave, each only when `copyReady` says its copy
  * is checked and up to date. A page that waits is never replaced by a newer
- * one.
+ * one. A day's board and its Extras (GT-153) count as they are, two pages, but
+ * leave, wait or stay as one, as old as the older of them.
  */
 export function pagesToLeave(pages: readonly PageForKeep[], keep: number, shownNow: string, copyReady: (id: string) => boolean): { leave: string[]; waiting: string[] } {
   let over = pages.length - keep;
   const leave: string[] = [];
   const waiting: string[] = [];
+  const seen = new Set<string>();
   for (const p of pages) {
     if (over <= 0) break;
-    if (p.pinned || p.id === shownNow) continue;
-    over -= 1;
-    (copyReady(p.id) ? leave : waiting).push(p.id);
+    if (seen.has(p.id)) continue;
+    const all = together(pages, p.id);
+    for (const x of all) seen.add(x.id);
+    if (all.some((x) => x.pinned || x.id === shownNow)) continue;
+    over -= all.length;
+    (all.every((x) => copyReady(x.id)) ? leave : waiting).push(...all.map((x) => x.id));
   }
   return { leave, waiting };
 }

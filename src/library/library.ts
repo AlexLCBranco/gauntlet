@@ -22,7 +22,7 @@ import { localDay, type DayFrom } from "../pages/pageDay";
 import { pageDayOf } from "../pages/pageDayLive";
 import { byArrival } from "../pages/pageOrder";
 import { drawThumb, thumbName } from "./thumb";
-import { KEEP_CHANGED, KEEP_KEY, MOVE_PAGE_EVENT, pagesToLeave, readKeep } from "./keep";
+import { KEEP_CHANGED, KEEP_KEY, MOVE_PAGE_EVENT, pagesToLeave, readKeep, together } from "./keep";
 import { listedDay } from "./list";
 import { copyProblem, copyUpToDate, LIBRARY_DIR, LIBRARY_FORMAT, LIBRARY_NOTE, LIBRARY_VERSION, libraryFileName, printText, type LibraryEntry, type LibraryFile, type LibraryNote } from "./format";
 
@@ -380,16 +380,19 @@ export function keepLibrary(editor: Editor, docDb: string): () => void {
    */
   async function moveOldPages(folderName: string) {
     // the oldest are those that came first, wherever they are in the list now (GT-107)
-    const pages = byArrival(editor.getPages().map((p) => ({ id: p.id, pinned: p.meta?.keep === true, came: p.meta?.came })));
+    const pages = byArrival(editor.getPages().map((p) => ({ id: p.id, pinned: p.meta?.keep === true, came: p.meta?.came, with: p.meta?.extras })));
     const { leave } = pagesToLeave(pages, readKeep(), editor.getCurrentPageId(), (id) => readyIn(folderName, id));
     const names: string[] = [];
     for (const id of leave as TLPageId[]) {
       if (stopped) break;
-      const page = editor.getPage(id);
+      // a day's board and its Extras in one go (GT-153)
+      const all = together(pages, id).flatMap((p) => editor.getPage(p.id) ?? []);
       // Changed, kept or shown since: it stays (looked at again on the next pass).
-      if (!page || page.meta?.keep === true || id === editor.getCurrentPageId() || !readyIn(folderName, id)) continue;
-      takeOut(id);
-      names.push(page.name);
+      if (!all.length || all.some((p) => p.meta?.keep === true || p.id === editor.getCurrentPageId() || !readyIn(folderName, p.id))) continue;
+      for (const p of all) {
+        takeOut(p.id);
+        names.push(p.name);
+      }
       await idle();
     }
     if (names.length) tellPageNote(names.length === 1 ? `"${names[0]}" moved to the Library.` : `${names.length} pages moved to the Library.`);
@@ -397,35 +400,43 @@ export function keepLibrary(editor: Editor, docDb: string): () => void {
 
   /**
    * GT-51: "Move to Saved boards" (the menu): the page leaves now, with Undo. A page whose copy is not checked and up
-   * to date is saved and checked first; if that fails, it stays.
+   * to date is saved and checked first; if that fails, it stays. GT-153: a day's board and its Extras go together
+   * (not one kept with "Keep this page").
    */
   async function moveNow(pageId: TLPageId): Promise<void> {
     const page = editor.getPage(pageId);
     if (!page) return;
-    if (editor.getPages().length === 1) return tellPageNote("This is the only page, so it stays. Make another page first.");
+    const ids = together(editor.getPages().map((p) => ({ id: p.id, with: p.meta?.extras, kept: p.meta?.keep === true })), pageId).flatMap((p) => (p.id === pageId || !p.kept ? [p.id] : []));
+    const called = ids.map((id) => `"${editor.getPage(id)!.name}"`).join(" and ");
+    const one = ids.length === 1;
+    if (editor.getPages().length === ids.length) return tellPageNote(one ? "This is the only page, so it stays. Make another page first." : "There is no other page, so these stay. Make another page first.");
     const folder = await backupFolder();
     if (!folder) return tellPageNote("Pick a save folder first: click the save status, bottom right. Then try again.");
     if ((await permission(folder)) !== "granted") return tellPageNote("The browser needs your OK to use your save folder: click the save status, bottom right. Then try again.");
-    if (!readyIn(folder.name, pageId)) {
-      tellPageNote(`Saving "${page.name}" first…`);
-      changed.add(pageId);
+    const waiting = () => ids.find((id) => !readyIn(folder.name, id));
+    if (waiting()) {
+      tellPageNote(`Saving ${called} first…`);
+      for (const id of ids) if (!readyIn(folder.name, id)) changed.add(id);
       await pass();
-      if (!editor.getPage(pageId)) return;
-      if (!readyIn(folder.name, pageId)) {
-        const problem = readNote()?.pages[pageId]?.problem;
-        return tellPageNote(`"${page.name}" could not be saved, so it stays in the whiteboard.${problem ? ` ${problem}` : ""}`);
+      if (ids.some((id) => !editor.getPage(id))) return;
+      const bad = waiting();
+      if (bad) {
+        const problem = readNote()?.pages[bad]?.problem;
+        return tellPageNote(`"${editor.getPage(bad)!.name}" could not be saved, so ${one ? "it stays" : "both stay"} in the whiteboard.${problem ? ` ${problem}` : ""}`);
       }
     }
-    const g = gather(editor, pageId);
-    if (!g) return;
-    const pageRecord = g.pageRecord as typeof page;
-    // As it was: its own meta (never "made today" when it comes back, pageDayLive.ts keepMadeDays).
-    const records = [{ ...pageRecord, meta: { made: null, ...pageRecord.meta } }, ...g.shapes, ...g.bindings] as TLRecord[];
-    takeOut(pageId);
-    tellPageNote(`"${page.name}" moved to the Library.`, {
+    const gathered = ids.flatMap((id) => gather(editor, id) ?? []);
+    if (gathered.length !== ids.length) return;
+    const records = gathered.flatMap((g) => {
+      const pageRecord = g.pageRecord as typeof page;
+      // As it was: its own meta (never "made today" when it comes back, pageDayLive.ts keepMadeDays).
+      return [{ ...pageRecord, meta: { made: null, ...pageRecord.meta } }, ...g.shapes, ...g.bindings] as TLRecord[];
+    });
+    for (const id of ids) takeOut(id);
+    tellPageNote(`${called} moved to the Library.`, {
       label: "Undo",
       run: () => {
-        if (editor.getPage(pageId)) return;
+        if (ids.some((id) => editor.getPage(id))) return;
         editor.run(() => editor.store.put(records), { history: "ignore", ignoreShapeLock: true });
         editor.setCurrentPage(pageId);
       },
