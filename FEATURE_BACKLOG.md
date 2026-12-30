@@ -20,18 +20,6 @@ A batch from the owner (2026-12-28, Claude chat, 24 numbered notes with pictures
 
 From the owner's batch of 2026-12-28, evening (Claude chat, 18 items with pictures).
 
-### GT-152 — Standings widget: West and East side by side
-**In short:** A new widget puts the NBA standings on any board, both conferences side by side.
-**Batch:** N
-**Why (owner, 2026-12-28, picture of CalendarKit's Standings):** "i wanna have this as in the gauntlet somehow". Then: "initially just the standing side by side i dont need the last 5 next 3 thing and also add a widget for it cause i see some situations where i would wanna add that into other free boards im making on the fly".
-**What:**
-1. "Standings" in the widget picker. It draws CalendarKit's own table from its code and data (never a copy of its rules): seed, the move arrow, team, W, L, Pct, GB, L10, Strk, Diff, with the play-in and playoff lines. No "Last 5 · next 3" squares.
-2. A live widget like the Slate: the hover and clicks of CalendarKit's table work here (a team opens its schedule).
-3. Its day: on a board that has a day it shows the standings as they were before that day's games ("Before the games of Tue 29 Dec"). On a free board it shows today's and says so; its small menu has "Pin to a day…".
-4. Like every widget it scales by its corners, arrives fitted to the page, and never changes size by itself.
-**Tests:** unit: the table before a given day from fixture results. e2e: add it on a dated board and on a free one; pin a day; resize; the hover of a team works.
-**Estimate:** build ~75 min · suite ~44 min
-
 ### GT-153 — "Extras": a second page for a day's board
 **In short:** A day's board gets an "Extras" button that makes a page right after it, with that day's standings on top and the rest free to write on.
 **Batch:** N

@@ -16,10 +16,11 @@ import { WebEmbedShapeUtil } from "../embed/WebEmbedShape";
 import { MapShapeUtil } from "../maps/MapShape";
 import { SlateShapeUtil } from "../slate/SlateShape";
 import { SportSlateShapeUtil } from "../slate/sport/SportSlateShape";
+import { StandingsShapeUtil } from "../standings/StandingsShape";
 import { TennisSlateShapeUtil } from "../slate/tennis/TennisSlateShape";
 import { shapeUtils as styleShapeUtils } from "../style/shapeUtils";
 
 /** tldraw's shapes with our extra styles (`src/style/`), and Boardkit boards,
     Linkkit maps, calendarkit Slates and the Bets, Ladder, Planned, Injuries, Rosters, Lines, Play check and Angle widgets as whiteboard objects.
     The whiteboard and the "Saved boards" page (GT-32) draw with the same ones. */
-export const shapeUtils = [...styleShapeUtils, BoardShapeUtil, CardShapeUtil, FreeCardShapeUtil, MapShapeUtil, SlateShapeUtil, SportSlateShapeUtil, TennisSlateShapeUtil, BetsShapeUtil, LadderShapeUtil, LadderPartShapeUtil, PlannedShapeUtil, InjuriesShapeUtil, RostersShapeUtil, LinesShapeUtil, PlaysShapeUtil, AngleShapeUtil, StatsShapeUtil, RotationsShapeUtil, WebEmbedShapeUtil];
+export const shapeUtils = [...styleShapeUtils, BoardShapeUtil, CardShapeUtil, FreeCardShapeUtil, MapShapeUtil, SlateShapeUtil, SportSlateShapeUtil, TennisSlateShapeUtil, StandingsShapeUtil, BetsShapeUtil, LadderShapeUtil, LadderPartShapeUtil, PlannedShapeUtil, InjuriesShapeUtil, RostersShapeUtil, LinesShapeUtil, PlaysShapeUtil, AngleShapeUtil, StatsShapeUtil, RotationsShapeUtil, WebEmbedShapeUtil];

@@ -38,6 +38,7 @@ const CONTENT: Record<string, string> = {
   "play-check": "button",
   angle: "a[href], button, textarea",
   "player-stats": "a[href], button",
+  standings: "a[href], button, [data-st-games], [data-streak], [data-tip]",
   // (a game's row opens the game)
   rotations: "a[href], button, .clickable",
 };

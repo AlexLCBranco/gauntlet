@@ -22,6 +22,7 @@ const KINDS = [
   { kind: "plays", type: "play-check", props: { w: 460, h: 130, game: "0022600411", day: "2026-12-21" } },
   { kind: "angle", type: "angle", props: { w: 380, h: 270, game: "0022600411", name: "Knicks @ Cavaliers", day: "2026-12-21" } },
   { kind: "rotations", type: "rotations", props: { w: 600, h: 300, view: "player", player: 1628973, name: "Jalen Brunson" } },
+  { kind: "standings", type: "standings", props: { w: 620, h: 326 } },
   { kind: "embed", type: "web-embed", props: { w: 400, h: 260, url: "https://example.com/" } },
 ] as const;
 

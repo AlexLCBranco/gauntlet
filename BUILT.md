@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-29
+- GT-152 — Standings widget: West and East side by side
+  "Standings" under "Add widget" (E): CalendarKit's own table, both conferences side by side; on a day's board as it was before that day's games, on a free board today's, or pinned to a day you pick.
 - GT-151 — Football in the combined Slate is lines, not cards
   Under the NBA games each football match is one tidy line across the widget, with the columns lined up; a pencil opens its note, a match with a note shows it by itself, and resting on the line shows each side's last games and the stadium.
 - GT-156 — Tennis Slate widget, live from TennisKit on this PC

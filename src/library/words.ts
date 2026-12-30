@@ -50,6 +50,7 @@ export function boardWords(copy: { readonly content: { readonly shapes: readonly
     // GT-124: the player, team or game of a Rotations widget
     if (s.type === "rotations") out.push("Rotations", str(p.name));
     if (s.type === "tennis-slate") out.push("Tennis");
+    if (s.type === "standings") out.push("Standings");
     // GT-111: an Angle card's game, reason, player (GT-112) and bets
     if (s.type === "angle") out.push("Angle", str(p.name), str(p.reason), isObj(p.when) ? str(p.when.full) : "", ...(Array.isArray(p.picks) ? p.picks.map((x) => (isObj(x) ? str(x.text) : "")) : []));
     if (s.type && NBA_SLATES.has(s.type) && typeof p.date === "string") slateDays.add(p.date);

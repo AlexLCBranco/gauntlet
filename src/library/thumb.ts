@@ -83,6 +83,7 @@ const WIDGETS: Record<string, { label: string; tint: string }> = {
   "linkkit-map": { label: "Map", tint: "#5a2f6e" },
   "player-stats": { label: "Stats", tint: "#2c5a63" },
   rotations: { label: "Rotations", tint: "#8a4a1a" },
+  standings: { label: "Standings", tint: "#1f4d8f" },
   "web-embed": { label: "Web page", tint: "#3a3a44" },
 };
 

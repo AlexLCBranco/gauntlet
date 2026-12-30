@@ -17,6 +17,7 @@ import { WEB_EMBED_TYPE } from "../embed/WebEmbedShape";
 import { MAP_TYPE } from "../maps/MapShape";
 import { SLATE_TYPE } from "../slate/SlateShape";
 import { SPORT_SLATE_TYPE } from "../slate/sport/SportSlateShape";
+import { STANDINGS_TYPE } from "../standings/StandingsShape";
 import { TENNIS_SLATE_TYPE } from "../slate/tennis/TennisSlateShape";
 import { STATS_TYPE } from "../stats/StatsShape";
 
@@ -47,6 +48,7 @@ export const NO_TEXT_ON: ReadonlySet<string> = new Set([
   INJURIES_TYPE,
   ROSTERS_TYPE,
   ROTATIONS_TYPE,
+  STANDINGS_TYPE,
   LINES_TYPE,
   PLAYS_TYPE,
   ANGLE_TYPE,

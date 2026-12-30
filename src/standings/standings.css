@@ -1,0 +1,127 @@
+/* The Standings widget (GT-152): CalendarKit's own table (its styles/standings.css) in a box of one fixed size
+   (standings.ts NATURAL), scaled from the top left corner. */
+.gst.ck-root {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  overflow: hidden;
+  border: 1px solid var(--ck-border, #2a2f3a);
+  border-radius: 10px;
+  background: var(--ck-bg, #0f1115);
+  color: var(--ck-text, #e6e8ec);
+  transform-origin: 0 0;
+  user-select: none;
+}
+.gst-head {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+.gst-head b {
+  font-size: 18px;
+}
+.gst-head span {
+  color: var(--ck-muted, #8b93a3);
+  font-size: 13px;
+}
+/* CalendarKit's heading and key are for its page (its days, its buttons): this widget has its own */
+.gst .ck-st-head,
+.gst .ck-st-legend {
+  display: none;
+}
+.gst .ck-standings {
+  overflow: visible;
+}
+.gst .ck-st-capture {
+  width: auto;
+  padding: 0;
+}
+.gst .ck-st-pair[data-set="games"] {
+  gap: 14px;
+}
+/* a press on the table is still the whiteboard's (useTableHover.tsx) */
+.gst .ck-st-table {
+  pointer-events: auto;
+}
+/* no "Last 5 · next 3" (owner, 2026-12-28): the last column of the set */
+.gst .ck-st-cols th:last-child,
+.gst .ck-st-row td:last-child {
+  display: none;
+}
+/* the same widths on every day, whatever the numbers are */
+.gst .ck-st-pair[data-set="games"] .ck-st-cols th {
+  width: 48px;
+}
+.gst .ck-st-pair[data-set="games"] .ck-st-cols .ck-st-seed {
+  width: 44px;
+}
+.gst .ck-st-pair[data-set="games"] .ck-st-cols .ck-st-movecol {
+  width: 32px;
+}
+.gst .ck-st-pair[data-set="games"] .ck-st-cols .ck-st-team {
+  width: 226px;
+}
+/* CalendarKit drops the city in a narrow window: here the window never changes the table */
+.gst .ck-st-pair[data-set="games"] .ck-st-city {
+  display: inline;
+}
+.gst-key {
+  display: flex;
+  gap: 22px;
+  color: var(--ck-muted, #8b93a3);
+  font-size: 13px;
+}
+.gst-key .ck-st-key {
+  margin: 0 6px 0 0;
+}
+.gst-msg {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--ck-muted, #8b93a3);
+  font-size: 18px;
+}
+.gst-msg button {
+  pointer-events: auto;
+  padding: 6px 14px;
+  border: 1px solid var(--ck-border, #2a2f3a);
+  border-radius: 7px;
+  background: var(--ck-surface-2, #1f232c);
+  color: var(--ck-text, #e6e8ec);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+/* In the bar over the selected widget */
+.gs-slate-bar button.gst-bar {
+  width: auto;
+  padding: 0 8px;
+  font-size: 12px;
+}
+.gst-pin {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 4px;
+  font-size: 12px;
+}
+.gst-pin input {
+  height: 22px;
+  padding: 0 4px;
+  border: 1px solid var(--ck-border, #2a2f3a);
+  border-radius: 5px;
+  background: #0f1117;
+  color: inherit;
+  color-scheme: dark;
+  font: inherit;
+  font-size: 12px;
+}

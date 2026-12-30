@@ -6,6 +6,7 @@ import { registryBoards, useRegistry } from "../boards/registry";
 import { newMap, placeMap } from "../maps/AddMap";
 import { useMapList } from "../maps/mapList";
 import { insertSlate, insertSportSlate } from "../slate/AddSlate";
+import { insertStandings } from "../standings/AddStandings";
 import { slateDateLabel, slateDayOf, slateToday } from "../slate/today";
 import { boardLists } from "./boardLists";
 import { recentRank, useWidget, type WidgetKey } from "./recent";
@@ -114,10 +115,14 @@ type Entry =
   /** GT-21: a Combined Slate (NBA + football) for a day */
   | { kind: "combined"; date: string; label: string }
   /** GT-54: NBA + My Slate (only the football games picked in footykit) for a day */
-  | { kind: "nba-mine"; date: string; label: string };
+  | { kind: "nba-mine"; date: string; label: string }
+  /** GT-152: the NBA standings */
+  | { kind: "standings"; label: string };
 
 const keyOf = (e: Entry): WidgetKey | null =>
-  e.kind === "board" ? `board:${e.id}` : e.kind === "list" ? `list:${e.board}:${e.id}` : e.kind === "map" ? `map:${e.id}` : e.kind === "slate" ? `slate:${e.date}` : e.kind === "football" ? `football:${e.date}` : e.kind === "combined" ? `combined:${e.date}` : e.kind === "nba-mine" ? `nba-mine:${e.date}` : null;
+  e.kind === "board" ? `board:${e.id}` : e.kind === "list" ? `list:${e.board}:${e.id}` : e.kind === "map" ? `map:${e.id}` : e.kind === "slate" ? `slate:${e.date}` : e.kind === "football" ? `football:${e.date}` : e.kind === "combined" ? `combined:${e.date}` : e.kind === "nba-mine" ? `nba-mine:${e.date}` : e.kind === "standings" ? "standings" : null;
+
+const STANDINGS: Entry = { kind: "standings", label: "Standings (NBA, West and East)" };
 
 const addDays = (d: string, n: number) => new Date(Date.parse(`${d}T12:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 
@@ -155,6 +160,9 @@ export function placeEntry(editor: Editor, e: Entry, corner: { x: number; y: num
       return;
     case "nba-mine":
       insertSportSlate(editor, "nba+my-football", e.date);
+      return;
+    case "standings":
+      insertStandings(editor, at);
       return;
   }
 }
@@ -227,7 +235,7 @@ export function WidgetPicker() {
       const date = addDays(day, n);
       return { kind: "nba-mine", date, label: `NBA + My Slate · ${n === 0 ? "today" : n < 0 ? "yesterday" : "tomorrow"} (${slateDateLabel(date)})` };
     });
-    const list: Entry[] = [...boards, ...maps.map((m): Entry => ({ kind: "map", id: m.id, label: m.name })), ...slates, ...football, ...combined, ...nbaMine];
+    const list: Entry[] = [...boards, ...maps.map((m): Entry => ({ kind: "map", id: m.id, label: m.name })), ...slates, ...football, ...combined, ...nbaMine, STANDINGS];
     // Lists of every board, found by search (and when their board is open).
     const lists: Entry[] = boards.flatMap((b) => (b.kind === "board" ? b.lists.map((l): Entry => ({ kind: "list", board: b.id, id: l.id, label: l.title, boardName: b.label })) : []));
     return [...list, ...lists];
@@ -239,7 +247,7 @@ export function WidgetPicker() {
   const byRecent = (a: Entry, b: Entry) => (rank.get(keyOf(a) ?? "") ?? Infinity) - (rank.get(keyOf(b) ?? "") ?? Infinity);
   const shown = (q
     ? entries.filter((e) => (e.label + (e.kind === "list" ? ` ${e.boardName}` : "")).toLowerCase().includes(q))
-    : entries.filter((e) => e.kind !== "list" || rank.has(keyOf(e)!))
+    : entries.filter((e) => (e.kind !== "list" && e.kind !== "standings") || rank.has(keyOf(e)!))
   ).sort(byRecent);
   const news: Entry[] = [
     { kind: "new", what: "board", label: "+ New board" },
@@ -248,6 +256,8 @@ export function WidgetPicker() {
     { kind: "new", what: "football", label: "+ New Football Slate (today)" },
     { kind: "new", what: "combined", label: "+ New NBA + Football Slate (today)" },
     { kind: "new", what: "nba-mine", label: "+ New NBA + My Slate (today)" },
+    // once used it is among the recent ones below
+    ...(rank.has("standings") ? [] : [STANDINGS]),
   ];
   const pick = (e: Entry) => {
     const corner = open.corner;
@@ -258,11 +268,11 @@ export function WidgetPicker() {
   };
   const item = (e: Entry, i: number) => {
     const testId = e.kind === "new" ? `widget-new-${e.what}` : `widget-${e.kind}`;
-    const data = e.kind === "board" || e.kind === "map" ? e.id : e.kind === "list" ? `${e.board}:${e.id}` : e.kind === "slate" || e.kind === "football" || e.kind === "combined" || e.kind === "nba-mine" ? e.date : e.what;
+    const data = e.kind === "board" || e.kind === "map" ? e.id : e.kind === "list" ? `${e.board}:${e.id}` : e.kind === "slate" || e.kind === "football" || e.kind === "combined" || e.kind === "nba-mine" ? e.date : e.kind === "standings" ? "standings" : e.what;
     return (
       <div key={`${e.kind}:${data}:${i}`} className="gw-row">
         <button type="button" role="menuitem" className="gw-item" data-testid={testId} data-id={data} onClick={() => pick(e)}>
-          <span className="gw-kind">{e.kind === "new" ? "" : e.kind === "slate" ? "◷" : e.kind === "football" ? "⚽" : e.kind === "combined" || e.kind === "nba-mine" ? "🏀" : e.kind === "map" ? "⌘" : e.kind === "list" ? "▤" : "▦"}</span>
+          <span className="gw-kind">{e.kind === "new" ? "" : e.kind === "slate" ? "◷" : e.kind === "football" ? "⚽" : e.kind === "combined" || e.kind === "nba-mine" ? "🏀" : e.kind === "standings" ? "🏆" : e.kind === "map" ? "⌘" : e.kind === "list" ? "▤" : "▦"}</span>
           {e.kind === "list" ? (
             <span>
               <span className="gw-muted">{e.boardName} › </span>
