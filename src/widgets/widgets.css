@@ -46,6 +46,9 @@
 }
 .gw-item > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gw-item:hover, .gw-expand:hover { background: #2e2d39; }
+/* GT-154: which bracket */
+.gw-bracket { flex: none; width: 100%; }
+.gw-bracket:disabled { opacity: 0.5; cursor: default; }
 .gw-kind { width: 16px; color: #8a8a96; text-align: center; }
 .gw-muted { color: #8a8a96; }
 .gw-expand {

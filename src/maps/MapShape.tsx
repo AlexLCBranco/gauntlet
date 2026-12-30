@@ -16,6 +16,8 @@ import { fitBoard } from "../boards/fit";
 import { pageBox } from "../pages/keepFilled";
 import { arrivalRoom, arriveDeltaNow } from "../pages/arrive";
 import type { PageRect } from "./linkkit";
+import { BracketView } from "../brackets/BracketView";
+import { bracketMark } from "../brackets/fill";
 import { MapName } from "./MapName";
 import { useEditedMap } from "./mapEditing";
 import { MapView, type MapShift } from "./MapView";
@@ -72,8 +74,9 @@ export class MapShapeUtil extends BaseBoxShapeUtil<MapShape> {
   override getDefaultProps(): MapShape["props"] {
     return { mapId: "", w: 320, h: 200, scale: 0, cropX: -1, cropY: -1 };
   }
-  override canEdit() {
-    return true;
+  // GT-154: a filled-in bracket is played as it is, never edited
+  override canEdit(shape: MapShape) {
+    return !bracketMark(shape.meta);
   }
   override isAspectRatioLocked() {
     return true;
@@ -107,6 +110,7 @@ function MapShapeComponent({ shape }: { shape: MapShape }) {
   );
   const content = useRef<HTMLDivElement>(null);
   const { mapId, scale } = shape.props;
+  const bracket = bracketMark(shape.meta);
   // Drawn for an export: the shape is left as it is (exportStyles.tsx).
   const inExport = useInExport();
 
@@ -192,7 +196,7 @@ function MapShapeComponent({ shape }: { shape: MapShape }) {
         style={{ transform: `scale(${scale || 1})`, visibility: scale ? "visible" : "hidden" }}
       >
         <MapName shapeId={shape.id} mapId={mapId} shown={scale > 0} />
-        <MapView mapId={mapId} editing={editing} onContent={onContent} />
+        {bracket ? <BracketView shapeId={shape.id} mapId={mapId} mark={bracket} onContent={onContent} /> : <MapView mapId={mapId} editing={editing} onContent={onContent} />}
       </div>
     </HTMLContainer>
   );

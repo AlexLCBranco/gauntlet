@@ -25,6 +25,8 @@ const CONTENT: Record<string, string> = {
   "calendarkit-slate": SLATE_CONTENT,
   "sport-slate": SLATE_CONTENT,
   "tennis-slate": "a[href], button, input, summary",
+  // (GT-154: a team in a bracket; an ordinary map has none)
+  "linkkit-map": "[data-bracket-pick]",
   // the Bets widget and the Stats card: their links and buttons (the title, ⟳, a game's row). The rest of them takes
   // no presses of its own (a press there is on the widget itself, and picks it, as a press on a picture does)
   // (GT-90: and a note being typed in)

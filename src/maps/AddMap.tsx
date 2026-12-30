@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { atom, createShapeId, useEditor, useValue, type Editor, type TLUiToolItem } from "tldraw";
+import { atom, createShapeId, useEditor, useValue, type Editor, type JsonObject, type TLUiToolItem } from "tldraw";
 import { placingLive } from "../widgets/copies";
 
 import { pageBox } from "../pages/keepFilled";
@@ -139,7 +139,7 @@ const place = (editor: Editor, mapId: string, step: string) => placeMap(editor, 
 /** One undo step: the widget for `mapId` in the middle of the view (or its
     top-left corner at `corner`: the widget picker), kept inside the page
     (placed there at once, so keepInside has nothing to move), selected. */
-export function placeMap(editor: Editor, mapId: string, step: string, meta: Record<string, string> = {}, corner?: { x: number; y: number }) {
+export function placeMap(editor: Editor, mapId: string, step: string, meta: JsonObject = {}, corner?: { x: number; y: number }) {
   const { w, h } = editor.getShapeUtil<MapShape>(MAP_TYPE).getDefaultProps();
   const view = editor.getViewportPageBounds();
   if (corner) {

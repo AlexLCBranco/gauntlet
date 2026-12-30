@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { atom, useEditor, useValue, type Editor, type TLUiToolItem } from "tldraw";
 
+import { insertBracket } from "../brackets/AddBracket";
+import { BRACKET_NAMES, type BracketKind } from "../brackets/fill";
 import { newBoard, place as placeBoard } from "../boards/AddBoard";
 import { registryBoards, useRegistry } from "../boards/registry";
 import { newMap, placeMap } from "../maps/AddMap";
@@ -117,12 +119,17 @@ type Entry =
   /** GT-54: NBA + My Slate (only the football games picked in footykit) for a day */
   | { kind: "nba-mine"; date: string; label: string }
   /** GT-152: the NBA standings */
-  | { kind: "standings"; label: string };
+  | { kind: "standings"; label: string }
+  /** GT-154: a bracket to play; asks which */
+  | { kind: "bracket"; label: string };
 
 const keyOf = (e: Entry): WidgetKey | null =>
-  e.kind === "board" ? `board:${e.id}` : e.kind === "list" ? `list:${e.board}:${e.id}` : e.kind === "map" ? `map:${e.id}` : e.kind === "slate" ? `slate:${e.date}` : e.kind === "football" ? `football:${e.date}` : e.kind === "combined" ? `combined:${e.date}` : e.kind === "nba-mine" ? `nba-mine:${e.date}` : e.kind === "standings" ? "standings" : null;
+  e.kind === "board" ? `board:${e.id}` : e.kind === "list" ? `list:${e.board}:${e.id}` : e.kind === "map" ? `map:${e.id}` : e.kind === "slate" ? `slate:${e.date}` : e.kind === "football" ? `football:${e.date}` : e.kind === "combined" ? `combined:${e.date}` : e.kind === "nba-mine" ? `nba-mine:${e.date}` : e.kind === "standings" || e.kind === "bracket" ? e.kind : null;
 
 const STANDINGS: Entry = { kind: "standings", label: "Standings (NBA, West and East)" };
+
+const BRACKET: Entry = { kind: "bracket", label: "Bracket (NBA playoffs or NBA Cup)" };
+const BRACKET_KINDS = Object.keys(BRACKET_NAMES) as BracketKind[];
 
 const addDays = (d: string, n: number) => new Date(Date.parse(`${d}T12:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 
@@ -164,6 +171,9 @@ export function placeEntry(editor: Editor, e: Entry, corner: { x: number; y: num
     case "standings":
       insertStandings(editor, at);
       return;
+    case "bracket":
+      // asks which first (WidgetPicker)
+      return;
   }
 }
 
@@ -176,12 +186,15 @@ export function WidgetPicker() {
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const box = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
+  /** GT-154: "Bracket" was picked: which one, then its teams on their way, or what went wrong. */
+  const [bracket, setBracket] = useState<{ readonly busy: boolean; readonly failed?: string } | null>(null);
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
 
   useLayoutEffect(() => {
     if (!open) return;
     setQuery("");
     setExpanded(new Set());
+    setBracket(null);
     const width = 320;
     const clamp = (x: number) => Math.min(Math.max(x, 8), window.innerWidth - width - 8);
     if (open.screen) {
@@ -235,7 +248,7 @@ export function WidgetPicker() {
       const date = addDays(day, n);
       return { kind: "nba-mine", date, label: `NBA + My Slate · ${n === 0 ? "today" : n < 0 ? "yesterday" : "tomorrow"} (${slateDateLabel(date)})` };
     });
-    const list: Entry[] = [...boards, ...maps.map((m): Entry => ({ kind: "map", id: m.id, label: m.name })), ...slates, ...football, ...combined, ...nbaMine, STANDINGS];
+    const list: Entry[] = [...boards, ...maps.map((m): Entry => ({ kind: "map", id: m.id, label: m.name })), ...slates, ...football, ...combined, ...nbaMine, STANDINGS, BRACKET];
     // Lists of every board, found by search (and when their board is open).
     const lists: Entry[] = boards.flatMap((b) => (b.kind === "board" ? b.lists.map((l): Entry => ({ kind: "list", board: b.id, id: l.id, label: l.title, boardName: b.label })) : []));
     return [...list, ...lists];
@@ -247,7 +260,7 @@ export function WidgetPicker() {
   const byRecent = (a: Entry, b: Entry) => (rank.get(keyOf(a) ?? "") ?? Infinity) - (rank.get(keyOf(b) ?? "") ?? Infinity);
   const shown = (q
     ? entries.filter((e) => (e.label + (e.kind === "list" ? ` ${e.boardName}` : "")).toLowerCase().includes(q))
-    : entries.filter((e) => (e.kind !== "list" && e.kind !== "standings") || rank.has(keyOf(e)!))
+    : entries.filter((e) => (e.kind !== "list" && e.kind !== "standings" && e.kind !== "bracket") || rank.has(keyOf(e)!))
   ).sort(byRecent);
   const news: Entry[] = [
     { kind: "new", what: "board", label: "+ New board" },
@@ -258,21 +271,41 @@ export function WidgetPicker() {
     { kind: "new", what: "nba-mine", label: "+ New NBA + My Slate (today)" },
     // once used it is among the recent ones below
     ...(rank.has("standings") ? [] : [STANDINGS]),
+    ...(rank.has("bracket") ? [] : [BRACKET]),
   ];
   const pick = (e: Entry) => {
+    if (e.kind === "bracket") {
+      setBracket({ busy: false });
+      return;
+    }
     const corner = open.corner;
     openAt.set(null);
     placeEntry(editor, e, corner);
     // The keys are the whiteboard's again (tldraw's shortcuts need its focus).
     editor.focus();
   };
+  const pickBracket = async (kind: BracketKind) => {
+    setBracket({ busy: true });
+    const page = editor.getCurrentPageId();
+    // closed, opened again or on another page meanwhile: no longer wanted
+    const failed = await insertBracket(editor, kind, open.corner ?? undefined, () => openAt.get() === open && editor.getCurrentPageId() === page);
+    if (openAt.get() !== open) return;
+    if (failed) {
+      setBracket({ busy: false, failed });
+      return;
+    }
+    useWidget("bracket");
+    openAt.set(null);
+    editor.getContainer().focus({ preventScroll: true });
+    editor.focus();
+  };
   const item = (e: Entry, i: number) => {
     const testId = e.kind === "new" ? `widget-new-${e.what}` : `widget-${e.kind}`;
-    const data = e.kind === "board" || e.kind === "map" ? e.id : e.kind === "list" ? `${e.board}:${e.id}` : e.kind === "slate" || e.kind === "football" || e.kind === "combined" || e.kind === "nba-mine" ? e.date : e.kind === "standings" ? "standings" : e.what;
+    const data = e.kind === "board" || e.kind === "map" ? e.id : e.kind === "list" ? `${e.board}:${e.id}` : e.kind === "slate" || e.kind === "football" || e.kind === "combined" || e.kind === "nba-mine" ? e.date : e.kind === "standings" || e.kind === "bracket" ? e.kind : e.what;
     return (
       <div key={`${e.kind}:${data}:${i}`} className="gw-row">
         <button type="button" role="menuitem" className="gw-item" data-testid={testId} data-id={data} onClick={() => pick(e)}>
-          <span className="gw-kind">{e.kind === "new" ? "" : e.kind === "slate" ? "◷" : e.kind === "football" ? "⚽" : e.kind === "combined" || e.kind === "nba-mine" ? "🏀" : e.kind === "standings" ? "🏆" : e.kind === "map" ? "⌘" : e.kind === "list" ? "▤" : "▦"}</span>
+          <span className="gw-kind">{e.kind === "new" ? "" : e.kind === "slate" ? "◷" : e.kind === "football" ? "⚽" : e.kind === "combined" || e.kind === "nba-mine" ? "🏀" : e.kind === "standings" ? "🏆" : e.kind === "bracket" ? "⑂" : e.kind === "map" ? "⌘" : e.kind === "list" ? "▤" : "▦"}</span>
           {e.kind === "list" ? (
             <span>
               <span className="gw-muted">{e.boardName} › </span>
@@ -298,6 +331,23 @@ export function WidgetPicker() {
       </div>
     );
   };
+  if (bracket)
+    return (
+      <div className="gw-picker" role="menu" aria-label="Which bracket" data-testid="bracket-picker" ref={box} style={pos}>
+        <div className="gs-kinds-title">{bracket.busy ? "Getting the teams…" : "Which bracket?"}</div>
+        {BRACKET_KINDS.map((k) => (
+          <button key={k} type="button" role="menuitem" className="gw-item gw-bracket" data-testid={`bracket-${k}`} disabled={bracket.busy} onClick={() => void pickBracket(k)}>
+            <span className="gw-kind">⑂</span>
+            <span>{BRACKET_NAMES[k]}</span>
+          </button>
+        ))}
+        {bracket.failed && (
+          <div className="gw-empty" role="alert">
+            {bracket.failed}
+          </div>
+        )}
+      </div>
+    );
   return (
     <div className="gw-picker" role="menu" aria-label="Add widget" data-testid="widget-picker" data-corner={open.corner ? `${Math.round(open.corner.x)},${Math.round(open.corner.y)}` : "middle"} ref={box} style={pos}>
       <input

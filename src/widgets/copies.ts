@@ -51,6 +51,11 @@ export function placingLive<T>(create: () => T): T {
   }
 }
 
+/** GT-154: a map the whiteboard made filled in (a bracket), just placed: it leaves LinkKit again with its widget while
+    nothing was changed in it, and comes back with a redo, as a copy does. */
+export const keepMade = (mapId: string): void => remember?.(mapId);
+let remember: ((mapId: string) => void) | null = null;
+
 const isBoard = (r: TLRecord): r is BoardShape => r.typeName === "shape" && (r as TLShape).type === BOARD_TYPE;
 const isMap = (r: TLRecord): r is MapShape => r.typeName === "shape" && (r as TLShape).type === MAP_TYPE;
 
@@ -152,6 +157,11 @@ export function keepCopiesIndependent(editor: Editor): () => void {
     return m.id;
   };
 
+  remember = (id) => {
+    const record = readWhiteboardMap(id);
+    if (record) made.set(id, { map: { id, kept: mapKept(id), record }, taken: false });
+  };
+
   const stopBefore = editor.sideEffects.registerBeforeCreateHandler("shape", (shape, source) => {
     if (source !== "user" || live > 0 || undoingOrRedoing()) return shape;
     if (isBoard(shape) && shape.props.boardId && !isLive(shape.props.boardId) && boardShown(shape.props.boardId, shape.id)) {
@@ -196,6 +206,7 @@ export function keepCopiesIndependent(editor: Editor): () => void {
   });
 
   return () => {
+    remember = null;
     window.removeEventListener("keydown", onCut, true);
     window.removeEventListener("cut", onCut, true);
     stopBefore();

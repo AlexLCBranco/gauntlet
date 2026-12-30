@@ -20,22 +20,6 @@ A batch from the owner (2026-12-28, Claude chat, 24 numbered notes with pictures
 
 From the owner's batch of 2026-12-28, evening (Claude chat, 18 items with pictures).
 
-### GT-154 — Bracket widget: the NBA playoffs and the NBA Cup, clickable
-**In short:** A new widget drops a bracket on the board, filled with the NBA playoffs as they stand or with the NBA Cup, and a click on a team sends it to the next round.
-**Batch:** O
-Blocked: waits for linkkit LK-3. Linkkit's bracket cannot draw the play-in's second game (checked 2026-12-30 on its v0.0.120, point 6 below): every place after the first round takes only the winner of one fixed earlier match, never a loser, and a loser put there is replaced by the winner when the map loads; a match cannot send its winner to one game and its loser to another; and no team can start in a later round, as seeds 1 to 6 do. It also has no home-court mark on a row (point 3).
-**Why (owner, 2026-12-28, picture of CalendarKit's "if the season ended today" bracket):** "i need playable brackets like that for the gauntlet too thats one of the things that linkkit does well maybe look into that". Which sports: "nba with the playoffs and the cup and soccer with the cups and tennis in general cause its a tournament style system".
-**What:**
-1. No new bracket is written. Linkkit's bracket (its map kind `bracket`: a click on a player makes them the winner of their match, a hover lights the path, the "Rounds" menu, pinned rounds) is what is drawn; this widget only fills one in.
-2. "Bracket" in the widget picker asks which: "NBA playoffs" or "NBA Cup". Football cups come with GT-155; a bracket typed by hand is Linkkit's own, as today.
-3. NBA playoffs: seeded from CalendarKit's own picture (its `PlayoffPicture` rules) for the board's day (a free board: today), play-in included, home court marked. NBA Cup: this season's knockout round from CalendarKit's Cup bracket, the games already played filled in with their winners.
-4. A click on a team advances it; a click on it again takes that back, and whatever hung on it further on. The play-in resolves into seeds 7 and 8 as he picks.
-5. It is seeded once, when placed, and is his from then on: standings that move never wipe his picks. Its small menu has "Reset to the seeds" (asks first) and says which day it was seeded from. Two copies are two separate what-ifs.
-6. If Linkkit's bracket cannot draw the play-in's second game (the loser of 7 v 8 against the winner of 9 v 10) as it is, build nothing fake: leave this item with a `Blocked:` line saying exactly what Linkkit lacks.
-**Chosen in Claude chat, not yet confirmed by the owner:** picks only, no series score (4–2) to type.
-**Tests:** unit: the seeds for a fixture day; a pick and its undo. e2e: place both kinds, advance a team to the final, undo, reset; a second copy keeps its own picks.
-**Estimate:** build ~120 min · suite ~44 min
-
 ### GT-155 — Bracket widget: football cups
 **In short:** The Bracket widget can also be filled with a football cup from footykit.
 **Batch:** O

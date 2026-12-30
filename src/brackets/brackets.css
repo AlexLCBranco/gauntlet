@@ -1,0 +1,52 @@
+/* GT-154: a bracket played on the whiteboard (BracketView.tsx). */
+.gbr {
+  position: relative;
+  width: max-content;
+}
+/* LinkKit's own look for a map drawn here (its WhiteboardMap.module.css). */
+.gbr-map {
+  position: relative;
+  width: max-content;
+  font-family: var(--font-sans);
+  font-size: var(--font-size-md);
+  line-height: var(--line-normal);
+  color: var(--text-primary);
+  user-select: none;
+}
+/* A team's row: a clear button over LinkKit's drawing, which takes no pointer. */
+.gbr-row {
+  position: absolute;
+  z-index: 1;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: var(--space-3);
+  pointer-events: all;
+}
+.gbr-row[data-bracket-pick] {
+  cursor: pointer;
+}
+.gbr-row[data-bracket-pick]:hover {
+  background: rgb(255 255 255 / 0.06);
+}
+/* As LinkKit's own mark in the rounds before. */
+.gbr-home {
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-xs);
+  line-height: 1;
+}
+.gbr-gone {
+  width: 320px;
+  padding: 16px;
+  border: 1px dashed #3a3946;
+  border-radius: 8px;
+  color: #a3abb9;
+  font: 14px/1.4 system-ui, sans-serif;
+}
+.gs-slate-bar button.gbr-bar {
+  width: auto;
+  padding: 0 8px;
+  font-size: 12px;
+}
