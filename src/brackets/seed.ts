@@ -6,10 +6,16 @@ import { leagueStandings } from "calendarkit/src/data/standings";
 import { kitReady } from "../slate/kit";
 import { slateDayOf } from "../slate/today";
 import { tableBefore } from "../standings/standings";
-import { cupList, playoffsList, type BracketKind, type BracketMark } from "./fill";
+import { footballCupList } from "./cups";
+import { cupList, playoffsList, type BracketChoice, type BracketMark } from "./fill";
 
 /** `day`: the board's; null on a free board (today). */
-export async function seedBracket(kind: BracketKind, day: string | null): Promise<BracketMark> {
+export async function seedBracket(choice: BracketChoice, day: string | null): Promise<BracketMark> {
+  const { kind } = choice;
+  if (kind === "football-cup") {
+    const { readCup } = await import("./footyCups");
+    return { kind, day: slateDayOf(), before: false, filled: footballCupList(await readCup(choice.comp)) };
+  }
   const kit = await kitReady();
   const data = await kit.loadCalendarData();
   if (kind === "nba-cup") return { kind, day: slateDayOf(), before: false, filled: cupList(liveBracket(data)) };

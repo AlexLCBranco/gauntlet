@@ -111,7 +111,7 @@ export function BracketView({ shapeId, mapId, mark, onContent }: { shapeId: TLSh
             const name = names[slot];
             const winner = m.slots[slot] !== null && m.winner === m.slots[slot];
             const can = known && !still;
-            const does = !name ? "Pick the game before this one first" : !known ? "Waiting for the other team" : winner ? `Click to take ${name} back` : `Click if ${name} win`;
+            const does = !name ? (m.slots[slot] ? "This team is not known yet" : "Pick the game before this one first") : !known ? "Waiting for the other team" : winner ? `Click to take ${name} back` : `Click if ${name} win`;
             return (
               <div
                 key={`${m.id}:${slot}`}

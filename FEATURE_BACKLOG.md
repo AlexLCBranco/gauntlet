@@ -20,15 +20,6 @@ A batch from the owner (2026-12-28, Claude chat, 24 numbered notes with pictures
 
 From the owner's batch of 2026-12-28, evening (Claude chat, 18 items with pictures).
 
-### GT-155 — Bracket widget: football cups
-**In short:** The Bracket widget can also be filled with a football cup from footykit.
-**Batch:** O
-Blocked: waits for footykit FK-149, gauntlet GT-154
-**Why (owner, 2026-12-28):** "soccer with the cups".
-**What:** The picker's list of GT-154 gets the cups footykit hands over (FK-149), each with the rounds already played filled in. Two-legged ties are one match in the bracket, its aggregate in the hover. Everything else is GT-154's.
-**Tests:** e2e: place a cup from a fixture, advance a team, reset.
-**Estimate:** build ~45 min · suite ~44 min
-
 From the tenniskit plan (2026-12-29, Claude chat; the owner's answers are in tenniskit TK-20 and TK-21). TennisKit is private and runs only on the owner's PC (`http://localhost:4270`), with no Vercel: these three items cost the site no requests.
 
 ### GT-157 — A board for every tennis tournament

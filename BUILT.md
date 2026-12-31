@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2026-12-30
+- GT-155 — Bracket widget: football cups
+  "Bracket" under "Add widget" (E) also lists FootyKit's football cups and the World Cup 2026, with the rounds already played filled in; two-legged ties are one match, both games' result shown when you point at it.
 - GT-154 — Bracket widget: the NBA playoffs and the NBA Cup, clickable
   "Bracket" under "Add widget" (E) asks which one: the NBA playoffs with the play-in, from the standings of the board's day, or this season's NBA Cup with the games already played. Click a team to send it on, click it again to take it back; "Reset to the seeds" asks first.
 - GT-163 — Day, sport and game boards: one line of links, and they move together

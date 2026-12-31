@@ -2,7 +2,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { atom, useEditor, useValue, type Editor, type TLUiToolItem } from "tldraw";
 
 import { insertBracket } from "../brackets/AddBracket";
-import { BRACKET_NAMES, type BracketKind } from "../brackets/fill";
+import { BracketChoices } from "../brackets/BracketChoices";
+import type { BracketChoice } from "../brackets/fill";
 import { newBoard, place as placeBoard } from "../boards/AddBoard";
 import { registryBoards, useRegistry } from "../boards/registry";
 import { newMap, placeMap } from "../maps/AddMap";
@@ -128,8 +129,7 @@ const keyOf = (e: Entry): WidgetKey | null =>
 
 const STANDINGS: Entry = { kind: "standings", label: "Standings (NBA, West and East)" };
 
-const BRACKET: Entry = { kind: "bracket", label: "Bracket (NBA playoffs or NBA Cup)" };
-const BRACKET_KINDS = Object.keys(BRACKET_NAMES) as BracketKind[];
+const BRACKET: Entry = { kind: "bracket", label: "Bracket (NBA playoffs, NBA or football cup)" };
 
 const addDays = (d: string, n: number) => new Date(Date.parse(`${d}T12:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 
@@ -284,11 +284,11 @@ export function WidgetPicker() {
     // The keys are the whiteboard's again (tldraw's shortcuts need its focus).
     editor.focus();
   };
-  const pickBracket = async (kind: BracketKind) => {
+  const pickBracket = async (choice: BracketChoice) => {
     setBracket({ busy: true });
     const page = editor.getCurrentPageId();
     // closed, opened again or on another page meanwhile: no longer wanted
-    const failed = await insertBracket(editor, kind, open.corner ?? undefined, () => openAt.get() === open && editor.getCurrentPageId() === page);
+    const failed = await insertBracket(editor, choice, open.corner ?? undefined, () => openAt.get() === open && editor.getCurrentPageId() === page);
     if (openAt.get() !== open) return;
     if (failed) {
       setBracket({ busy: false, failed });
@@ -334,18 +334,7 @@ export function WidgetPicker() {
   if (bracket)
     return (
       <div className="gw-picker" role="menu" aria-label="Which bracket" data-testid="bracket-picker" ref={box} style={pos}>
-        <div className="gs-kinds-title">{bracket.busy ? "Getting the teams…" : "Which bracket?"}</div>
-        {BRACKET_KINDS.map((k) => (
-          <button key={k} type="button" role="menuitem" className="gw-item gw-bracket" data-testid={`bracket-${k}`} disabled={bracket.busy} onClick={() => void pickBracket(k)}>
-            <span className="gw-kind">⑂</span>
-            <span>{BRACKET_NAMES[k]}</span>
-          </button>
-        ))}
-        {bracket.failed && (
-          <div className="gw-empty" role="alert">
-            {bracket.failed}
-          </div>
-        )}
+        <BracketChoices busy={bracket.busy} failed={bracket.failed} onPick={(choice) => void pickBracket(choice)} />
       </div>
     );
   return (

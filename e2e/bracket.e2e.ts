@@ -2,7 +2,7 @@ import { whiteboardSaved } from "./helpers";
 import { expect, test, type Page } from "./test";
 
 /**
- * GT-154: a bracket filled in with the NBA playoffs or the NBA Cup (src/brackets/), LinkKit's own, played on the page. The
+ * GT-154, GT-155: a bracket filled in with the NBA playoffs, the NBA Cup or a football cup (src/brackets/), LinkKit's own, played on the page. The
  * clock stands on 22 December 2026; the teams come from the local calendarkit's schedule and are read off the bracket.
  */
 test.use({ viewport: { width: 1600, height: 1000 }, timezoneId: "America/Sao_Paulo" });
@@ -29,11 +29,12 @@ async function open(page: Page) {
   await page.waitForFunction(() => "editor" in window);
   await expect(page.getByTestId("sheet")).toBeVisible();
 }
-async function add(page: Page, kind: "nba-playoffs" | "nba-cup") {
+/** `kind`: one of the NBA's, or a football cup by FootyKit's name for it. */
+async function add(page: Page, kind: string) {
   const before = (await shapes(page)).length;
   await page.getByTestId("tools.widgets").click();
   await page.getByTestId("widget-bracket").click();
-  await page.getByTestId(`bracket-${kind}`).click();
+  await (kind.startsWith("nba-") ? page.getByTestId(`bracket-${kind}`) : page.locator(`[data-testid="bracket-football-cup"][data-id="${kind}"]`)).click({ timeout: 20_000 });
   await expect(page.getByTestId("bracket-picker")).toHaveCount(0, { timeout: 20_000 });
   await expect.poll(async () => (await shapes(page)).filter((s) => s.props.scale > 0).length).toBe(before + 1);
   await expect(round(page, 1).first()).toBeVisible();
@@ -222,5 +223,83 @@ test("GT-154: the teams can't be read: it says so, and nothing is placed", async
   await page.keyboard.press("Enter");
   await page.getByTestId("bracket-nba-playoffs").click();
   await expect(page.getByTestId("bracket-picker").getByRole("alert")).toHaveText("The teams did not load. Try again.", { timeout: 20_000 });
+  expect(await shapes(page)).toEqual([]);
+});
+
+test("GT-155: a football cup from FootyKit: the games played are filled in; pick on, take back, reset", async ({ page }) => {
+  await open(page);
+  // the EFL Cup of FootyKit's recorded file: two rounds played, the quarter-finals drawn, the rest open
+  await add(page, "eng.league_cup");
+  expect([await round(page, 1).count(), await round(page, 2).count(), await round(page, 5).count()]).toEqual([32, 16, 2]);
+  await expect(w(page).locator(".gbr-row[data-winner]")).toHaveCount(24);
+  const quarter = await names(page, 3);
+  expect(quarter).not.toContain(NOBODY);
+  expect(await names(page, 4)).toEqual([NOBODY, NOBODY, NOBODY, NOBODY]);
+  expect(await round(page, 1).first().getAttribute("title")).toMatch(/ beat .+ \d+-\d+/);
+  expect(await round(page, 4).first().getAttribute("title")).toContain("Who plays whom here is not known yet");
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/efl.png` });
+  const [shape] = await shapes(page);
+  const at = await stored(page, shape.props.mapId);
+
+  for (let i = 0; i < 4; i++) await press(page, 3, i * 2);
+  await expect.poll(() => names(page, 4)).toEqual([quarter[0], quarter[2], quarter[4], quarter[6]]);
+  await press(page, 4, 1);
+  await press(page, 4, 2);
+  await expect.poll(() => names(page, 5)).toEqual([quarter[2], quarter[4]]);
+  await press(page, 5, 0);
+  await expect(round(page, 5).first()).toHaveAttribute("data-winner", "");
+  // a winner taken back: what hung on it goes too
+  await press(page, 3, 2);
+  await expect.poll(() => names(page, 5)).toEqual([NOBODY, quarter[4]]);
+
+  await whiteboardSaved(page);
+  await page.reload();
+  await page.waitForFunction(() => "editor" in window);
+  await expect.poll(() => names(page, 5)).toEqual([NOBODY, quarter[4]]);
+  await page.evaluate((id) => void (window as any).editor.select(id), shape.id);
+  await expect(page.getByTestId("bracket-seeded")).toHaveText("EFL Cup 2026-27 as it was on Tue 22 Dec");
+  await page.getByTestId("bracket-reset").click();
+  await page.getByTestId("bracket-reset-yes").click();
+  await expect.poll(() => names(page, 4)).toEqual([NOBODY, NOBODY, NOBODY, NOBODY]);
+  await expect(w(page).locator(".gbr-row[data-winner]")).toHaveCount(24);
+  const winners = (s: string | null) => Object.values((JSON.parse(s!) as any).map.nodes).filter((n: any) => n.match.winner).length;
+  expect(winners(await stored(page, shape.props.mapId))).toBe(winners(at));
+});
+
+test("GT-155: two games are one match with both results in its hover; the World Cup; a cup with no teams can't be picked", async ({ page }) => {
+  await open(page);
+  await add(page, "conmebol.libertadores");
+  await expect(round(page, 1)).toHaveCount(16);
+  await expect(w(page).locator(".gbr-row[data-winner]")).toHaveCount(14);
+  expect(await round(page, 1).first().getAttribute("title")).toMatch(/ beat .+ \d+-\d+.* over two games/);
+  const [first] = await shapes(page);
+
+  await page.getByTestId("tools.widgets").click();
+  // its name fits in the list
+  expect(await page.getByTestId("widget-bracket").locator("span").last().evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
+  await page.getByTestId("widget-bracket").click();
+  const none = page.locator('[data-testid="bracket-football-cup"][data-id="uefa.champions"]');
+  await expect(none).toHaveText(/Champions League 2026-27 · no teams yet/);
+  await expect(none).toBeDisabled();
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/choices.png` });
+  await page.locator('[data-testid="bracket-football-cup"][data-id="fifa.world"]').click();
+  await expect(page.getByTestId("bracket-picker")).toHaveCount(0, { timeout: 20_000 });
+  await expect.poll(async () => (await shapes(page)).length).toBe(2);
+  const world = page.locator(`[id="${(await shapes(page)).find((s) => s.id !== first.id).id}"]`);
+  await expect(world.locator('.gbr-row[data-round="1"]')).toHaveCount(32);
+  await expect(world.locator(".gbr-row[data-winner]")).toHaveCount(31);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/world.png` });
+});
+
+test("GT-155: FootyKit does not answer: the NBA's two are there, and the cups come with \"Try again\"", async ({ page }) => {
+  await page.route("**/football/**", (r) => r.abort());
+  await open(page);
+  await page.getByTestId("tools.widgets").click();
+  await page.getByTestId("widget-bracket").click();
+  await expect(page.getByTestId("bracket-nba-cup")).toBeEnabled();
+  await expect(page.getByTestId("bracket-picker")).toContainText("The football cups did not load.", { timeout: 20_000 });
+  await page.unroute("**/football/**");
+  await page.getByTestId("bracket-cups-again").click();
+  await expect(page.locator('[data-testid="bracket-football-cup"][data-id="eng.league_cup"]')).toBeEnabled({ timeout: 20_000 });
   expect(await shapes(page)).toEqual([]);
 });

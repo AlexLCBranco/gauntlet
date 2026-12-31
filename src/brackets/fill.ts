@@ -9,7 +9,9 @@ import { TEAM_BY_ID, type Conference } from "calendarkit/src/data/teams";
 import type { FilledBracket, FilledMatch, FilledSlot, FilledTeam } from "../maps/linkkit";
 import { shortDayNoYear } from "../pages/pageDay";
 
-export type BracketKind = "nba-playoffs" | "nba-cup";
+export type BracketKind = "nba-playoffs" | "nba-cup" | "football-cup";
+/** What is chosen in the picker; a football cup by FootyKit's name for it ("eng.league_cup"). */
+export type BracketChoice = { readonly kind: "nba-playoffs" | "nba-cup" } | { readonly kind: "football-cup"; readonly comp: string };
 
 /** A team's place in its conference and its share of games won, by its name in the bracket. */
 export type Places = Readonly<Record<string, { readonly place: number; readonly pct: number }>>;
@@ -26,7 +28,7 @@ export interface BracketMark {
   readonly places?: Places;
 }
 
-export const BRACKET_NAMES: Record<BracketKind, string> = { "nba-playoffs": "NBA playoffs", "nba-cup": "NBA Cup" };
+export const BRACKET_NAMES: Record<BracketKind, string> = { "nba-playoffs": "NBA playoffs", "nba-cup": "NBA Cup", "football-cup": "Football cup" };
 const CONFS = ["West", "East"] as const;
 const nameOf = (id: number) => TEAM_BY_ID.get(id)?.name ?? "";
 const won = (match: string): FilledSlot => ({ winnerOf: match });
@@ -105,8 +107,9 @@ export function homeRow(places: Places, round: "conference finals" | "finals", t
 }
 
 /** Where the teams came from, in the widget's menu. */
-export function seededWords({ kind, day, before }: Pick<BracketMark, "kind" | "day" | "before">): string {
+export function seededWords({ kind, day, before, filled }: Pick<BracketMark, "kind" | "day" | "before" | "filled">): string {
   const d = shortDayNoYear(day);
+  if (kind === "football-cup") return `${filled.name} as it was on ${d}`;
   return kind === "nba-cup" ? `The Cup as it was on ${d}` : before ? `Standings before the games of ${d}` : `Standings of ${d}`;
 }
 
