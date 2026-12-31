@@ -3,6 +3,18 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2026-12-30 — Batch O: GT-155
+
+- Built: GT-155 (unblocked: footykit FK-149 shipped, v0.156.0; gauntlet GT-154 shipped). "Bracket" under "Add widget" (E) now also lists FootyKit's 12 football cups and the World Cup 2026. The rounds already played are filled in; click on to the final, take back and reset as in the NBA ones.
+- Two-legged ties are one match. Point at it: "Santos beat Boca 3-2 over two games".
+- To confirm (chosen here): many cups draw each round anew. Where the draw is not made yet, the bracket pairs teams by their place, so you can still play it to the end. Pointing at such a match says the real games can be different.
+- To know: a cup with no teams yet is grey, "no teams yet". Today that is the Champions, Europa and Conference Leagues, the FA Cup, and the 2027 Copa do Brasil, Libertadores and Sudamericana. They open by themselves once FootyKit has the teams.
+- To know: a bracket keeps the day it was made. For newer results, add a new one. Only the 2026 World Cup is listed, not older ones.
+- Full check (54 min, no waiting): NOT passed, 13 of 868 failed; unit ✓. Seen in earlier reports (11): bets 40, edges 194 and 211, savedboards 158, slate 254 and 999, slatehover 525, slatepin 64, slateseries 39, perf 63 and 429.
+- The other 2: angle 430 was a fault in the test, repaired, then passed 3 of 3. Perf 266 (3 Slates on a page) was 26 ms against a limit of 25, a known wobble; then passed 3 of 3. The full check was not run again after this test-only repair.
+- Live ✓ (51 requests: the EFL Cup added, one team picked, deleted).
+- Waiting: Q (GT-157, GT-158: what they waited for has shipped, so they can be built). Ideas added: none. Nothing to test by hand.
+
 ## 2026-12-30 — Batch O: GT-154
 
 - Built: GT-154 (unblocked: linkkit LK-3 shipped, v0.0.121). "Bracket" under "Add widget" (E) asks "NBA playoffs" or "NBA Cup". Click a team to send it on; click it again to take it back, with everything after it. Ctrl+Z works.
