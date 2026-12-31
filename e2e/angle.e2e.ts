@@ -278,7 +278,7 @@ test("GT-111: the button is on game boards only, the box follows the words, and 
 
   // read only, as Saved boards draws it: the words and the bets, nothing to press, nothing asked
   p.asked.length = 0;
-  await page.evaluate(() => (window as any).editor.updateInstanceState({ isReadonly: true }));
+  await page.evaluate(() => void (window as any).editor.updateInstanceState({ isReadonly: true }));
   await expect(at(page, "both")).toHaveCount(0);
   await expect(at(page, "home")).toBeDisabled();
   await expect(lines(page)).toHaveText([/Knicks ML.*Planned/]);
@@ -396,7 +396,7 @@ test("GT-112: two cards on one player: the Rosters' status decides which is lit;
   await page.waitForTimeout(300);
   expect(await now(page)).toEqual(["on", "off", "on"]);
   // read only, as Saved boards draws it
-  await page.evaluate(() => (window as any).editor.updateInstanceState({ isReadonly: true }));
+  await page.evaluate(() => void (window as any).editor.updateInstanceState({ isReadonly: true }));
   await expect(chip(0)).toBeDisabled();
   await expect(chip(0)).toHaveText("if Hart is OUT");
   await expect(w(page).nth(2).getByTestId("angle-if")).toHaveCount(0);
@@ -521,7 +521,7 @@ test("GT-113: the game over: the score, the column that happened, one question; 
   told.length = 0;
   await page.reload();
   await expect(at(page, "held-yes")).toHaveAttribute("aria-pressed", "true", { timeout: 20_000 });
-  await page.evaluate(() => (window as any).editor.updateInstanceState({ isReadonly: true }));
+  await page.evaluate(() => void (window as any).editor.updateInstanceState({ isReadonly: true }));
   await expect(at(page, "held-yes")).toBeDisabled();
   await expect(at(page, "final")).toHaveText("Final score: Knicks 99, Cavaliers 110");
   expect(await came()).toEqual(["yes", "no", "no", "no"]);
