@@ -3,6 +3,18 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2027-01-01 — Batch T: GT-166
+
+- Built: GT-166 (calendarkit CK-201 shipped, v1.235.0). The whiteboard, game boards, ladder boards, the Library and Backups fit your small monitor (1280 x 890), half of each screen (960 and 640 wide) and your big window. Nothing goes sideways, no bar or panel lies over another, every button is in reach.
+- Pictures at 1280 x 890: docs/narrow-1280.jpg. What each page drops at each width: docs/NARROW.md.
+- At 1280: an NBA or football game's bar has two rows, with more room for the note. Each game of the series is one line, without its logos. A board in the Library drops the sentence "Look only…".
+- At 960 and 640: the day's line is a "Day ▾" button. A game's bar has three rows or more, and an NBA game's series is behind its words ("Series split 2–2"). Tools that do not fit wait in "⋮".
+- Found and repaired: the eyes on a football match's board were out of sight at every size; now they are beside the note. At 1900 wide, two long team names pushed the NBA bar's last links out; now the words on the left take two rows.
+- The gauntlet has no public version, so phones were not done.
+- Full check (49 min, no other check before it): NOT passed, 14 of 870 failed; unit ✓. All 14 were in earlier reports: bets 40, edges 194, 211 and 229, ladderboard 150, savedboards 158, slate 254 and 999, slatehover 525 and 552, slatepin 64, slateseries 39, perf 63 and 429. The new size walk is in it and passes.
+- Live ✓ (47 requests: a box made and deleted, "Day ▾" there at 640 wide).
+- Waiting: Q (GT-157, GT-158). Ideas added: none. Nothing to test by hand.
+
 ## 2027-01-01 — Batch S: GT-165
 
 - Built: GT-165. In the NBA + Football Slate (and NBA + My Slate) each football match is FootyKit's small card again, three across under the NBA cards, with the eyes and your note in one line. Slates already on a page change by themselves. FootyKit is pinned at v0.171.0.
