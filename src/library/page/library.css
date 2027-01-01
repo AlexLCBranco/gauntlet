@@ -111,6 +111,22 @@ body {
 .lib-bar .lib-bar-add { flex: none; }
 .lib-bar .lib-bar-look { min-width: 110px; }
 .lib-bar { gap: 12px; }
+/* GT-166, a smaller window: the explanation goes first, then the words beside the buttons stand closer; half a screen: two lines. */
+@media (max-width: 1599px) {
+  .lib-bar { gap: 8px; }
+  .lib-bar .lib-bar-look { display: none; }
+}
+@media (max-width: 1099px) {
+  .lib-bar { flex-wrap: wrap; justify-content: center; gap: 4px 10px; }
+  .lib-bar .lib-bar-middle { order: -1; flex: 0 0 100%; justify-content: center; }
+  .lib-bar .gs-day-games { order: 1; flex: 0 0 100%; justify-content: center; }
+}
+/* half of the small screen: the way back at the left end of the day's line, "Hide" at its right end */
+@media (max-width: 759px) {
+  .lib-bar { position: relative; }
+  .lib-bar .lib-bar-back { position: absolute; left: 12px; top: 14px; }
+  .lib-bar [data-testid="saved-board-line-hide"] { position: absolute; right: 12px; top: 14px; }
+}
 .lib-board .lib-canvas { position: relative; inset: auto; flex: 1; }
 /* GT-46: the arrows to the day before and after, beside the day in the bar (owner, 2026-12-13: never over the board). */
 .lib-bar-middle { display: flex; align-items: center; gap: 6px; margin: 0 auto; }

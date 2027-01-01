@@ -223,7 +223,9 @@
 /* GT-163: "Fri 18 Dec › NBA › Knicks @ Rockets": in two rows, so the bar's links stay in sight; in one where there is room. */
 .gs-bar-line { display: flex; flex-direction: column; gap: 5px; }
 @media (min-width: 1880px) {
-  .gs-bar-line { flex-direction: row; align-items: center; gap: 8px; }
+  /* GT-166: two long names and no room: two rows after all, so the links at the end stay in sight */
+  [data-sport] > .gs-bar-where { flex: 0 1 auto; min-width: min-content; }
+  .gs-bar-line { flex-flow: row wrap; align-items: center; gap: 5px 8px; }
 }
 .gs-bar-where button,
 .gs-bar-note button {
@@ -411,6 +413,13 @@
 .gs-bar-match .fk-card-note .fk-gnote-head {
   position: static;
   order: 2;
+  flex: none;
+  transform: none;
+}
+/* GT-166: the eyes after it (they stood over the bar's top edge, out of sight) */
+.gs-bar-match .fk-card-note > .fk-marks {
+  position: static;
+  order: 3;
   flex: none;
   transform: none;
 }

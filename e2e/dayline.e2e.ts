@@ -108,7 +108,8 @@ test("GT-163: a game with no sport board is straight under the day; more games a
   await expect(line(page)).toHaveText("Wed 16 Dec");
 });
 
-for (const width of [1280, 1000, 700])
+// narrower, it folds to a button: e2e/narrow.e2e.ts (GT-166)
+for (const width of [1280])
   test(`GT-163: a window ${width} wide: the whole line is in sight and clear of the toolbar`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await open(page);

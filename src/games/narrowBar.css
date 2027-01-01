@@ -1,0 +1,284 @@
+/* GT-166: the bar on top of a game board in a smaller window (docs/NARROW.md). Under 1600 px (an NBA game; football: 1400)
+   it has two rows: the game with its note, then the season series and the links, each in one line. Under 1100 px the way
+   back and the game's name get a row of their own. Under 760 px the note does too. Nothing scrolls sideways. */
+@media (max-width: 1599px) {
+  :root:has(.gs-game-bar[data-sport="nba"]) {
+    --gs-bar-h: 102px;
+  }
+  .gs-game-bar[data-sport="nba"] {
+    flex-wrap: wrap;
+    align-content: flex-start;
+    overflow: hidden;
+  }
+  /* the row's end: what comes after it starts the next one */
+  .gs-game-bar[data-sport="nba"]::after {
+    content: "";
+    order: 1;
+    flex: 0 0 100%;
+    height: 0;
+  }
+  [data-sport="nba"] > .gs-bar-where,
+  [data-sport="nba"] > .gs-bar-card.gs-slate {
+    height: 71px;
+  }
+  [data-sport="nba"] > .gs-bar-card.gs-slate {
+    flex: 1 1 0;
+  }
+  [data-sport="nba"] > :is(.gs-bar-series.ck-root, .gs-bar-links) {
+    order: 2;
+    height: 30px;
+    box-sizing: border-box;
+    border: 0;
+    border-top: 1px solid #2a2f3a;
+  }
+  [data-sport="nba"] > .gs-bar-links {
+    flex: 1 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 14px;
+  }
+  /* a game of the series in one line: "TOR 112–102 Oct 23". More than fit (a long playoff series): the rest is a click away */
+  [data-sport="nba"] > .gs-bar-series.ck-root {
+    flex: 0 1 auto;
+    min-width: 0;
+    gap: 8px;
+    padding: 0 10px;
+  }
+  [data-sport="nba"] > .gs-bar-series .ck-series-row {
+    flex-wrap: wrap;
+    height: 24px;
+    gap: 4px;
+    overflow: hidden;
+  }
+  [data-sport="nba"] > .gs-bar-series .ck-series-sq {
+    width: auto;
+    height: 24px;
+  }
+  [data-sport="nba"] > .gs-bar-series .ck-series-pick {
+    flex-flow: row nowrap;
+    align-items: center;
+    padding: 0 12px 0 6px;
+  }
+  [data-sport="nba"] > .gs-bar-series .ck-series-date {
+    width: auto;
+  }
+  [data-sport="nba"] > .gs-bar-series .ck-series-match {
+    width: auto;
+  }
+  [data-sport="nba"] > .gs-bar-series .ck-series-sq:has(.ck-series-score) .ck-series-match {
+    display: none;
+  }
+  [data-sport="nba"] > .gs-bar-series > button {
+    flex: none;
+    width: auto;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 1399px) {
+  :root:has(.gs-game-bar[data-sport="football"]) {
+    --gs-bar-h: 102px;
+  }
+  .gs-game-bar[data-sport="football"] {
+    flex-wrap: wrap;
+    align-content: flex-start;
+    overflow: hidden;
+  }
+  .gs-game-bar[data-sport="football"]::after {
+    content: "";
+    order: 1;
+    flex: 0 0 100%;
+    height: 0;
+  }
+  [data-sport="football"] > .gs-bar-where,
+  [data-sport="football"] > .gs-bar-card.gs-slate {
+    height: 71px;
+  }
+  [data-sport="football"] > .gs-bar-card.gs-slate {
+    flex: 1 1 0;
+  }
+  [data-sport="football"] > :is(.gs-match-bets, .gs-bar-links) {
+    order: 2;
+    height: 30px;
+    box-sizing: border-box;
+    border-top: 1px solid #2a2f3a;
+  }
+  [data-sport="football"] > .gs-match-bets button {
+    padding: 2px 10px;
+  }
+  [data-sport="football"] > .gs-bar-links {
+    flex: 1 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 14px;
+  }
+}
+
+/* half of the big screen: the way back and the name over the game, in one line */
+@media (max-width: 1099px) {
+  :root:has(.gs-game-bar[data-sport]) {
+    --gs-bar-h: 132px;
+  }
+  .gs-game-bar[data-sport] > .gs-bar-where {
+    flex: 0 0 100%;
+    box-sizing: border-box;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    height: 30px;
+    border-bottom: 1px solid #2a2f3a;
+  }
+  .gs-game-bar[data-sport] .gs-bar-line {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+  }
+  .gs-game-bar[data-sport] > .gs-bar-card.gs-slate {
+    flex: 0 0 100%;
+    min-width: 0;
+  }
+  /* the games of the series: in the box that "2–2" opens */
+  .gs-game-bar[data-sport] > .gs-bar-series .ck-series-row {
+    display: none;
+  }
+}
+
+/* half of the small screen: the note under the game */
+@media (max-width: 759px) {
+  :root:has(.gs-game-bar[data-sport]) {
+    --gs-bar-h: 172px;
+  }
+  .gs-bar-more-words {
+    display: none;
+  }
+  .gs-game-bar[data-sport] > .gs-bar-card.gs-slate {
+    height: 111px;
+  }
+  .gs-game-bar[data-sport] > .gs-bar-links {
+    gap: 9px;
+    padding: 0 8px;
+    font-size: 12px;
+  }
+  /* NBA: the note takes the card's second line, "Underdog" at its end */
+  [data-sport="nba"] .ck-slate-card {
+    flex-wrap: wrap;
+    align-content: space-evenly;
+    gap: 0 10px;
+    border-width: 0;
+  }
+  [data-sport="nba"] .ck-slate-card .ck-slate-info {
+    flex: 1 1 auto;
+  }
+  [data-sport="nba"] .ck-slate-card .ck-gnote {
+    order: 4;
+    flex: 0 0 calc(100% - 92px);
+    height: 38px;
+    margin: 0;
+    align-self: auto;
+  }
+  [data-sport="nba"] .ck-slate-copy {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  [data-sport="nba"] .ck-slate-card {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  /* football: the competition and the start in a line of their own, the game, then the note */
+  :root:has(.gs-game-bar[data-sport="football"]) {
+    --gs-bar-h: 188px;
+  }
+  .gs-game-bar[data-sport="football"] > .gs-bar-card.gs-slate {
+    flex-direction: column;
+    align-items: stretch;
+    height: 127px;
+  }
+  [data-sport="football"] .gs-match-facts {
+    flex-direction: row;
+    gap: 10px;
+    padding: 3px 10px 0;
+    border: 0;
+  }
+  [data-sport="football"] .fk-slate-single {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+  [data-sport="football"] .fk-card {
+    flex-wrap: wrap;
+    align-content: flex-start;
+    border-width: 0;
+  }
+  [data-sport="football"] .fk-card-note {
+    flex: 0 0 100%;
+    height: 36px;
+    margin: 0;
+  }
+  [data-sport="football"] .fk-card-note > .fk-gnote {
+    box-sizing: border-box;
+    height: 34px;
+  }
+  [data-sport="football"] .fk-card-note .fk-gnote-grow {
+    height: 32px;
+  }
+  [data-sport="football"] .fk-card-note .fk-gnote-text {
+    min-height: 0;
+  }
+  [data-sport="nba"] .ck-slate-copy .ck-slate-header {
+    position: absolute;
+    right: 8px;
+    bottom: 12px;
+    z-index: 1;
+  }
+}
+
+/* a ladder's bar: a long name ends in "…" sooner, and that the ladder is over takes less room */
+@media (max-width: 1099px) {
+  .gs-ladder-bar .gs-game-title {
+    max-width: 260px;
+  }
+  .gs-ladder-bar .gs-ladder-facts {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .gs-ladder-bar .gs-ladder-facts p {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .gs-ladder-bar .gs-ladder-facts p > :not(:last-child) {
+    margin-right: 8px;
+  }
+  .gs-ladder-bar .gs-ladder-looking {
+    width: 190px;
+    white-space: normal;
+  }
+  .gs-ladder-bar .gs-ladder-looking button {
+    flex: none;
+  }
+}
+@media (max-width: 759px) {
+  .gs-ladder-bar .gs-game-title {
+    max-width: 180px;
+  }
+  /* over: a second row says so */
+  :root:has(.gs-ladder-looking) {
+    --gs-bar-h: 102px;
+  }
+  .gs-ladder-bar:has(.gs-ladder-looking) {
+    flex-wrap: wrap;
+    overflow: hidden;
+  }
+  .gs-ladder-bar:has(.gs-ladder-looking) > * {
+    height: 71px;
+    box-sizing: border-box;
+  }
+  .gs-ladder-bar > .gs-ladder-looking {
+    order: 1;
+    flex: 0 0 100%;
+    height: 30px;
+    border-top: 1px solid #2a2f3a;
+  }
+}

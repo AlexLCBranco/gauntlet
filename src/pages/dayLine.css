@@ -1,5 +1,5 @@
 /* GT-163: the line of links on top of a day's boards (DayLineBar.tsx): right of the toolbar and no higher than it, so it
-   lies over no Slate (a Slate starts under the toolbar). In a narrow window it takes a second row. */
+   lies over no Slate (a Slate starts under the toolbar). With no room there it is a button (GT-166). */
 .gauntlet-day-line {
   position: absolute;
   top: 6px;
@@ -21,8 +21,11 @@
   white-space: nowrap;
   user-select: none;
 }
-/* no room beside the toolbar */
-.gauntlet-day-line[data-under] { top: 54px; min-height: 0; max-width: calc(100% - 16px); }
+/* no room beside the toolbar: a button, in the corner right of it (as wide as the menu's on the left) */
+.gauntlet-day-line[data-folded] { padding: 2px 4px; }
+.gauntlet-day-line[data-folded] > button { min-height: 36px; }
+.gauntlet-day-line[data-folded] .gauntlet-day-line__list { top: calc(100% + 6px); right: 0; max-width: calc(100vw - 16px); }
+.gauntlet-day-line[data-folded] .gauntlet-day-line__list > * { padding: 6px 10px; text-align: left; }
 .gauntlet-day-line > span { display: inline-flex; gap: 8px; }
 .gauntlet-day-line b { font-weight: 600; }
 .gauntlet-day-line a,

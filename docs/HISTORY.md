@@ -2,6 +2,8 @@
 
 Finished work, moved out of HANDOFF.md word for word (newest first).
 HANDOFF.md keeps only what is still open.
+GT-159, GT-160, GT-161 BUILT (2026-12-30; statmuse-builder SM-42 v0.55.1): src/bets/picks.ts reads one pick's text (bettracker's rules and nicknames, copied: its betkit does not give them out) and finds the player among the game's two teams in statmuse-builder's data/players.json (players.ts: raw.githubusercontent.com, once per page load, only when a menu with a bet on a player opens); pickLinks.ts = the links; lastFive.ts = the squares (getGames with `before` = the game's start). A card's picks: `GameBet.picks` (a dutch's legs are `splits`, never drawn). The pop-up is placed once by the kit: slate/PickLinks.tsx keeps the room of what is still to come. bettracker's answer does not say a leg's part of the game when it is not in its words ("@2h" typed at the end): such a bet is read as full game. GT-161: `pairsAsOne` (gameBets.ts) for what is drawn; the button's number counts both. e2e/gamebets.e2e.ts; e2e/test.ts turns GitHub's raw files away.
+
 
 ## From HANDOFF (2026-12-29)
 

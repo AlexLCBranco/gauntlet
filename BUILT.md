@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2027-01-01
+- GT-166 — Smaller screens and split screen
+  The whiteboard, game boards, ladder boards, the Library and Backups fit your small monitor and half a screen: nothing sideways, nothing over anything, every button in reach (and a football board's eyes, which were out of sight, are beside its note).
 - GT-165 — Combined Slate: football is the small cards three across again, with bets, eyes and the note
   In the NBA + Football Slate each football match is a small card again, three across, with your bets and how they came out, the eyes, and your note in one line; right-click a match for "Write a note".
 - GT-164 — Slate card bets: the last-five squares open their games

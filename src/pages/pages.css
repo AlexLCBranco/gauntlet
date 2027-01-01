@@ -28,9 +28,12 @@
   /* GT-117: in a narrow window the controls take a second line, clear of the zoom buttons on the left */
   flex-wrap: wrap;
   justify-content: flex-end;
-  max-width: max(320px, calc(100% - 400px));
+  /* GT-166: all the room right of the zoom and undo buttons (233 px) */
+  max-width: max(300px, calc(100% - 246px - var(--gauntlet-pages-right, 12px)));
 }
-.gauntlet-pages > button {
+.gauntlet-pages__step { display: inline-flex; align-items: center; gap: 2px; }
+.gauntlet-pages > button,
+.gauntlet-pages__step > button {
   width: 30px;
   height: 30px;
   border: 0;
@@ -42,8 +45,10 @@
   cursor: pointer;
 }
 .gauntlet-pages > button.gauntlet-pages__add { width: auto; padding: 0 10px; font: inherit; white-space: nowrap; }
-.gauntlet-pages > button:hover:not(:disabled) { background: #33333b; }
-.gauntlet-pages > button:disabled { opacity: 0.3; cursor: default; }
+.gauntlet-pages > button:hover:not(:disabled),
+.gauntlet-pages__step > button:hover:not(:disabled) { background: #33333b; }
+.gauntlet-pages > button:disabled,
+.gauntlet-pages__step > button:disabled { opacity: 0.3; cursor: default; }
 .gauntlet-pages__where { position: relative; padding: 0 6px; white-space: nowrap; font-variant-numeric: tabular-nums; cursor: pointer; }
 .gauntlet-pages__where:hover { color: #fff; }
 /* tldraw's page-menu button, invisible over "2 / 4": a click there opens

@@ -10,6 +10,7 @@ import { WidgetBoundary } from "../widgets/WidgetBoundary";
 import { backAddress, gameAddress, gameBoardIds, gameBoardsOfDay, gameLabel, longDay, matchIdOf, readGameBoards, setGameScores, stepGame, subscribeGameBoards, teamsText, type GameBoard } from "./gameBoards";
 import { NightButton } from "./NightButton";
 import "./games.css";
+import "./narrowBar.css";
 
 /** The game's card, calendarkit's own code: loaded once the bar is there. */
 const GameBarCard = lazy(async () => {
@@ -135,7 +136,7 @@ export function GameBar({ game, editor }: { game: string; editor: Editor | null 
   const g = useGameBoard(game);
   const match = matchIdOf(game);
   return (
-    <header className="gs-game-bar" data-testid="game-strip" data-game={game}>
+    <header className="gs-game-bar" data-testid="game-strip" data-game={game} data-sport={match ? "football" : "nba"}>
       <div className="gs-bar-where">
         <span className="gs-bar-line" data-testid="game-bar-line">
           {g?.day && <DayPath day={g.day} sport={match ? "football" : "nba"} />}
@@ -146,7 +147,7 @@ export function GameBar({ game, editor }: { game: string; editor: Editor | null 
         </span>
         <span className="gs-bar-day">
           <a href={backAddress(g?.day)} data-testid="game-strip-back">
-            ‹ Back to whiteboard
+            ‹ Back<span className="gs-bar-more-words"> to whiteboard</span>
           </a>
           <button type="button" data-testid="game-bar-scores" title={g?.hideScore ? "Show this game's score here" : "Hide this game's score here"} onClick={() => setGameScores(game, !g?.hideScore)}>
             {g?.hideScore ? "Show score" : "Hide score"}

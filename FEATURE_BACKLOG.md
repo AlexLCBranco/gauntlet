@@ -60,22 +60,6 @@ A batch from the owner (2026-12-29, Claude chat, 27 numbered notes with pictures
 
 A batch from the owner (2026-12-31, Claude chat, 24 numbered notes with pictures of his live apps; the gauntlet ones are below, each with its number in that list). His words are in quotes. Pictures are not in the repo: what they showed is written in each item. Choices he made in the chat are written as decided; what Claude chat chose alone is under "Chosen in Claude chat, not yet confirmed by the owner" in the item.
 
-### GT-166 — Smaller screens and split screen
-**In short:** Every page of the gauntlet stays usable on the owner's smaller monitor and in a half-screen window.
-**Batch:** T
-**Why (owner, 2026-12-31, Claude chat, "we gotta fix the view of all our websites on smaller screens and split screens man its fucking terrible", "i started using a smaller monitor and our fucking shit loses a lot of value", and, when the first items only covered five sites, "it should go fro all my apps"):** the sites were drawn for one big window (about 1900 x 870). CalendarKit goes first (CK-201) and writes the rules down; this is the same pass here.
-**What:**
-1. Blocked until CalendarKit's CK-201 is built: read its `docs/NARROW.md` on that repo's `main` and follow its rules and its order of what gives way.
-2. The size that comes first and must look right, not only pass: his smaller monitor, 1280 x 1024 at 100% scale, a full browser window of about 1280 x 890 (measure it). Then half of his big screen (960 wide), half of the small one (640 wide), and his big window (about 1900 x 870), which must not get worse.
-3. At each: no sideways scroll of the page, no text over other text, every control reachable.
-4. The whiteboard: the top bar, the tool bar, the style panel, the page list and every menu and pop-up fit and never cover each other at 1280 x 890; a panel that cannot fit folds to a button. Widgets on a page keep the size he gave them: this item does not resize what is on a board.
-5. The other pages (Library, the home page, widget pickers) follow the same bar.
-6. Owner's standing rule (2026-12-31): "a public version of any of his sites must work on every screen size, because it is public; a private site only has to fit the screens he uses". If this repo has a public version, that one is walked from 360 px to 2560 px wide (the sizes of CalendarKit's CK-202).
-7. An automated walk with the repo's own browser test tool opens every page at those sizes and fails on sideways overflow or overlapping boxes, in the full check, so he does not test it by hand.
-8. The report shows each page at 1280 x 890 and lists what each one drops at each width.
-**Tests:** the overflow walk at the sizes above.
-**Estimate:** build ~60 to 120 min · suite as the repo's full check
-
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 ### GT-18 — Arrows attach to one card

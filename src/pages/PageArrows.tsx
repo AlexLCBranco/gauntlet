@@ -254,6 +254,8 @@ export function PageArrows() {
       <SaveStatus />
       {/* GT-43: the page's day; a click changes it. A game board's day is its game's, in the strip on top (GT-60); a ladder board has none (GT-137). */}
       {!OWN_BOARD && <DayButton />}
+      {/* GT-166: ‹ 2 / 4 › stays together when the controls take a second line */}
+      <span className="gauntlet-pages__step">
       <button
         type="button"
         aria-label="Previous page"
@@ -280,6 +282,7 @@ export function PageArrows() {
       >
         ›
       </button>
+      </span>
       {/* GT-117: a second page for this page's day, in so many words. An empty page: "+ Empty page" in the page list. */}
       {day && (
         <button type="button" className="gauntlet-pages__add" data-testid="add-day-page" title={`Make one more page for ${shortDayNoYear(day)}. It stays on that day, whatever you put on it.`} onPointerDown={keepFocus} onClick={click(() => addPageForDay(editor, day))}>

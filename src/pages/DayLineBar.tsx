@@ -26,7 +26,7 @@ export function keepSportBoards(editor: Editor): () => void {
   });
 }
 
-/** Less room than this right of the toolbar, and the line stands under it. */
+/** Less room than this right of the toolbar, and the line folds to a button (GT-166: it stood under the toolbar, over the page). */
 const MIN_ROOM = 150;
 /** The room right of the toolbar, which stands in the middle and is as wide as the tools the owner put in it. */
 function useRoom(): number {
@@ -70,9 +70,9 @@ export function DayLine() {
   );
   if (!text) return null;
   const line = JSON.parse(text) as Line;
-  const under = room < MIN_ROOM;
+  if (room < MIN_ROOM) return <Folded key={line.path.at(-1)!.page} line={line} editor={editor} />;
   return (
-    <nav className="gauntlet-day-line" data-under={under || undefined} style={under ? undefined : { maxWidth: room }} aria-label="Boards of this day" data-testid="day-line">
+    <nav className="gauntlet-day-line" style={{ maxWidth: room }} aria-label="Boards of this day" data-testid="day-line">
       {line.path.map((c, i) => (
         <span key={i}>
           {i > 0 && <Next />}
@@ -120,10 +120,30 @@ function PageLink({ c, day, editor }: { c: Crumb; day: string; editor: Editor })
   );
 }
 
-/** One game: its link. More: a button that lists them. */
-function Games({ games }: { games: readonly GameCrumb[] }) {
+/** GT-166: no room beside the toolbar: one small button, and the day's boards under each other in its list. */
+function Folded({ line, editor }: { line: Line; editor: Editor }) {
+  const { open, setOpen, box } = useList<HTMLElement>();
+  return (
+    <nav ref={box} className="gauntlet-day-line" data-folded aria-label="Boards of this day" data-testid="day-line">
+      <button type="button" data-testid="day-line-open" aria-expanded={open} title="See the boards of this day" onPointerDown={keepFocus} onClick={() => setOpen(!open)}>
+        Day ▾
+      </button>
+      {open && (
+        <span className="gauntlet-day-line__list">
+          {[...line.path, ...line.pages].map((c, i) => (
+            <PageLink key={i} c={c} day={line.day} editor={editor} />
+          ))}
+          {line.games.map(gameLink)}
+        </span>
+      )}
+    </nav>
+  );
+}
+
+/** A list under a button: a press elsewhere or Escape closes it. */
+function useList<T extends HTMLElement>() {
   const [open, setOpen] = useState(false);
-  const box = useRef<HTMLSpanElement>(null);
+  const box = useRef<T>(null);
   useEffect(() => {
     if (!open) return;
     const press = (e: PointerEvent) => {
@@ -141,18 +161,25 @@ function Games({ games }: { games: readonly GameCrumb[] }) {
       window.removeEventListener("keydown", key, true);
     };
   }, [open]);
-  const link = (g: GameCrumb) => (
-    <a key={g.id} href={gameAddress(g.id)} data-testid="day-line-game" data-game={g.id} title="Open this game's board">
-      {g.words}
-    </a>
-  );
-  if (games.length === 1) return link(games[0]!);
+  return { open, setOpen, box };
+}
+
+const gameLink = (g: GameCrumb) => (
+  <a key={g.id} href={gameAddress(g.id)} data-testid="day-line-game" data-game={g.id} title="Open this game's board">
+    {g.words}
+  </a>
+);
+
+/** One game: its link. More: a button that lists them. */
+function Games({ games }: { games: readonly GameCrumb[] }) {
+  const { open, setOpen, box } = useList<HTMLSpanElement>();
+  if (games.length === 1) return gameLink(games[0]!);
   return (
     <span ref={box} className="gauntlet-day-line__games">
       <button type="button" data-testid="day-line-games" aria-expanded={open} title="See the game boards" onPointerDown={keepFocus} onClick={() => setOpen(!open)}>
         {games.length} game boards ▾
       </button>
-      {open && <span className="gauntlet-day-line__list">{games.map(link)}</span>}
+      {open && <span className="gauntlet-day-line__list">{games.map(gameLink)}</span>}
     </span>
   );
 }
