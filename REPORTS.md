@@ -3,6 +3,18 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2027-01-01 — Batch R: GT-164
+
+- Built: GT-164. In a game's menu on a Slate, under "Your bets", each number square of "Last 5" opens that game on Hoops Junkie in a new tab. Point at one: "Dec 27 · @ ATL". A game of an older season opens NBA.com's games of that day, as in the season-series window.
+- A drag from a square moves the Slate. This is new: no press inside that window moved the Slate before. Only the squares do it, not the other links there.
+- To know: pointing at a square no longer says "Enough for this bet". The colour says it, and pointing at the words "Last 5" still explains green and red.
+- Full check (45 min, no waiting): NOT passed, 17 of 869 failed; unit ✓. Seen in earlier reports (13): bets 40, edges 194, 211 and 229, savedboards 158, slate 254 and 999, slatehover 525, slatepin 64, slateseries 39, whiteboard 333, perf 63 and 429. Perf 266 was 26 ms against a limit of 25, the known wobble; not run again.
+- The other 3: slatemenu 155 failed once, then passed 3 of 3, cause not found. Slatemarks 98 and ladderboard 150 fail every time, also on the code before this change.
+- Ladderboard 150 shows a real fault, not repaired (not in this job): in the Library, a month that holds only a finished ladder's board, and is older than your oldest day board, can't be opened. It jumps back to the newest month. The cause: `monthOf` in src/library/month.ts is not told the ladders' days.
+- Slatemarks 98 counts 15 eyes on the NBA + Football Slate where it expects 9. Probably FootyKit's new cards (FK-163) bring eyes to the football matches too; not checked. GT-165 is about the same cards.
+- Live ✓ (78 requests: the new code is there, a Slate added and deleted).
+- Waiting: Q (GT-157, GT-158), S (GT-165: FootyKit's FK-163 is in its v0.170.0), T (GT-166). Ideas added: none. Nothing to test by hand.
+
 ## 2026-12-30 — Batch O: GT-155
 
 - Built: GT-155 (unblocked: footykit FK-149 shipped, v0.156.0; gauntlet GT-154 shipped). "Bracket" under "Add widget" (E) now also lists FootyKit's 12 football cups and the World Cup 2026. The rounds already played are filled in; click on to the final, take back and reset as in the NBA ones.
