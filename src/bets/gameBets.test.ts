@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { betsByGame, betsOn, betsOnMatch, betUrl, pairsAsOne, plannedOn, startWords, wordsOf } from "./gameBets";
+import { betsByGame, betsOn, betsOnMatch, betUrl, cardLines, pairsAsOne, plannedOn, startWords, wordsOf } from "./gameBets";
 
 // GT-71: which of a day's bets are on a game. The cards are as bettracker's /bets/api/cards gives them.
 
@@ -202,6 +202,15 @@ describe("GT-145: the bets on a football match", () => {
     const roll = card("rollover:1", "Knicks @ Cavaliers · Coventry x Chelsea", { kind: "rollover", title: "Two in a row", lines: [{ text: "Knicks ML", game: "Knicks @ Cavaliers" }, { text: "Chelsea ML", game: "Coventry x Chelsea" }] });
     const got = betsOnMatch([roll], [card("bet:9", "Coventry x Chelsea")], names);
     expect(got.map((b) => [b.key, b.text, !!b.moved])).toEqual([["rollover:1", "Chelsea ML + Knicks ML", false], ["bet:9", "bet:9", true]]);
+  });
+
+  it("GT-165: in short for its card: what was bet, ×2 for one logged twice, how it came out; not that when the score is hidden", () => {
+    const g = "Coventry x Chelsea";
+    const won = { settled: true, pill: { label: "Won", tone: "win" } };
+    const cards = [card("bet:1", g, { title: "Chelsea G", twice: true, ...won }), card("bet:2", g, { title: "Chelsea G", twice: true, ...won }), card("bet:3", g, { title: "Chelsea 2h G", settled: true, pill: { label: "Lost", tone: "loss" } }), card("bet:4", g, { title: "Over 2.5" }), card("bet:5", g, { title: "Draw", settled: true, pill: { label: "Lost", tone: "loss" }, cashout: { text: "Cashed out R$ 85,00" } })];
+    const lines = betsOnMatch(cards, [], names);
+    expect(cardLines(lines, () => "")).toEqual(["Chelsea G ×2 · won", "Chelsea 2h G · lost", "Over 2.5", "Draw · cashed out R$ 85,00"]);
+    expect(cardLines(lines, () => "", true)).toEqual(["Chelsea G ×2", "Chelsea 2h G", "Over 2.5", "Draw"]);
   });
 
   it("the picks planned on it", () => {

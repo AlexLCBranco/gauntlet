@@ -60,20 +60,6 @@ A batch from the owner (2026-12-29, Claude chat, 27 numbered notes with pictures
 
 A batch from the owner (2026-12-31, Claude chat, 24 numbered notes with pictures of his live apps; the gauntlet ones are below, each with its number in that list). His words are in quotes. Pictures are not in the repo: what they showed is written in each item. Choices he made in the chat are written as decided; what Claude chat chose alone is under "Chosen in Claude chat, not yet confirmed by the owner" in the item.
 
-### GT-165 — Combined Slate: football is the small cards three across again, with bets, eyes and the note
-**In short:** In the NBA + Football Slate the football matches are FootyKit's small cards three across (not lines), each with your bets on it, the eyes and its note.
-**Batch:** S
-**Why (owner, 2026-12-31, notes 5 and 9, "WHERE ARE THEY EYES FOR THE FOOTBALL GAMES" and "this is what the combined slate should look like use the extra space with the smaller soccer cells to put something gimme some options"; of three drawings he picked C):** the picture showed the NBA cards three across with their note boxes and, under "SLATE · 29-12 · Football", the football matches as small cards three across. Today the combined Slate draws football as one line per match (GT-151, `src/slate/sport/FootyLine.tsx`), with a pencil for the note and no eyes.
-**What:**
-1. Blocked until FootyKit's FK-163 is built and pinned here: it gives the small card its eyes, its bets place and its one-line note.
-2. The combined Slate's football block draws FootyKit's small cards, three across, under the NBA cards, the same cards as the Football Slate widget. The lines of GT-151 go; what a line showed on hover (each side's last games, the stadium) is on the card already.
-3. Bets: each card gets the owner's bets on that match from bettracker, read the way the NBA cards' "Your bets" reads them (`src/slate/CardBets.tsx`, `src/bets/gameBets.ts`), as short lines with the result ("Brighton G ×2 · won", "Brighton 2h G · lost").
-4. Eyes and note: the card's own (FK-163), saved where FootyKit saves them, so they are the same on the FootyKit site.
-5. A Slate already on a page changes to the cards by itself; its width stays, its height follows the cards.
-**Chosen in Claude chat, not yet confirmed by the owner:** the reading that the combined Slate should go back from lines to cards (he said the picture "is what the combined slate should look like" and did not correct this reading when it was stated in the chat).
-**Tests:** e2e: a combined Slate shows football cards three across; a match with two fixture bets shows both lines; the eyes save a mark; the old line component is gone.
-**Estimate:** build ~60 min · suite as the repo's full check
-
 ### GT-166 — Smaller screens and split screen
 **In short:** Every page of the gauntlet stays usable on the owner's smaller monitor and in a half-screen window.
 **Batch:** T

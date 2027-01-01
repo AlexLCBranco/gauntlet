@@ -233,7 +233,7 @@ async function bothDay(page: Page) {
   return { raw, date, games: nba[date]! };
 }
 
-test("GT-25, GT-151: a Combined Slate has the NBA games first, then the football, each in start-time order under its own heading; an NBA card is 509 × 78 and fills its cell with no frame of its own; a football match is a line across the widget", async ({ page }) => {
+test("GT-25, GT-165: a Combined Slate has the NBA games first, then the football, each in start-time order under its own heading; an NBA card is 509 × 78 and fills its cell with no frame of its own; the football cards are three across the widget", async ({ page }) => {
   await page.route("**/calendar/api/odds**", (r) => r.fulfill({ status: 404, body: "" }));
   const { date, games } = await bothDay(page);
   await open(page);
@@ -266,9 +266,8 @@ test("GT-25, GT-151: a Combined Slate has the NBA games first, then the football
       expect(c.card![0], c.id).toBeCloseTo(509, 0);
       expect(c.card![1], c.id).toBeCloseTo(78, 0);
     } else {
-      // a football match: a line as wide as the two columns
-      expect(c.cell[0], c.id).toBeCloseTo(2 * 508 + 1, 0);
-      expect(c.cell[1], c.id).toBeLessThan(40);
+      // a football match: its small card, a third of the two columns
+      expect(Math.abs(c.cell[0]! - (1016 / 3 + 1)), c.id).toBeLessThan(1);
     }
   }
   // two columns of 509 px cells sharing their borders: one clean rectangle
@@ -305,8 +304,9 @@ test("GT-25: a Combined Slate on a day with football only has one block, \"Footb
   expect(got.length).toBeGreaterThan(0);
   expect(new Set(got.map((c) => c.sport))).toEqual(new Set(["football"]));
   await expect(w.getByTestId("sport-slate-heading")).toHaveText([`Football · ${got.length}`]);
-  // GT-151: lines as wide as the Slate's columns
-  for (const c of got) expect(c.cell[0], c.id).toBeCloseTo(Math.min(2, got.length) * 508 + 1, 0);
+  // GT-165: three across the Slate's width, or as many as there are
+  const full = Math.min(2, got.length) * 508;
+  for (const c of got) expect(Math.abs(c.cell[0]! - (full / Math.min(3, got.length) + 1)), c.id).toBeLessThan(1);
 });
 
 test("GT-21: an NBA game that starts at 01:00 São Paulo time on the 19th is under the 18th's Combined Slate; the widget picker places one for today", async ({ page }) => {

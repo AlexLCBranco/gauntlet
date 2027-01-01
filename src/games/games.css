@@ -32,6 +32,17 @@
   background: #4c9ffe;
   pointer-events: none;
 }
+/* GT-165: a football card with its eyes in the top right corner: the button over the end of its bottom line, the mark in
+   the card's top edge, left of the eyes */
+.gs-board-button.gs-board-low {
+  padding: 1px 6px;
+  transform: translate(calc(-100% - 3px), calc(-100% - 3px));
+  transform-origin: 0 0;
+}
+.gs-board-mark.gs-board-by-eyes {
+  transform: translate(calc(-100% - 2px), 1px);
+  transform-origin: 0 0;
+}
 
 /* GT-72: the bar on top of a game board (GameBar.tsx). One height, always: two team rows, or a note's 3 lines. */
 :root {

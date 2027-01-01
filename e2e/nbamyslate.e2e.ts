@@ -80,7 +80,7 @@ test("GT-54: NBA + My Slate shows the NBA games first, then only the 2 starred f
   expect(day.length).toBeGreaterThan(2);
   await expect(widget(page).getByTestId("sport-slate-header-label")).toContainText("NBA");
   await expect(widget(page).getByTestId("sport-slate-header-label")).toContainText("My Slate");
-  // GT-151: the NBA cards, then the picked matches as lines
+  // GT-165: the NBA cards, then the picked matches' small cards
   await expect(widget(page).getByTestId("sport-slate-heading")).toHaveText([`NBA · ${games.length}`, "Football · 2"]);
   await expect(widget(page).getByTestId("sport-slate-block")).toHaveCount(2);
   await expect(widget(page).getByTestId("sport-slate-no-picks")).toHaveCount(0);
@@ -160,7 +160,7 @@ const setCols = (page: Page, cols: number) =>
     ed.updateShape({ id: s.id, type: s.type, props: { cols } });
   }, cols);
 
-test("GT-151: 11 NBA games + 1 picked match: the match is one line under the NBA cards, as wide as the widget in 2 and in 3 columns; no empty note box, its pencil opens one; it hovers", async ({ page }) => {
+test("GT-165: 11 NBA games + 1 picked match: the match is one small card under the NBA cards, a third of the widget in 2 and in 3 columns; no note box; it hovers", async ({ page }) => {
   const { starred, games } = await open(page, (d) => [d[0]!], (n) => n === 11, 1);
   expect(games.length).toBe(11);
   await place(page);
@@ -172,21 +172,16 @@ test("GT-151: 11 NBA games + 1 picked match: the match is one line under the NBA
     const nba = async () => rowsCols((await grid(page)).filter((c) => c.sport === "nba"));
     await expect.poll(async () => Math.max(...(await nba()).map((c) => c.col))).toBe(cols);
     const last = (await nba()).at(-1)!;
-    const line = (await grid(page)).at(-1)!;
-    expect(line).toMatchObject({ sport: "football", id: starred[0] });
-    expect(line.y).toBeGreaterThanOrEqual(last.y + last.h);
-    expect(Math.abs(line.w - (await box(widget(page))).width)).toBeLessThanOrEqual(3);
-    expect(line.h).toBeLessThan(last.h);
+    const match = (await grid(page)).at(-1)!;
+    expect(match).toMatchObject({ sport: "football", id: starred[0] });
+    expect(match.y).toBeGreaterThanOrEqual(last.y + last.h);
+    expect(Math.abs(match.w - (await box(widget(page))).width / 3)).toBeLessThanOrEqual(3);
     // the last row is the NBA's: 11 cards leave one in both
     await expect(widget(page)).toHaveAttribute("data-last-row", "left");
   }
-  // the NBA's notes on show; the match's is empty, so hidden, until its pencil is clicked
+  // the NBA's notes on show; the match's card never has the box (footycards.e2e.ts)
   await expect(widget(page)).toHaveAttribute("data-notes", "shown");
   const note = widget(page).locator('[data-sport="football"] .fk-card .fk-gnote [data-testid="note-text"]');
-  await expect(note).toHaveCount(0);
-  await cells(page, "football").getByTestId("line-pencil").click();
-  await expect(note).toBeFocused();
-  await page.mouse.click(EMPTY.x, EMPTY.y);
   await expect(note).toHaveCount(0);
   await hover(page, widget(page).locator('[data-sport="football"] .fk-card [data-testid="comp-mark"]').first());
   await expect(page.getByTestId("comp-popup")).toBeVisible();

@@ -75,8 +75,8 @@ export function showScore(editor: Editor, id: TLShapeId, key: string) {
 }
 
 /** Where a game's score is, in the widget's own pixels (before its scale). */
-type Spot = { key: string; right: number; mid: number; /** on a football line (GT-151): one line high */ line: boolean };
-const same = (a: Spot[], b: Spot[]) => a.length === b.length && a.every((s, i) => s.key === b[i]!.key && s.right === b[i]!.right && s.mid === b[i]!.mid);
+type Spot = { key: string; right: number; mid: number; /** GT-165: a card drawn smaller (a Combined Slate's football) has its button as small */ zoom: number };
+const same = (a: Spot[], b: Spot[]) => a.length === b.length && a.every((s, i) => s.key === b[i]!.key && s.right === b[i]!.right && s.mid === b[i]!.mid && s.zoom === b[i]!.zoom);
 
 /**
  * The "Show score" buttons of a Slate whose scores are hidden: one per game that has a score (a game not started has
@@ -124,11 +124,8 @@ export function ScoreCovers({ show, mark, root, hidden, shown }: { /** Shows one
           bottom = Math.max(bottom, r.bottom);
         }
         if (right === -Infinity) continue;
-        // GT-151: on a football line the button stands where the last results are (hidden with the score), over no name
-        const last = card.closest(".gs-line") && [...card.querySelectorAll(".fk-card-streak")].pop()?.getBoundingClientRect();
-        if (last) right = last.right;
         card.setAttribute("data-gs-score", "hidden");
-        next.push({ key, right: Math.round((right - box.left) * k), mid: Math.round(((top + bottom) / 2 - box.top) * k), line: !!last });
+        next.push({ key, right: Math.round((right - box.left) * k), mid: Math.round(((top + bottom) / 2 - box.top) * k), zoom: Number(card.closest<HTMLElement>("[data-gs-zoom]")?.dataset.gsZoom) || 1 });
       }
       setSpots((prev) => (same(prev, next) ? prev : next));
     };
@@ -171,11 +168,11 @@ export function ScoreCovers({ show, mark, root, hidden, shown }: { /** Shows one
         <button
           key={s.key}
           type="button"
-          className={`gs-show-score${s.line ? " gs-show-score-line" : ""}`}
+          className="gs-show-score"
           data-testid="show-score"
           data-game={s.key}
           title="Show this game's score"
-          style={{ left: s.right, top: s.mid }}
+          style={{ left: s.right, top: s.mid, scale: s.zoom === 1 ? undefined : String(s.zoom) }}
           onPointerDown={(e) => {
             if (e.button === 0) press.current = { x: e.clientX, y: e.clientY, key: s.key };
           }}

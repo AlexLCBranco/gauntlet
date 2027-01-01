@@ -17,7 +17,6 @@ test.use({ timezoneId: TZ, viewport: { width: 1920, height: 1080 } });
 type Snapshot = { matches: { id: string; t: string; tbd?: boolean }[] };
 const slateDay = (t: string) => new Date(Date.parse(t) - 8 * 3_600_000).toISOString().slice(0, 10);
 
-const KINDS = ["football", "nba+football"] as const;
 const widget = (page: Page) => page.locator('[id="shape:s"] [data-testid="sport-slate-widget"]');
 const EMPTY = { x: 1800, y: 1040 };
 
@@ -60,7 +59,7 @@ const footballCells = (page: Page) => widget(page).locator('[data-testid="sport-
 const noteOf = (cell: Locator) => ({ card: cell.locator(".fk-card"), box: cell.getByTestId("note"), field: cell.getByTestId("note-text"), slot: cell.getByTestId("note-slot"), sw: cell.getByTestId("note-switch"), grow: cell.locator(".fk-gnote-grow") });
 const heights = (l: Locator) => l.evaluateAll((els) => [...new Set(els.map((e) => (e as HTMLElement).offsetHeight))]);
 
-// GT-151: on an NBA + Football Slate the switch is the NBA cards' only (footylines.e2e.ts)
+// GT-165: on an NBA + Football Slate the football cards never have the box: their notes are in footycards.e2e.ts
 {
   const sports = "football";
   test(`GT-29 (${sports}): a new Slate has its notes hidden; the bar's "Show notes" gives every football card footykit's note box, 3 lines high, every card the same height, the box following its cards; one undo hides them`, async ({ page }) => {
@@ -99,9 +98,6 @@ const heights = (l: Locator) => l.evaluateAll((els) => [...new Set(els.map((e) =
     await expect.poll(async () => (await shapeOf(page)).h).toBeCloseTo(hidden.h, 0);
   });
 
-}
-
-for (const sports of KINDS) {
   test(`GT-29 (${sports}): a click on a football card's note opens it; typed, switched with ⇄ and saved as the match's note in footykit's storage on a click away; a long note keeps the card's height and scrolls inside; a drag from a note moves the Slate and opens nothing`, async ({ page }) => {
     const date = await busiest(page);
     await open(page, date, sports, { hideNotes: false });
@@ -109,14 +105,6 @@ for (const sports of KINDS) {
     const cell = footballCells(page).first();
     const id = (await cell.getAttribute("data-id"))!;
     const n = noteOf(cell);
-    if (sports !== "football") {
-      // GT-151: a line's note is hidden while it is empty: something is written first
-      await cell.getByTestId("line-pencil").click();
-      await expect(n.field).toBeFocused();
-      await page.keyboard.type("P");
-      await page.mouse.click(EMPTY.x, EMPTY.y);
-      await settled(page);
-    }
     await expect(n.slot).toHaveText("PRE");
     await expect(n.field).not.toBeFocused();
     const at = await shapeOf(page);
@@ -125,7 +113,7 @@ for (const sports of KINDS) {
     await n.box.click();
     await expect(n.field).toBeFocused();
     // letters that are the whiteboard's tool keys, Backspace, Enter: all the note's
-    await page.keyboard.type(sports === "football" ? "Press highh" : "ress highh");
+    await page.keyboard.type("Press highh");
     await page.keyboard.press("Backspace");
     await page.keyboard.press("Enter");
     await page.keyboard.type("dvx e");

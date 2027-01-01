@@ -6,7 +6,7 @@ import type { FootyData } from "../slate/sport/footyPinned";
 import { SLATE_TIME_ZONE } from "../slate/today";
 import { cupTitle, hasTeams, type CupBracket } from "./cups";
 
-/** FK-149 (v0.156.0): newer than the pinned copy. */
+/** FK-149 (v0.156.0): a kit older than that has none of them. */
 interface CupCalls {
   cupBracketComps(data: FootyData): { comp: string; name: string }[];
   cupBracket(data: FootyData, comp: string, worldCup?: unknown): CupBracket | undefined;
@@ -19,7 +19,7 @@ const WORLD_CUP_YEAR = 2026;
 async function kitWithCups() {
   let kit = await footyKitReady();
   if (!("cupBracket" in kit)) {
-    // the pinned copy, after FootyKit's site did not answer: it may by now
+    // an older kit: a newer one may be on FootyKit's site by now
     await checkFootyKit();
     kit = getFootyKit() ?? kit;
   }

@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
 ## 2027-01-01
+- GT-165 — Combined Slate: football is the small cards three across again, with bets, eyes and the note
+  In the NBA + Football Slate each football match is a small card again, three across, with your bets and how they came out, the eyes, and your note in one line; right-click a match for "Write a note".
 - GT-164 — Slate card bets: the last-five squares open their games
   Under "Your bets" in a game's menu, a click on a number square opens that game on Hoops Junkie (last season's on NBA.com); point at one for its day and opponent, and drag from one to move the Slate.
 

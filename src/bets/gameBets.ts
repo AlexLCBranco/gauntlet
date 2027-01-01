@@ -312,6 +312,17 @@ export function pairsAsOne(bets: readonly GameBet[]): GameBet[] {
   return out;
 }
 
+/**
+ * GT-165: the bets as short lines of plain text, for a football card: "Brighton G ×2 · won". `secret`: how they came out
+ * is left out (the match's score is hidden).
+ */
+export const cardLines = (bets: readonly GameBet[], start: (gameId: string) => string, secret = false): string[] =>
+  pairsAsOne(bets).map((b) => {
+    const words = wordsOf(b, start).map((w) => w.text).join(" ");
+    const end = secret ? "" : b.result.slice(0, 1).toLowerCase() + b.result.slice(1);
+    return `${b.legs && b.ladder ? `${b.ladder}: ` : ""}${words}${b.twice ? " ×2" : ""}${end && ` · ${end}`}`;
+  });
+
 /** GT-145: the bets on a football match (`names`: onMatch), the day's own first, then the ones listed under a later day now. */
 export function betsOnMatch(cards: readonly unknown[], movedOn: readonly unknown[], names: readonly string[]): GameBet[] {
   const on = onMatch(names);

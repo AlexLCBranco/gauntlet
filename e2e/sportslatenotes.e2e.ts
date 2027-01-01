@@ -117,7 +117,7 @@ test("GT-24 notes: a new Combined Slate has its notes hidden; the bar's \"Show n
   expect(layout.overlap).toBe(false);
   expect(layout.widths).toHaveLength(1);
   expect(layout.widths[0]).toBeGreaterThanOrEqual(layout.nbaCard);
-  // GT-151: the football matches are lines, with no note box while there is nothing in it
+  // GT-165: the football matches are small cards, never with a note box
   expect(layout.football).toHaveLength(1);
   await expect(mix(page).locator(".fk-gnote")).toHaveCount(0);
   // the widget's box followed its cards

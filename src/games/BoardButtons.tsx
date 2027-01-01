@@ -22,9 +22,11 @@ const CLICK_SLOP = 4;
 /** What a board is called, from the game's id (null: not a game on this Slate). */
 export type GameInfo = (gameId: string) => Omit<GameBoard, "made"> | null;
 
-/** Where a card's top right corner is, in the widget's own pixels (before its scale). */
-type Spot = { id: string; right: number; top: number };
-const same = (a: Spot[], b: Spot[]) => a.length === b.length && a.every((s, i) => s.id === b[i]!.id && s.right === b[i]!.right && s.top === b[i]!.top);
+/** Where a card's top right corner is, in the widget's own pixels (before its scale). GT-165: a football card with its eyes
+    in that corner (footykit FK-163) has the button in the bottom right one (`bottom`) and the mark left of the eyes
+    (`eyes`), both as small as the card is drawn (`zoom`). */
+type Spot = { id: string; right: number; top: number; bottom: number; eyes: number | null; zoom: number };
+const same = (a: Spot[], b: Spot[]) => JSON.stringify(a) === JSON.stringify(b);
 
 /** Opens a game's board in this tab, making it first if it has none. The press on the button also picked the Slate
     (the whiteboard takes every press); that pick is dropped, so coming back finds nothing picked (a picked Slate's
@@ -64,10 +66,9 @@ export function BoardButtons({ editor, root, info, off }: { editor: Editor; root
         // GT-73: never on the card of the game whose board this is
         if (!id || id === CURRENT_GAME) continue;
         const r = card.getBoundingClientRect();
-        // GT-151: on a football line, in the room kept left of its pencil, on the line's middle (the button is 28 px with its gaps)
-        const pencil = card.closest(".gs-line")?.querySelector(".gs-line-pencil")?.getBoundingClientRect();
-        const [right, top] = pencil ? [pencil.left, (pencil.top + pencil.bottom) / 2 - 14 / k] : [r.right, r.top];
-        next.push({ id, right: Math.round((right - box.left) * k), top: Math.round((top - box.top) * k) });
+        const eyes = card.querySelector(".fk-card-eyes")?.getBoundingClientRect();
+        const zoom = Number(card.closest<HTMLElement>("[data-gs-zoom]")?.dataset.gsZoom) || 1;
+        next.push({ id, right: Math.round((r.right - box.left) * k), top: Math.round((r.top - box.top) * k), bottom: Math.round((r.bottom - box.top) * k), eyes: eyes ? Math.round((eyes.left - box.left) * k) : null, zoom });
       }
       setSpots((prev) => (same(prev, next) ? prev : next));
     };
@@ -83,7 +84,7 @@ export function BoardButtons({ editor, root, info, off }: { editor: Editor; root
     const move = (e: PointerEvent) => {
       const t = e.target as Element | null;
       const btn = t?.closest?.("[data-board-game]");
-      const id = btn ? btn.getAttribute("data-board-game") : boardIdOf(t?.closest?.(CARD) ?? t?.closest?.(".gs-line")?.querySelector(CARD));
+      const id = btn ? btn.getAttribute("data-board-game") : boardIdOf(t?.closest?.(CARD));
       setOver((o) => (o === id ? o : id));
     };
     const leave = () => setOver(null);
@@ -121,12 +122,12 @@ export function BoardButtons({ editor, root, info, off }: { editor: Editor; root
             <button
               key={s.id}
               type="button"
-              className="gs-board-button"
+              className={`gs-board-button${s.eyes === null ? "" : " gs-board-low"}`}
               data-testid="game-board-button"
               data-board-game={s.id}
               data-has-board={has ? "true" : "false"}
               title={has ? "Open this game's board" : "Make a board for this game"}
-              style={{ left: s.right, top: s.top }}
+              style={s.eyes === null ? { left: s.right, top: s.top } : { left: s.right, top: s.bottom, scale: String(s.zoom) }}
               onPointerDown={(e) => {
                 if (e.button === 0) press.current = { x: e.clientX, y: e.clientY, id: s.id };
               }}
@@ -136,7 +137,7 @@ export function BoardButtons({ editor, root, info, off }: { editor: Editor; root
             </button>
           );
         return has ? (
-          <span key={s.id} className="gs-board-mark" data-testid="game-board-mark" data-board-game={s.id} title="This game has a board" style={{ left: s.right, top: s.top }} />
+          <span key={s.id} className={`gs-board-mark${s.eyes === null ? "" : " gs-board-by-eyes"}`} data-testid="game-board-mark" data-board-game={s.id} title="This game has a board" style={s.eyes === null ? { left: s.right, top: s.top } : { left: s.eyes, top: s.top, scale: String(s.zoom) }} />
         ) : null;
       })}
     </div>

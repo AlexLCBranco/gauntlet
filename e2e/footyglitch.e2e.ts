@@ -152,8 +152,7 @@ for (const sports of KINDS) {
         await page.evaluate(({ z, corner }) => {
           const e = (window as any).editor;
           // where the first football card is on the page (on a Combined Slate it is under the NBA games)
-          // (GT-151: there it is a line as wide as the Slate: where its last chip is)
-          const r = document.querySelector('[id="shape:s"] .gs-line [data-streak], [id="shape:s"] .gs-sport-cell[data-sport="football"]:not(.gs-sport-line)')!.getBoundingClientRect();
+          const r = document.querySelector('[id="shape:s"] .gs-sport-cell[data-sport="football"]')!.getBoundingClientRect();
           const b = e.screenToPage({ x: r.left, y: r.top });
           // that card near the right-bottom of the window (just above the whiteboard's bottom bar), or in the middle
           const sx = corner === "edge" ? 1920 - 260 : 700, sy = corner === "edge" ? 1080 - 220 : 300;

@@ -53,8 +53,8 @@ async function open(page: Page, date: string, sports: string, scale = 0.6) {
     e.selectNone();
   }, scale);
   if (sports === "football") await expect.poll(async () => (await box(widget(page).locator(".fk-card").first())).width).toBeCloseTo(561 * scale, 0);
-  // GT-151: on a Combined Slate a football match is a line across its two columns
-  else await expect.poll(async () => Math.abs((await box(widget(page).locator('.gs-sport-cell[data-sport="football"]').first())).width - 1017 * scale)).toBeLessThan(2);
+  // GT-165: on a Combined Slate the football cards stand three across its two NBA columns (a Slate with one match or two and no NBA game: wider)
+  else await expect.poll(async () => Math.abs((await box(widget(page).locator('.gs-sport-cell[data-sport="football"]').first())).width - (1016 / 3 + 1) * scale)).toBeLessThan(2);
 }
 
 const EMPTY = { x: 1800, y: 1040 };

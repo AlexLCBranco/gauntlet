@@ -105,6 +105,7 @@
 .gs-show-score {
   position: absolute;
   transform: translate(-100%, -50%);
+  transform-origin: 0 0;
   width: min-content;
   padding: 2px 4px;
   border: 1px solid var(--ck-border, #2a2f3a);
@@ -118,11 +119,6 @@
   text-align: center;
   cursor: pointer;
   pointer-events: auto;
-}
-/* GT-151: on a football match's line: no higher than the line */
-.gs-show-score-line {
-  padding: 1px 4px;
-  white-space: nowrap;
 }
 .gs-show-score:hover {
   border-color: var(--ck-text, #e6e8ec);

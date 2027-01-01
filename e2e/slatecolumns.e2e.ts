@@ -233,7 +233,7 @@ test("GT-34: My Slate: 5 starred matches in 3 columns, the last 2 left, in the m
   await reloadKeeps(page, id, SPORT, cells, { cols: 3, lastRow: "right" }, 5);
 });
 
-test("GT-34, GT-151: NBA + Football Slate: the columns and the last row are the NBA cards' (the football is lines); the NBA cards never shrink; reload keeps it", async ({ page }) => {
+test("GT-34, GT-165: NBA + Football Slate: the columns and the last row are the NBA cards' (the football is always three across); the NBA cards never shrink; reload keeps it", async ({ page }) => {
   const raw = (await (await page.request.get("/calendar/data/schedule.json")).json()) as Raw;
   const nba: Record<string, number> = {};
   for (const d of raw.leagueSchedule.gameDates) for (const g of d.games) if (g.gameId.startsWith("002") && g.gameDateTimeUTC) nba[slateDay(g.gameDateTimeUTC)] = (nba[slateDay(g.gameDateTimeUTC)] ?? 0) + 1;

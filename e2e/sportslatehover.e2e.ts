@@ -114,12 +114,11 @@ test("GT-24: on a Combined Slate an NBA card's record, streak and season-series 
   expect(await onMix.innerText()).toBe(await onNba.innerText());
   expect(await onMix.evaluate((el) => [(el as HTMLElement).offsetWidth, (el as HTMLElement).offsetHeight])).toEqual([509, 78]);
 
-  // the football lines say what the cards of that day's Football Slate say (the squares, tags and stadium are in the
-  // line's hover window, GT-151: footylines.e2e.ts; their own hover and clicks: footyhover.e2e.ts)
+  // the football cards say what that day's Football Slate says (their own hover and clicks: footyhover.e2e.ts)
   await page.evaluate((date) => void (window as any).editor.createShape({ id: "shape:foot", type: "sport-slate", x: 60, y: 700, props: { date, sports: "football" }, meta: { corner: true } }), date);
   const foot = page.locator('[id="shape:foot"] [data-testid="sport-slate-widget"]');
   await expect(foot).toHaveAttribute("data-state", "ready", { timeout: 30_000 });
-  const facts = (w: Locator) => w.locator('[data-testid="slate-card"]').evaluateAll((els) => els.map((el) => `${el.getAttribute("data-match-id")} ${getComputedStyle(el).pointerEvents} ${[".fk-card-time", ".fk-card-chips", ".fk-card-teamcell", ".fk-card-streak", ".fk-card-odds"].map((s) => [...el.querySelectorAll(s)].map((x) => x.textContent).join(" v ")).join(" · ")}`));
+  const facts = (w: Locator) => w.locator('[data-testid="slate-card"]').evaluateAll((els) => els.map((el) => `${el.getAttribute("data-match-id")} ${getComputedStyle(el).pointerEvents} ${(el as HTMLElement).innerText}`));
   // once both have settled: a badge with no picture anywhere turns into its short name ("NAV") only after its image
   // tries fail (footykit FK-109), later on the Slate made last
   await expect

@@ -27,7 +27,8 @@
 /* GT-21, the Combined Slate; GT-25, its layout: under the header line a block per sport, the NBA's first, each a thin
    heading ("NBA · 7") and a grid of its own. The NBA card sets the size: a cell is as wide as an NBA card
    (--gs-cell-w) and as tall as its row's tallest card, with the grid's line round it; the card has no frame of its
-   own, so no box sits inside a box. The football's block is one line per match (GT-151, footyLine.css). */
+   own, so no box sits inside a box. The football's block is footykit's small cards, three
+   across (GT-165, footyGrid.ts), each drawn smaller when its cell is narrower than the card (.gs-sport-zoom). */
 .gs-sport-mixed {
   display: block;
 }

@@ -30,7 +30,7 @@ const matchAt = (el: Element) => {
  * schedules, calendarkit's own list of links for a game, its board, the owner's bets on it) and the Slate's own.
  * GT-145: a football match's has its board and its links. A component, so that new bets draw no card again.
  */
-export function GameRightClick({ editor, id, on, kit, data, football, info, date, frozen, widget }: { editor: Editor; id: TLShapeId; on: boolean; kit: Kit | null; data: CalendarData | undefined; /** footykit's data, on a Slate with football. */ football?: Snap; info: GameInfo; date: string; frozen?: boolean; widget: () => readonly MenuItem[] }) {
+export function GameRightClick({ editor, id, on, kit, data, football, info, date, frozen, write, widget }: { editor: Editor; id: TLShapeId; on: boolean; kit: Kit | null; data: CalendarData | undefined; /** footykit's data, on a Slate with football. */ football?: Snap; info: GameInfo; date: string; frozen?: boolean; /** GT-165: opens a football match's note to write in, where its card has no note box. */ write?: (matchId: string) => void; widget: () => readonly MenuItem[] }) {
   const bets = useGameBets(date, !!frozen || !kit);
   // GT-73: not on that game's own board
   const boardItem = (gameId: string): MenuItem[] => (gameId === CURRENT_GAME ? [] : [{ id: "board", label: "Board", tip: gameBoardIds().has(gameId) ? "Open this game's board" : "Make a board for this game", apart: true, run: () => openGameBoard(editor, gameId, info) }]);
@@ -39,7 +39,7 @@ export function GameRightClick({ editor, id, on, kit, data, football, info, date
       const match = matchAt(el);
       if (match) {
         const names = info(matchKey(match));
-        return football && names ? { title: teamsText(names), items: [...matchLinks(football, match).map(({ id: name, label, href }): MenuItem => ({ id: name, label, href })), ...boardItem(matchKey(match))] } : null;
+        return football && names ? { title: teamsText(names), items: [...matchLinks(football, match).map(({ id: name, label, href }): MenuItem => ({ id: name, label, href })), ...boardItem(matchKey(match)), ...(write ? [{ id: "write-note", label: "Write a note", run: () => write(match) }] : [])] } : null;
       }
       const gameId = gameAt(el);
       const g = gameId ? data?.games.find((x) => x.gameId === gameId) : undefined;
