@@ -18,6 +18,9 @@ export const boxScoreUrl = (g: LinkGame) => `https://hoopsjunkie.io/games/${g.da
 /** GT-91: the game on NBA.com: bettracker's rule (its src/lib/boxScore.ts, nbaBoxScoreUrl). */
 export const nbaGameUrl = (g: LinkGame) => `https://www.nba.com/game/${teams(g)}-${g.id}/box-score`;
 
+/** GT-164: an older season's game, which Hoops Junkie has no page for: NBA.com's games of its day, calendarkit's rule (its src/data/nbaHistory.ts, pastGameUrl). */
+export const nbaDayUrl = (day: string) => `https://www.nba.com/games?date=${day}`;
+
 /** A game's text as bettracker matches it (its src/lib/gamesInvolved.ts, gameMatchKey): "NYK @ Cavs" → "cavs vs nyk". */
 const matchKey = (game: string) =>
   game

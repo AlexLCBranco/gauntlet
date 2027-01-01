@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 
-import { slateDayOf } from "../slate/today";
 import type { StatGame } from "../stats/espn";
 import { getGames } from "../stats/getGames";
 import { teamCode } from "./gameBets";
@@ -24,10 +23,15 @@ export interface Square {
   readonly got: number;
   /** Whether it wins the bet's line; undefined on a bet on part of a game: these are full games. */
   readonly won?: boolean;
-  /** "Sun 20 Dec vs Mavericks: 8. Enough for this bet". */
+  /** GT-164: which game it was, to find its page: the NBA's (US Eastern) date, the other team ("ATL"), played at home. */
+  readonly day: string;
+  readonly opp: string;
+  readonly home: boolean;
+  /** "Dec 27 · @ ATL". */
   readonly tip: string;
 }
-const dayWords = new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" });
+const easternDay = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" });
+const dayWords = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", month: "short", day: "numeric" });
 
 /** The squares of a line, oldest first. `games`: newest first, as getGames gives them. */
 export function squaresOf(games: readonly StatGame[], line: PickLine): Square[] {
@@ -35,9 +39,10 @@ export function squaresOf(games: readonly StatGame[], line: PickLine): Square[] 
     const got = countOf(g, line.stats);
     if (got === null) return [];
     const won = line.part ? undefined : meets(line, got);
-    const day = dayWords.format(Date.parse(`${slateDayOf(Date.parse(g.date))}T12:00:00Z`)).replace(",", "");
-    const other = g.oppName.split(" ").map((_, i, w) => w.slice(i).join(" ")).find((n) => teamCode(n) && n !== g.oppName) ?? g.oppName;
-    return [{ id: g.id, got, ...(won === undefined ? {} : { won }), tip: `${day} ${g.home ? "vs" : "@"} ${other}: ${got}${won === undefined ? " in the full game" : won ? ". Enough for this bet" : ". Not enough for this bet"}` }];
+    const at = Date.parse(g.date);
+    // the NBA's short name ("NYK"), not ESPN's ("NY")
+    const opp = g.oppName.split(" ").map((_, i, w) => teamCode(w.slice(i).join(" "))).find(Boolean) ?? g.opp;
+    return [{ id: g.id, got, ...(won === undefined ? {} : { won }), day: easternDay.format(at), opp, home: g.home, tip: `${dayWords.format(at)} · ${g.home ? "vs" : "@"} ${opp}` }];
   });
 }
 

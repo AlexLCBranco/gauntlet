@@ -6,6 +6,10 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 
 No version numbers here: gauntlet's package.json stays 0.1.0, so entries go under `## <YYYY-MM-DD>` only.
 
+## 2027-01-01
+- GT-164 — Slate card bets: the last-five squares open their games
+  Under "Your bets" in a game's menu, a click on a number square opens that game on Hoops Junkie (last season's on NBA.com); point at one for its day and opponent, and drag from one to move the Slate.
+
 ## 2026-12-30
 - GT-155 — Bracket widget: football cups
   "Bracket" under "Add widget" (E) also lists FootyKit's football cups and the World Cup 2026, with the rounds already played filled in; two-legged ties are one match, both games' result shown when you point at it.

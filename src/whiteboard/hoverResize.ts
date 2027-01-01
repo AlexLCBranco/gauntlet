@@ -247,6 +247,8 @@ export function hoverResize(editor: Editor): () => void {
       this.parent.transition("brushing", info);
       return;
     }
+    // GT-164: a drag that began on a pop-up over the page (slate/hover.tsx): what lies under it was not pressed
+    if ("carried" in info) return originalDown.call(this, info);
     // A selected item's handle wins over a neighbour's edge (below) and over
     // whatever item's own element took the press (a picture, text, a filled
     // shape: tldraw checks its handles first only for a press on bare

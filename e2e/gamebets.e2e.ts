@@ -335,7 +335,7 @@ test("GT-160: under a bet on a player's points his last five as squares, oldest 
   const want = all.map((e: { eventId: string; stats: string[] }) => ({ on: Date.parse(log.events[e.eventId].gameDate), pts: e.stats[at]! })).sort((x: { on: number }, y: { on: number }) => x.on - y.on).slice(-5).map((x: { pts: string }) => [x.pts, String(Number(x.pts) >= 25), Number(x.pts) >= 25 ? "rgb(22, 101, 52)" : "rgb(127, 29, 29)"]);
   expect(await squares.evaluateAll((els) => els.map((el) => [el.textContent, (el as HTMLElement).dataset.won, getComputedStyle(el).backgroundColor]))).toEqual(want);
   await expect(page.locator(POPUP).getByTestId("pick-five")).toContainText("Last 5 points (needs 25+)");
-  await expect(squares.first()).toHaveAttribute("title", /^\w{3} \d+ \w{3} (vs|@) .+: \d+\. (Enough|Not enough) for this bet$/);
+  await expect(squares.first()).toHaveAttribute("title", /^\w{3} \d+ · (vs|@) [A-Z]{3}$/);
   expect(await page.locator(POPUP).boundingBox()).toEqual(before);
   await page.locator(POPUP).screenshot({ path: info.outputPath("five.png") });
   await page.mouse.move(960, 1000);
@@ -350,6 +350,91 @@ test("GT-160: under a bet on a player's points his last five as squares, oldest 
   await expect(page.locator(POPUP).getByTestId("pick-last10")).toHaveText("Silent 4th quarter points, last 10 ↗");
   await expect.poll(() => asked.at(-1)).toBe("99");
   await expect(page.locator(POPUP).locator(".gs-five")).toHaveCount(0);
+});
+
+test("GT-164: a square of the last five opens its game on Hoops Junkie, one of an older season NBA.com's games of its day, in a new tab; a drag from it moves the widget and opens nothing", async ({ page, context }) => {
+  const { date, games } = await aNight(page);
+  const a = games[0]!;
+  const home = a.homeTeam.teamTricode;
+  const card = { key: "bet:p", kind: "bet", title: "Zed Mitchell 8 ass", game: `${a.awayTeam.teamTricode} @ ${home}`, odds: "1.82", stake: "H$ 1.000,00", money: "hypothetical", pill: { label: "Pending", tone: "pending" }, settled: false, net: 0, label: "", lines: [] };
+  await standIn(page, { [date]: { ...answer(date, 0), cards: [card], stamp: "open" } as unknown as Answer });
+  await playersFile(page, [{ name: "Zed Mitchell", espn: "77", team: home }]);
+  // the home team's own last two games before this one, as ESPN writes them, and one of the season before
+  const raw = (await (await page.request.get("/calendar/data/schedule.json")).json()) as Raw;
+  const own = raw.leagueSchedule.gameDates
+    .flatMap((d) => d.games)
+    .filter((g) => g.gameId.startsWith("002") && Date.parse(g.gameDateTimeUTC) < Date.parse(a.gameDateTimeUTC) && [g.awayTeam.teamTricode, g.homeTeam.teamTricode].includes(home))
+    .sort((x, y) => Date.parse(x.gameDateTimeUTC) - Date.parse(y.gameDateTimeUTC))
+    .slice(-2);
+  expect(own.length).toBe(2);
+  const past = own.map((g, i) => ({ id: `n${i}`, at: g.gameDateTimeUTC, atHome: g.homeTeam.teamTricode === home, opp: g.homeTeam.teamTricode === home ? g.awayTeam.teamTricode : g.homeTeam.teamTricode }));
+  const all = [{ id: "old", at: "2026-04-04T00:30:00Z", atHome: false, opp: home === "ATL" ? "BOS" : "ATL" }, ...past];
+  const log = {
+    filters: [{ name: "season", value: "2027", options: [{ value: "2027" }] }],
+    labels: ["AST"],
+    events: Object.fromEntries(all.map((g) => [g.id, { id: g.id, gameDate: g.at, atVs: g.atHome ? "vs" : "@", gameResult: "W", score: "110-100", opponent: { abbreviation: g.opp } }])),
+    seasonTypes: [{ displayName: "Regular Season", categories: [{ type: "event", events: all.map((g, i) => ({ eventId: g.id, stats: [String(7 + i)] })) }] }],
+  };
+  await page.route(/^https:\/\/site\.web\.api\.espn\.com\/.*\/gamelog/, (r) => r.fulfill({ json: log, headers: { "access-control-allow-origin": "*" } }));
+  for (const site of ["https://hoopsjunkie.io/**", "https://www.nba.com/**"]) await context.route(site, (r) => r.fulfill({ contentType: "text/html", body: "ok" }));
+  await ready(page);
+  await openBoard(page);
+  await slates(page, date);
+  const squares = page.locator(POPUP).getByTestId("pick-square");
+  const wordsOf = (g: { at: string; atHome: boolean; opp: string }) => `${new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", month: "short", day: "numeric" }).format(Date.parse(g.at))} · ${g.atHome ? "vs" : "@"} ${g.opp}`;
+  const want = ["https://www.nba.com/games?date=2026-04-03", ...own.map((g) => `https://hoopsjunkie.io/games/${g.gameDateEst.slice(0, 10)}/${g.awayTeam.teamTricode.toLowerCase()}-vs-${g.homeTeam.teamTricode.toLowerCase()}`)];
+  const middle = async (l: Locator) => {
+    const b = (await l.boundingBox())!;
+    return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+  };
+  const openMenu = async (w: string) => {
+    await page.mouse.move(960, 1000);
+    await expect(page.locator(POPUP)).toHaveCount(0);
+    await menuOf(page, w, a.gameId).hover();
+    await expect(squares).toHaveCount(3);
+  };
+  // (dx: away from the page's side the Slate is at, which stops it)
+  for (const [w, id, dx] of [[NBA, "shape:nba", -60], [MIX, "shape:mix", 60]] as const) {
+    await expect(menuOf(page, w, a.gameId)).toHaveAttribute("data-gs-bets", "1", { timeout: 30_000 });
+    await openMenu(w);
+    expect(await squares.evaluateAll((els) => els.map((el) => (el as HTMLAnchorElement).href))).toEqual(want);
+    expect(await squares.evaluateAll((els) => els.map((el) => el.title))).toEqual(all.map(wordsOf));
+    for (const n of [0, 2]) {
+      const at = await middle(squares.nth(n));
+      await page.mouse.move(at.x, at.y, { steps: 6 });
+      const [tab] = await Promise.all([context.waitForEvent("page"), page.mouse.click(at.x, at.y)]);
+      await tab.waitForLoadState();
+      expect(tab.url()).toBe(want[n]);
+      await tab.close();
+      await openMenu(w);
+    }
+    // a drag from a square: the widget goes with the pointer, the pop-up closes, nothing opens, one undo takes it back
+    const place = () => page.evaluate((id) => { const e = (window as any).editor; const s = e.getShape(id); return { x: s.x as number, y: s.y as number, zoom: e.getZoomLevel() as number }; }, id);
+    const pages = context.pages().length;
+    const from = await middle(squares.nth(1));
+    // an item whose edge is right under the square: it is neither resized nor moved
+    await page.evaluate(({ x, y }) => { const e = (window as any).editor; const p = e.screenToPage({ x, y }); e.markHistoryStoppingPoint("under"); e.createShape({ id: "shape:under", type: "geo", x: p.x, y: p.y - 50, props: { w: 200, h: 100 } }); }, from);
+    const under = () => page.evaluate(() => { const s = (window as any).editor.getShape("shape:under"); return [s.x, s.y, s.props.w, s.props.h]; });
+    const wasUnder = await under();
+    const before = await place();
+    await page.mouse.move(from.x, from.y, { steps: 6 });
+    await page.mouse.down();
+    await page.mouse.move(from.x + dx, from.y + 40, { steps: 8 });
+    await expect(page.locator(POPUP)).toHaveCount(0);
+    await page.mouse.up();
+    const after = await place();
+    expect(after.x - before.x).toBeCloseTo(dx / before.zoom, 0);
+    expect(after.y - before.y).toBeCloseTo(40 / before.zoom, 0);
+    await page.waitForTimeout(500);
+    expect(context.pages().length).toBe(pages);
+    expect(await under()).toEqual(wasUnder);
+    // let go: it stays there when the pointer moves on
+    await page.mouse.move(from.x + 200, from.y + 200, { steps: 4 });
+    expect(await place()).toEqual(after);
+    await page.evaluate(() => void (window as any).editor.undo());
+    expect(await place()).toEqual(before);
+    await page.evaluate(() => void (window as any).editor.deleteShape("shape:under").selectNone());
+  }
 });
 
 test("GT-78: a rollover in \"Your bets\" has its tag and a tint and starts with the piece on this game; a banked win says so; nothing is cut", async ({ page }, info) => {

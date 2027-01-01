@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type SyntheticEvent } from "react";
-import { react, type Editor } from "tldraw";
+import { react, type Editor, type TLShapeId } from "tldraw";
 
 import type { CalendarData, NightCold, TeamLinks } from "./calendarkit";
 import { GameBetLines, useGameBets } from "./CardBets";
@@ -61,6 +61,21 @@ export const OWN_NOTE = '[data-testid="note-text"][contenteditable="true"], text
 /** GT-63 (calendarkit CK-88): what a click pins the popup of: the record and fatigue tips, a streak, a season series, the game's "⋯". */
 export const PINS = "[data-tip], [data-streak], [data-series-game], [data-game-links]";
 
+/** GT-164: a link in a pop-up that a drag carries the widget by (a square of a player's last five). */
+const CARRY = "[data-gs-carry]";
+type Carry = { shape: HTMLElement; pointerId: number };
+
+/** Hands a press on a pop-up, now a drag, to the whiteboard as a press on the widget: it moves from here as by its cards. */
+function carryWidget(editor: Editor, { shape: el, pointerId }: Carry, from: { x: number; y: number }, e: PointerEvent) {
+  const shape = editor.getShape(el.dataset.shapeId as TLShapeId);
+  const canvas = el.closest(".tl-canvas");
+  if (!shape || !canvas || !editor.isIn("select.idle")) return;
+  canvas.setPointerCapture(pointerId); // as tldraw does on a press: the release comes to it wherever it is
+  // `carried`: no edge of an item under the pop-up is resized (whiteboard/hoverResize.ts)
+  const press = { carried: true, type: "pointer", target: "shape", shape, name: "pointer_down", point: { ...from, z: e.pressure }, pointerId, button: 0, isPen: e.pointerType === "pen", shiftKey: e.shiftKey, altKey: e.altKey, ctrlKey: e.ctrlKey || e.metaKey, metaKey: e.metaKey, accelKey: e.ctrlKey || e.metaKey } as const;
+  editor.dispatch(press);
+}
+
 /** GT-133: a team's name. calendarkit opens the team's seven games from its logo and its name; here only the logo does. */
 const onTeamName = (e: SyntheticEvent) => !!(e.target as Element).closest?.(".ck-slate-name");
 
@@ -111,7 +126,7 @@ export function useSlateHover(kit: Kit, editor: Editor, data: CalendarData | und
   // GT-24: the game button ("⋯", "❄" on a cold game) opens calendarkit's own little window of links, as on its Slate page
   // GT-71: with the owner's bets on that game above the links
   const bets = useGameBets(date, frozen);
-  const links = kit.useGameLinksPopup(data, { cold: kit.liveColdStore(), extra: ({ gameId }) => <GameBetLines bets={bets} data={data} gameId={gameId} date={date} /> });
+  const links = kit.useGameLinksPopup(data, { cold: kit.liveColdStore(), extra: ({ gameId }) => <GameBetLines bets={bets} data={data} gameId={gameId} date={date} link={kit.hoopsjunkieLink} /> });
   const all = [tooltip, streak, series, around, links];
   const allRef = useRef(all);
   allRef.current = all;
@@ -165,14 +180,18 @@ export function useSlateHover(kit: Kit, editor: Editor, data: CalendarData | und
   // new tab when clicked; a note (GT-4) opens for typing. The whiteboard
   // keeps the press (its click never reaches the card), so a drag that
   // starts on one still moves the widget.
-  const press = useRef<{ x: number; y: number; href?: string; note?: HTMLElement } & PinPress>(undefined);
+  const press = useRef<{ x: number; y: number; href?: string; note?: HTMLElement; carry?: Carry } & PinPress>(undefined);
   useEffect(() => {
     // GT-63: a press on a chip that moves is a drag: the Slate is picked (holdPick.ts) and moves, popups close
     const move = (e: PointerEvent) => {
       const p = press.current;
-      if (!p?.pin || Math.hypot(e.clientX - p.x, e.clientY - p.y) <= CLICK_SLOP) return;
+      if (!(p?.pin || p?.carry) || Math.hypot(e.clientX - p.x, e.clientY - p.y) <= CLICK_SLOP) return;
+      const carry = p.carry;
       p.pin = undefined;
       closePopupsNow(kit);
+      if (!carry) return;
+      press.current = undefined; // a drag for good: back where it began, it opens nothing
+      carryWidget(editor, carry, p, e);
     };
     const cancel = () => {
       press.current = undefined;
@@ -236,7 +255,9 @@ export function useSlateHover(kit: Kit, editor: Editor, data: CalendarData | und
       if (!a) return;
       const team = kit.teamLinkTarget(a);
       if (team) a.href = teamLinks.href(team.teamId);
-      press.current = { x: e.clientX, y: e.clientY, href: a.href };
+      // (React carries the pop-up's press here, so the widget is the one the pop-up is of; none in a game board's bar)
+      const shape = a.matches(CARRY) ? e.currentTarget.closest<HTMLElement>(".tl-shape") : null;
+      press.current = { x: e.clientX, y: e.clientY, href: a.href, carry: shape ? { shape, pointerId: e.pointerId } : undefined };
     },
     // The link was opened on the pointer's release (or the press was a drag)
     onClickCapture: (e: ReactMouseEvent) => {

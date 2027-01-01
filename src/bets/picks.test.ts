@@ -110,9 +110,13 @@ describe("squaresOf", () => {
   const of = (more: object) => squaresOf(games, { stats: ["ast"], side: "over", needed: 8, ...more });
   it("GT-160: oldest first, each with its number, green when it meets the line; a game after midnight is the night before's", () => {
     expect(of({})).toEqual([
-      { id: "a", got: 7, won: false, tip: "Sun 20 Dec vs Mavericks: 7. Not enough for this bet" },
-      { id: "b", got: 9, won: true, tip: "Sun 27 Dec @ Mavericks: 9. Enough for this bet" },
+      { id: "a", got: 7, won: false, day: "2026-12-20", opp: "DAL", home: true, tip: "Dec 20 · vs DAL" },
+      { id: "b", got: 9, won: true, day: "2026-12-27", opp: "DAL", home: false, tip: "Dec 27 · @ DAL" },
     ]);
+  });
+  it("GT-164: the other team by the NBA's short name, not ESPN's", () => {
+    const opp = (opp: string, oppName: string) => squaresOf([{ ...games[0]!, opp, oppName }], { stats: ["ast"], side: "over", needed: 8 })[0]!.opp;
+    expect([opp("NY", "New York Knicks"), opp("UTAH", "Utah Jazz"), opp("LAC", "LA Clippers"), opp("POR", "Portland Trail Blazers"), opp("PHI", "Philadelphia 76ers")]).toEqual(["NYK", "UTA", "LAC", "POR", "PHI"]);
   });
   it("GT-160: an under is the other way round; threes made; a sum; a part of the game has no colour", () => {
     const won = (more: object) => of(more).map((s) => [s.got, s.won]);

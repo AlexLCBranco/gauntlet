@@ -60,18 +60,6 @@ A batch from the owner (2026-12-29, Claude chat, 27 numbered notes with pictures
 
 A batch from the owner (2026-12-31, Claude chat, 24 numbered notes with pictures of his live apps; the gauntlet ones are below, each with its number in that list). His words are in quotes. Pictures are not in the repo: what they showed is written in each item. Choices he made in the chat are written as decided; what Claude chat chose alone is under "Chosen in Claude chat, not yet confirmed by the owner" in the item.
 
-### GT-164 — Slate card bets: the last-five squares open their games
-**In short:** Each number square under "Last 5" on a Slate card's bets opens that game on Hoops Junkie.
-**Batch:** R
-**Why (owner, 2026-12-31, note 12, "these number squares should be clickable and direct me to the respective game on hoops junkie"):** the picture showed a Slate card's "Your bets": "Brunson 8 ass / Hart 8 ass · 1.82", then "Last 5 assists (needs 8+)" with the squares 12, 4, 7, 5, 7 for Brunson and 8, 4, 9, 3, 6 for Hart, coloured hit or miss; the squares do nothing.
-**What:**
-1. Where: `src/slate/PickLinks.tsx`, the squares of the last five games.
-2. Each square is a link to that game's Hoops Junkie page, in a new tab, built the way the Slate's own "↗" builds it for a game. Hover: the date and the opponent ("Dec 27 · @ ATL").
-3. A game with no Hoops Junkie page (an older season) opens its NBA.com page, the Slate's rule.
-4. A drag that starts on a square still moves the widget.
-**Tests:** e2e: a click on a square opens the right address; a drag from it moves the widget and opens nothing.
-**Estimate:** build ~20 min · suite as the repo's full check
-
 ### GT-165 — Combined Slate: football is the small cards three across again, with bets, eyes and the note
 **In short:** In the NBA + Football Slate the football matches are FootyKit's small cards three across (not lines), each with your bets on it, the eyes and its note.
 **Batch:** S

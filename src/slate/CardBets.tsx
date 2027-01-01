@@ -3,8 +3,11 @@ import { TEAM_BY_ID } from "calendarkit/src/data/teams";
 
 import { askForSlate, useDay, watchBets } from "../bets/betsData";
 import { betsByGame, betsOn, betsOnMatch, betUrl, pairsAsOne, plannedOn, startWords, wordsOf, type DayGameBets, type GameBet, type PlannedPick } from "../bets/gameBets";
+import type { Square } from "../bets/lastFive";
 import { BETS_PLANNED_URL, PLANNED_TIP } from "../bets/urls";
+import { nbaDayUrl } from "../games/gameLinks";
 import type { CalendarData } from "./calendarkit";
+import type { Kit } from "./kit";
 import { PickLinks, type OnGame } from "./PickLinks";
 import "./gameBets.css";
 
@@ -85,12 +88,19 @@ export function CardBetCounts({ root, data, date, off }: { root: RefObject<HTMLE
   return null;
 }
 
+/** GT-164: a past game's page: the Slate's own "↗" for a game of this season's schedule (found by its day and the other
+    team, so also one he played for another team), else NBA.com's games of that day. */
+const pageOf = (data: CalendarData | undefined, link: Kit["hoopsjunkieLink"]) => (s: Square) => {
+  const g = data?.games.find((x) => x.dateEt === s.day && tricode(s.home ? x.awayTeam : x.homeTeam) === s.opp);
+  return (g && link?.(g)) || nbaDayUrl(s.day);
+};
+
 /** "Your bets" in a game's menu pop-up, the planned picks under them (GT-135); nothing for a game with neither. */
-export function GameBetLines({ bets, data, gameId, date }: { bets: DayOfBets; data: CalendarData | undefined; gameId: string; date: string }) {
+export function GameBetLines({ bets, data, gameId, date, link }: { bets: DayOfBets; data: CalendarData | undefined; gameId: string; date: string; /** the "↗" of a game */ link: Kit["hoopsjunkieLink"] }) {
   const game = data?.games.find((g) => g.gameId === gameId);
   const [away, home] = [tricode(game?.awayTeam), tricode(game?.homeTeam)];
   const starts = game?.startTimeUtc ?? undefined;
-  const on = useMemo((): OnGame | undefined => (away && home ? { teams: [away, home], start: starts } : undefined), [away, home, starts]);
+  const on = useMemo((): OnGame | undefined => (away && home ? { teams: [away, home], start: starts, page: pageOf(data, link) } : undefined), [away, home, starts, data, link]);
   return <BetLines bets={betsOfGame(bets, game)} planned={plannedOfGame(bets, game)} start={startIn(data, date)} date={date} game={on} />;
 }
 

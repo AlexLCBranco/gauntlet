@@ -162,6 +162,12 @@
   font-weight: 600;
   line-height: 18px;
   text-align: center;
+  text-decoration: none;
+  user-select: none; /* GT-164: a drag from one moves the widget */
+}
+.gs-five-square:hover,
+.gs-five-square:focus-visible {
+  outline: 1px solid var(--ck-accent);
 }
 .gs-five-square[data-won="true"] {
   background: #166534;

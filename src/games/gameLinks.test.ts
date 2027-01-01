@@ -1,12 +1,13 @@
 import { expect, it } from "vitest";
 
-import { boxScoreUrl, nbaGameUrl, selfChatUrl } from "./gameLinks";
+import { boxScoreUrl, nbaDayUrl, nbaGameUrl, selfChatUrl } from "./gameLinks";
 
 const G = { id: "0022600411", day: "2026-12-21", away: "NYK", home: "CLE" };
 
 it("GT-91: the box score on Hoops Junkie and the game on NBA.com, as rotationkit and bettracker write them", () => {
   expect(boxScoreUrl(G)).toBe("https://hoopsjunkie.io/games/2026-12-21/nyk-vs-cle");
   expect(nbaGameUrl(G)).toBe("https://www.nba.com/game/nyk-vs-cle-0022600411/box-score");
+  expect(nbaDayUrl("2026-04-03"), "GT-164: an older season's game").toBe("https://www.nba.com/games?date=2026-04-03");
 });
 
 it("GT-93: the SelfChat address equals what bettracker's own builder gave for the same games (rambleDay + rambleGameUrl, run 2026-12-22)", () => {
