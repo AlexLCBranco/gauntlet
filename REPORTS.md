@@ -3,6 +3,19 @@
 The report at the end of each batch of backlog work, newest first (CLAUDE.md, "Feature backlog, built list and
 ideas"), so the owner's Claude chat can read it without a paste.
 
+## 2027-01-01 — Batch S: GT-165
+
+- Built: GT-165. In the NBA + Football Slate (and NBA + My Slate) each football match is FootyKit's small card again, three across under the NBA cards, with the eyes and your note in one line. Slates already on a page change by themselves. FootyKit is pinned at v0.171.0.
+- Your bets are on the card: "Leeds G ×2 · won". A third bet is behind "+1" (point at it). While a score is hidden, the card does not say how the bet came out. Planned picks are not on the card.
+- "Show notes" opens the NBA note boxes only; the football cards stay small. To change a note, click its line. To write a first one, right-click the match: "Write a note" (new: the card has no place to start a note).
+- My choices: with one column of NBA cards the football cards stand under each other (three would be too small to read). "Board" is now in a football card's bottom right corner, also on the Football Slate, because it covered the eyes.
+- To confirm: the picture was read as "cards, not lines" in the chat; you never said yes to that reading.
+- Full check (46 min, no waiting): NOT passed, 14 of 868 failed; unit ✓. Seen in earlier reports (12): bets 40, edges 194, 211 and 229, ladderboard 150, savedboards 158, slate 254 and 999, slatehover 525, slatepin 64, slateseries 39, perf 429. Slatemarks 98 passes again.
+- The other 2: rightclick 157 did not know "Write a note"; test repaired, then 3 of 3. Perf 63 (zooming a big board: 117-133 ms, limit 108) fails 3 of 3, also on the code before this change; cause not looked for. The full check was not run again after this test-only repair.
+- Bracket 157 failed once while building, then passed in the full check and 3 of 3; cause not found.
+- Live ✓ (a Slate with 16 football cards added and deleted; 144 requests, more than usual).
+- Waiting: Q (GT-157, GT-158), T (GT-166). Ideas added: none. Nothing to test by hand.
+
 ## 2027-01-01 — Batch R: GT-164
 
 - Built: GT-164. In a game's menu on a Slate, under "Your bets", each number square of "Last 5" opens that game on Hoops Junkie in a new tab. Point at one: "Dec 27 · @ ATL". A game of an older season opens NBA.com's games of that day, as in the season-series window.
