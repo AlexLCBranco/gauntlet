@@ -24,3 +24,5 @@ team's name, the time, the score, the back-to-back mark. A widget on a board kee
 
 The styles: `src/games/narrowBar.css` (the bars; their height is `--gs-bar-h`), `src/pages/dayLine.css` and `DayLineBar.tsx`,
 `src/pages/pages.css`, `src/library/page/library.css`.
+
+Each page at 1280 x 890: `docs/narrow-1280.jpg` (made-up boards).
