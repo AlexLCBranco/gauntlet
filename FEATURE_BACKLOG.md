@@ -60,6 +60,96 @@ A batch from the owner (2026-12-29, Claude chat, 27 numbered notes with pictures
 
 A batch from the owner (2026-12-31, Claude chat, 24 numbered notes with pictures of his live apps; the gauntlet ones are below, each with its number in that list). His words are in quotes. Pictures are not in the repo: what they showed is written in each item. Choices he made in the chat are written as decided; what Claude chat chose alone is under "Chosen in Claude chat, not yet confirmed by the owner" in the item.
 
+A batch from the owner (2027-01-01, Claude chat, 22 numbered notes with pictures of his live apps; the gauntlet ones are below, each with its number in that list). His words are in quotes. Pictures are not in the repo: what they showed is written in each item. Choices he made in the chat are written as decided; what Claude chat chose alone is under "Chosen in Claude chat, not yet confirmed by the owner" in the item.
+
+### GT-167 — A page shrinks to fit a smaller window
+**In short:** On a window smaller than the page, the whole page is drawn smaller so all of it shows, with one button to go back to full size.
+**Batch:** R
+**Why (owner, 2027-01-01, note 13, "gauntlet has to work better on my smaller monitor man figure it out its cutting half the fucking screen that cant be the case"; shown the choices he said "yeah 1 i gotta see the full slate man"):** two pictures, the same page on both monitors: on the big one the Slate's three columns, nine games; on the small one (1280 x 1024) the first two columns at 100% and the third off the right edge. GT-166 (built) fitted the tools and bars; it left his rule of 2026-10-19 in place, that a smaller window keeps the zoom and shows part of the page. This item replaces that rule.
+**What:**
+1. Where: the whiteboard and every board that is a page (game boards, ladder boards, sport boards, Extras), and a saved board in the Library.
+2. When the window is narrower or shorter than the page, the camera zooms out until the whole page is in view (about 67% of a 1900-wide page at 1280). Nothing is resized or moved in the document: it is the view only, so the same page is unchanged on the big monitor.
+3. Widgets stay live at that zoom: hover, clicks, typing in a note.
+4. A button beside the zoom box: "Full size" / "Fit". Full size is 100% with dragging inside the page's edges, as before. The choice is remembered for each window size, not written into the page.
+5. Where the page is the window's size or smaller, nothing changes.
+**Tests:** e2e at 1280 x 890: a page made at 1900 x 870 shows its right-most widget whole; "Full size" gives 100%; the document's shapes have the same sizes before and after.
+**Estimate:** build ~60 min · suite ~15 min
+
+### GT-168 — The page bar in two groups
+**In short:** The bar under the page says where you are on the left and holds the day's other boards on the right, with the date written once.
+**Batch:** R
+**Why (owner, 2027-01-01, note 20, "this section needs some work lets talk about it"; shown a redraw he said "ok"):** the picture showed the bar: "Saved · Day: Thu 31 Dec 2026 · page 1 of 2 · ‹ 4 / 7 › · + Page for Thu 31 Dec · NBA · Extras". The date is written twice, two counters stand side by side with nothing to tell them apart, and "NBA" and "Extras" do not look like what they are, the day's other boards.
+**What:**
+1. Where: `src/pages/PageArrows.tsx`.
+2. Left group, after "Saved": "‹ Thu 31 Dec · page 1 of 2 ›", then "4 of 7 pages" in grey. A click on either still opens the page list.
+3. Right group, after a thin line: "This day:" then buttons with an outline, "NBA board" (one for each sport of the day, GT-162), "Standings" (today's "Extras") and "+ Page" (GT-117, without the date).
+4. On an Extras or sport board the right group is "Back to the day", as today.
+5. Hover texts stay. The narrow layouts of GT-166 still hold: check `e2e/narrow.e2e.ts` and `docs/NARROW.md`.
+**Chosen in Claude chat, not yet confirmed by the owner:** "Extras" is renamed "Standings". Claude chat told him it was the part it was least sure of; if he keeps other things on that page, keep "Extras".
+**Tests:** e2e: the bar holds the day's date once; the buttons open the same pages as before.
+**Estimate:** build ~40 min · suite ~15 min
+
+### GT-169 — "+ New day" makes the first page of a day
+**In short:** A new button makes the first page of a day that has no board yet, stamped with that day, so it can never be filed as page 2 of today.
+**Batch:** R
+**Why (owner, 2027-01-01, with note 20, "the adding page to the gauntlet is still confusing cause sometimes it adds a page 2 to a day when i wanna add the first paghe for a new day"; he said "ok to ur suggestions" to the three points below):** read on 2027-01-01 in `src/pages/pageDayLive.ts`: an empty page belongs to the day it was made on until a Slate or Bets widget gives it another, so a page made today for tomorrow is page 2 of today.
+**What:**
+1. "+ Page" (GT-168) adds one more page to the day of the page in view, as today.
+2. "+ New day", beside it: a small box with a date already picked, the first day after the newest day that has a board, and Create. The date can be changed first. The page gets that day by hand (`meta.day`), from the start.
+3. Picking a day that has a board already goes to that board and makes nothing.
+4. "›" on the last page no longer makes a page; neither does PageDown. It stops there, and its hover text says "Last page".
+**Tests:** e2e: "+ New day" on 31 Dec makes a page whose day is 1 Jan and is "page 1 of 1"; "›" on the last page leaves the page count as it was.
+**Estimate:** build ~45 min · suite ~15 min
+
+### GT-170 — Rosters: who is back, who is new on the list
+**In short:** A player's row in Rosters is tagged "back · missed 9" when he missed the last game and is no longer out, and "new" when he played last game and is now on the injury list.
+**Batch:** S
+**Why (owner, 2027-01-01, note 6, "i need a changes from last game section somewhere here cause its keegan murrays first game back and i would like to highlight situations like that"; of two drawn options he chose the tags on the rows: "b cause the new section will take too much space"):** the picture showed the Rosters widget, Nets and Kings, each a list of names with minutes, "Questionable" on Hunter and Murray, and Out at the bottom.
+**What:**
+1. Where: `src/rosters/` (`rosters.ts`, `RostersWidget.tsx`). The minutes already come from Hoop Rotations' team file, which knows who played in each game.
+2. "back" (green outline), after the name: he did not play in the team's last game and is not Out today, by ESPN's list or by the owner's mark. With "· missed n", the games in a row he missed, when that is 2 or more.
+3. "new" (red outline): he played in the team's last game and is Out, Doubtful or Questionable today.
+4. No new section and no extra row: the tags are on the player's own line. Where the line is too narrow, the tag is a coloured dot with the words in its hover text.
+5. A hidden player (GT-83) shows no tag. The owner's own marks count as the list does.
+6. If Hoop Rotations' file does not say who played the last game, say so in the report and build "new" and "back" from what it does say; do not guess.
+**Tests:** unit, from fixtures: a player out for 9 and off the list is "back · missed 9"; one who played and is now Questionable is "new"; one healthy in both is untagged.
+**Estimate:** build ~60 min · suite ~15 min
+
+### GT-171 — databallr links in Rosters and on a game's board
+**In short:** A player who is out gets links to databallr's "stat line shift" and "with or without" tools, and a game's bar gets one to its matchups.
+**Batch:** S
+**Why (owner, 2027-01-01, note 11, "incorporate databallr to everything thats relevant lets talk about it really cool website"; in the chat he said "im fine with ur suggestions": links first, its data later as an idea, I-25):** databallr (https://databallr.com, free) has tools the owner wants one click away. Read on 2027-01-01: its home page and llms.txt list only tool addresses (`/wowy`, `/StatLineShift`, `/last-games`, `/matchups`, `/dashboard`, `/live`), no address that opens a tool on one player, pair or game. So step 1 of this item is to find out, in a browser, whether a tool's address changes when a player (or pair, or game) is picked. Where it does, the link opens the tool already on him; where it does not, the link opens the tool and its hover text says "pick the player there". Never guess an address pattern.
+**What:**
+1. Rosters, a player who is Out or may not play: in his menu and beside "Stats without…", two links, "Stat line shift" (how his teammates' numbers move without him) and "WOWY".
+2. A game board's bar: "databallr", the Matchup Matrix for the two teams.
+3. Links only: no number of databallr's is drawn on the whiteboard (I-25).
+**Tests:** unit: the links of an out player and of a game.
+**Estimate:** build ~30 min · suite ~15 min
+
+### GT-172 — Popups open beside the widget, after a pause
+**In short:** A hover popup of a widget never covers the row under the mouse, opens only after the mouse rests, and only from the chip that owns it.
+**Batch:** S
+**Why (owner, 2027-01-01, note 17, "i like that the popup appears away from the slate so i can hover around stuff freely theres a lot of situations where the poop up covers everything and i get popups that im not interested in being on the way of stuff theres a lot of cases where this happens on a bunch of these websites"; he said "record" to the three rules below):** the picture showed bettracker's Games list with the series popup opening beside it.
+**What:**
+1. First read the hover popups of this repo's own widgets (Bets, Rosters, Injuries, Lines, ladders) and list, in the report, which already follow each rule. The Slate's popups are calendarkit's (CK-205) and footykit's (FK-165) and arrive with their packages.
+2. Place: beside the widget, in free space of the page, never over the row under the mouse or its neighbours.
+3. Pause: about 300 ms of rest on the chip. Crossing a widget opens nothing.
+4. Trigger: only the chip.
+5. Same numbers as bettracker BT-371.
+**Tests:** e2e: crossing a widget quickly opens no popup; resting on a chip opens one clear of the hovered row.
+**Estimate:** build ~45 min · suite ~15 min
+
+### GT-173 — The Slate widget shows bettracker's watched games
+**In short:** The eyes of a Slate on the whiteboard follow the games marked watched in bettracker, and marking one here reaches bettracker.
+**Batch:** T
+Blocked: waits for calendarkit CK-206
+**Why (owner, 2027-01-01, note 22, "if i click the watch button here is that information getting displayed on the slate on the gauntlet and vice versa"):** read on 2027-01-01: not today. The work is bettracker BT-372 and calendarkit CK-206; this item brings it to the whiteboard.
+**What:**
+1. Take the calendarkit package that has CK-206.
+2. Check on the whiteboard that the eyes follow bettracker's answer and that a mark made here is sent. If the package needs the address of bettracker's door, give it the one the Bets widget uses.
+**Tests:** e2e with a made-up answer: the Slate widget's eyes show watched.
+**Estimate:** build ~20 min · suite ~15 min
+
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 ### GT-18 — Arrows attach to one card
