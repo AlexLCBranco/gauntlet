@@ -232,6 +232,20 @@ From Claude chat, 2027-01-02 (a deep dive on PBP Stats, pbpstats.com, read in a 
 **Tests:** unit: the link of a game with an NBA id and of one without.
 **Estimate:** build ~15 min · suite ~10 min
 
+### GT-180 — Game board: after the game, a link to how it went on Inpredictable
+**In short:** Once a game is over, its board's bar gets a "Win probability" link that opens that very game on Inpredictable: a line showing who was winning at every moment, and which players changed it most.
+**Batch:** V
+**Why (owner, 2027-01-02, Claude chat, the deep dive on Inpredictable; to the three links Claude chat said it would build: "whatever u suggest"):** Inpredictable (https://www.inpredictable.com, its tools at https://stats.inpredictable.com; one person's hobby site, free, no account) draws the win probability of every NBA game since 1996-97, moment by moment, and says which player moved it most. GT-179's link is for before the game; this one is for after it, and is the only page read in this series that shows how a finished game went.
+**Read in a browser (2027-01-02, Claude chat, the owner's Chrome, logged out; pages were loaded and read as text, not looked at):** `https://stats.inpredictable.com/nba/wpBox.php?gid=0022600489` opened "Philadelphia 76ers 113, Milwaukee Bucks 101" (played 2027-01-01, read about three hours after it ended): the win-probability line of the whole game, "Excitement 1.9", "Comeback 1.4", "MVP Tyrese Maxey (PHI): +38.9%", a table per team of each player's win probability added, points and pace by quarter, each team's on/off and the games most like it. The id in the address is the NBA's own game id. A game still to be played answered HTTP 500 with no page at all (`?gid=0022600492`, CHA v CLE, and `?gid=0022600495`, NOP v MIA, both of 2027-01-02; ids from rotationkit's schedule), so the link is for finished games only. No login, lock or price on any page opened. Not read: how soon after the end the page is there, a game during play (the site's live page answered HTTP 500 at that hour), and what each column's short name means.
+**What:**
+1. A game board's bar, after GT-179's "BBall Index ↗" when that one is there: "Win probability ↗" to `https://stats.inpredictable.com/nba/wpBox.php?gid=<NBA game id>`. Hover: "Inpredictable: who was winning at every moment of this game, and which player changed it most."
+2. Only on a game that is over (`status === "final"`, the rule `rotationsGame` in `src/games/series.ts` has for its own link). Before that there is no link: the page of a game not played is an error.
+3. The id is the NBA's ten-digit game id the board already has, never a number made up. A board with no such id gets no link.
+4. NBA game boards only.
+5. A link only: nothing of the site is drawn or read by the app (I-35).
+**Tests:** unit: the link of a finished game with an NBA id; none for a game still to play, and none without an id.
+**Estimate:** build ~15 min · suite ~10 min
+
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 ### GT-18 — Arrows attach to one card
