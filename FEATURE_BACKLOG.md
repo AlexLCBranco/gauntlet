@@ -194,6 +194,31 @@ From Claude chat, 2027-01-02 (a deep dive on PBP Stats, pbpstats.com, read in a 
 **Tests:** unit: the link of a team in the list, and of one not in it.
 **Estimate:** build ~15 min · suite ~10 min
 
+### GT-177 — Cleaning the Glass: each team's lineups in Rosters, and the night's games on a game board
+**In short:** Beside each team's name in Rosters, a "CTG lineups" link opens every lineup that team has played with how it did, and a game board's bar gets a link to that night's games on Cleaning the Glass.
+**Batch:** U
+**Why (owner, 2027-01-02, Claude chat, the deep dive on Cleaning the Glass; to the five free links proposed: "add all these in"):** Cleaning the Glass (https://cleaningtheglass.com, by Ben Falk, who worked for the Sixers and the Blazers) takes garbage time and end-of-quarter heaves out of every number and puts a percentile beside each. It costs $5 a month or $50 a year, but every page shows its first table free and locks the rest. A team's Lineups page gives, free, every five it has played, by position, with its possessions, point differential and four factors on offense and defense. The Games page of a day gives every game's points per possession and four factors with percentiles, free and whole.
+**Read in a browser (2027-01-02, Claude chat, the owner's Chrome, logged out; pages were loaded and read as text, not looked at):** `https://cleaningtheglass.com/stats/team/27/lineups` answered San Antonio's lineups (a table of 279 rows, no lock on it; the shooting and play-context versions are for subscribers). `https://cleaningtheglass.com/stats/games?date=2026-12-31` answered that day's nine games. A game's own page is `https://cleaningtheglass.com/stats/game_detail?game=276524846` (Spurs at Wizards, 2027-01-01), but that number is the site's own and no list of them was found except the day's page, so the link opens on the day. The site's own team numbers, read off `https://cleaningtheglass.com/stats/teams` (its 30 links, by team name; the pairing with the three-letter codes is Claude chat's): ATL 1, BOS 2, BKN 3, CHA 4, CHI 5, CLE 6, DAL 7, DEN 8, DET 9, GSW 10, HOU 11, IND 12, LAC 13, LAL 14, MEM 15, MIA 16, MIL 17, MIN 18, NOP 19, NYK 20, OKC 21, ORL 22, PHI 23, PHX 24, POR 25, SAC 26, SAS 27, TOR 28, UTA 29, WAS 30. `/stats/team/27` answered "San Antonio" and `/stats/team/8/lineups` answered "Denver"; the other 28 were not opened.
+**What:**
+1. Rosters widget, beside each team's name, after GT-176's "Crafted depth" link when that one is there: "CTG lineups ↗" to `https://cleaningtheglass.com/stats/team/<number>/lineups`, from the list above. Hover: "Cleaning the Glass: every five <team> has played and how it did, garbage time left out."
+2. A team with no number in the list gets `https://cleaningtheglass.com/stats/teams` and the hover says "pick the team there".
+3. A game board's bar, after GT-171's "databallr" when that one is there: "CTG ↗" to `https://cleaningtheglass.com/stats/games?date=<the game's date in the US, YYYY-MM-DD>`. Hover: "Cleaning the Glass, this night's games: points per possession and the four factors. Pick the game there once it is played."
+4. Links only: nothing of the site is drawn or read by the app (I-29).
+**Tests:** unit: the link of a team in the list and of one not in it; the day link of a game.
+**Estimate:** build ~20 min · suite ~10 min
+
+### GT-178 — A team on a back-to-back: how every team does with no day of rest
+**In short:** On a game board, a team playing the second night of a back-to-back gets a link to Cleaning the Glass's table of how every team has done this season with no day of rest.
+**Batch:** U
+**Why (owner, 2027-01-02, Claude chat, the deep dive on Cleaning the Glass: "add all these in"; Claude chat called this one niche):** the site's league tables can be narrowed to a situation (days of rest, home or away, win or loss, how good the opponent is) and stay free and whole for all 30 teams, with the choice kept in the address.
+**Read in a browser (2027-01-02, Claude chat, the owner's Chrome, logged out; pages were loaded and read as text, not looked at):** `https://cleaningtheglass.com/stats/league/fourfactors?days_rest=0` answered a table of 30 teams whose records were those games only (Phoenix 6-0, San Antonio 6-1), with no lock. The filter's own values, read off the page: `days_rest` -1 (any) and 0 to 10; `venue` home or away; `result` win or loss; `opp_pt_diff_rank`, `opp_off_rank` and `opp_def_rank` top, middle or bottom; `season` by its first year (2026 is 2026-27); `seasontype` regseason, playoffs or preseason. `?venue=home` on `/stats/league/summary` also answered a different whole table. The table is of all teams: no address was read that opens it on one team.
+**What:**
+1. A game board, for a team whose bar shows the B2B mark on its second night (the mark GT-96 goes by): a link "No rest ↗" to `https://cleaningtheglass.com/stats/league/fourfactors?days_rest=0`. Hover: "Cleaning the Glass: how every team has done this season with no day of rest. Find <team> in the table."
+2. No mark, no link. Only the regular season (the address has no season in it, so it opens on the season being played).
+3. A link only (I-29).
+**Tests:** unit: a team on its second night gets the link, another team does not. e2e: the link is on a board with a B2B team and on no other.
+**Estimate:** build ~20 min · suite ~10 min
+
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 ### GT-18 — Arrows attach to one card
