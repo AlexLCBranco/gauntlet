@@ -129,12 +129,13 @@ So the game bar's link of step 2 cannot open on the two teams: by the rule above
 **Estimate:** build ~30 min · suite ~15 min
 
 ### GT-174 — Game board: links to Hoops Nightly and to Rotowire's depth charts
-**In short:** A game board's bar gains a link to the game on Hoops Nightly, and each team in Rosters gains a link to its depth chart on Rotowire.
+**In short:** A game board's bar gains links to the game on Hoops Nightly and to its day on databallr, and each team in Rosters gains a link to its depth chart on Rotowire.
 **Batch:** S
 Blocked: waits for calendarkit CK-209
 **Why (owner, 2027-01-02, Claude chat, after a night of reading databallr and other sites in a browser: "yeah we gotta incorporate this fucking thing as much as possible", then of the list of links: "im cool with the list u made write it up"):** Hoops Nightly's game page has expected starters, who is out with return dates, the season series and rest and travel for both teams. Rotowire's depth chart has a team's starters, bench order and injuries on one page.
 **What:**
 1. A game board's bar, after GT-171's link: "Hoops Nightly", the game's page, by calendarkit CK-209's address and its codes (through the package; never a second list of codes here).
+1b. The same bar: "databallr day", `https://databallr.com/live/<YYYY-MM-DD>` (calendarkit CK-209's "DB" link, through the package). Hover: "databallr, this day: injuries and lines before the game, lineups and potential assists after. Pick the game there."
 2. Rosters widget, beside each team's name: "Depth chart ↗" to `https://www.rotowire.com/basketball/nba-depth-charts/<nickname>-depth-chart-<code>`. Read in a browser: `spurs-depth-chart-sas`. The other 29 were not read: step 1 reads them off `https://www.rotowire.com/basketball/nba-lineups.php`, where each team links to its own. A team not sure gets that lineups page and the hover says "pick the team there".
 3. Links only: nothing of either site is drawn on the whiteboard.
 **Tests:** unit: the links of a game and of a team.
