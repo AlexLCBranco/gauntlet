@@ -254,13 +254,13 @@ A batch from the owner (2027-01-02, Claude chat, 31 numbered notes with pictures
 **Why (owner, 2027-01-02, note 1, "pa counter tool for the gauntlet or somewhere where i manually click stuff as im watching lets plan this out with 1s and 0,5 if its a fouled attempt miss and something if its a clearly botched pa situation where the guy didnt shoot"):** he counts potential assists in his head during games; the sites give the number only after the game.
 **What:**
 1. A widget "Count", on any page and on a game board. On a game board it offers the two teams' players (the Rosters' names); anywhere a name can be typed.
-2. Four big buttons: "Assist" (+1), "Missed shot" (+1), "Fouled, missed" (+0,5), "Botched (no shot)".
-3. Its total line: "9,5 potential assists · 6 assists · 2 missed · 1 fouled" and, apart, "+ 2 botched". Botched passes are counted but are not in the total.
+2. Four big buttons: "Assist" (+1), "Missed shot" (+1), "Fouled, missed" (+0,5), "Botched (no shot)" (+0,5).
+3. Its total line: "9,5 potential assists · 6 assists · 2 missed · 1 fouled · 2 botched". A botched pass is worth 0,5 and is in the total (owner, 2027-01-02, asked apart, 0,5 or 1: "lets go 0,5").
 4. A quarter switch (Q1, Q2, Q3, Q4, OT), set by hand: each click goes to the quarter shown, and the widget shows the total of each quarter and of the game.
 5. "Undo" takes back the last click, again and again. Every click keeps its time.
 6. Saved with the page like any widget. Several can stand on one board, one per player.
 7. Once the game is over, a "databallr ↗" link to that day (`https://databallr.com/live/<YYYY-MM-DD>`, GT-174's address) to compare with its number.
-**Chosen in Claude chat, not yet confirmed by the owner:** a botched pass is counted apart and adds nothing to the total (he asked for "something"; offered 0,5 or apart, he did not answer); the quarter is picked by hand; the widget's name.
+**Chosen in Claude chat, not yet confirmed by the owner:** the quarter is picked by hand; the widget's name.
 **Tests:** unit: the totals from a list of clicks, per quarter, with undo. e2e: add it on a game board, click each button, the line's words; undo; reload keeps it.
 **Estimate:** build ~75 min · suite ~15 min
 
@@ -274,7 +274,7 @@ A batch from the owner (2027-01-02, Claude chat, 31 numbered notes with pictures
 3. Two looks, a switch on the widget: "Row", the squares as in the pop-up, alive (a played game turns green or red, tonight's has its outline); "List", one line per day with the date, the opponent with "vs" or "@", the score once played, its marks, and a line to write on at the right.
 4. What is written belongs to the widget and is saved with the page.
 5. On a game board, "Stretch" opens already on that game's two teams' stretch of tonight, if they are in one.
-**Chosen in Claude chat, not yet confirmed by the owner:** all of it: he asked to talk it through and did not answer the proposal (two looks; notes that are the widget's own, not the Slate's game notes; 14 days at most).
+**Chosen in Claude chat, not yet confirmed by the owner:** nothing: read the proposal back to him on 2027-01-02 (two looks; notes that are the widget's own, not the Slate's game notes; 14 days at most; opens on the game's teams on a game board), he said "thats it i guess".
 **Tests:** unit: the days of a picked run. e2e: add it for a team, switch Row and List, write on a line, reload keeps it.
 **Estimate:** build ~2 h · suite ~15 min
 
