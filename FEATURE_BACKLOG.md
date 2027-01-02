@@ -119,11 +119,25 @@ A batch from the owner (2027-01-01, Claude chat, 22 numbered notes with pictures
 **In short:** A player who is out gets links to databallr's "stat line shift" and "with or without" tools, and a game's bar gets one to its matchups.
 **Batch:** S
 **Why (owner, 2027-01-01, note 11, "incorporate databallr to everything thats relevant lets talk about it really cool website"; in the chat he said "im fine with ur suggestions": links first, its data later as an idea, I-25):** databallr (https://databallr.com, free) has tools the owner wants one click away. Read on 2027-01-01: its home page and llms.txt list only tool addresses (`/wowy`, `/StatLineShift`, `/last-games`, `/matchups`, `/dashboard`, `/live`), no address that opens a tool on one player, pair or game. So step 1 of this item is to find out, in a browser, whether a tool's address changes when a player (or pair, or game) is picked. Where it does, the link opens the tool already on him; where it does not, the link opens the tool and its hover text says "pick the player there". Never guess an address pattern.
+**Addresses read in a browser (2027-01-02, Claude chat), so "step 1" is done for these:** player ids are the NBA's; a name is lower case with dashes and no apostrophe (`deaaron-fox`). Stat Line Shift: `https://databallr.com/StatLineShift/<TEAM>/<year>/<year>/<player id>,<teammate id>/regular` (NBA code in capitals, a season by its end year: `NYK/2027/2027/1626157,1628973/regular` is Towns with and without Brunson; the first id is the player whose line is shown; one id alone opens on him, `-` opens on the team). WOWY: `https://databallr.com/wowy?team=NYK&from=2027&to=2027` (on the team; an address with players picked was not read). Last X Games: `https://databallr.com/last-games/<player id>/<first-last>` (always opens on his last 5; `?games=10` was ignored). A player's table: `https://databallr.com/stats/player/<first-last>/<player id>`. Dashboard: no address on one player was read. Matchup Matrix is one player against another, not two teams: `https://databallr.com/matchups/<id>/<first-last>/<id>/<first-last>/<from year>/<to year>`; no address for two teams was found. A day: `https://databallr.com/live/<YYYY-MM-DD>`. A game: `/live/<date>/game/<its own game id>` with `?tab=lineups`, `pre-game`, `play-by-play`, `shots`, `flow`, `team`, and `?beyond=1` for the box score with potential assists: its game ids are not the NBA's (21718407 for SAS at WAS, 2027-01-01), so only the day can be linked.
+So the game bar's link of step 2 cannot open on the two teams: by the rule above it opens the tool and its hover says "pick the players there".
 **What:**
 1. Rosters, a player who is Out or may not play: in his menu and beside "Stats without…", two links, "Stat line shift" (how his teammates' numbers move without him) and "WOWY".
 2. A game board's bar: "databallr", the Matchup Matrix for the two teams.
 3. Links only: no number of databallr's is drawn on the whiteboard (I-25).
 **Tests:** unit: the links of an out player and of a game.
+**Estimate:** build ~30 min · suite ~15 min
+
+### GT-174 — Game board: links to Hoops Nightly and to Rotowire's depth charts
+**In short:** A game board's bar gains a link to the game on Hoops Nightly, and each team in Rosters gains a link to its depth chart on Rotowire.
+**Batch:** S
+Blocked: waits for calendarkit CK-209
+**Why (owner, 2027-01-02, Claude chat, after a night of reading databallr and other sites in a browser: "yeah we gotta incorporate this fucking thing as much as possible", then of the list of links: "im cool with the list u made write it up"):** Hoops Nightly's game page has expected starters, who is out with return dates, the season series and rest and travel for both teams. Rotowire's depth chart has a team's starters, bench order and injuries on one page.
+**What:**
+1. A game board's bar, after GT-171's link: "Hoops Nightly", the game's page, by calendarkit CK-209's address and its codes (through the package; never a second list of codes here).
+2. Rosters widget, beside each team's name: "Depth chart ↗" to `https://www.rotowire.com/basketball/nba-depth-charts/<nickname>-depth-chart-<code>`. Read in a browser: `spurs-depth-chart-sas`. The other 29 were not read: step 1 reads them off `https://www.rotowire.com/basketball/nba-lineups.php`, where each team links to its own. A team not sure gets that lineups page and the hover says "pick the team there".
+3. Links only: nothing of either site is drawn on the whiteboard.
+**Tests:** unit: the links of a game and of a team.
 **Estimate:** build ~30 min · suite ~15 min
 
 ### GT-172 — Popups open beside the widget, after a pause
