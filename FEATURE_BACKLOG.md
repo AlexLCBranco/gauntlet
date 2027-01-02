@@ -181,6 +181,19 @@ From Claude chat, 2027-01-02 (a deep dive on PBP Stats, pbpstats.com, read in a 
 **Tests:** unit: the address for one out player, for three, and with an unknown id.
 **Estimate:** build ~25 min · suite ~10 min
 
+### GT-176 — Rosters: a link to the team's depth chart on CraftedNBA
+**In short:** Beside each team's name in Rosters, a "Crafted depth" link opens that team's depth chart on CraftedNBA, with the minutes it expects each player to play tonight.
+**Batch:** U
+**Why (owner, 2027-01-02, Claude chat, the deep dive on Crafted NBA; to the link proposed: "sure"):** CraftedNBA's depth chart (https://craftednba.com, free, no login) has, per position, the starter down to the last man, an injury tag on who is out, each player's projected minutes for tonight and a 10-man projected rotation. The projected minutes are the part GT-174's Rotowire link was not read for.
+**Read in a browser (2027-01-02, Claude chat, the owner's Chrome, logged out):** `https://craftednba.com/depth-charts/denver-nuggets` answered with the whole chart and no lock. The 30 addresses, read off `https://craftednba.com/depth-charts`: ATL atlanta-hawks, BOS boston-celtics, BKN brooklyn-nets, CHA charlotte-hornets, CHI chicago-bulls, CLE cleveland-cavaliers, DAL dallas-mavericks, DEN denver-nuggets, DET detroit-pistons, GSW golden-state-warriors, HOU houston-rockets, IND indiana-pacers, LAC los-angeles-clippers, LAL los-angeles-lakers, MEM memphis-grizzlies, MIA miami-heat, MIL milwaukee-bucks, MIN minnesota-timberwolves, NOP new-orleans-pelicans, NYK new-york-knicks, OKC oklahoma-city-thunder, ORL orlando-magic, PHI philadelphia-76ers, PHX phoenix-suns, POR portland-trail-blazers, SAC sacramento-kings, SAS san-antonio-spurs, TOR toronto-raptors, UTA utah-jazz, WAS washington-wizards. Only Denver's was opened; the other 29 are the site's own links (the pairing with the three-letter codes is Claude chat's).
+**What:**
+1. Rosters widget, beside each team's name, after GT-174's "Depth chart" link when that one is there: "Crafted depth ↗" to `https://craftednba.com/depth-charts/<address>`, from the list above.
+2. Hover: "CraftedNBA: who starts, who is out, and the minutes it expects each <team> player to play tonight."
+3. A team with no address in the list gets `https://craftednba.com/depth-charts` and the hover says "pick the team there".
+4. A link only: nothing of CraftedNBA is drawn or read by the app. Its terms allow personal use and forbid reading it by program, and its robots.txt closes its data addresses (`/api/`).
+**Tests:** unit: the link of a team in the list, and of one not in it.
+**Estimate:** build ~15 min · suite ~10 min
+
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 ### GT-18 — Arrows attach to one card
