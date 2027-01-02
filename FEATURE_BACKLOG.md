@@ -219,6 +219,19 @@ From Claude chat, 2027-01-02 (a deep dive on PBP Stats, pbpstats.com, read in a 
 **Tests:** unit: a team on its second night gets the link, another team does not. e2e: the link is on a board with a B2B team and on no other.
 **Estimate:** build ~20 min · suite ~10 min
 
+### GT-179 — Game board: a link to BBall Index's projection of that game
+**In short:** A game board's bar gets a "BBall Index" link that opens that very game on BBall Index: the score and win chance it expects, who is out, and the minutes and points it expects from every player.
+**Batch:** V
+**Why (owner, 2027-01-02, Claude chat, the deep dive on BBall Index; to the two links Claude chat said it would build: "yeah whatever u suggest man"):** BBall Index (https://www.bball-index.com, BBall Index LLC, home of the LEBRON impact rating) projects every game, free and with no account: spread, total, pace, each team's points and win chance, the players listed as out, and a box score of what it expects from every player (chance he plays, minutes, points, rebounds, assists). It is the one projection page read in this series that opens straight on the game by the NBA's own game id: DARKO's table cannot carry a game (idea I-31), Dunks & Threes locks it (I-26), CraftedNBA locks it (I-27).
+**Read in a browser (2027-01-02, Claude chat, the owner's Chrome, logged out):** `https://www.bball-index.com/nba/games/0022600486` opened "SAS @ WAS, Friday, January 1" and the address became the site's own (`/nba/games/2627-YWF3`): the NBA's game id works, so no table of the site's ids is needed. The game of that night still to be played, NYK @ DEN, answered whole with no lock: "SPREAD DEN -4.5 TOTAL 227.5 PACE 96.8", NYK 111.5 points and 37.1%, DEN 116.0 and 62.9%, the players out for both teams, and a line per player (Jalen Brunson: plays 100%, 39.5 minutes, 29.9 points). The Spurs game, a few hours after it ended, still showed what was expected and not the real box score. `https://www.bball-index.com/nba/games` is the list of the day's games. Not read: a game older than one day.
+**What:**
+1. A game board's bar, after GT-177's "CTG ↗" when that one is there: "BBall Index ↗" to `https://www.bball-index.com/nba/games/<NBA game id>`. Hover: "BBall Index: what it expects from this game. Score, win chance, who is out, and every player's minutes and points."
+2. The id is the NBA's ten-digit game id the board already has (the one `seasonOf` in `src/rosters/rosters.ts` reads, like "0022600411"), never a number made up. A board with no such id gets `https://www.bball-index.com/nba/games` and the hover says "pick the game there".
+3. NBA game boards only.
+4. A link only: nothing of the site is drawn or read by the app (I-33).
+**Tests:** unit: the link of a game with an NBA id and of one without.
+**Estimate:** build ~15 min · suite ~10 min
+
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 ### GT-18 — Arrows attach to one card
