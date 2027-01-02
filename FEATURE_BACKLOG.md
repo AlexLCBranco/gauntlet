@@ -246,6 +246,67 @@ From Claude chat, 2027-01-02 (a deep dive on PBP Stats, pbpstats.com, read in a 
 **Tests:** unit: the link of a finished game with an NBA id; none for a game still to play, and none without an id.
 **Estimate:** build ~15 min · suite ~10 min
 
+A batch from the owner (2027-01-02, Claude chat, 31 numbered notes with pictures of his live apps; the gauntlet ones are below, each with its number in that list). His words are in quotes. Pictures are not in the repo: what they showed is written in each item. Choices he made in the chat are written as decided; what Claude chat chose alone is under "Chosen in Claude chat, not yet confirmed by the owner" in the item.
+
+### GT-181 — A counter for potential assists, clicked while watching
+**In short:** A new widget: pick a player and click "Assist", "Missed shot", "Fouled, missed" or "Botched" as you watch; it keeps his potential assists for you.
+**Batch:** W
+**Why (owner, 2027-01-02, note 1, "pa counter tool for the gauntlet or somewhere where i manually click stuff as im watching lets plan this out with 1s and 0,5 if its a fouled attempt miss and something if its a clearly botched pa situation where the guy didnt shoot"):** he counts potential assists in his head during games; the sites give the number only after the game.
+**What:**
+1. A widget "Count", on any page and on a game board. On a game board it offers the two teams' players (the Rosters' names); anywhere a name can be typed.
+2. Four big buttons: "Assist" (+1), "Missed shot" (+1), "Fouled, missed" (+0,5), "Botched (no shot)".
+3. Its total line: "9,5 potential assists · 6 assists · 2 missed · 1 fouled" and, apart, "+ 2 botched". Botched passes are counted but are not in the total.
+4. A quarter switch (Q1, Q2, Q3, Q4, OT), set by hand: each click goes to the quarter shown, and the widget shows the total of each quarter and of the game.
+5. "Undo" takes back the last click, again and again. Every click keeps its time.
+6. Saved with the page like any widget. Several can stand on one board, one per player.
+7. Once the game is over, a "databallr ↗" link to that day (`https://databallr.com/live/<YYYY-MM-DD>`, GT-174's address) to compare with its number.
+**Chosen in Claude chat, not yet confirmed by the owner:** a botched pass is counted apart and adds nothing to the total (he asked for "something"; offered 0,5 or apart, he did not answer); the quarter is picked by hand; the widget's name.
+**Tests:** unit: the totals from a list of clicks, per quarter, with undo. e2e: add it on a game board, click each button, the line's words; undo; reload keeps it.
+**Estimate:** build ~75 min · suite ~15 min
+
+### GT-182 — A "Stretch" widget: a run of a team's games, as a row or as a list to write beside
+**In short:** A new widget shows a team's run of games (a busy stretch, a road trip or any dates), as the row of squares of the pop-up or as a list with a line to write next to each game.
+**Batch:** W
+**Why (owner, 2027-01-02, note 4, "this image on the right here should be a puttable widget and theres something there like pulling a certain stretch of games like that or vertically in a way where i could write by the side of each game lets talk through it"):** the picture showed the Mavericks @ Rockets board with the Rosters widget and, beside it, a pasted picture of Houston's busy-stretch pop-up: "HOU — 4in6 · 4th", "4 games in 6 days (Dec 27 – Jan 1), tonight the 4th", "Record going in: 22-11", and eight day squares from Dec 27 to Jan 3 with the scores.
+**What:**
+1. First read whether calendarkit's package gives the gauntlet the pop-up's row of day squares. If it does not, write here `Blocked: waits for calendarkit <a new item>` saying exactly what the package must give, and stop: never a copy of its rules.
+2. A widget "Stretch": pick a team, then its games: one of its busy stretches, road trips or homestands (calendarkit's own), or a first and a last day (14 days at most).
+3. Two looks, a switch on the widget: "Row", the squares as in the pop-up, alive (a played game turns green or red, tonight's has its outline); "List", one line per day with the date, the opponent with "vs" or "@", the score once played, its marks, and a line to write on at the right.
+4. What is written belongs to the widget and is saved with the page.
+5. On a game board, "Stretch" opens already on that game's two teams' stretch of tonight, if they are in one.
+**Chosen in Claude chat, not yet confirmed by the owner:** all of it: he asked to talk it through and did not answer the proposal (two looks; notes that are the widget's own, not the Slate's game notes; 14 days at most).
+**Tests:** unit: the days of a picked run. e2e: add it for a team, switch Row and List, write on a line, reload keeps it.
+**Estimate:** build ~2 h · suite ~15 min
+
+### GT-183 — Share: the whole page as one picture
+**In short:** A "Share" button on the whiteboard copies the whole page as a picture, or saves it as a file, with every widget as you see it.
+**Batch:** X
+**Why (owner, 2027-01-02, note 27, "i need a share option in the gauntlet where i get to take a screenshot of the full board"; note 28, "actually a share option for most places makes sense"):** today he takes a screenshot, which stops at the window's edge.
+**What:**
+1. First read what exists (a page could be saved as PNG from the page list in November, and that picture drew a Boardkit board wrong) and say in the report what works today.
+2. "Share" in the page bar, on the whiteboard and on a game board: "Copy picture" and "Save picture".
+3. The picture is the whole page at its own size, not the window: texts, pictures, arrows and every widget as drawn (Slate, Bets, Rosters, boards, maps).
+4. A widget that cannot be drawn in the picture shows a plain box with its name, never an empty hole, and the report names it.
+5. No button, toolbar or selection handle is in the picture.
+**Tests:** e2e: a page with a text, a Slate and a board gives a picture of the page's size whose middle is not one flat colour; "Copied" shows.
+**Estimate:** build ~90 min · suite ~15 min
+
+### GT-184 — "Pick a board": a real picture and the day's facts on every tile
+**In short:** In the board library each day shows a real small picture of its page, the day's label, and a line of facts: games, bets and result, games watched, pages, game boards.
+**Batch:** X
+**Why (owner, 2027-01-02, note 31, "bro come on this looks lazy manwhat the fuck theres so much potential for the library man gimme some visuals for improvements"; shown three drawings: "aye man whatever u think is best imma ask for later changes anyway i just need a playable version cause teh current version is unplayable"):** the picture showed "Pick a board", January 2027: only the first week tall, with two dark tiles (1 and 2) each holding a blue box that says "Slate", "76ers @ Bucks +4 more" under the first, and every other week collapsed to bare numbers. Claude chat picked the first drawing (the same month, richer tiles).
+**What (`src/library/page/PickBoard.tsx`, `library.css`):**
+1. A tile's picture is a real small picture of the day's first page as it looks, not labelled boxes. It is made when the page is saved and kept with it; a page with none yet gets one the first time the library opens.
+2. Every week has the same height. A day with no board is a dashed tile, "+ New day" (GT-169's action), with "7 games" under it when the NBA plays.
+3. A big day's label ("New Year's Day") is on its tile; today's tile has a yellow frame and "Today".
+4. Under a tile, one line of facts: "6 games · 4 bets −1,59u · 2 watched · 2 pages". Games from the schedule already loaded; bets and their result from bettracker's day cards; watched from bettracker's watched games. Asked only for the days of the open month that have a board, once, and kept while the library is open. bettracker not answering: the line without bets, nothing waits.
+5. The day's game boards as chips under the facts, "PHI @ MIL", the first two and "+3"; a chip opens its board.
+6. "Show: all · with bets · with notes" beside the month.
+7. Search, the arrows and "Today" stay as they are.
+**Chosen in Claude chat, not yet confirmed by the owner:** everything past the drawing's look: where the facts come from, "+ New day" on empty days, the three "Show" choices.
+**Tests:** unit: a day's facts line from made-up answers. e2e: a month with one board: its tile has a picture and the line; an empty day says "+ New day"; bettracker's answer missing leaves the games and pages.
+**Estimate:** build ~2 h 30 min · suite ~15 min
+
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 ### GT-18 — Arrows attach to one card
