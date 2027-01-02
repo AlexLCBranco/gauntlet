@@ -165,6 +165,22 @@ Blocked: waits for calendarkit CK-206
 **Tests:** e2e with a made-up answer: the Slate widget's eyes show watched.
 **Estimate:** build ~20 min · suite ~15 min
 
+From Claude chat, 2027-01-02 (a deep dive on PBP Stats, pbpstats.com, read in a browser; the owner's words are in quotes).
+
+### GT-175 — Rosters: a PBP Stats link for the minutes without every player who is out
+**In short:** A team with players out gets one "PBP Stats" link that opens each teammate's numbers in the minutes none of them was on the floor.
+**Batch:** U
+**Why (owner, 2027-01-02, Claude chat, of PBP Stats: "so what could we introduce via links or stuff that could be replaced completely by this", then "sure" to the links proposed, then "write the stuff for this one up"):** GT-171's databallr links are per player. PBP Stats (https://www.pbpstats.com, free, no login) takes several players off the floor in one address, which is the question when two or three are out.
+**Read in a browser (2027-01-02, Claude chat):** in the owner's Chrome `https://www.pbpstats.com/wowy/nba?0Exactly0OnFloor=1628973&TeamId=1610612752&Season=2026-27&SeasonType=Regular%20Season&Type=Player` opened filled in, with the table (Knicks with Brunson off the floor: Towns 348 min, +42). Ids are the NBA's, for players and teams; a season is `2026-27`. Several players: ids with commas in the same filter (`0Exactly0OnFloor=1628973,1626157` = neither on, 115 min; read on its data feed, api.pbpstats.com, not yet on the page).
+**What:**
+1. Step 1, before any code, in a browser: open the page with two ids in the filter and write here whether it opens filled in. If it does not, the link carries the first out player only and its hover says "add the others there".
+2. Rosters, a team with at least one player Out (or marked as maybe not playing and ticked): one link "PBP Stats" in the team's header menu and beside GT-171's links in an out player's menu. From a player's menu it carries him alone; from the team's it carries every Out player (up to 3).
+3. Hover: "Each <team> player in the minutes without <names>, this season."
+4. A player whose NBA id is not known is left out of the address; with none known the link opens `https://www.pbpstats.com/wowy/nba` and the hover says "pick the team and players there".
+5. Links only: no number of PBP Stats is drawn here (that is GT-94's addition, Held).
+**Tests:** unit: the address for one out player, for three, and with an unknown id.
+**Estimate:** build ~25 min · suite ~10 min
+
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 ### GT-18 — Arrows attach to one card
@@ -187,6 +203,7 @@ answering, don't build: put a `Blocked:` note with this question.
 **What:** for one team of a game and the players marked Out on its roster (GT-81; up to 3, any of them can be unticked): "Knicks without Brunson". Two lines of record, "This season: 0 games" and "Last season: 3-5 (8 games)", then the games, newest first, one line each: day, opponent, home or away, score, W or L; each line opens that game on Hoop Rotations. "Without" means none of the ticked players played in that game. Frozen with the board at the start time, like the roster.
 - From Hoop Rotations' team files of both seasons (the server answer of GT-81). Checked on 2026-12-21: Brunson played all 28 Knicks games this season; last season the Knicks' file has 8 games without him, 3 won, 5 lost.
 - Links to watch a game are not in it: no source is known (I-21).
+- **Addition (2027-01-02, Claude chat; the owner said "sure" to "the GT-94 upgrade with teammates' numbers from the feed"; the item stays Held):** under the list of games, a small table "Without <names>: who did what": each teammate's games, minutes, points, rebounds and assists a game in those same games. From PBP Stats' data feed, which answered with no key on 2027-01-02: `https://api.pbpstats.com/get-wowy-stats/nba?0Exactly0PlayedInGame=<NBA player ids with commas>&TeamId=<NBA team id>&Season=2026-27&SeasonType=Regular%20Season&Type=Player` (rows in `multi_row_table_data`; `Type=Team` gives the team's one line). Read for Brunson alone: 48 team minutes, one game. Not read: two ids in `PlayedInGame`, and last season in the same call. No key, limit or terms are written in its list of calls (api.pbpstats.com/openapi.json), which does not mean there are none: ask once when the widget is added, keep the answer frozen with the board, never ask again on a page load, and if it fails show the widget without this table and one line "Teammates' numbers are not in right now."
 **Tests:** unit from saved team files: the 8 games and 3-5 for Brunson; two players ticked = only games neither played. e2e: add from a roster with one Out player; untick; a game line opens Hoop Rotations' game address (caught, not followed).
 
 ### GT-96 — "Last night" widget: did a team on a back-to-back rest its main players
